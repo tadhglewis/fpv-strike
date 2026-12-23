@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.wrangler/
+videos/
+.DS_Store
+.claude/settings.local.json
+public/assets/

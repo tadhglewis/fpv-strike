@@ -1,0 +1,131 @@
+import * as THREE from 'three';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import { MAPS, SKIES, type SkyId } from './maps';
+import { HEIGHT_GLSL, HALF, Terrain, TerrainMesh } from './terrain';
+import { Forest, makeGrass, windU } from './trees';
+import { buildStatics } from './buildings';
+import { ColliderGrid, Kit, makeMaterials, sphereBox, type Box } from './kit';
+import { clamp, rng } from './noise';
+import type { Contact, Vec3 } from './physics';
+
+/** Vertex clustering. Scanned props ship at film density; this keeps the silhouette and UV islands at a game budget. */
+export function decimate(g: THREE.BufferGeometry, maxTris: number): THREE.BufferGeometry {
+  const src = g.index ? g : (() => { const c = g.clone(); c.setIndex([...Array(c.getAttribute('position').count).keys()]); return c; })(), ix = src.index!, p = src.getAttribute('position'), n = src.getAttribute('normal'), uv = src.getAttribute('uv');
+  if (ix.count / 3 <= maxTris) return g; src.computeBoundingBox(); const b = src.boundingBox!, sz = b.getSize(new THREE.Vector3()), D = Math.max(sz.x, sz.y, sz.z);
+  for (let cells = 60; ; cells = Math.floor(cells * 0.8)) {
+    const cell = D / cells, ids = new Map<string, number>(), rep: number[] = [], sum: number[][] = [], map = new Int32Array(p.count);
+    for (let i = 0; i < p.count; i++) { const k = `${Math.round((p.getX(i) - b.min.x) / cell)},${Math.round((p.getY(i) - b.min.y) / cell)},${Math.round((p.getZ(i) - b.min.z) / cell)},${uv ? Math.floor(uv.getX(i) * 7) + '_' + Math.floor(uv.getY(i) * 7) : ''},${Math.round(n.getX(i))}${Math.round(n.getY(i))}${Math.round(n.getZ(i))}`; let q = ids.get(k); if (q === undefined) { q = rep.length; ids.set(k, q); rep.push(i); sum.push([0, 0, 0, 0, 0, 0, 0]); } map[i] = q; const s = sum[q]; s[0] += p.getX(i); s[1] += p.getY(i); s[2] += p.getZ(i); s[3] += n.getX(i); s[4] += n.getY(i); s[5] += n.getZ(i); s[6]++; }
+    const out: number[] = []; for (let t = 0; t < ix.count; t += 3) { const a = map[ix.getX(t)], c = map[ix.getX(t + 1)], d = map[ix.getX(t + 2)]; if (a !== c && c !== d && a !== d) out.push(a, c, d); }
+    if (out.length / 3 > maxTris && cells > 6) continue;
+    const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(sum.flatMap((s) => [s[0] / s[6], s[1] / s[6], s[2] / s[6]]), 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(sum.flatMap((s) => { const l = Math.hypot(s[3], s[4], s[5]) || 1; return [s[3] / l, s[4] / l, s[5] / l]; }), 3));
+    if (uv) o.setAttribute('uv', new THREE.Float32BufferAttribute(rep.flatMap((i) => [uv.getX(i), uv.getY(i)]), 2)); o.setIndex(out); return o;
+  }
+}
+
+export interface Quality { albedo: number; shadow: number; grass: number }
+const SHADOW_R = 92;
+
+export class World {
+  scene = new THREE.Scene(); terrain: Terrain; mesh: TerrainMesh; forest: Forest; grid = new ColliderGrid(); mats = makeMaterials();
+  sun = new THREE.DirectionalLight(); sunDir = new THREE.Vector3(0, 1, 0); amb = new THREE.Color(); exposure = 1; wind: Vec3 = [2.2, 0, 0.9]; gust = 1.1; soldier!: GLTF;
+  /** Moving colliders (vehicles), refreshed by the game */
+  dynamic: Box[] = []; private envRT: THREE.WebGLRenderTarget | null = null; private nearBoxes: Box[] = []; private trunks: { x: number; z: number; y: number; h: number; r: number; crown: number }[] = [];
+  constructor(public mapId: string, public skyId: SkyId, public quality: Quality) { this.terrain = new Terrain(MAPS[mapId]); this.mesh = new TerrainMesh(this.terrain); this.forest = new Forest(this.terrain); }
+
+  async load(renderer: THREE.WebGLRenderer, progress: (f: number, s: string) => void) {
+    progress(0.1, 'Sky'); await this.sky(renderer);
+    progress(0.25, 'Trees'); await this.forest.init(renderer);
+    progress(0.45, 'Buildings'); const st = buildStatics(this.terrain, this.terrain.map), g = st.kit.build(this.mats); this.scene.add(g); st.kit.boxes.forEach((b) => this.grid.add(b));
+    const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.BufferAttribute(st.wires, 3)); this.scene.add(new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: 0x14140f, transparent: true, opacity: 0.45 })));
+    this.forest.bakeShadows(this.sunDir, st.shades); this.mesh.auxTex.needsUpdate = true;
+    progress(0.6, 'Props'); await this.props(renderer);
+    progress(0.75, 'Ground'); await this.mesh.init(this.quality.albedo, 105); this.scene.add(this.mesh.group, this.forest.group);
+    this.scene.add(makeGrass({ height: this.mesh.heightTex, splat: this.mesh.splatTex, aux: this.mesh.auxTex }, this.quality.grass, HEIGHT_GLSL));
+    progress(0.92, 'Troops'); this.soldier = await new GLTFLoader().loadAsync('/assets/models/Soldier.glb'); this.pad();
+    windU.uWind.value.set(this.wind[0], this.wind[2]).multiplyScalar(0.35);
+  }
+
+  private async sky(renderer: THREE.WebGLRenderer) {
+    const s = SKIES[this.skyId], tex = await new HDRLoader().setDataType(THREE.FloatType).loadAsync(`/assets/hdri/${s.file}.hdr`), { width: W, height: H } = tex.image, d = tex.image.data as unknown as Float32Array;
+    const lum = (i: number) => d[i] * 0.2126 + d[i + 1] * 0.7152 + d[i + 2] * 0.0722; let best = 0, bi = 0, sum = 0, ws = 0; const hor = new THREE.Color(0, 0, 0); let hw = 0;
+    for (let y = 0; y < H / 2; y++) { const w = Math.cos((0.5 - (y + 0.5) / H) * Math.PI); for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, l = lum(i); if (l > best) { best = l; bi = i; } sum += Math.min(l, 50) * w; ws += w; const el = (0.5 - (y + 0.5) / H) * 180; if (el > 0.5 && el < 7) { hor.r += Math.min(d[i], 6); hor.g += Math.min(d[i + 1], 6); hor.b += Math.min(d[i + 2], 6); hw++; } } }
+    const avg = sum / ws, px = (bi / 4) % W, py = Math.floor(bi / 4 / W), dir = (x: number, y: number) => { const u = (x + 0.5) / W, v = 1 - (y + 0.5) / H, th = (u - 0.5) * 2 * Math.PI, ph = (v - 0.5) * Math.PI; return new THREE.Vector3(Math.cos(th) * Math.cos(ph), Math.sin(ph), Math.sin(th) * Math.cos(ph)); };
+    this.sunDir.copy(dir(px, py)); const clip = avg * 9, E = new THREE.Color(0, 0, 0), dA = (2 * Math.PI / W) * (Math.PI / H);
+    // Move the sun's energy out of the image and into a directional light, so it can cast shadows without fireflies.
+    for (let y = 0; y < H; y++) { const w = Math.cos((0.5 - (y + 0.5) / H) * Math.PI) * dA; for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, l = lum(i); if (l > clip) { const k = 1 - clip / l; E.r += d[i] * k * w; E.g += d[i + 1] * k * w; E.b += d[i + 2] * k * w; for (let c = 0; c < 3; c++) d[i + c] *= clip / l; } } }
+    tex.mapping = THREE.EquirectangularReflectionMapping; tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
+    const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromEquirectangular(tex), env = rt.texture; this.envRT = rt; pm.dispose(); this.scene.environment = env; this.scene.background = tex;
+    const I = Math.max(E.r, E.g, E.b), sunE = I > 1e-4 ? I : 0; const el = Math.asin(this.sunDir.y); if (el < 0.16) { const f = Math.cos(0.16) / Math.cos(el); this.sunDir.set(this.sunDir.x * f, Math.sin(0.16), this.sunDir.z * f).normalize(); }
+    if (this.skyId === 'overcast') this.sunDir.set(this.sunDir.x, Math.max(this.sunDir.y, 0.7), this.sunDir.z).normalize();
+    this.sun.color.setRGB(sunE ? E.r / I : 1, sunE ? E.g / I : 1, sunE ? E.b / I : 1); this.sun.intensity = Math.min(sunE, avg * Math.PI * 7) * s.sun;
+    this.exposure = s.exposure * 1.75 * Math.PI / (avg * Math.PI * 0.75 + this.sun.intensity * Math.max(0.35, this.sunDir.y) * 0.8);
+    hor.multiplyScalar(1 / hw); this.scene.fog = new THREE.FogExp2(hor, s.fog); this.amb.setRGB(avg, avg, avg * 1.05).multiplyScalar(0.8);
+    const sh = this.sun.shadow; this.sun.castShadow = true; sh.mapSize.setScalar(this.quality.shadow); const c = sh.camera; c.left = c.bottom = -SHADOW_R; c.right = c.top = SHADOW_R; c.near = 1; c.far = 420; sh.bias = -0.0004; sh.normalBias = 0.06; sh.radius = 2; this.scene.add(this.sun, this.sun.target);
+    console.info(`sky ${this.skyId}: avg ${avg.toFixed(3)} sunE ${sunE.toFixed(2)} dir ${this.sunDir.toArray().map((v) => v.toFixed(2))} exposure ${this.exposure.toFixed(3)}`);
+  }
+
+  private async props(_r: THREE.WebGLRenderer) {
+    const m = this.terrain.map, r = rng(m.seed + 44), L = new GLTFLoader(), want: Record<string, { x: number; z: number; ry: number; s?: number; y?: number; rx?: number }[]> = {};
+    const put = (id: string, x: number, z: number, ry = r() * 6.28, o = {}) => { (want[id] ??= []).push({ x, z, ry, ...o }); };
+    for (const b of m.buildings) {
+      const W = (b.w ?? 11) / 2, D = (b.d ?? 8) / 2, at = (u: number, v: number): [number, number] => [b.x + Math.cos(b.yaw) * u + Math.sin(b.yaw) * v, b.z - Math.sin(b.yaw) * u + Math.cos(b.yaw) * v];
+      const side = (id: string, n: number, off = 1) => { for (let i = 0; i < n; i++) put(id, ...at((r() < 0.5 ? -1 : 1) * (W + off + r() * 0.8), (r() - 0.5) * D * 1.6)); };
+      if (b.kind === 'house' || b.kind === 'ruin') { if (r() < 0.45) put('covered_car', ...at(W + 3.2, D + 1), b.yaw + (r() - 0.5) * 0.4); if (r() < 0.6) side('barrel_03', 1 + Math.floor(r() * 2)); if (r() < 0.5) side('old_tyre', 2); if (r() < 0.4) side('wooden_military_crate', 1); for (let i = 0; i < 4; i++) put('shrub_03', ...at((r() - 0.5) * W * 4.4, -D - 1 - r() * 2), r() * 6, { s: 1.6 + r() * 1.6 }); }
+      if (b.kind === 'barn' || b.kind === 'warehouse') { side('Barrel_01', 3); side('barrel_03', 3); side('old_tyre', 4); side('wooden_military_crate', 3, 1.4); side('portable_generator', 1); side('metal_jerrycan_green', 3); }
+      if (b.kind === 'bunker') { side('ammo_box', 4, 0.6); side('old_military_crate', 2); side('metal_jerrycan_green', 2); }
+    }
+    for (const f of m.flats) for (let i = 0; i < f.r / 6; i++) { const a = r() * 6.28; put(r() < 0.5 ? 'Barrel_01' : 'old_military_crate', f.x + Math.cos(a) * f.r * 0.8, f.z + Math.sin(a) * f.r * 0.8); }
+    for (const rd of this.terrain.roads.slice(0, 1)) for (let i = 40; i < rd.pts.length - 40; i += 190) { const p = rd.pts[i], q = rd.pts[i + 1], a = Math.atan2(q[0] - p[0], q[1] - p[1]); for (const s of [-1, 1]) for (let k = 0; k < 2; k++) put('concrete_road_barrier', p[0] + Math.cos(a) * s * (rd.width / 2 + 0.7) + Math.sin(a) * k * 2, p[1] - Math.sin(a) * s * (rd.width / 2 + 0.7) + Math.cos(a) * k * 2, a + 1.571 + (r() - 0.5) * 0.2); }
+    for (let i = 0; i < 90; i++) { const x = (r() - 0.5) * 1700, z = (r() - 0.5) * 1700; if (this.terrain.roadDist(x, z) > 4) put('boulder_01', x, z, r() * 6, { s: 0.5 + r() * 1.3 }); }
+    const solid: Record<string, [number, number, number]> = { covered_car: [1.8, 1.4, 4.3], concrete_road_barrier: [1.54, 0.83, 0.6], barrel_03: [0.6, 0.93, 0.6], Barrel_01: [0.56, 0.88, 0.56], wooden_military_crate: [1.24, 0.46, 0.5], old_military_crate: [1.8, 0.3, 0.98], portable_generator: [0.8, 0.57, 0.56], boulder_01: [1.1, 0.8, 1.5] };
+    await Promise.all(Object.entries(want).map(async ([id, list]) => {
+      const g = await L.loadAsync(`/assets/models/${id}/${id}.gltf`); g.scene.updateMatrixWorld(true); const meshes: THREE.Mesh[] = []; g.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
+      const split = id === 'shrub_03', M = new THREE.Matrix4(), q = new THREE.Quaternion(), k = new Kit();
+      meshes.forEach((mesh, mi) => {
+        const sub = split ? list.filter((_, i) => i % meshes.length === mi) : list; if (!sub.length) return; const mt = mesh.material as THREE.MeshStandardMaterial; if (split) { mt.alphaTest = 0.4; mt.transparent = false; mt.side = THREE.DoubleSide; }
+        const im = new THREE.InstancedMesh(split ? mesh.geometry : decimate(mesh.geometry, id === 'covered_car' ? 6000 : 2600), mt, sub.length); im.castShadow = im.receiveShadow = true;
+        sub.forEach((p, i) => { const n = this.terrain.normal(p.x, p.z), s = p.s ?? 1; q.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...n)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.ry)); M.compose(new THREE.Vector3(p.x, this.terrain.height(p.x, p.z) - (id === 'boulder_01' ? 0.25 : 0.01), p.z), q, new THREE.Vector3(s, s, s)); if (split) M.multiply(new THREE.Matrix4().extractRotation(mesh.matrixWorld)); else M.multiply(mesh.matrixWorld); im.setMatrixAt(i, M); });
+        im.computeBoundingSphere(); this.scene.add(im);
+      });
+      const b = solid[id]; if (b) for (const p of list) { const s = p.s ?? 1; k.base.makeRotationY(p.ry).setPosition(p.x, this.terrain.height(p.x, p.z), p.z); k.collider(b[0] * s, b[1] * s, b[2] * s, 0, b[1] * s / 2, 0, { solid: 'prop' }); }
+      k.boxes.forEach((x) => this.grid.add(x));
+    }));
+  }
+  private pad() {
+    const p = this.terrain.map.pad, y = this.terrain.height(p.x, p.z), k = new Kit(); k.base.setPosition(p.x, y, p.z); k.box('floor', 3, 0.05, 3, 0, 0.0, 0); for (const s of [-1, 1]) { k.box('white', 0.12, 0.012, 2.6, s * 1.3, 0.032, 0); k.box('white', 2.6, 0.012, 0.12, 0, 0.032, s * 1.3); k.box('white', 0.12, 0.012, 0.9, s * 0.28, 0.032, 0); } k.box('white', 0.56, 0.012, 0.12, 0, 0.032, 0);
+    k.cyl('steel', 0.04, 7, 5, 3.5, 5, 'y', 8); k.box('white', 0.35, 0.35, 0.08, 5, 6.6, 4.9); k.box('canvas', 4, 0.08, 3, 5, 2.3, 7, { rx: 0.08 }); for (const [a, b] of [[-1.9, -1.4], [1.9, -1.4], [-1.9, 1.4], [1.9, 1.4]]) k.box('wood', 0.08, 2.3, 0.08, 5 + a, 1.15, 7 + b); k.box('wood', 1.8, 0.08, 0.8, 5, 0.8, 7); this.scene.add(k.build(this.mats));
+  }
+  get home(): Vec3 { const p = this.terrain.map.pad; return [p.x, this.terrain.height(p.x, p.z), p.z]; }
+
+  ground = (x: number, z: number) => this.terrain.height(x, z);
+  /** Gather collision candidates once per frame; collide() then tests only those at 1 kHz. */
+  gather(x: number, z: number) {
+    this.nearBoxes = [...this.grid.near(x, z, 5)]; for (const b of this.dynamic) if (Math.hypot(b.c[0] - x, b.c[2] - z) < b.r + 6) this.nearBoxes.push(b);
+    this.trunks = []; this.forest.around(x, z, 10, (t) => { if (Math.hypot(t.x - x, t.z - z) < 10) this.trunks.push({ x: t.x, z: t.z, y: t.y, h: t.h, r: t.sp === 5 ? 0 : 0.2 * t.s, crown: this.forest.crownOf(t) }); });
+  }
+  collide = (x: number, y: number, z: number, r: number): Contact | null => {
+    let best: Contact | null = null;
+    for (const b of this.nearBoxes) { const c = sphereBox(b, x, y, z, r); if (c && (!best || c.depth > best.depth)) best = c; }
+    for (const t of this.trunks) { if (!t.r || y > t.y + t.h * 0.8) continue; const dx = x - t.x, dz = z - t.z, d = Math.hypot(dx, dz), R = t.r * clamp(1.15 - (y - t.y) / t.h, 0.3, 1.15) + r; if (d < R && (!best || R - d > best.depth)) best = { n: [dx / (d || 1), 0, dz / (d || 1)], depth: R - d, what: 'tree' }; }
+    return best;
+  };
+  /** 0..1: how deep a point is inside foliage. */
+  foliage(x: number, y: number, z: number) { let k = 0; for (const t of this.trunks) { const cy = t.y + t.h * 0.62, q = Math.hypot((x - t.x) / t.crown, (y - cy) / (t.h * 0.42), (z - t.z) / t.crown); if (q < 0.8) k = Math.max(k, 1 - q / 0.8); } return k; }
+  sees(a: ArrayLike<number>, b: ArrayLike<number>) { return this.terrain.clear(a, b) && !this.grid.blocked(a, b); }
+
+  update(t: number, cam: THREE.Vector3, look: THREE.Vector3) {
+    windU.uTime.value = t; this.mesh.update(cam); this.forest.update(cam);
+    const l = Math.hypot(look.x, look.z) || 1, f = 34 * Math.min(1, l * 1.4), c = new THREE.Vector3(cam.x + look.x / l * f, 0, cam.z + look.z / l * f); c.y = this.terrain.height(c.x, c.z);
+    // Snap the shadow frustum to texels to stop edges crawling
+    const px = SHADOW_R * 2 / this.quality.shadow, rt = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), this.sunDir).normalize(), up = new THREE.Vector3().crossVectors(this.sunDir, rt), a = c.dot(rt), b = c.dot(up); c.addScaledVector(rt, Math.round(a / px) * px - a).addScaledVector(up, Math.round(b / px) * px - b);
+    this.sun.target.position.copy(c); this.sun.position.copy(c).addScaledVector(this.sunDir, 210);
+  }
+  dispose() {
+    if (this.soldier) this.scene.add(this.soldier.scene);
+    this.scene.traverse((o) => { const m = o as THREE.Mesh; if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose(); m.geometry?.dispose(); for (const q of Array.isArray(m.material) ? m.material : m.material ? [m.material] : []) { for (const v of Object.values(q)) if (v instanceof THREE.Texture) v.dispose(); for (const u of Object.values((q as THREE.ShaderMaterial).uniforms ?? {})) if (u?.value instanceof THREE.Texture) u.value.dispose(); q.dispose(); } });
+    // Not reachable from materials: render targets, shader-only textures and the shadow map
+    this.sun.shadow.map?.dispose(); this.sun.dispose(); this.forest.dispose(); this.mesh.dispose(); this.envRT?.dispose(); (this.scene.background as THREE.Texture | null)?.dispose(); for (const m of Object.values(this.mats)) { for (const v of Object.values(m)) if (v instanceof THREE.Texture) v.dispose(); m.dispose(); } this.scene.clear();
+  }
+  inBounds(x: number, z: number) { return Math.abs(x) < HALF + 250 && Math.abs(z) < HALF + 250; }
+}
