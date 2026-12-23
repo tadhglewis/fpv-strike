@@ -2,6 +2,12 @@
 
 A browser FPV drone game built with three.js and Vite. You can fly it with an EdgeTX/ELRS radio over USB (Gamepad API) or with the keyboard.
 
+**Play it:** https://fpv-strike.tadhglewis.workers.dev
+
+![A strike drone in acro mode flies out of a warehouse, backflips, banks right and dives onto an APC](docs/backflip-strike.gif)
+
+*A scripted acro run: out through the warehouse doors, a backflip, then a banked dive onto an APC (`test/stunt.js`).*
+
 ## Run it
 
 ```bash
