@@ -47,6 +47,7 @@ Targets include tanks, APCs, trucks, howitzers, ammo stacks, fuel tanks, a signa
 ## Run it
 
 ```bash
+nvm use       # Node 22.12 or newer
 npm install
 npm run assets   # downloads the CC0 Poly Haven textures, models and skies (~118 MB) into public/assets
 npm run dev      # http://localhost:5199
