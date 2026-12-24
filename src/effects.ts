@@ -5,7 +5,8 @@ import { fbm, rng, smooth } from './noise';
 interface P { x: number; y: number; z: number; vx: number; vy: number; vz: number; life: number; age: number; s0: number; s1: number; rot: number; vr: number; r: number; g: number; b: number; a: number; heat: number; grav: number; drag: number; tile: number; stretch: number; floor: boolean }
 interface Emitter { x: number; y: number; z: number; t: number; until: number; size: number; fire: number; acc: number; follow?: THREE.Object3D }
 interface Debris { m: THREE.Mesh; v: THREE.Vector3; w: THREE.Vector3; t: number; smoke: boolean }
-const MAX = 2600;
+/** Smoke from wrecks may only use part of the budget, so there is always room for the next explosion */
+const MAX = 3600, SMOKE = 1500;
 
 function puffAtlas() {
   const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d')!, im = g.createImageData(S, S), T = S / 2;
@@ -33,7 +34,7 @@ export class Effects {
           vQ = p*2.; vU = (uv + vec2(mod(a1.z,2.), floor(a1.z/2.)))*.5; vC = a2; vH = a1.y; vD = -mv.z; vec3 sv = (viewMatrix*vec4(sun,0.)).xyz; sv.xy = mat2(c,-s,s,c)*sv.xy; vS = sv; gl_Position = projectionMatrix*mv; }`,
       fragmentShader: `uniform sampler2D map; uniform vec3 sc,am,fc; uniform float fd; varying vec2 vU,vQ; varying vec4 vC; varying float vH,vD; varying vec3 vS;
         void main(){ vec4 t = texture2D(map,vU); float a = t.a*vC.a*smoothstep(.15,1.6,vD); if (a<.003) discard; vec2 n = t.xy*2.-1.; vec3 N = normalize(vec3(n, .75));
-          vec3 lit = vC.rgb*(sc*(.10+.30*max(0.,dot(N,normalize(vS)))) + am)*(.55+.7*t.z); float f = 1.-exp(-fd*fd*vD*vD); lit = mix(lit, fc, f);
+          vec3 lit = vC.rgb*(sc*(.08+.22*max(0.,dot(N,normalize(vS)))) + am)*(.55+.7*t.z); float f = 1.-exp(-fd*fd*vD*vD); lit = mix(lit, fc, f);
           float h = clamp(vH*(2.*t.z*t.z+.12)*(1.15-.45*length(vQ)),0.,3.); vec3 fire = vec3(1.,.22,.03)*h*h*3.4 + vec3(1.,.62,.22)*pow(max(h-.55,0.),2.)*26.; fire *= t.a*min(1.,vC.a*1.6)*smoothstep(.15,1.6,vD);
           gl_FragColor = vec4(lit*a*(1.-min(1.,h*h*.8)) + fire, a*(1.-min(.85,h*.6))); }` });
     const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 10; this.group.add(mesh);
@@ -47,24 +48,26 @@ export class Effects {
     for (let i = 0; i < 16 * S; i++) { const a = r() * 6.28, e = r() * 1.3, v = (4 + r() * 9) * S; this.add({ x, y: y + 0.3, z, vx: Math.cos(a) * Math.cos(e) * v, vy: Math.sin(e) * v, vz: Math.sin(a) * Math.cos(e) * v, life: 0.22 + r() * 0.3 * S, s0: 0.7 * S, s1: 2.6 * S, r: 0.05, g: 0.045, b: 0.04, a: 0.95, heat: 1.7, drag: 5 }); }
     for (let i = 0; i < 24 * S; i++) { const v = (1.5 + r() * 6) * S, a = r() * 6.28; this.add({ x: x + u() * S * 0.5, y: y + 0.4, z: z + u() * S * 0.5, vx: Math.cos(a) * v * 0.7, vy: (1 + r() * 5) * S, vz: Math.sin(a) * v * 0.7, life: 1.6 + r() * 3.2 * S, s0: 1 * S, s1: (3.4 + r() * 2.5) * S, r: 0.10, g: 0.095, b: 0.09, a: 0.8, heat: 0.12, drag: 1.7, grav: -0.5 }); }
     if (onGround) {
-      for (let i = 0; i < 34 * S; i++) { const a = r() * 6.28, q = 0.15 + r() * 0.5, v = (7 + r() * 13) * S; this.add({ x, y, z, vx: Math.cos(a) * v * q, vy: v * (1 - q * 0.6), vz: Math.sin(a) * v * q, life: 1.1 + r() * 1.4, s0: 0.25 * S, s1: (1 + r() * 1.3) * S, r: 0.21, g: 0.155, b: 0.10, a: 0.85, drag: 1.4, grav: 9 }); }
-      for (let i = 0; i < 22 * S; i++) { const a = i / (22 * S) * 6.28, v = (9 + r() * 6) * S; this.add({ x, y: y + 0.2, z, vx: Math.cos(a) * v, vy: 0.5 + r(), vz: Math.sin(a) * v, life: 1.5 + r() * 1.6, s0: 0.8 * S, s1: 3.6 * S, r: 0.33, g: 0.27, b: 0.2, a: 0.32, drag: 3.2 }); }
+      for (let i = 0; i < 34 * S; i++) { const a = r() * 6.28, q = 0.15 + r() * 0.5, v = (7 + r() * 13) * S; this.add({ x, y, z, vx: Math.cos(a) * v * q, vy: v * (1 - q * 0.6), vz: Math.sin(a) * v * q, life: 1.1 + r() * 1.4, s0: 0.25 * S, s1: (1 + r() * 1.3) * S, r: 0.125, g: 0.1, b: 0.076, a: 0.85, drag: 1.4, grav: 9 }); }
+      for (let i = 0; i < 22 * S; i++) { const a = i / (22 * S) * 6.28, v = (9 + r() * 6) * S; this.add({ x, y: y + 0.2, z, vx: Math.cos(a) * v, vy: 0.5 + r(), vz: Math.sin(a) * v, life: 1.5 + r() * 1.6, s0: 0.8 * S, s1: 3.6 * S, r: 0.3, g: 0.265, b: 0.215, a: 0.32, drag: 3.2 }); }
     }
     for (let i = 0; i < 26 * S; i++) { const v = (14 + r() * 34) * S, a = r() * 6.28, e = Math.asin(r()); this.add({ x, y: y + 0.2, z, vx: Math.cos(a) * Math.cos(e) * v, vy: Math.sin(e) * v, vz: Math.sin(a) * Math.cos(e) * v, life: 0.3 + r() * 0.9, s0: 0.05, s1: 0.02, heat: 3, a: 1, r: 0, g: 0, b: 0, drag: 1.2, grav: 9.8, stretch: 0.022, floor: true }); }
     for (let i = 0; i < Math.min(16, 5 * S); i++) { const m = new THREE.Mesh(this.dGeo, this.dMat); m.position.set(x, y + 0.4, z); m.scale.setScalar(0.25 + r() * 0.6 * S); m.castShadow = true; const v = (7 + r() * 13) * S, a = r() * 6.28; this.debris.push({ m, v: new THREE.Vector3(Math.cos(a) * v * 0.7, v * (0.4 + r() * 0.7), Math.sin(a) * v * 0.7), w: new THREE.Vector3(u(), u(), u()).multiplyScalar(14), t: 0, smoke: size > 2 && i % 2 === 0 }); this.group.add(m); }
     const L = this.lights.sort((a, b) => b.t - a.t)[0]; L.t = 0; L.p = 900 * size; L.l.position.set(x, y + 1.5 * S, z);
   }
   dust(x: number, y: number, z: number, k: number, vx = 0, vz = 0) { const r = this.r; this.add({ x: x + (r() - 0.5) * 0.7, y: y + 0.1, z: z + (r() - 0.5) * 0.7, vx: vx + (r() - 0.5) * 2, vy: 0.4 + r() * 0.8, vz: vz + (r() - 0.5) * 2, life: 0.8 + r() * 1.4 * k, s0: 0.35 * k, s1: 2.1 * k, r: 0.40, g: 0.34, b: 0.25, a: 0.2, drag: 1.8 }); }
+  /** One puff of a rocket's trail. */
+  trail(p: ArrayLike<number>) { const r = this.r; this.add({ x: p[0], y: p[1], z: p[2], vx: r() - 0.5, vy: r() - 0.5, vz: r() - 0.5, life: 1.4 + r(), s0: 0.35, s1: 1.8, r: 0.55, g: 0.55, b: 0.55, a: 0.42, drag: 2 }); this.add({ x: p[0], y: p[1], z: p[2], life: 0.05, s0: 0.5, s1: 0.3, heat: 2.6, r: 0, g: 0, b: 0 }); }
   spark(p: ArrayLike<number>, n = 8) { const r = this.r; for (let i = 0; i < n; i++) this.add({ x: p[0], y: p[1], z: p[2], vx: (r() - 0.5) * 12, vy: r() * 7, vz: (r() - 0.5) * 12, life: 0.2 + r() * 0.3, s0: 0.03, s1: 0.01, heat: 2.4, r: 0, g: 0, b: 0, grav: 9, stretch: 0.02 }); }
   tracer(a: ArrayLike<number>, d: Vec3, dist: number) { const v = 420; this.add({ x: a[0], y: a[1], z: a[2], vx: d[0] * v, vy: d[1] * v, vz: d[2] * v, life: Math.max(0.05, dist / v), s0: 0.05, s1: 0.05, heat: 3, r: 0, g: 0, b: 0, a: 1, drag: 0, stretch: 0.013 }); this.add({ x: a[0], y: a[1], z: a[2], life: 0.05, s0: 0.35, s1: 0.5, heat: 2.5, r: 0, g: 0, b: 0 }); }
   burn(x: number, y: number, z: number, size: number, fire: number, seconds = 1e9, follow?: THREE.Object3D) { const e: Emitter = { x, y, z, t: 0, until: seconds, size, fire, acc: 0, follow }; this.em.push(e); return e; }
 
   update(dt: number, cam: THREE.Vector3) {
-    const r = this.r, W = this.wind;
+    const r = this.r, W = this.wind, thin = Math.min(1, 13 / Math.max(1, this.em.length));
     for (const e of this.em) {
-      e.t += dt; const far = Math.hypot(e.x - cam.x, e.z - cam.z); e.acc += dt * (far > 500 ? 3.5 : 8);
+      e.t += dt; const far = Math.hypot(e.x - cam.x, e.z - cam.z); e.acc += dt * (far > 500 ? 3.5 : 8) * thin;
       if (e.follow) { e.x = e.follow.position.x; e.z = e.follow.position.z; e.y = e.follow.position.y + 1.6; }
-      while (e.acc > 1) { e.acc--; const S = e.size, big = far > 500 ? 1.6 : 1;
+      while (e.acc > 1) { e.acc--; if (this.ps.length > SMOKE) continue; const S = e.size, big = far > 500 ? 1.6 : 1;
         this.add({ x: e.x + (r() - 0.5) * S, y: e.y, z: e.z + (r() - 0.5) * S, vx: W[0] * 0.5, vy: 2.6 + r() * 1.8, vz: W[2] * 0.5, life: 7 + r() * 5, s0: 0.9 * S * big, s1: (5 + r() * 3) * S * big, r: 0.045, g: 0.042, b: 0.04, a: 0.62, drag: 0.25, grav: -0.12 });
         if (e.fire > 0 && far < 700 && r() < e.fire) this.add({ x: e.x + (r() - 0.5) * S * 1.4, y: e.y - 0.3, z: e.z + (r() - 0.5) * S * 1.4, vx: W[0] * 0.2, vy: 1.6 + r() * 2, vz: W[2] * 0.2, life: 0.5 + r() * 0.5, s0: 0.9 * S, s1: 0.35 * S, r: 0.04, g: 0.03, b: 0.03, a: 0.8, heat: 1.25, drag: 0.4 }); }
     }

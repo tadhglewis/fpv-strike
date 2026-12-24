@@ -107,3 +107,10 @@ for (const type of ['strike', 'dropper', 'freestyle'] as const) {
 test('an upside-down quad rests on the ground, not in it', () => {
   const d = make('dropper', 1); d.armed = false; d.q = [0, 0, 1, 0]; run(d, 3); log('inverted rest', d.p[1]); assert.ok(d.p[1] > 0.02 && d.speed < 0.1);
 });
+
+test('rotor damage: a chip is manageable, a broken rotor will not hold still, new props cure it', () => {
+  const worst = (eff: number, mode: 'angle' | 'acro') => { const d = make('strike', 200); d.mode = mode; run(d, 1); d.eff[1] = eff; let tilt = 0; run(d, 6, () => { tilt = Math.max(tilt, Math.acos(Math.min(1, d.matrix()[4])) * DEG); }); return { d, tilt }; };
+  const chip = worst(0.86, 'angle').tilt, half = worst(0.5, 'angle'), acro = worst(0.5, 'acro').tilt; log('tilt chip', chip.toFixed(1), 'half', half.tilt.toFixed(1), 'acro', acro.toFixed(1));
+  assert.ok(chip < 4, `chip ${chip}`); assert.ok(half.tilt > 10 && half.tilt < 60, `half ${half.tilt}`); assert.ok(acro > half.tilt);
+  half.d.eff.fill(1); run(half.d, 2); assert.ok(half.d.matrix()[4] > 0.998);
+});

@@ -1,37 +1,45 @@
 import * as THREE from 'three';
+import { decimate } from './decimate';
+import { loadVehicles } from './vehicles';
+import { dressSoldier } from './soldier-kit';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MAPS, SKIES, type SkyId } from './maps';
 import { HEIGHT_GLSL, HALF, Terrain, TerrainMesh } from './terrain';
-import { Forest, makeGrass, windU } from './trees';
+import { Forest, makeGroundCover } from './trees';
+import { windU } from './eye';
 import { buildStatics } from './buildings';
+import { makeSun } from './atmosphere';
 import { ColliderGrid, Kit, makeMaterials, sphereBox, type Box } from './kit';
 import { clamp, rng } from './noise';
 import type { Contact, Vec3 } from './physics';
 
-/** Vertex clustering. Scanned props ship at film density; this keeps the silhouette and UV islands at a game budget. */
-export function decimate(g: THREE.BufferGeometry, maxTris: number): THREE.BufferGeometry {
-  const src = g.index ? g : (() => { const c = g.clone(); c.setIndex([...Array(c.getAttribute('position').count).keys()]); return c; })(), ix = src.index!, p = src.getAttribute('position'), n = src.getAttribute('normal'), uv = src.getAttribute('uv');
-  if (ix.count / 3 <= maxTris) return g; src.computeBoundingBox(); const b = src.boundingBox!, sz = b.getSize(new THREE.Vector3()), D = Math.max(sz.x, sz.y, sz.z);
-  for (let cells = 60; ; cells = Math.floor(cells * 0.8)) {
-    const cell = D / cells, ids = new Map<string, number>(), rep: number[] = [], sum: number[][] = [], map = new Int32Array(p.count);
-    for (let i = 0; i < p.count; i++) { const k = `${Math.round((p.getX(i) - b.min.x) / cell)},${Math.round((p.getY(i) - b.min.y) / cell)},${Math.round((p.getZ(i) - b.min.z) / cell)},${uv ? Math.floor(uv.getX(i) * 7) + '_' + Math.floor(uv.getY(i) * 7) : ''},${Math.round(n.getX(i))}${Math.round(n.getY(i))}${Math.round(n.getZ(i))}`; let q = ids.get(k); if (q === undefined) { q = rep.length; ids.set(k, q); rep.push(i); sum.push([0, 0, 0, 0, 0, 0, 0]); } map[i] = q; const s = sum[q]; s[0] += p.getX(i); s[1] += p.getY(i); s[2] += p.getZ(i); s[3] += n.getX(i); s[4] += n.getY(i); s[5] += n.getZ(i); s[6]++; }
-    const out: number[] = []; for (let t = 0; t < ix.count; t += 3) { const a = map[ix.getX(t)], c = map[ix.getX(t + 1)], d = map[ix.getX(t + 2)]; if (a !== c && c !== d && a !== d) out.push(a, c, d); }
-    if (out.length / 3 > maxTris && cells > 6) continue;
-    const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(sum.flatMap((s) => [s[0] / s[6], s[1] / s[6], s[2] / s[6]]), 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(sum.flatMap((s) => { const l = Math.hypot(s[3], s[4], s[5]) || 1; return [s[3] / l, s[4] / l, s[5] / l]; }), 3));
-    if (uv) o.setAttribute('uv', new THREE.Float32BufferAttribute(rep.flatMap((i) => [uv.getX(i), uv.getY(i)]), 2)); o.setIndex(out); return o;
+
+/** Keeps an instanced prop's visible copies at the front of its buffer, so copies out of view or too small to see cost nothing. */
+class PropSet {
+  private at: THREE.Vector3[] = []; private mats: THREE.Matrix4[] = []; private R: number; private ball = new THREE.Sphere(); private seen = 0; private lit = 0;
+  constructor(private im: THREE.InstancedMesh, size: number) {
+    im.geometry.computeBoundingSphere(); const M = new THREE.Matrix4(), b = im.geometry.boundingSphere!; let k = 0;
+    for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, M); this.mats.push(M.clone()); this.at.push(b.center.clone().applyMatrix4(M)); k = Math.max(k, M.getMaxScaleOnAxis()); }
+    this.R = b.radius * k; this.size = size; im.frustumCulled = false; im.onBeforeRender = () => { im.count = this.seen; }; im.onBeforeShadow = () => { im.count = this.lit; };
+  }
+  private size: number;
+  update(cam: THREE.Vector3, view: THREE.Frustum) {
+    const far = Math.max(90, this.R * this.size), reach = this.R < 1.3 ? 55 : SHADOW_R * 1.5 /* small things cast no visible shadow further off */, near: number[] = [], out: number[] = [], shade: number[] = [];
+    this.at.forEach((p, i) => { const d = p.distanceTo(cam); if (d > far) return; this.ball.set(p, this.R); if (view.intersectsSphere(this.ball)) (d < reach ? near : out).push(i); else if (d < reach) shade.push(i); });
+    let k = 0; for (const i of [...near, ...out, ...shade]) this.im.setMatrixAt(k++, this.mats[i]); this.seen = near.length + out.length; this.lit = shade.length ? k : near.length; this.im.count = k; this.im.instanceMatrix.needsUpdate = true;
   }
 }
 
-export interface Quality { albedo: number; shadow: number; grass: number }
+export interface Quality { albedo: number; shadow: number; grass: number; /** 4k sky */ sky4k: boolean; /** Multisampling is on, so leaf edges can be antialiased */ aa: boolean }
 const SHADOW_R = 92;
 
 export class World {
   scene = new THREE.Scene(); terrain: Terrain; mesh: TerrainMesh; forest: Forest; grid = new ColliderGrid(); mats = makeMaterials();
-  sun = new THREE.DirectionalLight(); sunDir = new THREE.Vector3(0, 1, 0); amb = new THREE.Color(); exposure = 1; wind: Vec3 = [2.2, 0, 0.9]; gust = 1.1; soldier!: GLTF;
+  sun = new THREE.DirectionalLight(); sunDir = new THREE.Vector3(0, 1, 0); amb = new THREE.Color(); exposure = 1; tint = new THREE.Vector3(1, 1, 1); sat = 1; wind: Vec3 = [2.2, 0, 0.9]; gust = 1.1; soldier!: GLTF;
   /** Moving colliders (vehicles), refreshed by the game */
-  dynamic: Box[] = []; private envRT: THREE.WebGLRenderTarget | null = null; private nearBoxes: Box[] = []; private trunks: { x: number; z: number; y: number; h: number; r: number; crown: number }[] = [];
-  constructor(public mapId: string, public skyId: SkyId, public quality: Quality) { this.terrain = new Terrain(MAPS[mapId]); this.mesh = new TerrainMesh(this.terrain); this.forest = new Forest(this.terrain); }
+  dynamic: Box[] = []; private view = new THREE.Frustum(); private sets: PropSet[] = []; private cover: Awaited<ReturnType<typeof makeGroundCover>> | null = null; private disc: THREE.Mesh | null = null; private envRT: THREE.WebGLRenderTarget | null = null; private nearBoxes: Box[] = []; private trunks: { x: number; z: number; y: number; h: number; r: number; crown: number }[] = [];
+  constructor(public mapId: string, public skyId: SkyId, public quality: Quality) { this.terrain = new Terrain(MAPS[mapId]); this.mesh = new TerrainMesh(this.terrain); this.forest = new Forest(this.terrain, quality.aa); }
 
   async load(renderer: THREE.WebGLRenderer, progress: (f: number, s: string) => void) {
     progress(0.1, 'Sky'); await this.sky(renderer);
@@ -41,26 +49,28 @@ export class World {
     this.forest.bakeShadows(this.sunDir, st.shades); this.mesh.auxTex.needsUpdate = true;
     progress(0.6, 'Props'); await this.props(renderer);
     progress(0.75, 'Ground'); await this.mesh.init(this.quality.albedo, 105); this.scene.add(this.mesh.group, this.forest.group);
-    this.scene.add(makeGrass({ height: this.mesh.heightTex, splat: this.mesh.splatTex, aux: this.mesh.auxTex }, this.quality.grass, HEIGHT_GLSL));
-    progress(0.92, 'Troops'); this.soldier = await new GLTFLoader().loadAsync('/assets/models/Soldier.glb'); this.pad();
+    this.cover = await makeGroundCover(this.terrain, { height: this.mesh.heightTex, splat: this.mesh.splatTex, aux: this.mesh.auxTex }, this.quality.grass, HEIGHT_GLSL, this.quality.aa); this.scene.add(this.cover.group);
+    progress(0.92, 'Troops'); await loadVehicles(); this.soldier = await new GLTFLoader().loadAsync('/assets/models/Soldier.glb'); dressSoldier(this.soldier); this.pad();
     windU.uWind.value.set(this.wind[0], this.wind[2]).multiplyScalar(0.35);
   }
 
   private async sky(renderer: THREE.WebGLRenderer) {
-    const s = SKIES[this.skyId], tex = await new HDRLoader().setDataType(THREE.FloatType).loadAsync(`/assets/hdri/${s.file}.hdr`), { width: W, height: H } = tex.image, d = tex.image.data as unknown as Float32Array;
+    const s = SKIES[this.skyId], tex = await new HDRLoader().setDataType(THREE.FloatType).loadAsync(`/assets/hdri/${s.file}${this.quality.sky4k ? '_4k' : ''}.hdr`), { width: W, height: H } = tex.image, d = tex.image.data as unknown as Float32Array;
     const lum = (i: number) => d[i] * 0.2126 + d[i + 1] * 0.7152 + d[i + 2] * 0.0722; let best = 0, bi = 0, sum = 0, ws = 0; const hor = new THREE.Color(0, 0, 0); let hw = 0;
     for (let y = 0; y < H / 2; y++) { const w = Math.cos((0.5 - (y + 0.5) / H) * Math.PI); for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, l = lum(i); if (l > best) { best = l; bi = i; } sum += Math.min(l, 50) * w; ws += w; const el = (0.5 - (y + 0.5) / H) * 180; if (el > 0.5 && el < 7) { hor.r += Math.min(d[i], 6); hor.g += Math.min(d[i + 1], 6); hor.b += Math.min(d[i + 2], 6); hw++; } } }
     const avg = sum / ws, px = (bi / 4) % W, py = Math.floor(bi / 4 / W), dir = (x: number, y: number) => { const u = (x + 0.5) / W, v = 1 - (y + 0.5) / H, th = (u - 0.5) * 2 * Math.PI, ph = (v - 0.5) * Math.PI; return new THREE.Vector3(Math.cos(th) * Math.cos(ph), Math.sin(ph), Math.sin(th) * Math.cos(ph)); };
-    this.sunDir.copy(dir(px, py)); const clip = avg * 9, E = new THREE.Color(0, 0, 0), dA = (2 * Math.PI / W) * (Math.PI / H);
+    this.sunDir.copy(dir(px, py)); const seenAt = this.sunDir.clone(), clip = avg * 9, E = new THREE.Color(0, 0, 0), dA = (2 * Math.PI / W) * (Math.PI / H);
     // Move the sun's energy out of the image and into a directional light, so it can cast shadows without fireflies.
     for (let y = 0; y < H; y++) { const w = Math.cos((0.5 - (y + 0.5) / H) * Math.PI) * dA; for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, l = lum(i); if (l > clip) { const k = 1 - clip / l; E.r += d[i] * k * w; E.g += d[i + 1] * k * w; E.b += d[i + 2] * k * w; for (let c = 0; c < 3; c++) d[i + c] *= clip / l; } } }
+    { const hf = new Uint16Array(d.length), f = THREE.DataUtils.toHalfFloat; for (let i = 0; i < d.length; i++) hf[i] = (i & 3) === 3 ? 0x3c00 : f(Math.min(d[i], 6e4)); tex.image.data = hf as unknown as typeof tex.image.data; tex.type = THREE.HalfFloatType; }
     tex.mapping = THREE.EquirectangularReflectionMapping; tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
     const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromEquirectangular(tex), env = rt.texture; this.envRT = rt; pm.dispose(); this.scene.environment = env; this.scene.background = tex;
     const I = Math.max(E.r, E.g, E.b), sunE = I > 1e-4 ? I : 0; const el = Math.asin(this.sunDir.y); if (el < 0.16) { const f = Math.cos(0.16) / Math.cos(el); this.sunDir.set(this.sunDir.x * f, Math.sin(0.16), this.sunDir.z * f).normalize(); }
     if (this.skyId === 'overcast') this.sunDir.set(this.sunDir.x, Math.max(this.sunDir.y, 0.7), this.sunDir.z).normalize();
-    this.sun.color.setRGB(sunE ? E.r / I : 1, sunE ? E.g / I : 1, sunE ? E.b / I : 1); this.sun.intensity = Math.min(sunE, avg * Math.PI * 7) * s.sun;
-    this.exposure = s.exposure * 1.75 * Math.PI / (avg * Math.PI * 0.75 + this.sun.intensity * Math.max(0.35, this.sunDir.y) * 0.8);
-    hor.multiplyScalar(1 / hw); this.scene.fog = new THREE.FogExp2(hor, s.fog); this.amb.setRGB(avg, avg, avg * 1.05).multiplyScalar(0.8);
+    this.sun.color.setRGB(sunE ? E.r / I : 1, sunE ? E.g / I : 1, sunE ? E.b / I : 1); this.sun.intensity = Math.min(sunE, avg * Math.PI * 7) * s.sun; this.sun.color.multiply(new THREE.Color(...s.warm)); this.scene.backgroundIntensity = s.back; this.tint.set(...s.tint); this.sat = s.sat; this.scene.environmentIntensity = s.fill;
+    this.exposure = s.exposure * 1.75 * Math.PI / (avg * Math.PI * 0.75 * s.fill + this.sun.intensity * Math.max(0.35, this.sunDir.y) * 0.8);
+    if (this.skyId !== 'overcast') { this.disc = makeSun(seenAt, this.sun.color.clone().multiplyScalar(avg * 6)); this.scene.add(this.disc); }
+    hor.multiplyScalar(1 / hw); this.scene.fog = new THREE.FogExp2(hor.multiplyScalar(s.back), s.fog); this.amb.setRGB(avg, avg, avg * 1.05).multiplyScalar(0.8);
     const sh = this.sun.shadow; this.sun.castShadow = true; sh.mapSize.setScalar(this.quality.shadow); const c = sh.camera; c.left = c.bottom = -SHADOW_R; c.right = c.top = SHADOW_R; c.near = 1; c.far = 420; sh.bias = -0.0004; sh.normalBias = 0.06; sh.radius = 2; this.scene.add(this.sun, this.sun.target);
     console.info(`sky ${this.skyId}: avg ${avg.toFixed(3)} sunE ${sunE.toFixed(2)} dir ${this.sunDir.toArray().map((v) => v.toFixed(2))} exposure ${this.exposure.toFixed(3)}`);
   }
@@ -83,17 +93,17 @@ export class World {
       const g = await L.loadAsync(`/assets/models/${id}/${id}.gltf`); g.scene.updateMatrixWorld(true); const meshes: THREE.Mesh[] = []; g.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
       const split = id === 'shrub_03', M = new THREE.Matrix4(), q = new THREE.Quaternion(), k = new Kit();
       meshes.forEach((mesh, mi) => {
-        const sub = split ? list.filter((_, i) => i % meshes.length === mi) : list; if (!sub.length) return; const mt = mesh.material as THREE.MeshStandardMaterial; if (split) { mt.alphaTest = 0.4; mt.transparent = false; mt.side = THREE.DoubleSide; }
+        const sub = split ? list.filter((_, i) => i % meshes.length === mi) : list; if (!sub.length) return; const mt = mesh.material as THREE.MeshPhysicalMaterial; if (mt.transmission) { mt.transmission = 0; mt.transparent = true; mt.opacity = 0.35; } /* real refraction makes three draw the whole scene a second time */ if (split) { mt.alphaTest = 0.4; mt.transparent = false; mt.side = THREE.DoubleSide; }
         const im = new THREE.InstancedMesh(split ? mesh.geometry : decimate(mesh.geometry, id === 'covered_car' ? 6000 : 2600), mt, sub.length); im.castShadow = im.receiveShadow = true;
         sub.forEach((p, i) => { const n = this.terrain.normal(p.x, p.z), s = p.s ?? 1; q.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...n)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.ry)); M.compose(new THREE.Vector3(p.x, this.terrain.height(p.x, p.z) - (id === 'boulder_01' ? 0.25 : 0.01), p.z), q, new THREE.Vector3(s, s, s)); if (split) M.multiply(new THREE.Matrix4().extractRotation(mesh.matrixWorld)); else M.multiply(mesh.matrixWorld); im.setMatrixAt(i, M); });
-        im.computeBoundingSphere(); this.scene.add(im);
+        this.sets.push(new PropSet(im, 330)); this.scene.add(im);
       });
       const b = solid[id]; if (b) for (const p of list) { const s = p.s ?? 1; k.base.makeRotationY(p.ry).setPosition(p.x, this.terrain.height(p.x, p.z), p.z); k.collider(b[0] * s, b[1] * s, b[2] * s, 0, b[1] * s / 2, 0, { solid: 'prop' }); }
       k.boxes.forEach((x) => this.grid.add(x));
     }));
   }
   private pad() {
-    const p = this.terrain.map.pad, y = this.terrain.height(p.x, p.z), k = new Kit(); k.base.setPosition(p.x, y, p.z); k.box('floor', 3, 0.05, 3, 0, 0.0, 0); for (const s of [-1, 1]) { k.box('white', 0.12, 0.012, 2.6, s * 1.3, 0.032, 0); k.box('white', 2.6, 0.012, 0.12, 0, 0.032, s * 1.3); k.box('white', 0.12, 0.012, 0.9, s * 0.28, 0.032, 0); } k.box('white', 0.56, 0.012, 0.12, 0, 0.032, 0);
+    const p = this.terrain.map.pad, y = this.terrain.height(p.x, p.z), k = new Kit(); k.base.setPosition(p.x, y, p.z); k.box('floor', 3, 0.05, 3, 0, 0.0, 0); for (const s of [-1, 1]) { k.box('white', 0.12, 0.004, 2.6, s * 1.3, 0.026, 0); k.box('white', 2.48, 0.004, 0.12, 0, 0.026, s * 1.3); k.box('white', 0.12, 0.004, 0.9, s * 0.28, 0.026, 0); } k.box('white', 0.44, 0.004, 0.12, 0, 0.026, 0);
     k.cyl('steel', 0.04, 7, 5, 3.5, 5, 'y', 8); k.box('white', 0.35, 0.35, 0.08, 5, 6.6, 4.9); k.box('canvas', 4, 0.08, 3, 5, 2.3, 7, { rx: 0.08 }); for (const [a, b] of [[-1.9, -1.4], [1.9, -1.4], [-1.9, 1.4], [1.9, 1.4]]) k.box('wood', 0.08, 2.3, 0.08, 5 + a, 1.15, 7 + b); k.box('wood', 1.8, 0.08, 0.8, 5, 0.8, 7); this.scene.add(k.build(this.mats));
   }
   get home(): Vec3 { const p = this.terrain.map.pad; return [p.x, this.terrain.height(p.x, p.z), p.z]; }
@@ -112,14 +122,21 @@ export class World {
   };
   /** 0..1: how deep a point is inside foliage. */
   foliage(x: number, y: number, z: number) { let k = 0; for (const t of this.trunks) { const cy = t.y + t.h * 0.62, q = Math.hypot((x - t.x) / t.crown, (y - cy) / (t.h * 0.42), (z - t.z) / t.crown); if (q < 0.8) k = Math.max(k, 1 - q / 0.8); } return k; }
+  /** Whether something this big at this spot can be seen, or is close enough for its shadow to be */
+  inView(p: ArrayLike<number>, r: number, cam: THREE.Vector3) { this.probe.center.set(p[0], p[1], p[2]); this.probe.radius = r; return this.probe.center.distanceTo(cam) < 14 || this.view.intersectsSphere(this.probe); }
+  private probe = new THREE.Sphere();
   sees(a: ArrayLike<number>, b: ArrayLike<number>) { return this.terrain.clear(a, b) && !this.grid.blocked(a, b); }
 
-  update(t: number, cam: THREE.Vector3, look: THREE.Vector3) {
-    windU.uTime.value = t; this.mesh.update(cam); this.forest.update(cam);
-    const l = Math.hypot(look.x, look.z) || 1, f = 34 * Math.min(1, l * 1.4), c = new THREE.Vector3(cam.x + look.x / l * f, 0, cam.z + look.z / l * f); c.y = this.terrain.height(c.x, c.z);
+  /** Set while a long lens looks at a far spot: the spot, and how many times it magnifies */ focus: { at: Vec3; m: number } | null = null; /** Where detail is judged from */ eye = new THREE.Vector3(); private wide = 1;
+  update(t: number, view: THREE.PerspectiveCamera, look: THREE.Vector3) {
+    const F = this.focus, cam = this.eye.copy(view.position); if (F) cam.set(...F.at).lerp(view.position, 1 / F.m); windU.uEye.value.set(cam.x, cam.y, cam.z, F ? 1 : 0); view.updateMatrixWorld(); this.view.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(view.projectionMatrix, view.matrixWorldInverse)); windU.uLook.value.set(look.x, look.z);
+    windU.uTime.value = t; this.mesh.update(cam); this.forest.update(cam, this.view); this.cover?.update(cam, this.view, this.terrain); for (const p of this.sets) p.update(cam, this.view); if (this.disc) { this.disc.position.copy(view.position).addScaledVector(this.disc.userData.dir, 6000); this.disc.lookAt(view.position); }
+    const l = Math.hypot(look.x, look.z) || 1, f = 34 * Math.min(1, l * 1.4), c = new THREE.Vector3(cam.x + look.x / l * f, 0, cam.z + look.z / l * f); if (F) c.set(...F.at); c.y = this.terrain.height(c.x, c.z);
+    // The shadowed area grows with the picture when seen from high up, in coarse steps so edges do not swim
+    const wide = F ? [1, 1.6, 2.6, 4].find((k) => SHADOW_R * k > F.at.reduce((q, x, i) => q + (x - view.position.getComponent(i)) ** 2, 0) ** 0.5 * 0.9 / F.m) ?? 4 : 1; if (wide !== this.wide) { this.wide = wide; const s = this.sun.shadow.camera; s.left = s.bottom = -SHADOW_R * wide; s.right = s.top = SHADOW_R * wide; s.far = 420 * wide; s.updateProjectionMatrix(); }
     // Snap the shadow frustum to texels to stop edges crawling
-    const px = SHADOW_R * 2 / this.quality.shadow, rt = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), this.sunDir).normalize(), up = new THREE.Vector3().crossVectors(this.sunDir, rt), a = c.dot(rt), b = c.dot(up); c.addScaledVector(rt, Math.round(a / px) * px - a).addScaledVector(up, Math.round(b / px) * px - b);
-    this.sun.target.position.copy(c); this.sun.position.copy(c).addScaledVector(this.sunDir, 210);
+    const px = SHADOW_R * 2 * wide / this.quality.shadow, rt = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), this.sunDir).normalize(), up = new THREE.Vector3().crossVectors(this.sunDir, rt), a = c.dot(rt), b = c.dot(up); c.addScaledVector(rt, Math.round(a / px) * px - a).addScaledVector(up, Math.round(b / px) * px - b);
+    this.sun.target.position.copy(c); this.sun.position.copy(c).addScaledVector(this.sunDir, 210 * wide);
   }
   dispose() {
     if (this.soldier) this.scene.add(this.soldier.scene);

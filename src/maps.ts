@@ -13,10 +13,10 @@ export interface MapDef {
   poles: P2[][];
 }
 const D = Math.PI / 180;
-export const SKIES: Record<SkyId, { file: string; name: string; exposure: number; sun: number; fog: number }> = {
-  day: { file: 'kloofendal_48d_partly_cloudy_puresky', name: 'Midday, broken cloud', exposure: 1, sun: 1, fog: 0.00042 },
-  sunset: { file: 'belfast_sunset_puresky', name: 'Low sun', exposure: 1, sun: 1, fog: 0.0007 },
-  overcast: { file: 'kloofendal_overcast_puresky', name: 'Overcast', exposure: 1, sun: 1, fog: 0.0011 },
+export const SKIES: Record<SkyId, { file: string; name: string; exposure: number; /** Sun strength against the photo, whose sun is clipped */ sun: number; /** Sky fill light */ fill: number; fog: number; /** Brightness of the sky photo as seen, against the ground it lights */ back: number; /** White balance and saturation of the camera */ tint: [number, number, number]; sat: number; /** Colour laid over the sunlight */ warm: [number, number, number] }> = {
+  day: { file: 'kloofendal_48d_partly_cloudy_puresky', name: 'Midday, broken cloud', exposure: 1.7, sun: 2.2, fill: 0.75, fog: 0.00022, back: 0.84, tint: [1.03, 1, 0.95], sat: 1.22, warm: [1, 0.93, 0.8] },
+  sunset: { file: 'qwantani_sunset_puresky', name: 'Low sun', exposure: 1.5, sun: 1.5, fill: 0.85, fog: 0.00032, back: 0.5, tint: [1.02, 1, 0.98], sat: 1.18, warm: [0.97, 1.06, 1.25] },
+  overcast: { file: 'kloofendal_overcast_puresky', name: 'Overcast', exposure: 1, sun: 1, fill: 1, fog: 0.00055, back: 0.62, tint: [1.05, 1, 0.93], sat: 1.3, warm: [1, 1, 1] },
 };
 
 export const MAPS: Record<string, MapDef> = {

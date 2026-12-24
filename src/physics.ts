@@ -88,7 +88,7 @@ export class Drone {
   kp!: number[]; ki!: number[]; kd!: number[]; kf!: number[];
   /** position, velocity (world), attitude quaternion xyzw, body rates */
   p!: Vec3; v!: Vec3; q!: Quad4; w!: Vec3;
-  om!: Quad4; eff!: Quad4; u!: Quad4; wash!: Quad4; gustV!: Vec3;
+  om!: Quad4; eff!: Quad4; /** Slow random lurch of each damaged rotor, and the drift its shaking puts on the gyro and level */ limp!: Quad4; shake!: Vec3; u!: Quad4; wash!: Quad4; gustV!: Vec3;
   iTerm!: Vec3; gLP!: Vec3; dLP!: Vec3; spLP!: Vec3;
   rc!: { roll: number; pitch: number; yaw: number; throttle: number }; rcS!: Quad4;
   soc!: number; vbat!: number; current!: number; mah!: number;
@@ -142,7 +142,7 @@ export class Drone {
     this.p = [...pos]; this.v = [0, 0, 0];
     this.q = [0, Math.sin(heading / 2), 0, Math.cos(heading / 2)]; // x y z w
     this.w = [0, 0, 0];
-    this.om = [0, 0, 0, 0]; this.eff = [1, 1, 1, 1]; this.u = [0, 0, 0, 0];
+    this.om = [0, 0, 0, 0]; this.eff = [1, 1, 1, 1]; this.limp = [0, 0, 0, 0]; this.shake = [0, 0, 0]; this.u = [0, 0, 0, 0];
     this.wash = [0, 0, 0, 0]; this.gustV = [0, 0, 0];
     this.iTerm = [0, 0, 0]; this.gLP = [0, 0, 0]; this.dLP = [0, 0, 0]; this.spLP = [0, 0, 0];
     this.rc = { roll: 0, pitch: 0, yaw: 0, throttle: 0 };
@@ -164,6 +164,15 @@ export class Drone {
   get speed() { return Math.hypot(...this.v); }
   rpm(i: number) { return this.om[i] * 60 / TAU; }
 
+  /** How badly a rotor is broken, 0 to 1. A light chip barely counts; losing half the thrust is close to 1. */
+  broken(i: number) { return smooth(0.08, 0.6, 1 - this.eff[i]); }
+  /** An unbalanced prop shakes the frame: that rotor's pull surges and the motion sensors wander, so the drone will not hold still. */
+  private wear() {
+    let worst = 0; const k = DT / 0.22, n = Math.sqrt(2 * k) * 1.7;
+    for (let i = 0; i < 4; i++) { const b = this.broken(i); if (b > 0) this.limp[i] += -this.limp[i] * k + (this.rand() * 2 - 1) * n; else this.limp[i] = 0; worst = Math.max(worst, b * Math.min(1, this.om[i] / 900)); }
+    const ks = DT / 0.6, ns = Math.sqrt(2 * ks) * 1.7; for (let i = 0; i < 3; i++) this.shake[i] = worst > 0 ? this.shake[i] * (1 - ks) + (this.rand() * 2 - 1) * ns * worst : 0;
+  }
+
   setpoints(R: number[]): Vec3 {
     const [r, p, y] = this.rcS, t = this.tune, d = Math.PI / 180;
     const yaw = -actualRate(y, ...t.rates.yaw) * d;
@@ -172,7 +181,7 @@ export class Drone {
     const lim = t.angleLimit * d, a = p * lim, b = r * lim;
     let dx = -Math.sin(b), dy = Math.cos(a) * Math.cos(b), dz = Math.sin(a);
     const n = Math.hypot(dx, dy, dz); dx /= n; dy /= n; dz /= n;
-    const ux = R[3], uy = R[4], uz = R[5];
+    const ux = R[3] + this.shake[2] * 0.16, uy = R[4], uz = R[5] + this.shake[0] * 0.16;
     let ex = dy * uz - dz * uy, ez = dx * uy - dy * ux;
     if (dx * ux + dy * uy + dz * uz < 0) { const s = Math.hypot(ex, ez) || 1; ex /= s; ez /= s; if (s < 0.05) ez = 1; }
     // Turn about the world vertical so a banked yaw does not tip the nose.
@@ -204,7 +213,7 @@ export class Drone {
         const c = [0, 0, 0];
     for (let i = 0; i < 3; i++) {
       const gPrev = this.gLP[i];
-      this.gLP[i] += (this.w[i] - gPrev) * kg;
+      this.gLP[i] += (this.w[i] + this.shake[i] * 0.55 - gPrev) * kg;
       const dRaw = -(this.gLP[i] - gPrev) / DT;
       this.dLP[i] += (dRaw - this.dLP[i]) * kd;
       const spPrev = this.spLP[i];
@@ -228,12 +237,12 @@ export class Drone {
     else for (let i = 0; i < 4; i++) mix[i] *= thr / 0.05;
     if (this.onGround && this.rcS[3] < 0.03) { mix.fill(0); thr = 0; }
     const idle = 0.055;
-    for (let i = 0; i < 4; i++) this.u[i] = clamp(idle + (thr + mix[i]) * (1 - idle), idle, 1);
+    for (let i = 0; i < 4; i++) this.u[i] = clamp(idle + (thr + mix[i]) * (1 - idle), idle, 1 - 0.3 * this.broken(i)); // a shaking motor overheats and is held back
   }
 
   step() {
     const a = this.air, R = this.matrix(), { p, v, w, om, I } = this;
-    this.controller(R);
+    this.wear(); this.controller(R);
 
     // Wind: mean flow with a boundary layer, plus first-order (Dryden-like) gusts.
     const ground = this.env.groundHeight(p[0], p[2]);
@@ -257,7 +266,7 @@ export class Drone {
       let ct = clamp(1 - jr, -0.35, 1.22);
       const tip = o * a.propD / 2;
       if (tip > 10) ct *= 1 + 2.2 * Math.min(0.12, (lat / tip) ** 2); // translational lift
-      let thrust = this.kT * o * o * ct * this.eff[i];
+      let thrust = this.kT * o * o * ct * this.eff[i] * clamp(1 + this.limp[i] * 0.4 * this.broken(i), 0.2, 1.5);
 
       // Vortex ring state / prop wash: descending into our own downwash with little lateral speed.
       const vi = Math.sqrt(Math.max(thrust, 0.02) / (2 * RHO * this.area));
@@ -272,10 +281,10 @@ export class Drone {
       const r = a.propD / 2;
       if (h < r * 6 && R[4] > 0.3) thrust *= Math.min(1.3, 1 / (1 - (r / (4 * Math.max(h, r * 0.55))) ** 2));
 
-      // Motor: back-EMF, resistance, current limit both ways (damped-light braking)
-      const cur = clamp((this.u[i] * this.vbat - o * this.kt) / a.rMotor, this.armed ? -a.iMax * 0.5 : 0, a.iMax);
+      // Motor: back-EMF, resistance, current limit both ways (damped-light braking). Disarmed, the controller brakes gently; after a crash the blades are fouled
+      const cur = clamp((this.u[i] * this.vbat - o * this.kt) / a.rMotor, -a.iMax * (this.armed || this.crashed ? 0.5 : 0.06), a.iMax);
       const qMotor = this.kt * cur;
-      const qProp = this.kT * o * o * a.qRatio * clamp(1 - 0.45 * jr, 0.25, 1.25) + 2.5e-7 * o + (o > 1 ? 0.0012 : 0);
+      const qProp = this.kT * o * o * a.qRatio * clamp(1 - 0.45 * jr, 0.25, 1.25) + 2.5e-7 * o + (o > 1 ? (this.armed ? 0.0012 : 0.006) : 0);
       om[i] = Math.max(0, o + (qMotor - qProp) / a.jRotor * DT);
       amps += Math.max(0, this.u[i] * cur);
 

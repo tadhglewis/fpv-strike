@@ -1,79 +1,98 @@
+<div align="center">
+
 # FPV Strike
 
-A browser FPV drone game built with three.js and Vite. You can fly it with an EdgeTX/ELRS radio over USB (Gamepad API) or with the keyboard.
+**Fly FPV strike drones, bombers and an MQ-9 Reaper, right in your browser.**
 
-**Play it:** https://fpv-strike.tadhglewis.workers.dev
+### [▶ Play it now](https://fpv-strike.tadhglewis.workers.dev)
 
-![A strike drone in acro mode flies out of a warehouse, backflips, banks right and dives onto an APC](docs/backflip-strike.gif)
+![Flying through a warehouse, ramming a helicopter, Hellfires hitting a convoy and a fuel depot exploding](docs/media/hero.webp)
 
-*A scripted acro run: out through the warehouse doors, a backflip, then a banked dive onto an APC (`test/stunt.js`).*
+3 aircraft · 12 missions · 2 maps · keyboard or a real RC radio
 
-## The game
+</div>
 
-In game it's called **Last Mile**. You launch FPV drones from a pad, fly them out through goggle-style video, and take out vehicle targets across two maps. Each mission gives you a limited stock of two airframes, so you have to pick the right drone for each target.
+## Pick your drone
 
-### Missions
+| 7-inch strike | 10-inch dropper | MQ-9 Reaper |
+| :---: | :---: | :---: |
+| ![The strike drone skimming a field with its warhead slung underneath](docs/media/drone-strike.webp) | ![The dropper hovering as it releases a munition](docs/media/drone-dropper.webp) | ![The Reaper firing Hellfires high over farmland](docs/media/drone-reaper.webp) |
+| Fast and one-way. **You are the missile.** | Hover, drop, fly home, rearm. | Hellfires, guided bombs and a zoom camera. |
 
-| Mission | Map | Drones | Brief |
-| --- | --- | --- | --- |
-| **Proving ground** | Borova Lowlands | Unlimited | Practice range: derelict vehicles in the open with no return fire. Learn how each airframe carries its load. |
-| **Break the convoy** | Borova Lowlands | 6 strike, 2 dropper | An armoured column is moving south through the village. Stop it before it clears the crossroads. The lead tank wears a roof cage, so hit it in the side or from behind. |
-| **Clear the trench line** | Borova Lowlands | 4 strike, 5 dropper | Infantry hold the western trench with a howitzer behind them. Silence the gun and clear the position. Suits the dropper: hover high, release, go home to rearm. |
-| **Burn the depot** | Kesten Works | 6 strike, 3 dropper | A fuel depot sits under a jammer that breaks up your video the closer you get. Kill the jammer first. |
-| **Steel in the yard** | Kesten Works | 7 strike, 2 dropper | A tank platoon is refitting between the warehouses. Fly the gaps (the doors are open at both ends, and so are the windows) and hit it before it moves out. |
+## Missions
 
-### Maps
+| Reaper on station | Bird down | Through the works |
+| :---: | :---: | :---: |
+| ![A guided bomb landing on a column of vehicles](docs/media/mission-reaper.webp) | ![A strike drone flying into a helicopter](docs/media/mission-bird.webp) | ![Flying through a warehouse from door to door](docs/media/mission-works.webp) |
+| Hold a village against 32 vehicles, infantry and helicopters. | Ram a troop helicopter, then stop its rescue party. | Thread the warehouse, then chase down a commander. |
 
-- **Borova Lowlands**: farmland cut by treelines, with a shelled village and a trench line.
-- **Kesten Works**: an industrial yard and fuel depot in pine-covered hills.
+| Break the convoy | Clear the trench line | Relief convoy |
+| :---: | :---: | :---: |
+| ![Diving on a truck in a convoy](docs/media/mission-convoy.webp) | ![Dropping a munition beside a field gun, seen from the belly camera](docs/media/mission-trench.webp) | ![Hitting an armoured vehicle in a field at sunset](docs/media/mission-escort.webp) |
+| Stop an armoured column before the crossroads. | Silence the gun and clear the position from above. | Clear the ambushes ahead of two friendly trucks. |
 
-Each mission can be flown at midday with broken cloud, under low sun, or overcast.
+**Also in there:** unmask a command truck among decoys, supply a cut-off patrol, hold a crossroads against three waves, burn a jammed fuel depot, hunt tanks between warehouses, or just mess around on the proving ground.
 
-### Drones
+## It fights back
 
-- **7-inch strike**: fast and one-way. Fly it into the target, or detonate it by hand. Where and how squarely it hits matters: tanks are tougher than APCs and trucks, and fuel tanks and ammo stacks go up big.
-- **10-inch dropper**: heavy and reusable. It carries four munitions and rearms when you land it back on the pad. A drop-point marker shows where a release will land.
+| Thermal camera | Signal jamming |
+| :---: | :---: |
+| ![White-hot vehicles being hit by Hellfires in the Reaper's thermal view](docs/media/thermal.webp) | ![Analog video breaking up on the way to a jammer](docs/media/jamming.webp) |
+| Hunt by heat from 500 metres up. | Your video breaks up with range and near jammers. |
 
-Targets include tanks, APCs, trucks, howitzers, ammo stacks, fuel tanks, a signal jammer and infantry squads.
+- **Real flight physics:** every rotor simulated 1,000 times a second, with prop wash, battery sag, wind and Betaflight-style rates.
+- **Damage that matters:** chipped props cost you thrust, and tanks are weakest from the side and rear.
+- **Three flight modes:** assist for beginners, angle, and full acro.
+- **Your own radio:** plug in an EdgeTX or ELRS transmitter over USB and calibrate it in the game.
 
-### Flight
+## Two maps, three skies
 
-- **Physics:** each rotor is simulated at 1 kHz, including motor and prop dynamics, battery sag, ground effect, prop wash, gusting wind and drag. Rates follow Betaflight's "Actual" curves.
-- **Flight modes:** **assist** holds altitude and is the easiest way to start, **angle** levels itself, and **acro** is full rate mode.
-- **Goggle feed:** a Betaflight-style OSD (speed, altitude, battery, link quality, targets) over an HD digital, analog or clean video feed. The signal breaks up with range and under jamming.
-- **Settings:** camera tilt for each drone, field of view, angle limit, throttle expo, graphics quality, objective markers and an endless-battery option.
-- **Radio support:** a step-by-step calibration wizard for any USB or Bluetooth joystick radio, with presets for EdgeTX and ELRS. Without a radio, the keyboard works for everything.
+| Borova Lowlands | Kesten Works |
+| :---: | :---: |
+| ![A village and road among green fields under a blue sky](docs/media/map-lowlands.webp) | ![An industrial yard among wooded hills at sunset](docs/media/map-works.webp) |
 
-## Run it
+Fly either one at midday, at sunset or under heavy cloud.
+
+## Run it yourself
+
+Needs Node 22.12 or newer.
 
 ```bash
-nvm use       # Node 22.12 or newer
 npm install
-npm run assets   # downloads the CC0 Poly Haven textures, models and skies (~118 MB) into public/assets
+npm run assets   # about 200 MB of textures, models and skies
 npm run dev      # http://localhost:5199
 ```
 
-## Keyboard
+<details>
+<summary><b>Controls</b></summary>
 
-| Key | Action |
-| --- | --- |
-| W / S | Throttle |
-| A / D | Yaw |
-| Arrow keys | Pitch and roll |
-| Enter | Arm / disarm |
-| Space | Release munition / detonate |
-| M | Flight mode (assist → angle → acro) |
-| C | Camera (nose / belly) |
-| R | Reset |
+| Key | FPV drones | Reaper |
+| --- | --- | --- |
+| W / S | Throttle | Zoom |
+| A / D | Yaw | Bank |
+| Arrow keys | Pitch and roll | Aim the camera |
+| Enter | Arm / disarm | |
+| Space | Detonate / drop | Fire a Hellfire |
+| B | | Drop a guided bomb |
+| M | Flight mode | Thermal view |
+| C | Nose / belly camera | See the aircraft |
+| R | Reset | Leave the Reaper |
 
-## Deploy
+The Reaper flies itself. Let go of the arrows near a target and the camera locks on.
 
-The game is a static site served by Cloudflare Workers static assets (see `wrangler.jsonc`):
+</details>
 
-```bash
-npm run deploy
-```
+<details>
+<summary><b>For developers</b></summary>
 
-## Recording demo videos
+Built with [three.js](https://threejs.org), TypeScript and Vite. Missions are plain data in [`src/missions.ts`](src/missions.ts), so adding one means listing its units, goals and stages.
 
-`test/stunt.js` flies a scripted stunt run and streams frames to `tools/video/recv.mjs`; `tools/video/enc.swift` and `mux.swift` turn them into an MP4 on macOS. See the comments in those files.
+- `npm test` runs the physics and input tests.
+- `npm run deploy` publishes to Cloudflare Workers (see `wrangler.jsonc`).
+- **Demo videos (macOS):** `node tools/video/record-soldier.mjs final` films the infantry chase with headless Chrome. Set `GAME_URL` if the dev server isn't on port 5199. `test/stunt.js` flies the warehouse backflip and sends its frames to `tools/video/recv.mjs`.
+
+</details>
+
+## Credits
+
+Textures, props and skies come from [Poly Haven](https://polyhaven.com) (CC0). The tank, APC, truck and field gun are adapted from models by yanix, Tim Samedov, Brout and Sergey Filin under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with [links and changes here](public/vehicles/CREDITS.md).

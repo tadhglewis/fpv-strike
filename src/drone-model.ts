@@ -1,0 +1,102 @@
+import * as THREE from 'three';
+import { Kit, type MatId } from './kit';
+import type { AirframeId } from './physics';
+
+type Mats = Record<MatId, THREE.Material>;
+const TILT = -0.35;
+
+/** A run of wire or cable tie through a few points. */
+function wire(k: Kit, mat: MatId, r: number, ...p: [number, number, number][]) { k.geo(mat, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map((q) => new THREE.Vector3(...q))), 14, r, 6)); }
+
+/** Shaped-charge nose with its crush wires. Origin at the back, pointing along -z. */
+function warhead(k: Kit, x: number, y: number, z: number, s = 1) {
+  const pts: [number, number][] = [[0.004, 0], [0.013, 0.004], [0.0135, 0.06], [0.026, 0.092], [0.0265, 0.165], [0.0245, 0.176], [0.012, 0.232], [0.0085, 0.24], [0.0085, 0.256], [0.003, 0.262]], g = new THREE.LatheGeometry(pts.map(([r, h]) => new THREE.Vector2(r * s, h * s)), 28); g.rotateX(-Math.PI / 2); k.geo('olive', g, x, y, z);
+  k.cyl('dark', 0.0268 * s, 0.004 * s, x, y, z - 0.128 * s, 'z', 28); k.cyl('zinc', 0.0092 * s, 0.014 * s, x, y, z - 0.249 * s, 'z', 18); k.cyl('zinc', 0.0142 * s, 0.006 * s, x, y, z - 0.03 * s, 'z', 20);
+  for (const d of [-1, 1]) { wire(k, 'copper', 0.0009 * s, [x + d * 0.012 * s, y + 0.024 * s, z - 0.11 * s], [x + d * 0.013 * s, y + 0.022 * s, z - 0.2 * s], [x + d * 0.009 * s, y + 0.012 * s, z - 0.29 * s], [x + d * 0.002 * s, y + 0.004 * s, z - 0.33 * s]); wire(k, d > 0 ? 'red' : 'dark', 0.0013 * s, [x + d * 0.012 * s, y + 0.025 * s, z - 0.11 * s], [x + d * 0.014 * s, y + 0.03 * s, z - 0.05 * s], [x + d * 0.01 * s, y + 0.045 * s, z]); }
+}
+/** Finned drop munition, pointing along -z. */
+export function munition(k: Kit, x: number, y: number, z: number) {
+  const g = new THREE.LatheGeometry([[0.003, 0], [0.014, 0.012], [0.0205, 0.04], [0.021, 0.115], [0.013, 0.15], [0.0095, 0.155], [0.0095, 0.2]].map(([r, h]) => new THREE.Vector2(r, h)), 22); g.rotateX(Math.PI / 2); k.geo('olive', g, x, y, z - 0.1);
+  k.cyl('zinc', 0.006, 0.014, x, y, z - 0.105, 'z', 12); k.cyl('dark', 0.0213, 0.005, x, y, z - 0.05, 'z', 22); for (let i = 0; i < 4; i++) k.box('dark', 0.0012, 0.05, 0.04, x, y, z + 0.082, { rz: i * Math.PI / 4 }); const r = new THREE.TorusGeometry(0.025, 0.0012, 5, 24); k.geo('dark', r, x, y, z + 0.095);
+}
+
+function motor(k: Kit, x: number, y: number, z: number, r: number) {
+  k.cyl('dark', r * 0.98, r * 0.22, x, y + r * 0.11, z, 'y', 26); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; k.box('copper', r * 0.3, r * 0.5, r * 0.34, x + Math.cos(a) * r * 0.7, y + r * 0.5, z + Math.sin(a) * r * 0.7, { ry: -a }); }
+  k.cyl('dark', r, r * 0.5, x, y + r * 0.72, z, 'y', 30); k.cyl('zinc', r * 1.012, r * 0.09, x, y + r * 0.56, z, 'y', 30); k.cyl('dark', r * 0.8, r * 0.16, x, y + r * 1.03, z, 'y', 26, r * 0.98); k.cyl('zinc', r * 0.17, r * 0.9, x, y + r * 1.45, z, 'y', 12); k.cyl('red', r * 0.34, r * 0.34, x, y + r * 1.72, z, 'y', 6);
+}
+/** How much of each blade is left when a rotor gives `eff` of its thrust. One blade breaks first, as an unlucky strike does. */
+function bladesLeft(eff: number, seed: number): [number, number, number] {
+  const loss = 1 - eff; if (loss < 0.02) return [1, 1, 1]; const l = [1 - Math.min(0.7, 0.14 + loss * 1.25), 1 - Math.max(0, loss - 0.22) * 1.3, 1 - Math.max(0, loss - 0.45) * 1.1].map((x) => Math.max(0.2, x)); return [l[seed % 3], l[(seed + 1) % 3], l[(seed + 2) % 3]];
+}
+/** Three twisted, cambered blades on a hub. `left` shortens blades to a ragged snapped end. */
+function propeller(R: number, dir: number, left: readonly number[] = [1, 1, 1]): THREE.BufferGeometry {
+  const k = new Kit(); k.cyl('prop', R * 0.075, R * 0.085, 0, 0, 0, 'y', 20); const N = 16, C = 6;
+  for (let b = 0; b < 3; b++) { const pos: number[] = [], ix: number[] = []; for (let i = 0; i <= N; i++) { const t0 = 0.06 + 0.94 * i / N, t1 = Math.min(t0, left[b]), ch = R * (0.12 + 0.13 * Math.sin(Math.min(1, t1 * 1.35) * 2.5) ** 1.2) * (t1 > 0.93 ? Math.sqrt(Math.max(0.02, 1 - ((t1 - 0.93) / 0.071) ** 2)) : 1), tw = Math.atan2(0.21, t1 + 0.12) * dir;
+      for (let j = 0; j <= C; j++) { const u = j / C - 0.42, t = left[b] < 1 ? Math.min(t0, left[b] + [0, -0.05, 0.035, -0.015, 0.05, -0.04, 0.01][(j + b * 2) % 7]) : t0, cam = 0.09 * ch * (1 - (2 * j / C - 1) ** 2), x = t * R, y = u * ch * Math.sin(tw) + cam, z = u * ch * Math.cos(tw) * dir, a = b * 2.0944 + 0.12 * t * t * dir; pos.push(x * Math.cos(a) + z * Math.sin(a), y, -x * Math.sin(a) + z * Math.cos(a)); } }
+    for (let i = 0; i < N; i++) for (let j = 0; j < C; j++) { const o = i * (C + 1) + j; ix.push(o, o + 1, o + C + 1, o + 1, o + C + 2, o + C + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); k.geo('prop', g); }
+  return (k.build({} as Mats).children[0] as THREE.Mesh).geometry;
+}
+/** Shutter time and sensor read-out time of the flight camera, in seconds */
+const SHUTTER = 1 / 1000, READOUT = 0.0035, COPIES = 20;
+/**
+ * A propeller as a video camera records it: the real blades drawn at many moments while the shutter is open, each faint.
+ * Slow blades stay crisp, fast ones smear into see-through fans, and reading the sensor line by line bends them.
+ */
+function sweep(blades: THREE.BufferGeometry, base: THREE.Material) {
+  const g = new THREE.InstancedBufferGeometry(), at = new Float32Array(COPIES), u = { uAngle: { value: 0 }, uSweep: { value: 0 }, uBend: { value: 0 }, uFaint: { value: 1 } }; for (const [k, v] of Object.entries(blades.attributes)) g.setAttribute(k, v); g.index = blades.index;
+  for (let i = 0; i < COPIES; i++) at[i] = (i + 0.5) / COPIES - 0.5; g.setAttribute('aMoment', new THREE.InstancedBufferAttribute(at, 1)); g.instanceCount = COPIES;
+  const m = base.clone(); m.transparent = true; m.depthWrite = false; m.customProgramCacheKey = () => 'prop-sweep';
+  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aMoment; uniform float uAngle, uSweep, uBend; mat3 turnY(float a){ float c = cos(a), s = sin(a); return mat3(c,0.,-s, 0.,1.,0., s,0.,c); }')
+      .replace('#include <beginnormal_vertex>', `float ang = uAngle + aMoment*uSweep; { vec4 q = projectionMatrix*modelViewMatrix*vec4(turnY(ang)*position,1.), h = projectionMatrix*modelViewMatrix*vec4(0.,0.,0.,1.); if (q.w > .01 && h.w > .01) ang += uBend*clamp(h.y/h.w - q.y/q.w, -1.5, 1.5)*.5; }
+        mat3 trn = turnY(ang); vec3 objectNormal = trn*normal;`).replace('#include <begin_vertex>', 'vec3 transformed = trn*position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFaint;').replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.a = uFaint;'); };
+  const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 5; return { mesh, u };
+}
+
+export class DroneModel {
+  group = new THREE.Group(); private props: { m: THREE.Mesh; blur: ReturnType<typeof sweep>; a: number; R: number; dir: number; eff: number }[] = []; private front: THREE.Group; bombs: THREE.Object3D[] = [];
+  constructor(mats: Mats, public type: AirframeId, wheelbase: number, propD: number) {
+    const big = type === 'dropper', k = new Kit(0.0012), fore = new Kit(0.0012), W = wheelbase / 2, a = W / Math.SQRT2, u = wheelbase / 0.295, mr = big ? 0.0225 : 0.0165;
+    // Frame: two carbon plates on standoffs, arms clamped between
+    k.plan('carbon', ([[-0.022, -0.082], [0.022, -0.082], [0.027, -0.05], [0.021, 0], [0.027, 0.05], [0.022, 0.09], [-0.022, 0.09], [-0.027, 0.05], [-0.021, 0], [-0.027, -0.05]] as [number, number][]).map(([x, z]) => [x * u, z * u]), 0.0028, 0, 0.031, 0, 0.0005);
+    k.plan('carbon', ([[-0.03, -0.045], [0.03, -0.045], [0.03, 0.045], [-0.03, 0.045]] as [number, number][]).map(([x, z]) => [x * u, z * u]), 0.003, 0, -0.0045, 0, 0.0005); k.box('carbon', 0.04 * u, 0.0025, 0.17 * u, 0, 0.006, 0);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const yaw = Math.atan2(sx, sz), n = sz < 0 ? fore : k; n.box('carbon', 0.0155 * u, 0.006, W * 1.02, sx * a / 2, 0.0005, sz * a / 2, { ry: yaw }); n.cyl('carbon', mr * 1.05, 0.006, sx * a, 0.0005, sz * a, 'y', 26); motor(n, sx * a, 0.0035, sz * a, mr); n.box('dark', 0.011 * u, 0.004, 0.032 * u, sx * a * 0.55, 0.006, sz * a * 0.55, { ry: yaw });
+      for (let i = 0; i < 3; i++) { const o = (i - 1) * 0.0028; wire(n, 'tpu', 0.0011, [sx * a * 0.62 + o * sz, 0.0075, sz * a * 0.62 - o * sx], [sx * a * 0.8 + o * sz, 0.0065, sz * a * 0.8 - o * sx], [sx * (a - mr * 0.6) + o * sz, 0.007, sz * (a - mr * 0.6) - o * sx]); }
+      k.cyl('red', 0.0026, 0.024, sx * 0.017 * u, 0.019, sz * 0.068 * u, 'y', 10); k.cyl('zinc', 0.0032, 0.0022, sx * 0.017 * u, 0.0352, sz * 0.068 * u, 'y', 10); }
+    // Electronics stack, capacitor and video transmitter
+    for (const [y, s] of [[0.0115, 0.041], [0.0195, 0.036]]) { k.box('pcb', s, 0.0016, s, 0, y, 0); for (let i = 0; i < 9; i++) k.box(i % 4 ? 'dark' : 'zinc', 0.005 + (i % 3) * 0.002, 0.0016, 0.005, ((i % 3) - 1) * 0.0115, y + 0.0014, (Math.floor(i / 3) - 1) * 0.0115); } k.box('zinc', 0.03, 0.009, 0.034, 0, 0.014, 0.055 * u); for (let i = 0; i < 6; i++) k.box('dark', 0.03, 0.004, 0.0016, 0, 0.02, 0.043 * u + i * 0.005); k.cyl('dark', 0.0055, 0.022, 0.017 * u, 0.018, 0.034 * u, 'z', 14);
+    // Pack: shrink-wrapped cells, two straps, balance lead and main lead
+    const bw = 0.046 * u, bh = 0.044 * u, bl = 0.142 * u, by = 0.0345 + bh / 2, bz = 0.008; { const p = new Kit(0.005); p.base = k.base; p.box('wrap', bw, bh, bl, 0, by, bz); for (const [m, g] of p.parts) g.forEach((q) => k.geo(m, q)); } k.box('white', bw * 1.004, bh * 0.42, bl * 0.42, 0, by, bz); k.box('dark', bw * 0.9, bh * 0.9, 0.003, 0, by, bz + bl / 2);
+    for (const z of [-0.03 * u, 0.044 * u]) { for (const s of [-1, 1]) k.box('tpu', 0.0016, bh + 0.008, 0.018, s * (bw / 2 + 0.001), by - 0.002, z); k.box('tpu', bw + 0.004, 0.0016, 0.018, 0, by + bh / 2 + 0.001, z); k.box('dark', 0.022, 0.0026, 0.019, 0.004, by + bh / 2 + 0.0026, z); }
+    wire(k, 'red', 0.0026, [0.008, by, bz + bl / 2], [0.012, by - 0.004, bz + bl / 2 + 0.022], [0.012, 0.022, bz + bl / 2 + 0.024], [0.007, 0.014, 0.075 * u]); wire(k, 'dark', 0.0026, [-0.004, by, bz + bl / 2], [0, by - 0.006, bz + bl / 2 + 0.026], [0.002, 0.022, bz + bl / 2 + 0.028], [-0.002, 0.014, 0.075 * u]); k.box('red', 0.016, 0.008, 0.02, 0.006, 0.026, bz + bl / 2 + 0.024, { rx: 1.2 }); wire(k, 'white', 0.0014, [-0.014, by + 0.006, bz + bl / 2], [-0.02, by + 0.01, bz + bl / 2 + 0.014], [-0.02, by + bh / 2, bz + bl / 2 - 0.02]);
+    // Camera in printed cheeks
+    const cz = -0.092 * u; for (const s of [-1, 1]) k.box('tpu', 0.0028, 0.027, 0.026, s * 0.0118, 0.0185, cz + 0.008); k.box('dark', 0.019, 0.019, 0.017, 0, 0.019, cz, { rx: -TILT }); { const g = new THREE.CylinderGeometry(0.0072, 0.0078, 0.014, 22); g.rotateX(Math.PI / 2); k.geo('dark', g, 0, 0.0235, cz - 0.0135, { rx: -TILT }); const l = new THREE.SphereGeometry(0.0062, 18, 10); l.scale(1, 1, 0.45); k.geo('glass', l, 0, 0.0258, cz - 0.0198, { rx: -TILT }); }
+    // Antennas: circular-polarised video at the back, control-link dipole across the rear
+    wire(k, 'dark', 0.0019, [0.004, 0.03, 0.085 * u], [0.006, 0.05, 0.105 * u], [0.006, 0.092 * u, 0.122 * u]); k.cyl('tpu', 0.0095, 0.016, 0.006, 0.099 * u, 0.125 * u, 'y', 20, 0.0082); wire(k, 'dark', 0.0011, [-0.05, 0.028, 0.093 * u], [0, 0.03, 0.095 * u], [0.05, 0.028, 0.093 * u]); k.box('tpu', 0.05, 0.007, 0.012, 0, 0.028, 0.089 * u);
+    if (big) { k.box('carbon', 0.2, 0.0025, 0.03, 0, -0.012, -0.03); k.box('carbon', 0.2, 0.0025, 0.03, 0, -0.012, 0.04); for (let i = 0; i < 4; i++) { const x = (i - 1.5) * 0.052; k.box('dark', 0.024, 0.012, 0.024, x, -0.018, 0.005); const b = new Kit(0.001); munition(b, x, -0.046, 0); const g = b.build(mats); this.bombs.push(g); this.group.add(g); } for (const x of [-1, 1]) { for (const z of [-1, 1]) wire(k, 'carbon', 0.003, [x * 0.07, -0.006, z * 0.055], [x * 0.105, -0.045, z * 0.062], [x * 0.125, -0.086, z * 0.068]); wire(k, 'tpu', 0.0042, [x * 0.125, -0.086, -0.1], [x * 0.125, -0.086, 0], [x * 0.125, -0.086, 0.1]); } }
+    else { warhead(k, 0, -0.044, 0.075, 1.12); for (const z of [-0.022, 0.03]) { const g = new THREE.TorusGeometry(0.0315, 0.0013, 5, 28); k.geo('white', g, 0, -0.0405, z); } k.box('tpu', 0.026, 0.02, 0.09, 0, -0.016, 0); }
+    this.group.add(k.build(mats), this.front = fore.build(mats));
+    for (const sz of [-1, 1]) for (const sx of [1, -1]) { const y = 0.0035 + mr * 1.5, geo = propeller(propD / 2, sx * sz), m = new THREE.Mesh(geo, mats.prop), blur = sweep(geo, mats.prop), a0 = sx * 0.7 + sz * 1.9; m.castShadow = m.receiveShadow = true; m.position.set(sx * a, y, sz * a); blur.mesh.position.copy(m.position); m.rotation.y = a0; blur.mesh.visible = false; this.group.add(m, blur.mesh); this.props.push({ m, blur, a: a0, R: propD / 2, dir: sx * sz, eff: 1 }); }
+  }
+  private solid = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>(); private static unseen = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+  /** Flown from its own camera: the whole craft still casts a shadow, but only the props, front motors and front arms are drawn. */
+  ghost(on: boolean) { if (on === this.solid.size > 0) return; if (on) { const keep = new Set<THREE.Object3D>(this.props.flatMap((p) => [p.m, p.blur.mesh])); this.front.traverse((o) => keep.add(o)); this.group.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !keep.has(m)) { this.solid.set(m, m.material); m.material = DroneModel.unseen; } }); } else { this.solid.forEach((v, m) => { m.material = v; }); this.solid.clear(); } }
+  /** Snap or replace blades to match each rotor's remaining thrust. Only touches rotors that changed. */
+  damage(eff: ArrayLike<number>) {
+    this.props.forEach((p, i) => { const e = Math.round((eff[i] ?? 1) * 50) / 50; if (e === p.eff) return; p.eff = e; const g = propeller(p.R, p.dir, bladesLeft(e, i * 2 + 1)); // same layout, so the solid and blurred blades both take the new shape
+      for (const k of ['position', 'normal'] as const) { const a = p.m.geometry.getAttribute(k) as THREE.BufferAttribute; a.array.set(g.getAttribute(k).array); a.needsUpdate = true; } });
+  }
+  /** Motor speeds in rad/s, in the order the physics uses. */
+  spin(om: ArrayLike<number>, dt: number, mats: Mats) {
+    this.props.forEach((p, i) => {
+      const w = om[i] ?? 0, dir = i === 0 || i === 3 ? 1 : -1, arc = w * SHUTTER, moving = arc > 0.03, { u, mesh } = p.blur; p.a = (p.a + w * dt * dir) % 6.2832; p.m.rotation.y = p.a; mesh.visible = moving; p.m.material = moving ? DroneModel.unseen : mats.prop;
+      // Share of the exposure a blade spends over any one spot, split across the copies that land there
+      const share = Math.min(0.985, 0.3 / Math.max(arc, 1e-3)), hits = COPIES * Math.min(1, 0.3 / Math.max(arc, 1e-3)); u.uAngle.value = p.a; u.uSweep.value = arc * dir; u.uBend.value = w * READOUT * dir; u.uFaint.value = 1 - (1 - share) ** (1 / Math.max(1, hits));
+    });
+  }
+}
+
+/** What the strike camera sees of its own load, in camera space. */
+export function makeNose(mats: Mats): THREE.Group { const k = new Kit(0.0012); warhead(k, 0, -0.158, 0.02, 1.12); for (const z of [-0.1, -0.05]) { const g = new THREE.TorusGeometry(0.0315, 0.0014, 5, 28); k.geo('white', g, 0, -0.154, z); } const g = k.build(mats); g.traverse((o) => { o.castShadow = false; }); return g; }

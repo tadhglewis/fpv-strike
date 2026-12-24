@@ -18,3 +18,5 @@ table { border-collapse: collapse; font-size: 14px; } td, th { text-align: left;
 .stats { display: grid; grid-template-columns: repeat(4, auto); gap: 4px 26px; justify-content: start; } .stats b { font: 700 34px/1 var(--cond); font-variant-numeric: tabular-nums; } .stats span { color: var(--dim); font-size: 13px; } kbd { font: 600 13px/1 ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-radius: 3px; padding: 3px 6px; }
 .keys { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 7px 12px; font-size: 14px; align-items: center; }
 @media (max-width: 620px) { h1 { font-size: 46px; } .menu { padding: 22px; } .pair, .keys { grid-template-columns: 1fr; } .keys { grid-template-columns: auto 1fr; } .set { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(2, auto); } }
+.pick:has(.three) { width: min(860px, calc(100% - 24px)); } .pair.three { grid-template-columns: 1fr 1fr 1fr; } @media (max-width: 620px) { .pair.three { grid-template-columns: 1fr; } }
+.goals { display: grid; gap: 4px; } .goals p { margin-top: 4px; }

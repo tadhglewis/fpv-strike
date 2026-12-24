@@ -1,6 +1,8 @@
+import { EYE_GLSL, windU } from './eye';
 import * as THREE from 'three';
 import { clamp, fbm, hash2, lerp, rng, smooth, vnoise } from './noise';
 import type { MapDef, P2 } from './maps';
+import { NOISE_GLSL } from './atmosphere';
 
 export const SIZE = 2048, HALF = 1024, N = SIZE + 1;
 const ROT = 0.31, CR = Math.cos(ROT), SR = Math.sin(ROT), FW = 250, FH = 190;
@@ -196,12 +198,18 @@ async function layerArrays(albedoRes: number, aniso: number) {
     const ap0 = px(d, albedoRes), sum = [0, 0, 0]; (albedo.image.data as Uint8Array).set(ap0, l * albedoRes * albedoRes * 4);
     let cnt = 0; for (let i = 0; i < ap0.length; i += 4 * 97) { for (let c = 0; c < 3; c++) sum[c] += (ap0[i + c] / 255) ** 2.2; cnt++; }
     gain[l].set(ALBEDO[l][0] * cnt / sum[0], ALBEDO[l][1] * cnt / sum[1], ALBEDO[l][2] * cnt / sum[2]);
+    // Leaf litter is two-coloured: matching each channel to the target average turns the brown between the green pink, so only brightness is matched
+    if (l === 2) { const lum = (v: ArrayLike<number>) => v[0] * 0.3 + v[1] * 0.59 + v[2] * 0.11; gain[l].setScalar(lum(ALBEDO[l]) * cnt / lum(sum)); }
     // Pack normal.xy, roughness, occlusion into one texture
     const np = px(n, 1024), ap = px(a, 1024), o = l * 1024 * 1024 * 4, dst = detail.image.data as Uint8Array;
     for (let i = 0; i < np.length; i += 4) { dst[o + i] = np[i]; dst[o + i + 1] = np[i + 1]; dst[o + i + 2] = ap[i + 1]; dst[o + i + 3] = ap[i]; }
   }));
   return { albedo, detail, gain };
 }
+
+/** Broad colour drift across the land, shared with the grass so plants match the ground they stand on. */
+export const GROUND_TINT_GLSL = /* glsl */`
+vec3 groundTint(vec2 p){ return mix(vec3(.74,.84,.68), vec3(1.24,1.12,.96), vn(p*.013)*.6+vn(p*.0031)*.4)*(.82+.36*vn(p*.09)); }`;
 
 export interface GroundUniforms { [k: string]: THREE.IUniform }
 
@@ -234,24 +242,25 @@ export class TerrainMesh {
     this.uniforms = { tAlb: { value: albedo }, tDet: { value: detail }, uGain: { value: gain }, tSplat: { value: this.splatTex }, tAux: { value: this.auxTex }, uScorch: { value: this.t.scorch }, uShadowFar: { value: shadowFar } };
     const m = this.mat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, this.uniforms);
+      Object.assign(s.uniforms, this.uniforms, { uEye: windU.uEye });
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec3 vWN;')
         .replace('#include <fog_vertex>', '#include <fog_vertex>\nvW = (modelMatrix * vec4(position,1.)).xyz; vWN = normal;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+${EYE_GLSL}
         varying vec3 vW; varying vec3 vWN;
         uniform highp sampler2DArray tAlb, tDet; uniform sampler2D tSplat, tAux; uniform vec4 uScorch[24]; uniform float uShadowFar; uniform vec3 uGain[7];
         float gRough; float gAO; vec3 gN; float gBaked;
-        float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
-        float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
+        ${NOISE_GLSL}
+        ${GROUND_TINT_GLSL}
         // Two rotated, differently scaled reads blended by noise hide the tiling.
         void layer(float id, float w, float scale, float blend, inout vec3 c, inout vec4 d, inout float tw, vec2 dx, vec2 dy){
           if (w < .012) return;
           vec2 p = vW.xz/scale; vec2 q = mat2(.8,.6,-.6,.8)*vW.xz/(scale*2.37)+.37;
           mat2 R = mat2(.8,.6,-.6,.8);
-          vec3 a = textureGrad(tAlb, vec3(p,id), dx/scale, dy/scale).rgb; vec4 e = textureGrad(tDet, vec3(p,id), dx/scale, dy/scale);
-          vec3 a2 = textureGrad(tAlb, vec3(q,id), R*dx/(scale*2.37), R*dy/(scale*2.37)).rgb; vec4 e2 = textureGrad(tDet, vec3(q,id), R*dx/(scale*2.37), R*dy/(scale*2.37));
-          e2.xy = transpose(R)*(e2.xy-.5)+.5;
-          vec3 ca = mix(a,a2,blend); vec4 da = mix(e,e2,blend);
+          vec3 ca = vec3(0.); vec4 da = vec4(0.);
+          if (blend < .99) { ca += textureGrad(tAlb, vec3(p,id), dx/scale, dy/scale).rgb*(1.-blend); da += textureGrad(tDet, vec3(p,id), dx/scale, dy/scale)*(1.-blend); }
+          if (blend > .01) { vec2 gx = R*dx/(scale*2.37), gy = R*dy/(scale*2.37); vec4 e2 = textureGrad(tDet, vec3(q,id), gx, gy); e2.xy = transpose(R)*(e2.xy-.5)+.5; ca += textureGrad(tAlb, vec3(q,id), gx, gy).rgb*blend; da += e2*blend; }
+          if (id > 1.5 && id < 2.5) ca = mix(dot(ca, vec3(.3,.59,.11))*vec3(1.16,1.,.7), ca, .38); // the litter scan is far redder than a pine floor
           // height-ish blend: brighter/occluded texels win at borders
           float ww = w * (.35 + da.w); c += ca*uGain[int(id)]*ww; d += da*ww; tw += ww;
         }`)
@@ -259,16 +268,16 @@ export class TerrainMesh {
         vec2 uvm = (vW.xz + ${HALF}.5)/${SIZE}.;
         bool inside = all(greaterThan(uvm, vec2(.001))) && all(lessThan(uvm, vec2(.999)));
         vec4 sp = inside ? texture2D(tSplat, uvm) : vec4(0.,.05,.5,0.); vec4 ax = inside ? texture2D(tAux, uvm) : vec4(1.,0.,1.,0.);
-        float dist = length(vW - cameraPosition);
-        float n1 = vn(vW.xz*.09), n2 = vn(vW.xz*.013), n3 = vn(vW.xz*.55), n4 = vn(vW.xz*.0031);
+        float dist = length(vW - eyeAt());
+        float n1 = vn(vW.xz*.09), n3 = vn(vW.xz*.55), fine = 1.-smoothstep(12.,70.,dist);
         if (!inside) { sp.b = smoothstep(.35,.65,vn(floor(mat2(.952,.305,-.305,.952)*vW.xz/vec2(250.,190.))*7.3)*.8+.2*vn(vW.xz*.006)); sp.a = smoothstep(.5,.62,vn(vW.xz*.004)); }
         vec2 dx = dFdx(vW.xz), dy = dFdy(vW.xz);
-        float bl = smoothstep(.3,.7,n1*.65+n3*.35);
+        float bl = smoothstep(.4,.6,n1*.65+n3*.35);
         float slope = 1. - normalize(vWN).y;
         float wPave = ax.a * (1. - .75*smoothstep(.62,.8,n1*.6+n3*.4)*(1.-smoothstep(.9,1.,ax.a)*.55));
         float rest = 1. - smoothstep(.25,.75,wPave);
         float wTrack = smoothstep(.2,.7, sp.r + (n3-.5)*.3)*rest; rest *= 1.-wTrack;
-        float wMud = smoothstep(.25,.75, sp.g + (n3-.5)*.5 + slope*1.6)*rest; rest *= 1.-wMud;
+        float wYard = smoothstep(.98,.86,sp.r); float wMud = smoothstep(.25,.75, sp.g + (n3-.5)*.5 + slope*1.6)*rest; rest *= 1.-wMud;
         float wFor = smoothstep(.2,.8, sp.a + (n1-.5)*.4)*rest; rest *= 1.-wFor;
         float wDry = smoothstep(.2,.8, sp.b + (n3-.5)*.35 + (n1-.5)*.4)*rest;
         float wGrass = rest - wDry;
@@ -276,14 +285,15 @@ export class TerrainMesh {
         layer(0., wGrass, 2.6, bl, col, det, tw, dx, dy);
         layer(1., wDry, 2.4, bl, col, det, tw, dx, dy);
         layer(2., wFor, 3., bl, col, det, tw, dx, dy);
-        layer(3., wTrack*(1.-.5*n1), 3.4, bl*.6, col, det, tw, dx, dy);
-        layer(6., wTrack*.5*n1, 2.6, bl*.6, col, det, tw, dx, dy);
+        layer(3., wTrack*mix(1.-.5*n1, .12*n1, wYard), 3.4, bl*.6, col, det, tw, dx, dy);
+        layer(6., wTrack*mix(.5*n1, 1., wYard), 2.6, bl, col, det, tw, dx, dy);
         layer(4., wMud, 2.8, bl, col, det, tw, dx, dy);
         layer(5., smoothstep(.25,.75,wPave), 4., bl*.5, col, det, tw, dx, dy);
         col /= max(tw,1e-3); det /= max(tw,1e-3);
         // Macro tint so large areas do not read as one colour
-        vec3 tint = mix(vec3(.74,.86,.70), vec3(1.24,1.12,.98), n2*.6+n4*.4); 
-        col *= mix(tint, vec3(1.), .55*smoothstep(.2,.8,wPave)) * (.82+.36*n1);
+        col *= mix(groundTint(vW.xz), vec3(.82+.36*n1), .55*smoothstep(.2,.8,wPave));
+        // Past the drawn grass, clumps and hollows in the sward are read from the scans at larger scales, so fields keep texture from the air
+        { float a = texture2D(tDet, vec3(vW.xz/19., 0.)).w, b = texture2D(tDet, vec3((mat2(.8,.6,-.6,.8)*vW.xz)/83., 1.)).w, cov = (wGrass+wDry+wFor*.7); col *= mix(1., .52+.62*a, cov*(1.-fine)*.8)*mix(1., .66+.45*b, cov*(1.-fine)*.7); }
         
         // Ploughed furrows
         float fr = 0.; vec2 fd = vec2(${(-SR).toFixed(5)}, ${CR.toFixed(5)});
@@ -293,18 +303,18 @@ export class TerrainMesh {
         for (int i=0;i<24;i++){ vec4 s = uScorch[i]; if (s.z<=0.) continue; vec2 e = vW.xz-s.xy; float r = length(e)/s.z; if (r>1.6) continue;
           float an = atan(e.y,e.x); float k = 1.-smoothstep(.25,1.+.5*vn(vec2(an*5.+s.w, r*2.)), r); col = mix(col, vec3(.018,.015,.012), k*.9); det.z = mix(det.z,1.,k); }
         gBaked = ax.r; gRough = det.z; gAO = det.w * (1.-.25*sp.a); 
-        float ns = 1.15*(1.-smoothstep(60.,260.,dist)*.75);
+        float ns = 1.15*(1.-smoothstep(60.,260.,dist)*.75)*(1.-.55*wTrack);
         vec2 tn = (det.xy*2.-1.)*ns; vec3 WN = normalize(vWN);
         gN = normalize(WN + vec3(tn.x,0.,-tn.y) + vec3(fd.x,0.,fd.y)*fr*.5);
         diffuseColor.rgb = col;`)
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gRough, .35, 1.);')
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(mix(gRough, 1., .55*(1.-smoothstep(.25,.75,wPave))), .4, 1.);')
         .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix*vec4(gN,0.)).xyz);')
         .replace('#include <aomap_fragment>', `reflectedLight.indirectDiffuse *= gAO; reflectedLight.indirectSpecular *= gAO*.5;
         { float far = smoothstep(uShadowFar*.62, uShadowFar*.85, dist); float bk = mix(1., gBaked, far); reflectedLight.directDiffuse *= bk; reflectedLight.directSpecular *= bk; }`);
     };
     const CH = TerrainMesh.CH;
     for (let z = -HALF; z < HALF; z += CH) for (let x = -HALF; x < HALF; x += CH) {
-      const mesh = new THREE.Mesh(new THREE.BufferGeometry(), m); mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
+      const mesh = new THREE.Mesh(new THREE.BufferGeometry(), m); mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; mesh.renderOrder = 5; // after everything that hides it
       const c: Chunk = { x, z, lods: [null, null, null], mesh, y: this.t.height(x + CH / 2, z + CH / 2) };
       c.lods[1] = this.geom(x, z, 1); c.lods[2] = this.geom(x, z, 2); mesh.geometry = c.lods[2]!;
       this.chunks.push(c); this.group.add(mesh);
@@ -323,7 +333,7 @@ export class TerrainMesh {
     }
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const o = j * (n + 1) + i; if (Math.max(Math.abs(w(i)), Math.abs(w(i + 1)), Math.abs(w(j)), Math.abs(w(j + 1))) < 930) continue; ix.push(o, o + n + 1, o + 1, o + 1, o + n + 1, o + n + 2); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(no, 3)); g.setIndex(ix);
-    const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = false; return mesh;
+    const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = false; mesh.renderOrder = 5; return mesh;
   }
 
   private geom(x0: number, z0: number, lod: number): THREE.BufferGeometry {
