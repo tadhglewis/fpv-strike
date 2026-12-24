@@ -5,7 +5,10 @@ import type { Contact, Vec3 } from './physics';
 /** Oriented box collider. m holds the three axes as rows. */
 export interface Box { c: Vec3; h: Vec3; m: number[]; r: number; what: string; ref?: unknown }
 
-export type MatId = 'brick' | 'plaster' | 'concrete' | 'corrugated' | 'rust' | 'tiles' | 'slate' | 'floor' | 'wood' | 'glass' | 'steel' | 'paint' | 'rubber' | 'camo' | 'dark' | 'canvas' | 'earth' | 'bag' | 'white' | 'cage' | 'carbon' | 'copper' | 'tpu' | 'pcb' | 'prop' | 'wrap' | 'red' | 'olive' | 'zinc' | 'drab';
+export type MatId = 'cement' | 'pane' | 'render' | 'cream' | 'charcoal' | 'hedge' | 'brick' | 'plaster' | 'concrete' | 'corrugated' | 'rust' | 'tiles' | 'slate' | 'floor' | 'wood' | 'glass' | 'steel' | 'paint' | 'rubber' | 'camo' | 'dark' | 'canvas' | 'earth' | 'bag' | 'white' | 'cage' | 'carbon' | 'copper' | 'tpu' | 'pcb' | 'prop' | 'wrap' | 'red' | 'olive' | 'zinc' | 'drab' | 'stucco' | 'blue' | 'cloth' | 'bark' | 'pond' | 'deck' | 'shutter';
+
+/** One thing added to a kit inside a building, so it can be broken off later. `size` is set for plain boxes. */
+export interface Piece { group: number; mat: MatId; start: number; count: number; M: THREE.Matrix4; size: Vec3 | null; off: Vec3; boxes: Box[] }
 
 export interface Opt { rx?: number; ry?: number; rz?: number; solid?: boolean | string }
 
@@ -32,6 +35,12 @@ export class Kit {
 
   private mat4(x: number, y: number, z: number, o: Opt) { return this.M.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx ?? 0, o.ry ?? 0, o.rz ?? 0, 'YXZ')), new THREE.Vector3(1, 1, 1)).premultiply(this.base); }
 
+  /** Parts of breakable buildings; each building has a frame and a floor height in that frame */
+  pieces: Piece[] = []; sites: THREE.Matrix4[] = []; floors: number[] = []; private group = -1; private size = new Map<MatId, number>();
+  /** Everything added until end() belongs to one building that can be knocked down. Parts below `floor` + 0.5 m are its foundation and stay. `frame` squares it up when parts are placed in world space. */
+  begin(floor = 0, frame = this.base) { this.group = this.sites.push(frame.clone()) - 1; this.floors.push(floor); return this.group; }
+  end() { this.group = -1; }
+
   geo(mat: MatId, g: THREE.BufferGeometry, x = 0, y = 0, z = 0, o: Opt = {}) {
     const q = g.index ? g.toNonIndexed() : g, p = q.getAttribute('position'), n = q.getAttribute('normal'), uv = new Float32Array(p.count * 2);
     for (let i = 0; i < p.count; i++) { // box projection in metres
@@ -39,15 +48,16 @@ export class Kit {
       if (ay > ax && ay > az) uv.set([p.getX(i) + x, p.getZ(i) + z], i * 2); else if (ax > az) uv.set([p.getZ(i) + z, p.getY(i) + y], i * 2); else uv.set([p.getX(i) + x, p.getY(i) + y], i * 2);
     }
     const out = new THREE.BufferGeometry(); out.setAttribute('position', p.clone()); out.setAttribute('normal', n.clone()); out.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-    out.applyMatrix4(this.mat4(x, y, z, o)); (this.parts.get(mat) ?? this.parts.set(mat, []).get(mat)!).push(out);
+    const start = this.size.get(mat) ?? 0; this.size.set(mat, start + p.count); const M = this.mat4(x, y, z, o); if (this.group >= 0) this.pieces.push({ group: this.group, mat, start, count: p.count, M: M.clone(), size: null, off: [x, y, z], boxes: [] });
+    out.applyMatrix4(M); (this.parts.get(mat) ?? this.parts.set(mat, []).get(mat)!).push(out);
     return this;
   }
   box(mat: MatId, w: number, h: number, d: number, x: number, y: number, z: number, o: Opt = {}) {
-    this.geo(mat, this.bevel && Math.min(w, h, d) > 0.012 ? softBox(w, h, d, this.bevel) : new THREE.BoxGeometry(w, h, d), x, y, z, o); if (o.solid) this.collider(w, h, d, x, y, z, o); return this;
+    this.geo(mat, this.bevel && Math.min(w, h, d) > 0.012 ? softBox(w, h, d, this.bevel) : new THREE.BoxGeometry(w, h, d), x, y, z, o); if (this.group >= 0 && !this.bevel) this.pieces[this.pieces.length - 1].size = [w, h, d]; if (o.solid) this.collider(w, h, d, x, y, z, o); return this;
   }
   collider(w: number, h: number, d: number, x: number, y: number, z: number, o: Opt = {}) {
     const e = this.mat4(x, y, z, o).elements;
-    this.boxes.push({ c: [e[12], e[13], e[14]], h: [w / 2, h / 2, d / 2], m: [e[0], e[1], e[2], e[4], e[5], e[6], e[8], e[9], e[10]], r: Math.hypot(w, h, d) / 2, what: typeof o.solid === 'string' ? o.solid : 'wall' });
+    this.boxes.push({ c: [e[12], e[13], e[14]], h: [w / 2, h / 2, d / 2], m: [e[0], e[1], e[2], e[4], e[5], e[6], e[8], e[9], e[10]], r: Math.hypot(w, h, d) / 2, what: typeof o.solid === 'string' ? o.solid : 'wall' }); if (this.group >= 0) this.pieces[this.pieces.length - 1]?.boxes.push(this.boxes[this.boxes.length - 1]);
     return this;
   }
   cyl(mat: MatId, r: number, len: number, x: number, y: number, z: number, axis: 'x' | 'y' | 'z' = 'y', seg = 16, r2 = r) {
@@ -101,6 +111,9 @@ export class ColliderGrid {
   private k(a: number, b: number) { return (a + 512) * 2048 + b + 512; }
   add(b: Box) {
     const S = this.S; for (let i = Math.floor((b.c[0] - b.r) / S); i <= Math.floor((b.c[0] + b.r) / S); i++) for (let j = Math.floor((b.c[2] - b.r) / S); j <= Math.floor((b.c[2] + b.r) / S); j++) (this.g.get(this.k(i, j)) ?? this.g.set(this.k(i, j), []).get(this.k(i, j))!).push(b);
+  }
+  remove(b: Box) {
+    const S = this.S; for (let i = Math.floor((b.c[0] - b.r) / S); i <= Math.floor((b.c[0] + b.r) / S); i++) for (let j = Math.floor((b.c[2] - b.r) / S); j <= Math.floor((b.c[2] + b.r) / S); j++) { const l = this.g.get(this.k(i, j)), q = l ? l.indexOf(b) : -1; if (q >= 0) l!.splice(q, 1); }
   }
   near(x: number, z: number, r: number, out = new Set<Box>()): Set<Box> {
     const S = this.S; for (let i = Math.floor((x - r) / S); i <= Math.floor((x + r) / S); i++) for (let j = Math.floor((z - r) / S); j <= Math.floor((z + r) / S); j++) this.g.get(this.k(i, j))?.forEach((b) => out.add(b));
@@ -162,6 +175,7 @@ export function makeMaterials(): Record<MatId, THREE.MeshStandardMaterial> & { b
   };
   const B = (m: THREE.MeshStandardMaterial) => weather(m, 'building');
   return {
+    cement: weather(pbr('clay_roof_tiles_02', 2.6, { map: null, color: 0x6a5d50 }), 'building'), pane: new THREE.MeshStandardMaterial({ color: 0x9b9f9a, roughness: 0.12, metalness: 0.1, envMapIntensity: 1.2 }), render: B(new THREE.MeshStandardMaterial({ color: 0xe2d8bb, roughness: 0.9 })), cream: B(new THREE.MeshStandardMaterial({ color: 0xcfc4a2, roughness: 0.6 })), charcoal: new THREE.MeshStandardMaterial({ color: 0x4a5055, roughness: 0.7 }), hedge: new THREE.MeshStandardMaterial({ color: 0x59692a, roughness: 1 }),
     brick: B(pbr('red_brick_03', 2.2)), plaster: B(pbr('worn_plaster_wall', 3, { color: 0xe6dcc6 })), concrete: B(pbr('concrete_wall_008', 3)), corrugated: weather(pbr('rusty_corrugated_iron', 2.4, { metalness: 0.35 }), 'sheet'),
     rust: pbr('rusty_metal_02', 1.5, { metalness: 0.6 }), tiles: weather(pbr('clay_roof_tiles_02', 2.6), 'roof'), slate: weather(pbr('roof_07', 3), 'roof'), floor: B(pbr('concrete_floor_worn_001', 3)),
     wood: B(new THREE.MeshStandardMaterial({ color: 0x6a5238, roughness: 0.95 })), glass: new THREE.MeshStandardMaterial({ color: 0x0d1113, roughness: 0.06, metalness: 0.75, envMapIntensity: 1.2 }),
@@ -171,6 +185,9 @@ export function makeMaterials(): Record<MatId, THREE.MeshStandardMaterial> & { b
     earth: pbr('brown_mud_03', 2.5), bag: weather(new THREE.MeshStandardMaterial({ color: 0x8b7c5c, roughness: 1 }), 'building'), white: B(new THREE.MeshStandardMaterial({ color: 0xb9b8ae, roughness: 0.6, metalness: 0.2 })),
     carbon: new THREE.MeshPhysicalMaterial({ ...twill(), roughness: 0.42, metalness: 0.1, clearcoat: 0.7, clearcoatRoughness: 0.12 }), copper: new THREE.MeshStandardMaterial({ color: 0xb4632c, roughness: 0.35, metalness: 0.95 }), tpu: new THREE.MeshStandardMaterial({ color: 0x1b1c1d, roughness: 0.88 }),
     pcb: new THREE.MeshStandardMaterial({ color: 0x10161c, roughness: 0.4, metalness: 0.1 }), prop: new THREE.MeshPhysicalMaterial({ color: 0x24282b, roughness: 0.28, clearcoat: 0.5, clearcoatRoughness: 0.2, side: THREE.DoubleSide }), wrap: new THREE.MeshStandardMaterial({ color: 0x14243f, roughness: 0.3, metalness: 0.05 }), red: new THREE.MeshStandardMaterial({ color: 0x8e1410, roughness: 0.45 }),
+    stucco: B(new THREE.MeshStandardMaterial({ color: 0xc4bca8, roughness: 0.85 })), blue: B(new THREE.MeshStandardMaterial({ color: 0x3f86b5, roughness: 0.6 })),
+    bark: B(new THREE.MeshStandardMaterial({ color: 0x7c6f5e, roughness: 1 })), pond: new THREE.MeshStandardMaterial({ color: 0x20260f, roughness: 0.16 }), deck: B(new THREE.MeshStandardMaterial({ color: 0x8a5a48, roughness: 0.9 })),
+    shutter: B(new THREE.MeshStandardMaterial({ color: 0xb5ab8c, roughness: 0.8 })), cloth: new THREE.MeshStandardMaterial({ color: 0xf0ece2, roughness: 0.95 }),
     olive: new THREE.MeshStandardMaterial({ color: 0x3b3d24, roughness: 0.5, metalness: 0.2 }), zinc: new THREE.MeshStandardMaterial({ color: 0xa9adb0, roughness: 0.32, metalness: 0.95 }),
     cage: new THREE.MeshStandardMaterial({ color: 0x2c2a27, roughness: 0.8, metalness: 0.5 }), burnt: weather(pbr('rusty_metal_02', 1.8, { metalness: 0.3, side: THREE.DoubleSide }), 'burnt'),
   };

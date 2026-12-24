@@ -22,7 +22,7 @@ export class Effects {
   group = new THREE.Group(); private ps: P[] = []; private em: Emitter[] = []; private debris: Debris[] = []; private r = rng(99);
   private a0 = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); private a1 = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); private a2 = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); private a3 = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3);
   private geo = new THREE.InstancedBufferGeometry(); private lights: { l: THREE.PointLight; t: number; p: number }[] = []; private dGeo = new THREE.TetrahedronGeometry(0.14, 0); private dMat = new THREE.MeshStandardMaterial({ color: 0x1c1a18, roughness: 0.9 });
-  shake = 0;
+  shake = 0; /** Masonry dust raised lately, so a big collapse does not hide itself */ private dusty = 0;
   constructor(sun: THREE.Vector3, sunCol: THREE.Color, amb: THREE.Color, private ground: (x: number, z: number) => number, public wind: Vec3, fog: THREE.FogExp2) {
     const q = new THREE.PlaneGeometry(1, 1), g = this.geo; g.index = q.index; g.setAttribute('position', q.getAttribute('position')); g.setAttribute('uv', q.getAttribute('uv'));
     [this.a0, this.a1, this.a2, this.a3].forEach((a, i) => { a.setUsage(THREE.DynamicDrawUsage); g.setAttribute('a' + i, a); }); g.instanceCount = 0;
@@ -56,6 +56,8 @@ export class Effects {
     const L = this.lights.sort((a, b) => b.t - a.t)[0]; L.t = 0; L.p = 900 * size; L.l.position.set(x, y + 1.5 * S, z);
   }
   dust(x: number, y: number, z: number, k: number, vx = 0, vz = 0) { const r = this.r; this.add({ x: x + (r() - 0.5) * 0.7, y: y + 0.1, z: z + (r() - 0.5) * 0.7, vx: vx + (r() - 0.5) * 2, vy: 0.4 + r() * 0.8, vz: vz + (r() - 0.5) * 2, life: 0.8 + r() * 1.4 * k, s0: 0.35 * k, s1: 2.1 * k, r: 0.40, g: 0.34, b: 0.25, a: 0.2, drag: 1.8 }); }
+  /** Masonry dust: hangs in the air and drifts off. */
+  rubble(p: ArrayLike<number>, k: number) { const r = this.r; if (this.dusty > 90) return; this.dusty += 1; { this.add({ x: p[0] + (r() - 0.5) * k, y: p[1], z: p[2] + (r() - 0.5) * k, vx: (r() - 0.5) * 4 * k, vy: 0.3 + r() * 1.6, vz: (r() - 0.5) * 4 * k, life: 1.3 + r() * 2.1, s0: 0.5 * k, s1: (1.9 + r() * 1.6) * k, r: 0.36, g: 0.32, b: 0.27, a: 0.26, drag: 1.5, grav: -0.04 }); } }
   /** One puff of a rocket's trail. */
   trail(p: ArrayLike<number>) { const r = this.r; this.add({ x: p[0], y: p[1], z: p[2], vx: r() - 0.5, vy: r() - 0.5, vz: r() - 0.5, life: 1.4 + r(), s0: 0.35, s1: 1.8, r: 0.55, g: 0.55, b: 0.55, a: 0.42, drag: 2 }); this.add({ x: p[0], y: p[1], z: p[2], life: 0.05, s0: 0.5, s1: 0.3, heat: 2.6, r: 0, g: 0, b: 0 }); }
   spark(p: ArrayLike<number>, n = 8) { const r = this.r; for (let i = 0; i < n; i++) this.add({ x: p[0], y: p[1], z: p[2], vx: (r() - 0.5) * 12, vy: r() * 7, vz: (r() - 0.5) * 12, life: 0.2 + r() * 0.3, s0: 0.03, s1: 0.01, heat: 2.4, r: 0, g: 0, b: 0, grav: 9, stretch: 0.02 }); }
@@ -63,7 +65,7 @@ export class Effects {
   burn(x: number, y: number, z: number, size: number, fire: number, seconds = 1e9, follow?: THREE.Object3D) { const e: Emitter = { x, y, z, t: 0, until: seconds, size, fire, acc: 0, follow }; this.em.push(e); return e; }
 
   update(dt: number, cam: THREE.Vector3) {
-    const r = this.r, W = this.wind, thin = Math.min(1, 13 / Math.max(1, this.em.length));
+    this.dusty = Math.max(0, this.dusty - dt * 45); const r = this.r, W = this.wind, thin = Math.min(1, 13 / Math.max(1, this.em.length));
     for (const e of this.em) {
       e.t += dt; const far = Math.hypot(e.x - cam.x, e.z - cam.z); e.acc += dt * (far > 500 ? 3.5 : 8) * thin;
       if (e.follow) { e.x = e.follow.position.x; e.z = e.follow.position.z; e.y = e.follow.position.y + 1.6; }

@@ -125,6 +125,7 @@ export class Game {
     for (const s of mission.squads) for (let i = 0; i < s.n; i++) { const m = new Soldier(w, s, this.r); if (s.wait) { m.root.visible = false; this.reserveMen.push(m); } else this.squad.push(m); }
     if (mission.shuffle) { const c = [...this.units, ...this.reserve].filter((u) => u.def.tag === mission.shuffle); c[Math.floor(Math.random() * c.length)].real = true; }
     w.dynamic = []; if (mission.stages) this.director = new Director(this, mission.stages); this.syncBoxes();
+    const x = w.destruction; if (x) { x.onDust = (p, k) => fx.rubble(p, k); x.onFall = (at, volume, id) => this.collapsed(at, volume, id); }
   }
   /** Bring on everything a stage was keeping back under this tag. */
   reveal(tag: string) { this.reserve = this.reserve.filter((u) => { if (u.def.tag !== tag) return true; u.group.visible = true; this.units.push(u); return false; }); this.reserveMen = this.reserveMen.filter((s) => { if (s.squad.tag !== tag) return true; s.root.visible = true; this.squad.push(s); return false; }); this.syncBoxes(); }
@@ -209,11 +210,19 @@ export class Game {
     this.syncBoxes();
   }
   private ear(p: ArrayLike<number>) { return this.reaper ? 130 : this.phase === 'fly' ? dist3(p, this.drone.p) : 60; }
+  private fell(s: Soldier, p: Vec3, push: number) { s.hit(p, push); if (s.squad.friend) { this.score -= 200; this.say('You hit your own people', true); } else { this.score += 40; this.kills++; } }
+  /** A building is coming down, with whoever is inside. */
+  private collapsed(at: Vec3, volume: number, id: number) {
+    this.snd.rumble(this.ear(at), volume); this.fx.shake = Math.max(this.fx.shake, Math.min(0.6, volume / (this.ear(at) + 20))); const n = Math.min(26, 6 + volume * 0.25), s = this.w.destruction!.site(id)!;
+    for (let i = 0; i < n; i++) this.secondary.push({ t: 0.15 + this.r() * 1.1, f: () => { const a = this.r() * 6.283, q = Math.sqrt(this.r()) * s.r * 0.7; this.fx.rubble([at[0] + Math.cos(a) * q, at[1] + 0.5 + this.r() * 2, at[2] + Math.sin(a) * q], 1.8); } });
+    this.secondary.push({ t: 0.5, f: () => { let k = 0; for (const m of this.squad) if (m.alive && this.w.destruction!.within(id, m.chest)) { this.fell(m, [m.pos[0], m.pos[1] + 3, m.pos[2]], 1); k++; } if (k) this.say(`${k} under the rubble`); } });
+  }
   blast(p: Vec3, size: number, lethal: number, direct: Unit | null) {
     const g = this.w.ground(p[0], p[2]); this.fx.explode(p, size, p[1] - g < 2.5); this.snd.boom(this.ear(p), size); if (p[1] - g < 2) this.w.terrain.addScorch(p[0], p[2], 1.3 + Math.sqrt(size) * 1.1); this.fx.shake = Math.max(this.fx.shake, Math.min(1, size * 3 / (this.ear(p) + 4)));
-    for (const s of this.squad) { if (!s.alive) continue; const d = dist3(p, s.chest); if (d > lethal * 1.5) continue; const cover = this.w.terrain.clear([p[0], p[1] + 0.5, p[2]], s.chest) && !this.w.grid.blocked([p[0], p[1] + 0.3, p[2]], s.chest) ? 1 : 0.15; if (this.r() < cover * (1 - smooth(lethal * 0.55, lethal * 1.5, d))) { s.hit(p, 2.2 + 5 * size ** 0.3 / (1 + d * 0.5)); if (s.squad.friend) { this.score -= 200; this.say('You hit your own people', true); } else { this.score += 40; this.kills++; } } else s.alert = 8; }
+    for (const s of this.squad) { if (!s.alive) continue; const d = dist3(p, s.chest); if (d > lethal * 1.5) continue; const cover = this.w.terrain.clear([p[0], p[1] + 0.5, p[2]], s.chest) && !this.w.grid.blocked([p[0], p[1] + 0.3, p[2]], s.chest) ? 1 : 0.15; if (this.r() < cover * (1 - smooth(lethal * 0.55, lethal * 1.5, d))) { this.fell(s, p, 2.2 + 5 * size ** 0.3 / (1 + d * 0.5)); } else s.alert = 8; }
     for (const u of this.units) { if (!u.alive || u === direct) continue; const d = Math.max(0, dist3(p, u.centre) - u.model.radius * 0.8); const k = u.def.kind, heavy = lethal >= 30, reach = heavy ? lethal : lethal * 0.45, soft = heavy ? 1.2 : k === 'tank' ? 0.12 : k === 'apc' ? 0.3 : 1; if (d < reach) { const h = soft * (1 - (d / reach) ** (heavy ? 4 : 1)) * Math.min(1.6, size / 2.2); if (h > 0.12) this.damage(u, h, 'by the blast'); } }
     const D = this.drone, dd = dist3(p, D.p); if (this.phase === 'fly' && !this.reaper && dd < lethal * 1.2) { const k = (1 - dd / (lethal * 1.2)) * 9; for (let i = 0; i < 3; i++) D.v[i] += (D.p[i] - p[i]) / (dd || 1) * k; D.w[0] += (this.r() - 0.5) * k * 2; D.w[2] += (this.r() - 0.5) * k * 2; if (dd < lethal * 0.5) { D.crashed = true; D.armed = false; } }
+    this.w.damage(p, size);
   }
   private detonate(hit: Impact | null) {
     const d = this.drone, box = hit?.ref as Unit | undefined, u = box instanceof Unit ? box : null, p: Vec3 = hit ? [...hit.p] : [...d.p], dir: Vec3 = [...this.preV]; d.armed = false; d.crashed = true; this.reviewText = ''; this.phaseEnd(p); if (u) this.strikeUnit(u, dir, hit?.what, true); this.blast(p, 3.2, 7.5, u); if (!this.reviewText) this.reviewText = this.kills > this.killsBefore ? `${this.kills - this.killsBefore} hit by the blast` : hit?.what === 'tree' ? 'Hit a tree' : hit?.what === 'pole' || hit?.what === 'mast' ? 'Hit a mast' : hit && hit.what !== 'ground' && !u ? 'Hit an obstacle' : 'Missed'; 
@@ -246,7 +255,7 @@ export class Game {
     for (const b of this.bombs) { const steps = Math.ceil(dt / 0.008); for (let i = 0; i < steps; i++) { const a: Vec3 = [...b.p]; Game.bombStep(b.p, b.v, this.w.wind, dt / steps); const h = this.trace(a, b.p); if (h && b.supply) { this.parcels.push(b.mesh); b.mesh.position.set(h.p[0], h.p[1] + 0.07, h.p[2]); b.mesh = null as unknown as THREE.Object3D; this.fx.dust(h.p[0], h.p[1], h.p[2], 0.7); this.director?.landed(h.p); break; } if (h) { this.w.scene.remove(b.mesh); b.mesh = null as unknown as THREE.Object3D; const k0 = this.kills; this.reviewText = ''; if (h.unit) this.strikeUnit(h.unit, b.v, h.part, false); this.blast(h.p, 1.5, 6, h.unit ?? null); if (this.kills > k0 && !this.reviewText) this.say(`${this.kills - k0} down`); break; } } if (b.mesh) { b.mesh.position.set(...b.p); b.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(...b.v).normalize()); } }
     this.bombs = this.bombs.filter((b) => b.mesh);
     let moved = false; if (!this.director || this.director.live) for (const u of this.units) { u.update(dt, this.time, this.units, this.fx); moved ||= u.speed > 0.05; if (u.falling && this.phase !== 'fly') this.reviewAt = [...u.pos]; if (u.def.fly && u.alive && !u.arrived && (this.chopT -= dt) < 0) { this.chopT = 0.062; const D = this.ear(u.pos); if (D < 900) this.snd.chop(D); } } if (moved) this.syncBoxes(); for (const s of this.squad) s.update(dt, this, this.w.focus ? this.w.eye : cam);
-    this.fx.update(dt, this.w.focus ? this.w.eye : cam); this.director?.update(dt); this.checkEnd();
+    this.w.collapse(dt); this.fx.update(dt, this.w.focus ? this.w.eye : cam); this.director?.update(dt); this.checkEnd();
   }
 
   private fly(dt: number) {
@@ -264,12 +273,14 @@ export class Game {
   private crashT = 0;
   get rearming() { return this.rearm / 3; }
   next() { if (this.checkEnd(true)) return; this.set('pick'); }
+  private wonAt: number | null = null;
   private checkEnd(force = false): boolean {
-    if (this.phase === 'over' || (this.mission.practice && !force)) return this.phase === 'over'; const D = this.director; if (D) { if ((this.phase === 'lost' || this.phase === 'review' || this.secondary.length > 0 || this.units.some((u) => u.falling)) && !force) return false; if (D.state) { this.end(D.state === 'win', D.why); return true; } if (this.phase !== 'fly' && this.spare <= 0 && !this.bombs.length) { this.end(D.safe, D.safe ? '' : 'You are out of drones.'); return true; } return false; }
+    if (this.phase === 'over' || (this.mission.practice && !force)) return this.phase === 'over'; const D = this.director; if (D) { if ((this.phase === 'lost' || this.phase === 'review' || this.secondary.length > 0 || this.units.some((u) => u.falling)) && !force) return false; if (D.state === 'win' && !force && this.phase === 'fly') { this.wonAt ??= this.time; const t = this.time - this.wonAt; if (t < 8 || (t < 12 && this.w.destruction?.busy)) return false; } // time to watch it come down
+      if (D.state) { this.end(D.state === 'win', D.why); return true; } if (this.phase !== 'fly' && this.spare <= 0 && !this.bombs.length) { this.end(D.safe, D.safe ? '' : 'You are out of drones.'); return true; } return false; }
     const p = this.primaries, busy = this.phase === 'lost' || this.phase === 'review' || this.secondary.length > 0; if (this.mission.practice) { if (p.left === 0) { this.end(true); return true; } return false; }
     if (busy && !force) return false; if (p.left === 0) { this.end(true); return true; } if (this.mission.id === 'convoy' && this.units.some((u) => u.def.route && u.alive && u.arrived)) { this.say('The column got through', true); this.end(false); return true; }
     if (this.phase !== 'fly' && this.spare <= 0 && !this.bombs.length) { this.end(false); return true; } return false;
   }
   private end(win: boolean, why = '') { const left = this.spare; this.result = { win, score: this.score + (win && !this.mission.practice ? left * 150 : 0), time: this.time, used: this.used, kills: this.kills, text: win ? this.mission.won ?? 'Every objective is down.' : why || (this.primaries.left ? `${this.primaries.left} of ${this.primaries.total} targets are still standing.` : '') }; this.drone.armed = false; this.set('over'); }
-  dispose() { this.dropShots(); [...this.units, ...this.reserve].forEach((u) => u.dispose()); [...this.squad, ...this.reserveMen].forEach((s) => s.dispose()); this.parcels.forEach((p) => this.w.scene.remove(p)); this.bombs.forEach((b) => this.w.scene.remove(b.mesh)); this.fx.clear(); this.w.dynamic = []; this.w.terrain.scorch.forEach((s) => s.set(0, 0, 0, 0)); }
+  dispose() { this.w.rebuild(); this.dropShots(); [...this.units, ...this.reserve].forEach((u) => u.dispose()); [...this.squad, ...this.reserveMen].forEach((s) => s.dispose()); this.parcels.forEach((p) => this.w.scene.remove(p)); this.bombs.forEach((b) => this.w.scene.remove(b.mesh)); this.fx.clear(); this.w.dynamic = []; this.w.terrain.scorch.forEach((s) => s.set(0, 0, 0, 0)); }
 }

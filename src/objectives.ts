@@ -55,6 +55,7 @@ export class Director {
       }
       case 'scan': return look(this.at(q), q.r ?? 45, q.hold ?? 0);
       case 'gates': { const n = q.gates![this.gate]; if (!fly || !n) return false; if (Math.hypot(d.p[0] - n[0], d.p[1] - (g.w.ground(n[0], n[1]) + n[2]), d.p[2] - n[1]) < (q.r ?? 7)) { this.gate++; this.prog[i] = this.gate / q.gates!.length; g.snd.beep(1300 + this.gate * 90, 0.07); } return this.gate >= q.gates!.length; }
+      case 'demolish': { const up = g.w.standing(q.tag!), to = q.to ?? 0.3; this.prog[i] = Math.min(up > to ? 0.99 : 1, (1 - up) / (1 - to)); return up <= to; }
       default: return false;
     }
   }
@@ -75,6 +76,7 @@ export class Director {
       if (q.kind === 'destroy') { this.units(q.tag).forEach((u) => { if (u.alive) add(u); }); this.men(q.tag).forEach((s) => { if (s.alive) o.push({ p: s.chest, n: '', r: 0.8 }); }); }
       else if (q.kind === 'find') this.units(q.tag).forEach((u) => { if (u.alive && !this.scanned.has(u)) o.push({ p: u.centre, n: 'Check', r: u.model.radius }); });
       else if (q.kind === 'gates') { for (const k of [0, 1]) { const n = q.gates![this.gate + k]; if (n) o.push({ p: [n[0], this.g.w.ground(n[0], n[1]) + n[2], n[1]], n: k ? '' : `Gate ${this.gate + 1}`, r: k ? 2.5 : q.r ?? 7, spot: true }); } }
+      else if (q.kind === 'demolish') { const { map } = this.g.w.terrain; for (const b of map.buildings) if (b.tag === q.tag) { const h = (b.h ?? 5) / 2; o.push({ p: [b.x, this.g.w.ground(b.x, b.z) + h, b.z], n: q.mark ?? '', r: Math.max(b.w ?? 8, b.d ?? 8) / 2, spot: true }); } }
       else if (q.kind === 'scan' || q.kind === 'deliver') o.push({ p: this.at(q), n: q.mark ?? '', r: q.kind === 'deliver' ? q.r ?? 10 : 8, spot: true, friend: q.kind === 'deliver' }); });
     for (const u of this.g.units) if (u.def.friend && u.alive) add(u); for (const s of this.g.squad) if (s.squad.friend && s.alive) o.push({ p: s.chest, n: '', r: 0.8, friend: true }); return o;
   }

@@ -6,10 +6,12 @@ import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MAPS, SKIES, type SkyId } from './maps';
 import { HEIGHT_GLSL, HALF, Terrain, TerrainMesh } from './terrain';
-import { Forest, makeGroundCover } from './trees';
+import { Forest, makeGroundCover, onSite } from './trees';
 import { windU } from './eye';
 import { buildStatics } from './buildings';
+import { breach, Destruction } from './destruction';
 import { makeSun } from './atmosphere';
+import { loadSurvey } from './survey';
 import { ColliderGrid, Kit, makeMaterials, sphereBox, type Box } from './kit';
 import { clamp, rng } from './noise';
 import type { Contact, Vec3 } from './physics';
@@ -39,12 +41,14 @@ export class World {
   sun = new THREE.DirectionalLight(); sunDir = new THREE.Vector3(0, 1, 0); amb = new THREE.Color(); exposure = 1; tint = new THREE.Vector3(1, 1, 1); sat = 1; wind: Vec3 = [2.2, 0, 0.9]; gust = 1.1; soldier!: GLTF;
   /** Moving colliders (vehicles), refreshed by the game */
   dynamic: Box[] = []; private view = new THREE.Frustum(); private sets: PropSet[] = []; private cover: Awaited<ReturnType<typeof makeGroundCover>> | null = null; private disc: THREE.Mesh | null = null; private envRT: THREE.WebGLRenderTarget | null = null; private nearBoxes: Box[] = []; private trunks: { x: number; z: number; y: number; h: number; r: number; crown: number }[] = [];
+  /** Fetches what a map needs before it can be built */
+  static async open(map: string, sky: SkyId, q: Quality) { if (MAPS[map].survey) await loadSurvey(map); return new World(map, sky, q); }
   constructor(public mapId: string, public skyId: SkyId, public quality: Quality) { this.terrain = new Terrain(MAPS[mapId]); this.mesh = new TerrainMesh(this.terrain); this.forest = new Forest(this.terrain, quality.aa); }
 
   async load(renderer: THREE.WebGLRenderer, progress: (f: number, s: string) => void) {
     progress(0.1, 'Sky'); await this.sky(renderer);
     progress(0.25, 'Trees'); await this.forest.init(renderer);
-    progress(0.45, 'Buildings'); const st = buildStatics(this.terrain, this.terrain.map), g = st.kit.build(this.mats); this.scene.add(g); st.kit.boxes.forEach((b) => this.grid.add(b));
+    progress(0.45, 'Buildings'); const st = buildStatics(this.terrain, this.terrain.map), g = st.kit.build(this.mats); this.scene.add(g); st.kit.boxes.forEach((b) => this.grid.add(b)); this.tags = st.tags; this.destruction = new Destruction(st.kit, g, this.mats, this.grid, this.ground); this.scene.add(this.destruction.group);
     const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.BufferAttribute(st.wires, 3)); this.scene.add(new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: 0x14140f, transparent: true, opacity: 0.45 })));
     this.forest.bakeShadows(this.sunDir, st.shades); this.mesh.auxTex.needsUpdate = true;
     progress(0.6, 'Props'); await this.props(renderer);
@@ -86,7 +90,7 @@ export class World {
       if (b.kind === 'bunker') { side('ammo_box', 4, 0.6); side('old_military_crate', 2); side('metal_jerrycan_green', 2); }
     }
     for (const f of m.flats) for (let i = 0; i < f.r / 6; i++) { const a = r() * 6.28; put(r() < 0.5 ? 'Barrel_01' : 'old_military_crate', f.x + Math.cos(a) * f.r * 0.8, f.z + Math.sin(a) * f.r * 0.8); }
-    for (const rd of this.terrain.roads.slice(0, 1)) for (let i = 40; i < rd.pts.length - 40; i += 190) { const p = rd.pts[i], q = rd.pts[i + 1], a = Math.atan2(q[0] - p[0], q[1] - p[1]); for (const s of [-1, 1]) for (let k = 0; k < 2; k++) put('concrete_road_barrier', p[0] + Math.cos(a) * s * (rd.width / 2 + 0.7) + Math.sin(a) * k * 2, p[1] - Math.sin(a) * s * (rd.width / 2 + 0.7) + Math.cos(a) * k * 2, a + 1.571 + (r() - 0.5) * 0.2); }
+    if (!m.survey) for (const rd of this.terrain.roads.slice(0, 1)) for (let i = 40; i < rd.pts.length - 40; i += 190) { const p = rd.pts[i], q = rd.pts[i + 1], a = Math.atan2(q[0] - p[0], q[1] - p[1]); for (const s of [-1, 1]) for (let k = 0; k < 2; k++) put('concrete_road_barrier', p[0] + Math.cos(a) * s * (rd.width / 2 + 0.7) + Math.sin(a) * k * 2, p[1] - Math.sin(a) * s * (rd.width / 2 + 0.7) + Math.cos(a) * k * 2, a + 1.571 + (r() - 0.5) * 0.2); }
     for (let i = 0; i < 90; i++) { const x = (r() - 0.5) * 1700, z = (r() - 0.5) * 1700; if (this.terrain.roadDist(x, z) > 4) put('boulder_01', x, z, r() * 6, { s: 0.5 + r() * 1.3 }); }
     const solid: Record<string, [number, number, number]> = { covered_car: [1.8, 1.4, 4.3], concrete_road_barrier: [1.54, 0.83, 0.6], barrel_03: [0.6, 0.93, 0.6], Barrel_01: [0.56, 0.88, 0.56], wooden_military_crate: [1.24, 0.46, 0.5], old_military_crate: [1.8, 0.3, 0.98], portable_generator: [0.8, 0.57, 0.56], boulder_01: [1.1, 0.8, 1.5] };
     await Promise.all(Object.entries(want).map(async ([id, list]) => {
@@ -106,13 +110,24 @@ export class World {
     const p = this.terrain.map.pad, y = this.terrain.height(p.x, p.z), k = new Kit(); k.base.setPosition(p.x, y, p.z); k.box('floor', 3, 0.05, 3, 0, 0.0, 0); for (const s of [-1, 1]) { k.box('white', 0.12, 0.004, 2.6, s * 1.3, 0.026, 0); k.box('white', 2.48, 0.004, 0.12, 0, 0.026, s * 1.3); k.box('white', 0.12, 0.004, 0.9, s * 0.28, 0.026, 0); } k.box('white', 0.44, 0.004, 0.12, 0, 0.026, 0);
     k.cyl('steel', 0.04, 7, 5, 3.5, 5, 'y', 8); k.box('white', 0.35, 0.35, 0.08, 5, 6.6, 4.9); k.box('canvas', 4, 0.08, 3, 5, 2.3, 7, { rx: 0.08 }); for (const [a, b] of [[-1.9, -1.4], [1.9, -1.4], [-1.9, 1.4], [1.9, 1.4]]) k.box('wood', 0.08, 2.3, 0.08, 5 + a, 1.15, 7 + b); k.box('wood', 1.8, 0.08, 0.8, 5, 0.8, 7); this.scene.add(k.build(this.mats));
   }
+  /** How much of the buildings with this tag is still up, 0..1 */
+  standing(tag: string): number { const ids = this.tags.get(tag) ?? [], d = this.destruction; return d && ids.length ? ids.reduce((s, i) => s + d.standing(i), 0) / ids.length : 0; }
+  destruction: Destruction | null = null; private tags = new Map<string, number[]>();
+  /** An explosion of this size breaks what it reaches. */
+  damage(p: Vec3, size: number) {
+    const R = breach(size); this.destruction?.blast(p, R); this.forest.fell(p, R);
+  }
+  /** Move on everything that is falling. */
+  collapse(dt: number) { this.destruction?.update(dt); this.forest.topple(dt); }
+  /** Everything stands again, for the next attempt. */
+  rebuild() { this.destruction?.reset(); this.forest.restore(); }
   get home(): Vec3 { const p = this.terrain.map.pad; return [p.x, this.terrain.height(p.x, p.z), p.z]; }
 
   ground = (x: number, z: number) => this.terrain.height(x, z);
   /** Gather collision candidates once per frame; collide() then tests only those at 1 kHz. */
   gather(x: number, z: number) {
     this.nearBoxes = [...this.grid.near(x, z, 5)]; for (const b of this.dynamic) if (Math.hypot(b.c[0] - x, b.c[2] - z) < b.r + 6) this.nearBoxes.push(b);
-    this.trunks = []; this.forest.around(x, z, 10, (t) => { if (Math.hypot(t.x - x, t.z - z) < 10) this.trunks.push({ x: t.x, z: t.z, y: t.y, h: t.h, r: t.sp === 5 ? 0 : 0.2 * t.s, crown: this.forest.crownOf(t) }); });
+    this.trunks = []; this.forest.around(x, z, 10, (t) => { if (t.fall === undefined && Math.hypot(t.x - x, t.z - z) < 10) this.trunks.push({ x: t.x, z: t.z, y: t.y, h: t.h, r: t.sp === 5 ? 0 : 0.2 * t.s, crown: this.forest.crownOf(t) }); });
   }
   collide = (x: number, y: number, z: number, r: number): Contact | null => {
     let best: Contact | null = null;
@@ -140,7 +155,7 @@ export class World {
   }
   dispose() {
     if (this.soldier) this.scene.add(this.soldier.scene);
-    this.scene.traverse((o) => { const m = o as THREE.Mesh; if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose(); m.geometry?.dispose(); for (const q of Array.isArray(m.material) ? m.material : m.material ? [m.material] : []) { for (const v of Object.values(q)) if (v instanceof THREE.Texture) v.dispose(); for (const u of Object.values((q as THREE.ShaderMaterial).uniforms ?? {})) if (u?.value instanceof THREE.Texture) u.value.dispose(); q.dispose(); } });
+    this.scene.traverse((o) => { const m = o as THREE.Mesh; if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose(); m.geometry?.dispose(); for (const q of Array.isArray(m.material) ? m.material : m.material ? [m.material] : []) { for (const v of Object.values(q)) if (v instanceof THREE.Texture && !v.userData.keep) v.dispose(); for (const u of Object.values((q as THREE.ShaderMaterial).uniforms ?? {})) if (u?.value instanceof THREE.Texture) u.value.dispose(); q.dispose(); } });
     // Not reachable from materials: render targets, shader-only textures and the shadow map
     this.sun.shadow.map?.dispose(); this.sun.dispose(); this.forest.dispose(); this.mesh.dispose(); this.envRT?.dispose(); (this.scene.background as THREE.Texture | null)?.dispose(); for (const m of Object.values(this.mats)) { for (const v of Object.values(m)) if (v instanceof THREE.Texture) v.dispose(); m.dispose(); } this.scene.clear();
   }

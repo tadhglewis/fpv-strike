@@ -2,6 +2,7 @@ import { EYE_GLSL, windU } from './eye';
 import * as THREE from 'three';
 import { clamp, fbm, hash2, lerp, rng, smooth, vnoise } from './noise';
 import type { MapDef, P2 } from './maps';
+import { REGION, regionHeight, surveyOf, type Survey } from './survey';
 import { NOISE_GLSL } from './atmosphere';
 
 export const SIZE = 2048, HALF = 1024, N = SIZE + 1;
@@ -20,10 +21,12 @@ export class Terrain {
   scorch: THREE.Vector4[] = Array.from({ length: 24 }, () => new THREE.Vector4(0, 0, 0, 0));
   private scorchI = 0;
 
-  constructor(public map: MapDef) { this.build(); }
+  /** The real place this map is, if it is one */ survey: Survey | undefined;
+  constructor(public map: MapDef) { this.survey = map.survey ? surveyOf(map.id) : undefined; if (map.survey && !this.survey) throw new Error('Load the survey before the map'); this.build(); }
 
   base(x: number, z: number): number {
     const s = this.map.seed, r = Math.hypot(x, z);
+    if (this.survey) return regionHeight(this.survey, x, z);
     let y = fbm(x / 620 + 7, z / 620, 3, s) * this.map.hills + fbm(x / 130, z / 130 + 3, 2, s + 9) * this.map.hills * 0.11;
     y += smooth(900, 3200, r) * this.map.rim * (0.75 + 0.9 * vnoise(x / 700, z / 700, s + 20)) + smooth(700, 1300, r) * fbm(x / 340, z / 340, 3, s + 30) * this.map.hills * 0.6;
     return y;
@@ -68,7 +71,12 @@ export class Terrain {
   }
 
   private build() {
-    const { h, splat, aux, map } = this;
+    const { h, splat, aux, map } = this, S = SIZE;
+    if (this.survey) {
+      const c = this.survey.cover, V = this.survey.h;
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const y = V[j * N + i]; h[j * N + i] = y + (y > 0.6 ? (vnoise(i / 2.3, j / 2.3, 3) - 0.5) * 0.12 : 0); }
+      for (let j = 0; j < SIZE; j++) for (let i = 0; i < SIZE; i++) { const q = (j >> 1) * (SIZE / 2) + (i >> 1), o = (j * SIZE + i) * 4; splat[o] = c[4][q] * 17; splat[o + 1] = c[0][q] * 17; splat[o + 2] = c[1][q] * 17; splat[o + 3] = c[2][q] * 17; aux[o] = 255; aux[o + 1] = 0; aux[o + 2] = c[3][q] * 17; aux[o + 3] = 0; }
+    } else {
     // Broad shape on an 8 m grid, bilinearly refined, plus metre-scale roughness
     const C = SIZE / 8 + 1, co = new Float32Array(C * C);
     for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) co[j * C + i] = this.base(i * 8 - HALF, j * 8 - HALF);
@@ -97,9 +105,9 @@ export class Terrain {
         aux[o] = 255; aux[o + 1] = fur * 255; aux[o + 2] = clamp(dens * (1 - forest * 0.75), 0, 1) * 255; aux[o + 3] = 0;
       }
     }
-    const S = SIZE;
+    } // end of the invented country
     // Level pads for buildings and yards
-    const pads = [...map.flats.map((f) => ({ ...f, gravel: !!f.gravel })), ...map.buildings.filter((b) => b.kind !== 'tower').map((b) => ({ x: b.x, z: b.z, r: Math.hypot(b.w ?? 11, b.d ?? 9) * 0.62 + 3, gravel: false }))];
+    const pads = [...map.flats.map((f) => ({ ...f, gravel: !!f.gravel })), ...(this.survey ? [] : map.buildings).filter((b) => b.kind !== 'tower').map((b) => ({ x: b.x, z: b.z, r: Math.hypot(b.w ?? 11, b.d ?? 9) * 0.62 + 3, gravel: false }))];
     for (const p of pads) {
       const y = this.height(p.x, p.z), R = p.r * 1.6 + 6;
       this.stamp(p.x, p.z, R, (i, d) => { h[i] = lerp(h[i], y, 1 - smooth(p.r, R, d)); });
@@ -116,7 +124,7 @@ export class Terrain {
       let hs = pts.map((p) => this.height(p[0], p[1]));
       for (let k = 0; k < 30; k++) hs = hs.map((v, i) => (hs[Math.max(0, i - 1)] + v * 2 + hs[Math.min(hs.length - 1, i + 1)]) / 4);
       this.roads.push({ pts, width: r.width, paved: r.paved, hs });
-      const W = r.width / 2, R = W + 7, best = new Map<number, [number, number]>();
+      const W = r.width / 2, R = W + (this.survey ? 4 : 7), best = new Map<number, [number, number]>();
       pts.forEach((p, k) => this.stamp(p[0], p[1], R, (i, d) => { const b = best.get(i); if (!b || d < b[0]) best.set(i, [d, hs[k]]); }));
       for (const [i, [d, y]] of best) {
         const rut = r.paved ? 0 : -0.1 * Math.exp(-(((d - W * 0.48) / 0.42) ** 2));
@@ -129,6 +137,7 @@ export class Terrain {
         splat[o + 3] *= 1 - k; aux[o + 2] *= 1 - (1 - smooth(W - 0.3, W + 1.8, e)) * 0.98; aux[o + 1] *= 1 - k;
       }, S));
     }
+    if (map.lawn) this.stamp(map.lawn.x, map.lawn.z, map.lawn.r, (i, d) => { const k = 1 - smooth(map.lawn!.r - 5, map.lawn!.r, d), o = i * 4; if (k < 0.5) return; aux[o + 1] *= 1 - k; if (aux[o + 3] < 38) { aux[o + 2] = 255; aux[o + 3] = 38; /* marks a lawn, see LAWN */ splat[o] *= 1 - k * 0.9; splat[o + 1] *= 1 - k * 0.9; } splat[o + 2] *= 1 - k; }, S);
     // Shell craters with raised rims
     const rand = rng(map.seed + 5);
     for (const c of map.craters) for (let k = 0; k < c.n; k++) {
@@ -207,6 +216,8 @@ async function layerArrays(albedoRes: number, aniso: number) {
   return { albedo, detail, gain };
 }
 
+/** Shader test for mown ground: a paving value too faint to show as paving */
+export const LAWN = '(step(.13,ax.a)*step(ax.a,.17))';
 /** Broad colour drift across the land, shared with the grass so plants match the ground they stand on. */
 export const GROUND_TINT_GLSL = /* glsl */`
 vec3 groundTint(vec2 p){ return mix(vec3(.74,.84,.68), vec3(1.24,1.12,.96), vn(p*.013)*.6+vn(p*.0031)*.4)*(.82+.36*vn(p*.09)); }`;
@@ -239,7 +250,7 @@ export class TerrainMesh {
 
   async init(albedoRes: number, shadowFar: number) {
     const { albedo, detail, gain } = await layerArrays(albedoRes, 8);
-    this.uniforms = { tAlb: { value: albedo }, tDet: { value: detail }, uGain: { value: gain }, tSplat: { value: this.splatTex }, tAux: { value: this.auxTex }, uScorch: { value: this.t.scorch }, uShadowFar: { value: shadowFar } };
+    this.uniforms = { tAlb: { value: albedo }, tDet: { value: detail }, uGain: { value: gain }, tSplat: { value: this.splatTex }, tAux: { value: this.auxTex }, uScorch: { value: this.t.scorch }, uShadowFar: { value: shadowFar }, uReal: { value: this.t.survey ? 1 : 0 }, tPhoto: { value: this.t.survey?.photo ?? null }, tWide: { value: this.t.survey?.wide ?? null } };
     const m = this.mat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, this.uniforms, { uEye: windU.uEye });
@@ -248,7 +259,7 @@ export class TerrainMesh {
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 ${EYE_GLSL}
         varying vec3 vW; varying vec3 vWN;
-        uniform highp sampler2DArray tAlb, tDet; uniform sampler2D tSplat, tAux; uniform vec4 uScorch[24]; uniform float uShadowFar; uniform vec3 uGain[7];
+        uniform highp sampler2DArray tAlb, tDet; uniform sampler2D tSplat, tAux; uniform vec4 uScorch[24]; uniform float uShadowFar; uniform vec3 uGain[7]; uniform float uReal; uniform sampler2D tPhoto, tWide;
         float gRough; float gAO; vec3 gN; float gBaked;
         ${NOISE_GLSL}
         ${GROUND_TINT_GLSL}
@@ -294,7 +305,11 @@ ${EYE_GLSL}
         col *= mix(groundTint(vW.xz), vec3(.82+.36*n1), .55*smoothstep(.2,.8,wPave));
         // Past the drawn grass, clumps and hollows in the sward are read from the scans at larger scales, so fields keep texture from the air
         { float a = texture2D(tDet, vec3(vW.xz/19., 0.)).w, b = texture2D(tDet, vec3((mat2(.8,.6,-.6,.8)*vW.xz)/83., 1.)).w, cov = (wGrass+wDry+wFor*.7); col *= mix(1., .52+.62*a, cov*(1.-fine)*.8)*mix(1., .66+.45*b, cov*(1.-fine)*.7); }
-        
+        // A real place: colour comes from the air photo, and the scans only add the grain a photo from a plane cannot hold
+        if (uReal > .5) { vec2 j2 = vec2(vn(vW.xz*1.9)-.5, vn(vW.xz*1.9+31.)-.5)*1.3*fine; vec3 ph = texture2D(tPhoto, (vW.xz+j2+${HALF}.)/${SIZE}.).rgb;
+          float want = wGrass*.075+wDry*.135+wFor*.078+wTrack*.115+wMud*.057+smoothstep(.25,.75,wPave)*.075, grain = clamp(dot(col, vec3(.3,.59,.11))/max(want,.03), .4, 1.9);
+          ph *= vec3(.43,.42,.34); /* reflectance, stored doubled */ ph = mix(ph, vec3(.062,.088,.026)*(.8+.4*n3), .8*${LAWN}); vec3 seal = col; col = ph*mix(grain, 1., .45*smoothstep(150.,900.,dist)); col = mix(col, seal, smoothstep(.25,.75,wPave)); /* sealed roads are too narrow for the satellite */
+        }
         // Ploughed furrows
         float fr = 0.; vec2 fd = vec2(${(-SR).toFixed(5)}, ${CR.toFixed(5)});
         { float ph = dot(vW.xz, fd)*6.2832/.75 + (n1-.5)*1.2; float fade = ax.g*(1.-smoothstep(25.,110.,dist)); fr = cos(ph)*fade; col *= 1. - .22*ax.g*(1.-smoothstep(200.,500.,dist)*.4) * (.5-.5*sin(ph)*fade); }
@@ -319,7 +334,17 @@ ${EYE_GLSL}
       c.lods[1] = this.geom(x, z, 1); c.lods[2] = this.geom(x, z, 2); mesh.geometry = c.lods[2]!;
       this.chunks.push(c); this.group.add(mesh);
     }
-    this.group.add(this.outer(m));
+    this.group.add(this.t.survey ? this.country(this.t.survey) : this.outer(m));
+  }
+
+  /** The real country on the horizon, wearing the wide photo. Land all the way round the square: a ring that starts exactly on its edge, at the same heights. */
+  private country(s: Survey) {
+    const line: number[] = [], p: number[] = [], uv: number[] = [], ix: number[] = []; for (let k = 0; k < 130; k++) line.push(-REGION + (REGION - HALF) * k / 130); for (let k = 0; k <= 128; k++) line.push(-HALF + k * 16); for (let k = 1; k <= 130; k++) line.push(HALF + (REGION - HALF) * k / 130);
+    const n = line.length, edge = (v: number) => clamp(v, -HALF, HALF - 0.01);
+    for (const z of line) for (const x of line) { const m = Math.max(Math.abs(x), Math.abs(z)); p.push(x, m > HALF ? regionHeight(s, x, z) : this.t.height(edge(x), edge(z)), z); uv.push((x / REGION + 1) / 2, (z / REGION + 1) / 2); }
+    for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { if (line[i] >= -HALF && line[i + 1] <= HALF && line[j] >= -HALF && line[j + 1] <= HALF) continue; const o = j * n + i; ix.push(o, o + n, o + 1, o + 1, o + n, o + n + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals();
+    const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: s.wide, roughness: 1, color: new THREE.Color(0.43, 0.42, 0.34) })); mesh.renderOrder = 5; return mesh;
   }
 
   /** Rolling terrain beyond the playable square, sunk where the detailed chunks cover it. */

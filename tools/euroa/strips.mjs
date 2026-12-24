@@ -1,0 +1,6 @@
+import { inflateSync } from 'node:zlib'; import { open } from './tiff.mjs';
+const rng = async (url, a, b) => { for (let t = 0; ; t++) try { const r = await fetch(url, { headers: { range: `bytes=${a}-${b - 1}` } }); if (r.status !== 206) throw new Error('HTTP ' + r.status); return Buffer.from(await r.arrayBuffer()); } catch (e) { if (t > 3) throw e; await new Promise((k) => setTimeout(k, 1000 * (t + 1))); } };
+export async function strips(url, x0, y0, w, h) { const d = (await open(url))[0], [off, len] = [await d.so(), await d.sl()], out = new Uint8Array(w * h); let bytes = 0;
+  for (let y = 0; y < h; y += 200) { const n = Math.min(200, h - y); let a = Infinity, b = 0; for (let k = 0; k < n; k++) { a = Math.min(a, off[y0 + y + k]); b = Math.max(b, off[y0 + y + k] + len[y0 + y + k]); } if (b - a > 6e7) throw new Error('strips are scattered'); const buf = await rng(url, a, b); bytes += b - a;
+    for (let k = 0; k < n; k++) { const o = off[y0 + y + k] - a, r = inflateSync(buf.subarray(o, o + len[y0 + y + k])); if (d.pred === 2) for (let i = 1; i < r.length; i++) r[i] += r[i - 1]; out.set(r.subarray(x0, x0 + w), (y + k) * w); } }
+  console.log('canopy bytes', bytes); return { d, out }; }

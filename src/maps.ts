@@ -1,18 +1,27 @@
+import { ROADS } from './euroa-data';
+import type { FarmKind } from './farm';
 // Map layouts. Coordinates are metres, x east, z south; the map spans +-1024.
 export type P2 = [number, number];
 export interface RoadDef { pts: P2[]; width: number; paved: boolean }
 export interface TrenchDef { pts: P2[] }
-export type BuildingKind = 'house' | 'ruin' | 'barn' | 'warehouse' | 'bunker' | 'tower' | 'tank';
-export interface BuildingDef { kind: BuildingKind; x: number; z: number; yaw: number; w?: number; d?: number; h?: number }
+export type BuildingKind = 'house' | 'ruin' | 'barn' | 'warehouse' | 'bunker' | 'tower' | 'tank' | FarmKind;
+export interface BuildingDef { kind: BuildingKind; x: number; z: number; yaw: number; w?: number; d?: number; h?: number; /** Lets a mission ask how much of it still stands */ tag?: string }
 export type SkyId = 'day' | 'sunset' | 'overcast';
 export interface MapDef {
   id: string; name: string; blurb: string; seed: number; hills: number; rim: number; forest: number; pine: number;
   dryness: number; craters: { x: number; z: number; r: number; n: number }[];
   pad: { x: number; z: number; yaw: number };
   roads: RoadDef[]; trenches: TrenchDef[]; buildings: BuildingDef[]; flats: { x: number; z: number; r: number; gravel?: boolean }[];
-  poles: P2[][];
+  poles: P2[][]; /** A real place: ground, trees and photos come from public/<id>, see survey.ts */ survey?: boolean;
+  /** Mown ground, kept clear of long grass */ lawn?: { x: number; z: number; r: number };
+  /** Trees placed by eye from photos, standing in for any the survey has at the same spot. `sp` is an index into DEFS in trees.ts. */ planted?: { x: number; z: number; h: number; sp: number }[];
 }
 const D = Math.PI / 180;
+/** The invented farm on the Euroa map: where the house stands, and the launch pad. Both must be on open, fairly level ground. */
+const FARM = { x: 25, z: -475, yaw: 0 }, FARM_PAD = { x: 250, z: -100, yaw: 0.54 };
+/** A farm building, placed in metres from the house with the farm's own turn. Each has its own tag, so a mission can ask for one at a time. */
+const onFarm = (kind: FarmKind, dx: number, dz: number, yaw: number, w: number, d: number, tag: string): BuildingDef => ({ kind, x: FARM.x + Math.cos(FARM.yaw) * dx + Math.sin(FARM.yaw) * dz, z: FARM.z - Math.sin(FARM.yaw) * dx + Math.cos(FARM.yaw) * dz, yaw: FARM.yaw + yaw, w, d, h: 6, tag });
+const FARM_BUILDINGS = [onFarm('farmhouse', 0, 0, 0, 18, 15, 'farmhouse'), onFarm('tankstand', 13, -13, 0.1, 4, 4, 'tank'), onFarm('woolshed', 50, -16, 0.35, 26, 24, 'woolshed'), onFarm('shed', -34, 6, 0.5, 14, 8, 'sheds'), onFarm('windmill', -24, -34, -0.4, 4, 4, 'windmill')];
 export const SKIES: Record<SkyId, { file: string; name: string; exposure: number; /** Sun strength against the photo, whose sun is clipped */ sun: number; /** Sky fill light */ fill: number; fog: number; /** Brightness of the sky photo as seen, against the ground it lights */ back: number; /** White balance and saturation of the camera */ tint: [number, number, number]; sat: number; /** Colour laid over the sunlight */ warm: [number, number, number] }> = {
   day: { file: 'kloofendal_48d_partly_cloudy_puresky', name: 'Midday, broken cloud', exposure: 1.7, sun: 2.2, fill: 0.75, fog: 0.00022, back: 0.84, tint: [1.03, 1, 0.95], sat: 1.22, warm: [1, 0.93, 0.8] },
   sunset: { file: 'qwantani_sunset_puresky', name: 'Low sun', exposure: 1.5, sun: 1.5, fill: 0.85, fog: 0.00032, back: 0.5, tint: [1.02, 1, 0.98], sat: 1.18, warm: [0.97, 1.06, 1.25] },
@@ -72,5 +81,11 @@ export const MAPS: Record<string, MapDef> = {
     ],
     craters: [{ x: 20, z: 140, r: 150, n: 40 }, { x: -20, z: -60, r: 140, n: 18 }],
     poles: [[[-164, 780], [-104, 560], [6, 380], [16, 210], [-14, 60]]],
+  },
+  euroa: {
+    id: 'euroa', name: 'Euroa Farmland', blurb: 'Paddocks and scattered gums in north-east Victoria, from survey data. The farm on it is invented.',
+    seed: 61, hills: 0, rim: 0, forest: 0.3, pine: 0, dryness: 0.75, survey: true,
+    pad: FARM_PAD, roads: ROADS, trenches: [], flats: [{ x: FARM_PAD.x, z: FARM_PAD.z, r: 13, gravel: true }, ...FARM_BUILDINGS.map((b) => ({ x: b.x, z: b.z, r: Math.hypot(b.w!, b.d!) / 2 + 1.5 }))],
+    buildings: FARM_BUILDINGS, craters: [], poles: [],
   },
 };

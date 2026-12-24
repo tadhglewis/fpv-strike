@@ -10,6 +10,10 @@ export function el<K extends keyof HTMLElementTagNameMap>(t: K, a: Record<string
 
 export interface UiHost { settings: Settings; input: Input; start(m: MissionDef, sky: SkyId): void; launch(t: Craft): void; menu(): void; resume(): void; retry(): void; changed(): void }
 
+/** Sources to name under each mapped place, as their licences ask */
+const CREDITS: Record<string, { osm?: boolean; text: string }> = {
+  euroa: { text: 'Map: © State of Victoria (Department of Transport and Planning) and © Commonwealth of Australia (Geoscience Australia) 2024, CC BY 4.0. Contains modified Copernicus Sentinel data 2025–2026. Canopy height: Meta and World Resources Institute, CC BY 4.0. Data changed for the game.' },
+};
 export class Ui {
   root = document.getElementById('ui')!; sel = MISSIONS[0]; sky: SkyId = MISSIONS[0].sky; pickSel: Craft = 'strike'; private flick = false; private live: (() => void) | null = null; private back: () => void = () => {}; private hold = 0; screen = '';
   constructor(public h: UiHost) { h.input.on('connect', () => { if (this.screen === 'menu') this.menu(); }); h.input.on('disconnect', () => { if (this.screen === 'menu') this.menu(); }); }
@@ -25,7 +29,7 @@ export class Ui {
   }
   menu() {
     const m = this.sel, list = el('div', { className: 'missions' }, ...MISSIONS.map((x) => el('button', { 'aria-pressed': x === m, onclick: () => { this.sel = x; this.sky = x.sky; this.menu(); } }, el('h3', {}, x.name), el('span', {}, MAPS[x.map].name)))), sky = el('select', { ariaLabel: 'Weather', onchange: (e: Event) => { this.sky = (e.target as HTMLSelectElement).value as SkyId; } }, ...Object.entries(SKIES).map(([k, v]) => el('option', { value: k, selected: k === this.sky }, v.name)));
-    this.show('menu', el('div', { className: 'menu' }, el('h1', {}, 'Last Mile'), list, el('div', { className: 'brief' }, el('p', {}, m.brief), el('p', {}, m.hint), el('div', { className: 'row' }, el('button', { className: 'go grow', onclick: () => this.h.start(m, this.sky) }, 'Fly mission'), sky)),
+    this.show('menu', el('div', { className: 'menu' }, el('h1', {}, 'Last Mile'), list, el('div', { className: 'brief' }, el('p', {}, m.brief), el('p', {}, m.hint), ...(CREDITS[m.map] ? [el('p', { className: 'dim credit' }, ...(CREDITS[m.map].osm ? ['Map data © ', el('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener' }, 'OpenStreetMap contributors'), '. '] : []), CREDITS[m.map].text)] : []), el('div', { className: 'row' }, el('button', { className: 'go grow', onclick: () => this.h.start(m, this.sky) }, 'Fly mission'), sky)),
       el('div', { className: 'radio' }, this.radioLine(), el('div', { className: 'row' }, el('button', { onclick: () => this.radio(() => this.menu()) }, 'Radio setup'), el('button', { onclick: () => this.settings(() => this.menu()) }, 'Settings'), el('button', { onclick: () => this.controls(() => this.menu()) }, 'Controls')))));
     const id = this.h.input.pad()?.id; this.live = () => { if (this.h.input.pad()?.id !== id && document.activeElement?.tagName !== 'SELECT') this.menu(); };
   }

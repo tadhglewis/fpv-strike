@@ -29,7 +29,7 @@ function fit() { if (!post) return; const d = Math.min(devicePixelRatio, QUALITY
 
 async function loadWorld(map: string, sky: SkyId, name: string) {
   const key = map + sky + settings.quality; if (world && worldQ === key) return; const prog = ui.loading(name); await new Promise((r) => setTimeout(r, 40));
-  world?.dispose(); world = null; const w = new World(map, sky, QUALITY[settings.quality].world); await w.load(renderer, prog);
+  world?.dispose(); world = null; const w = await World.open(map, sky, QUALITY[settings.quality].world); await w.load(renderer, prog);
   fx = new Effects(w.sunDir, w.sun.color.clone().multiplyScalar(w.sun.intensity), w.amb, w.ground, w.wind, w.scene.fog as THREE.FogExp2); w.scene.add(fx.group, cam);
   // The load that stays in frame, and the full airframes: seen on the pad, casting a shadow in flight
   cam.clear(); rig = makeNose(w.mats); cam.add(rig); const mk = (t: 'strike' | 'dropper') => { const a = AIRFRAMES[t], m = new DroneModel(w.mats, t, a.wheelbase, a.propD); w.scene.add(m.group); return m; }; craft = { strike: mk('strike'), dropper: mk('dropper') }; plane = new ReaperModel(w.mats); plane.group.visible = false; w.scene.add(plane.group);

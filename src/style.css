@@ -20,3 +20,4 @@ table { border-collapse: collapse; font-size: 14px; } td, th { text-align: left;
 @media (max-width: 620px) { h1 { font-size: 46px; } .menu { padding: 22px; } .pair, .keys { grid-template-columns: 1fr; } .keys { grid-template-columns: auto 1fr; } .set { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(2, auto); } }
 .pick:has(.three) { width: min(860px, calc(100% - 24px)); } .pair.three { grid-template-columns: 1fr 1fr 1fr; } @media (max-width: 620px) { .pair.three { grid-template-columns: 1fr; } }
 .goals { display: grid; gap: 4px; } .goals p { margin-top: 4px; }
+.credit { font-size: 12px; } .credit a { color: inherit; }
