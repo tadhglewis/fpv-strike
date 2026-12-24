@@ -12,6 +12,7 @@ export interface UiHost { settings: Settings; input: Input; start(m: MissionDef,
 
 /** Sources to name under each mapped place, as their licences ask */
 const CREDITS: Record<string, { osm?: boolean; text: string }> = {
+  home: { osm: true, text: 'Fences and heights: © State of Victoria (Department of Transport and Planning) and © Commonwealth of Australia (Geoscience Australia) 2024, CC BY 4.0. Contains modified Copernicus Sentinel data 2025–2026. Canopy height: Meta and World Resources Institute, CC BY 4.0. Data changed for the game.' },
   euroa: { text: 'Map: © State of Victoria (Department of Transport and Planning) and © Commonwealth of Australia (Geoscience Australia) 2024, CC BY 4.0. Contains modified Copernicus Sentinel data 2025–2026. Canopy height: Meta and World Resources Institute, CC BY 4.0. Data changed for the game.' },
 };
 export class Ui {

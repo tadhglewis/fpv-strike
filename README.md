@@ -8,7 +8,7 @@
 
 ![Flying through a warehouse, ramming a helicopter, Hellfires hitting a convoy and a fuel depot exploding](docs/media/hero.webp)
 
-3 aircraft · 13 missions · 3 maps · keyboard or a real RC radio
+3 aircraft · 14 missions · 4 maps · keyboard or a real RC radio
 
 </div>
 
@@ -31,6 +31,8 @@
 | ![Diving on a truck in a convoy](docs/media/mission-convoy.webp) | ![Dropping a munition beside a field gun, seen from the belly camera](docs/media/mission-trench.webp) | ![Hitting an armoured vehicle in a field at sunset](docs/media/mission-escort.webp) |
 | Stop an armoured column before the crossroads. | Silence the gun and clear the position from above. | Clear the ambushes ahead of two friendly trucks. |
 
+**Destroy my house:** real streets and outlines in a country town. Take one house down with the Reaper or the drones, and leave the neighbours standing.
+
 **Demolition job:** flatten an invented old farm on real grazing hills.
 
 **Also in there:** unmask a command truck among decoys, supply a cut-off patrol, hold a crossroads against three waves, burn a jammed fuel depot, hunt tanks between warehouses, or just mess around on the proving ground.
@@ -47,13 +49,13 @@
 - **Three flight modes:** assist for beginners, angle, and full acro.
 - **Your own radio:** plug in an EdgeTX or ELRS transmitter over USB and calibrate it in the game.
 
-## Three maps, three skies
+## Four maps, three skies
 
 | Borova Lowlands | Kesten Works |
 | :---: | :---: |
 | ![A village and road among green fields under a blue sky](docs/media/map-lowlands.webp) | ![An industrial yard among wooded hills at sunset](docs/media/map-works.webp) |
 
-**Euroa Farmland** is real ground in Victoria, Australia. The farm on it is invented.
+**Euroa Township** and **Euroa Farmland** are real ground in Victoria, Australia. Streets, outlines and fence lines are mapped; building heights, rooms and the neighbours' materials are invented.
 
 Buildings break where they are hit and fall when nothing holds them up. Trees come down too. A retry puts everything back.
 
@@ -95,7 +97,7 @@ Built with [three.js](https://threejs.org), TypeScript and Vite. Missions are pl
 
 - `npm test` runs the physics and input tests.
 - `npm run deploy` publishes to Cloudflare Workers (see `wrangler.jsonc`).
-- [`tools/euroa`](tools/euroa/README.md) lists the survey data behind the Euroa map and rebuilds their files.
+- [`tools/euroa`](tools/euroa/README.md) lists the survey data behind the Euroa maps and rebuilds their files.
 - **Demo videos (macOS):** `node tools/video/record-soldier.mjs final` films the infantry chase with headless Chrome. Set `GAME_URL` if the dev server isn't on port 5199. `test/stunt.js` flies the warehouse backflip and sends its frames to `tools/video/recv.mjs`.
 
 </details>
@@ -104,4 +106,4 @@ Built with [three.js](https://threejs.org), TypeScript and Vite. Missions are pl
 
 Textures, props and skies come from [Poly Haven](https://polyhaven.com) (CC0). The tank, APC, truck and field gun are adapted from models by yanix, Tim Samedov, Brout and Sergey Filin under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with [links and changes here](public/vehicles/CREDITS.md).
 
-The Euroa map uses data © State of Victoria (Department of Transport and Planning) and © Commonwealth of Australia (Geoscience Australia) 2024, and canopy heights from Meta and the World Resources Institute, all [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It contains modified Copernicus Sentinel data 2025–2026. The data was changed for the game.
+The Euroa maps use data © State of Victoria (Department of Transport and Planning) and © Commonwealth of Australia (Geoscience Australia) 2024, and canopy heights from Meta and the World Resources Institute, all [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They contain modified Copernicus Sentinel data 2025–2026. Town streets and outlines are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The data was changed for the game.

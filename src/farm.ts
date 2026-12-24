@@ -4,7 +4,9 @@ import type { Rand } from './noise';
 import type { BuildingDef } from './maps';
 
 // An invented farm in the general style of old Victorian farm buildings. Every board, sheet, stud and post is its own box, so each can break off and drop.
-export type FarmKind = 'farmhouse' | 'woolshed' | 'shed' | 'tankstand' | 'windmill';
+export type FarmKind = 'home' | 'farmhouse' | 'woolshed' | 'shed' | 'tankstand' | 'windmill';
+/** Materials of the house in town, matched to street photos */
+export const HOME_LOOK: { wall: MatId; trim: MatId; roof: MatId } = { wall: 'render', trim: 'charcoal', roof: 'cement' };
 interface Gap { a: number; b: number; lo: number; hi: number; kind: 'door' | 'window' | 'open' }
 type Axis = 'x' | 'z';
 const S = { solid: true } as const;
@@ -129,7 +131,65 @@ function cut(k: Kit, m: MatId, q: number[][], thick: number) {
   const up = (T[1][2] - T[0][2]) * (T[2][0] - T[0][0]) - (T[1][0] - T[0][0]) * (T[2][2] - T[0][2]) > 0, [t, b] = up ? [T, B] : [[...T].reverse(), [...B].reverse()]; face(t[0], t[1], t[2], t[3]); face(b[3], b[2], b[1], b[0]); for (let i = 0; i < 4; i++) { const n = (i + 1) % 4; face(t[n], t[i], b[i], b[n]); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(out, 3)); g.computeVertexNormals(); k.geo(m, g, c[0], c[1], c[2]);
 }
+/** A hip roof over a rectangle, tiled in one continuous pattern per slope and made of pieces that break off. Overlapping roofs make their own valleys. */
+function tiledHip(k: Kit, m: MatId, x0: number, x1: number, z0: number, z1: number, eave: number, pitch: number, over: number) {
+  const W = x1 - x0 + 2 * over, D = z1 - z0 + 2 * over, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, run = Math.min(W, D) / 2, a = Math.atan(pitch), c = Math.cos(a), y = eave - over * pitch;
+  for (const [th, len, far] of [[Math.PI / 2, D, W], [-Math.PI / 2, D, W], [0, W, D], [Math.PI, W, D]]) {
+    const dx = Math.sin(th), dz = Math.cos(th), ox = cx - dx * far / 2, oz = cz - dz * far / 2, lim = (u: number) => Math.max(0, Math.min(run, len / 2 - Math.abs(u))) / c, n = Math.max(2, 2 * Math.round(len / 2.2)), w = len / n, at = (u: number, o: number, h: number) => [ox + u * dz + o * c * dx - h * Math.sin(a) * dx, y + o * Math.sin(a) + h * c, oz - u * dx + o * c * dz - h * Math.sin(a) * dz] as const;
+    for (let i = 0; i < n; i++) { const u0 = -len / 2 + i * w, u1 = u0 + w, top = Math.max(lim(u0), lim(u1)), rows = Math.max(1, Math.round(top / 1.3));
+      for (let j = 0; j < rows; j++) { const o0 = top * j / rows, o1 = top * (j + 1) / rows; let p: number[][] = [[u0, o0], [u1, o0], [u1, o1], [u0, o1]];
+        // Clip to the slope's outline: o <= lim(u) on both sides
+        for (const s of [-1, 1]) { const f = (q: number[]) => len / 2 + s * q[0] - q[1] * c, out: number[][] = []; p.forEach((q, e) => { const r = p[(e + 1) % p.length], fq = f(q), fr = f(r); if (fq >= -1e-6) out.push(q); if (fq * fr < -1e-9) { const t = fq / (fq - fr); out.push([q[0] + (r[0] - q[0]) * t, q[1] + (r[1] - q[1]) * t]); } }); p = out; } if (p.length < 3) continue;
+        const pos: number[] = [], t = 0.035, tri = (...v: number[][]) => v.forEach((q) => pos.push(...q)), up = (q: number[]) => [q[0], t, q[1]], dn = (q: number[]) => [q[0], 0, q[1]]; for (let e = 1; e < p.length - 1; e++) { tri(up(p[0]), up(p[e + 1]), up(p[e])); tri(dn(p[0]), dn(p[e]), dn(p[e + 1])); } p.forEach((q, e) => { const r = p[(e + 1) % p.length]; tri(dn(q), up(r), dn(r)); tri(dn(q), up(q), up(r)); });
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); k.geo(m, g, ox, y, oz, { ry: th, rx: -a });
+        const us = p.map((q) => q[0]), os = p.map((q) => q[1]), mu = p.reduce((v, q) => v + q[0], 0) / p.length, mo = p.reduce((v, q) => v + q[1], 0) / p.length, sq = p.length === 4 ? 0.98 : 0.6; k.collider((Math.max(...us) - Math.min(...us)) * sq, 0.08, (Math.max(...os) - Math.min(...os)) * sq, ...at(mu, mo, 0), { ry: th, rx: -a, solid: true }); } }
+    for (let i = 0; i <= n; i++) { const u = Math.max(-len / 2 + 0.3, Math.min(len / 2 - 0.3, -len / 2 + i * w)), l = lim(u); if (l > 0.4) bar(k, 'wood', [...at(u, 0.05, -0.08)], [...at(u, l, -0.08)], 0.05, 0.14); }
+    const f = (o: number, h: number, mat: MatId, bw: number, bh: number) => { const q = Math.ceil(len / 2.4); for (let i = 0; i < q; i++) bar(k, mat, [...at(-len / 2 + i * len / q, o, h)], [...at(-len / 2 + (i + 1) * len / q, o, h)], bw, bh); }; f(0.02, -0.1, HOME_LOOK.trim, 0.03, 0.2); f(-0.05, -0.03, HOME_LOOK.trim, 0.12, 0.11);
+  }
+  // Capping tiles along the ridge and hips, and the boards under them
+  const long = D >= W, r = Math.abs(D - W) / 2, peak = y + run * pitch, A = long ? [cx, peak, cz - r] : [cx - r, peak, cz], B = long ? [cx, peak, cz + r] : [cx + r, peak, cz], cap = (p: number[], q: number[]) => { const L = Math.hypot(...p.map((v, i) => v - q[i])), n = Math.max(1, Math.round(L / 1.2)); for (let i = 0; i < n; i++) { const e = (t: number, h: number) => p.map((v, j) => v + (q[j] - v) * t + (j === 1 ? h : 0)); bar(k, m, e(i / n, 0.07), e((i + 1) / n, 0.07), 0.22, 0.09); bar(k, 'wood', e(i / n, -0.12), e((i + 1) / n, -0.12), 0.05, 0.18); } };
+  if (r > 0.1) cap(A, B); for (const sx of [-1, 1]) for (const sz of [-1, 1]) cap([cx + sx * W / 2, y, cz + sz * D / 2], long ? (sz < 0 ? A : B) : sx < 0 ? A : B);
+}
+/** Rendered wall in panels, plastered inside, with sash windows and doors in its gaps. `out` is the side the weather is on. */
+function rendered(k: Kit, ax: Axis, x: number, z: number, y: number, len: number, h: number, out: number, gaps: Gap[], panes: number[] = []) {
+  const L = len / 2, n = Math.max(1, Math.round(len / 1.1)), us = [...Array.from({ length: n + 1 }, (_, i) => -L + i * len / n), ...gaps.flatMap((g) => [g.a, g.b])].sort((a, b) => a - b).filter((v, i, l) => !i || v - l[i - 1] > 0.02), T = 0.2, o = -out * T / 2;
+  for (let i = 1; i < us.length; i++) { const a = us[i - 1], b = us[i], g = gaps.find((q) => q.a < (a + b) / 2 && q.b > (a + b) / 2); for (const [lo, hi] of g ? [[0, g.lo], [g.hi, h]] : [[0, h / 2], [h / 2, h]]) if (hi - lo > 0.03) { put(k, HOME_LOOK.wall, ax, x, z, (a + b) / 2, y + (lo + hi) / 2, o + out * 0.02, b - a, hi - lo, T - 0.04, S); put(k, 'plaster', ax, x, z, (a + b) / 2, y + (lo + hi) / 2, o - out * (T / 2 - 0.01), b - a, hi - lo, 0.02); } }
+  for (let i = 0; i < n; i++) put(k, HOME_LOOK.wall, ax, x, z, -L + (i + 0.5) * len / n, y - 0.17, out * 0.012, len / n, 0.34, 0.03); // render carried down over the slab edge
+  gaps.forEach((g, i) => { const w = g.b - g.a, m = (g.a + g.b) / 2, hh = g.hi - g.lo, f = (u: number, v: number, fw: number, fh: number) => put(k, HOME_LOOK.trim, ax, x, z, u, y + v, o, fw, fh, 0.07); if (g.kind === 'open') return; f(m, g.hi - 0.025, w, 0.05); for (const u of [g.a + 0.025, g.b - 0.025]) f(u, g.lo + hh / 2, 0.05, hh);
+    if (g.kind !== 'window') return; f(m, g.lo + 0.025, w, 0.05); put(k, HOME_LOOK.wall, ax, x, z, m, y + g.lo - 0.03, out * 0.03, w + 0.16, 0.06, 0.12); const q = panes[i] ?? 2; for (let j = 0; j < q; j++) { const u = g.a + (j + 0.5) * w / q; if (j) f(g.a + j * w / q, g.lo + hh / 2, 0.045, hh); put(k, 'pane', ax, x, z, u, y + g.lo + hh / 2, o, w / q - 0.02, hh - 0.04, 0.012, S); put(k, 'cloth', ax, x, z, u, y + g.lo + hh / 2, o - out * 0.13, w / q * 0.86, hh, 0.02); } });
+}
+/** The house in town, measured from street photos: a rendered post-war house with a tiled hip roof. Front at +z, the side street at +x. Rooms are invented. */
+export function home(k: Kit, r: Rand) {
+  const F = 0.28, H = 2.25, X = 4.6, Z = 7, R = 2.7, front = 6.3, back = -7, y = F, top = F + H, win = (c: number, w: number, lo = 0.72, hi = 2.05): Gap => ({ a: c - w / 2, b: c + w / 2, lo, hi, kind: 'window' }), door = (c: number, w = 0.9): Gap => ({ a: c - w / 2, b: c + w / 2, lo: 0, hi: 2.08, kind: 'door' }), wall = (ax: Axis, at: number, a: number, b: number, out: number, gaps: Gap[] = [], panes?: number[]) => { const c = (a + b) / 2, g = gaps.map((q) => ({ ...q, a: q.a - c, b: q.b - c })); if (ax === 'x') rendered(k, 'x', c, at, y, b - a, H, out, g, panes); else rendered(k, 'z', at, c, y, b - a, H, out, g, panes); };
+  // Slab floor in tiles: the left wing, the middle, and the part that steps out to the side street
+  for (const [x0, x1, z0, z1] of [[-X, -1.8, 5.2, Z], [-0.35, R, 5.2, front], [-X, R, back, 5.2], [R, X, back, 1]]) { const nx = Math.ceil((x1 - x0) / 2), nz = Math.ceil((z1 - z0) / 2); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) k.box('floor', (x1 - x0) / nx, 0.6, (z1 - z0) / nz, x0 + (i + 0.5) * (x1 - x0) / nx, F - 0.3, z0 + (j + 0.5) * (z1 - z0) / nz, S); }
+  const lane = 1.65; wall('x', Z, -X, -1.8, 1, [win(-3.35, 1.75, 0.62, 1.95)], [2]); wall('z', -1.8, 5.2, Z, 1); wall('x', 5.2, -1.8, -0.35, 1, [door(-0.95, 0.76)]); wall('z', -0.35, 5.2, front, -1); wall('x', front, -0.35, R, 1);
+  wall('z', R, 1, front, 1, [door(lane, 0.95), win(4.25, 3.1, 0.72, 2.08)], [1, 5]); wall('x', 1, R, X, 1); wall('z', X, back, 1, 1, [win(-0.1, 1.1), win(-4.6, 1.6)], [2, 2]); wall('x', back, -X, X, -1, [win(-2.6, 1.6), win(2.4, 1.6)]); wall('z', -X, back, Z, -1, [win(4.6, 1.2, 1, 2), door(lane, 0.95), win(-2.4, 1.5), win(-5.4, 0.8, 1.2, 2)], [2, 1, 2, 1]);
+  k.box('white', 0.72, 2.02, 0.04, -0.95, y + 1.02, 5.1, S); // the side door in the recess stays shut
+  // Rooms off a passage that runs from the porch door to the drive
+  for (const [z, gaps] of [[lane + 0.75, [door(-2.8), door(1.2)]], [lane - 0.75, [door(-3.2), door(0.4)]]] as [number, Gap[]][]) partition(k, 'x', (R - X) / 2, z, y, R + X - 0.42, H, gaps.map((g) => ({ ...g, a: g.a - (R - X) / 2, b: g.b - (R - X) / 2 })));
+  partition(k, 'z', -0.95, (lane + 0.8 + 5) / 2, y, 5 - lane - 0.85, H, []); partition(k, 'z', -1, (lane - 0.8 + back + 0.2) / 2, y, lane - 1 - back - 0.05, H, [door(1.8)]); partition(k, 'x', 1.85, -3, y, 5.4, H, [door(-1.6)]);
+  for (const [x0, x1, z0, z1] of [[-X, R, back, 5.2], [R, X, back, 1], [-X, -1.8, 5.2, Z], [-0.35, R, 5.2, front]]) { const nx = Math.ceil((x1 - x0) / 2), nz = Math.ceil((z1 - z0) / 1.3); for (let j = 0; j <= nz; j++) k.box('wood', x1 - x0, 0.1, 0.05, (x0 + x1) / 2, top + 0.05, z0 + 0.05 + j * (z1 - z0 - 0.1) / nz); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) k.box('plaster', (x1 - x0) / nx, 0.02, (z1 - z0) / nz, x0 + (i + 0.5) * (x1 - x0) / nx, top - 0.01, z0 + (j + 0.5) * (z1 - z0) / nz, S); }
+  const P = 0.42, tile = HOME_LOOK.roof; tiledHip(k, tile, -X, R, back, front, top + 0.1, P, 0.55); tiledHip(k, tile, -X, -1.8, 2.4, Z, top + 0.1, P, 0.55); tiledHip(k, tile, -0.4, X, back, 1, top + 0.095, P, 0.55);
+  for (const [x, z] of [[-3.2, 7.28], [1.2, 6.58], [3.6, 1.28]]) k.box('white', x === -3.2 ? 2.8 : x === 1.2 ? 3 : 2, 0.02, 0.5, x, top - 0.09, z); k.box('white', 1.5, 0.02, 1.6, -1.05, top - 0.09, 6.0); // soffits
+  // Chimney: a broad rendered stack standing proud of the front wall
+  for (let i = 0; i < 8; i++) { const h = 4.55 / 8; k.box(HOME_LOOK.wall, 1.25, h, 0.62, 0.35, (i + 0.5) * h, front + 0.12, S); } k.box(HOME_LOOK.wall, 1.33, 0.07, 0.7, 0.35, 4.58, front + 0.12); k.cyl('steel', 0.1, 0.32, 0.35, 4.75, front + 0.12, 'y', 10); k.cyl('steel', 0.17, 0.05, 0.35, 4.93, front + 0.12, 'y', 10);
+  // Grey canvas blind over the front window, on two arms
+  { const a = [-3.35, y + 2.03, Z + 0.05], b = [-3.35, y + 0.78, Z + 0.62]; for (const [s, t, m] of [[0, 0.5, 'charcoal'], [0.5, 1, 'white']] as [number, number, MatId][]) for (const u of [-0.5, 0.5]) { const q = (v: number) => a.map((c, i) => c + (b[i] - c) * v + (i === 0 ? u * 0.98 : 0)); bar(k, m, q(s), q(t), 0.98, 0.012, S); } for (const u of [-0.97, 0.97]) bar(k, 'steel', [a[0] + u, y + 0.85, Z + 0.02], [b[0] + u, b[1], b[2]], 0.025, 0.025); }
+  // Air conditioner in the recess, gas meter on the front, porch slab and step, solar panels, aerial
+  k.box('white', 0.86, 0.62, 0.32, -1.12, 0.45, 5.62, S); k.box('concrete', 0.95, 0.14, 0.45, -1.12, 0.07, 5.62, S); k.box('dark', 0.42, 0.42, 0.012, -1.28, 0.45, 5.785); k.box('white', 0.2, 0.26, 0.2, 1.35, 0.55, front + 0.16); k.box('steel', 0.03, 0.55, 0.03, 1.5, 0.28, front + 0.12); k.box('steel', 0.03, 2.1, 0.03, 1.75, 1.3, front + 0.03);
+  for (let i = 0; i < 3; i++) k.box('concrete', 2.6, 0.3, 1.98, R + 1.3, 0.02, 2 + i * 2, S); k.box('concrete', 1.1, 0.16, 1.2, R + 0.55, 0.2, lane, S); k.box('wood', 0.9, 2.05, 0.045, R - 0.66, y + 1.03, lane + 0.63);
+  { const a = Math.atan(P), at = (o: number) => [-X - 0.55 + o * Math.cos(a), top + 0.1 - 0.55 * P + o * Math.sin(a) + 0.12] as const; for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { const [px, py] = at(1.35 + j * 1.66); k.box('glass', 1.62, 0.035, 0.98, px, py, -1.9 + i * 1.02, { rz: a, solid: true }); k.box('steel', 1.64, 0.02, 1.0, px, py - 0.025, -1.9 + i * 1.02, { rz: a }); } }
+  { const ay = 4.05; k.box('steel', 0.04, 4, 0.04, -0.2, ay + 1.7, 4.4); k.box('steel', 0.03, 0.03, 1.4, -0.2, ay + 3.2, 4.4); k.box('steel', 1.5, 0.03, 0.03, -0.2, ay + 3.6, 4.4); for (let i = 0; i < 7; i++) k.box('steel', 0.02, 0.85, 0.02, -0.2, ay + 3.15, 3.75 + i * 0.21); }
+  // Patio roof along the drive side at the back
+  for (let i = 0; i < 9; i++) k.box('zinc', 2.7, 0.025, 1.08, -X - 1.3, 2.32, -6.3 + i * 1.09, { ...S, rz: 0.03 }); for (let i = 0; i < 4; i++) { k.box('white', 0.09, 2.27, 0.09, -X - 2.55, 1.13, -6.6 + i * 3.1, S); k.box('white', 2.6, 0.12, 0.06, -X - 1.3, 2.25, -6.6 + i * 3.1); } k.box('white', 0.06, 0.14, 9.7, -X - 2.6, 2.22, -1.95); for (let i = 0; i < 5; i++) k.box('concrete', 2.7, 0.2, 1.95, -X - 1.35, 0, -5.8 + i * 1.95, S);
+  // Furniture
+  const bed = (x: number, z: number, m: MatId) => { k.box('wood', 1.5, 0.25, 2, x, y + 0.16, z, S); k.box('cloth', 1.45, 0.2, 1.92, x, y + 0.36, z, S); k.box(m, 1.5, 0.06, 1.3, x, y + 0.48, z + 0.33); for (const s of [-1, 1]) k.box('cloth', 0.6, 0.12, 0.38, x + s * 0.36, y + 0.51, z - 0.7); };
+  bed(-3.4, 4.2, 'blue'); bed(-3.4, -4.6, 'olive'); bed(3.2, -5, 'red'); k.box('wood', 1.6, 0.06, 0.9, 1, y + 0.74, -1.2, S); for (const a of [-0.7, 0.7]) for (const b of [-0.35, 0.35]) k.box('wood', 0.06, 0.72, 0.06, 1 + a, y + 0.36, -1.2 + b);
+  k.box('charcoal', 0.85, 0.42, 1.9, -0.3, y + 0.21, 3.9, S); k.box('charcoal', 0.2, 0.45, 1.9, -0.65, y + 0.62, 3.9, S); k.box('dark', 0.05, 0.62, 1.1, 2.42, y + 0.95 - 0.3 * r(), 3.2); k.box('white', 0.6, 0.88, 2.6, 4.05, y + 0.44, -1.4, S); k.box('concrete', 0.62, 0.04, 2.62, 4.05, y + 0.9, -1.4); k.box('white', 0.7, 1.7, 0.7, 2.6, y + 0.85, -2.55, S);
+}
+
 /** Builds one farm building at the kit's current frame, ground at height 0. The caller wraps it in begin() and end(). */
 export function farmBuilding(k: Kit, r: Rand, b: BuildingDef): void {
-  if (b.kind === 'farmhouse') farmhouse(k, r); else if (b.kind === 'woolshed') woolshed(k, r); else if (b.kind === 'shed') shed(k, r); else if (b.kind === 'tankstand') tankstand(k, r); else if (b.kind === 'windmill') windmill(k);
+  if (b.kind === 'home') home(k, r); else if (b.kind === 'farmhouse') farmhouse(k, r); else if (b.kind === 'woolshed') woolshed(k, r); else if (b.kind === 'shed') shed(k, r); else if (b.kind === 'tankstand') tankstand(k, r); else if (b.kind === 'windmill') windmill(k);
 }

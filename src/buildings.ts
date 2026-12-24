@@ -5,6 +5,7 @@ import type { BuildingDef, MapDef, P2 } from './maps';
 import type { Terrain } from './terrain';
 import { farmBuilding, type FarmKind } from './farm';
 import { DAMS } from './euroa-data';
+import { townWorks } from './town';
 
 interface Hole { a: number; b: number; lo: number; hi: number; glass?: boolean }
 const T = 0.32;
@@ -110,7 +111,7 @@ function tower(k: Kit) {
 }
 
 /** Farm buildings, with the reach and height of the shade each throws */
-const FARM: Partial<Record<string, [number, number]>> = { farmhouse: [8, 5], woolshed: [10, 6], shed: [5, 4], tankstand: [1.8, 6], windmill: [0, 0] } satisfies Record<FarmKind, [number, number]>;
+const FARM: Partial<Record<string, [number, number]>> = { farmhouse: [8, 5], woolshed: [10, 6], shed: [5, 4], tankstand: [1.8, 6], windmill: [0, 0], home: [6, 5] } satisfies Record<FarmKind, [number, number]>;
 export function buildStatics(t: Terrain, map: MapDef): { kit: Kit; wires: Float32Array; shades: { x: number; z: number; r: number; h: number }[]; tags: Map<string, number[]> } {
   const k = new Kit(), shades: { x: number; z: number; r: number; h: number }[] = [], wires: number[] = [], tags = new Map<string, number[]>();
   map.buildings.forEach((b: BuildingDef, i) => {
@@ -121,6 +122,7 @@ export function buildStatics(t: Terrain, map: MapDef): { kit: Kit; wires: Float3
     const f = FARM[b.kind]; if (f) { if (f[0]) shades.push({ x: b.x, z: b.z, r: b.w && b.d ? Math.max(b.w, b.d) * 0.45 : f[0], h: b.h ?? f[1] }); } else if (b.kind !== 'tower') shades.push({ x: b.x, z: b.z, r: b.kind === 'warehouse' ? Math.max(b.w!, b.d!) * 0.45 : 5.5, h: b.h ?? 5 });
   });
   if (map.id === 'euroa') { k.base.identity(); for (const p of DAMS) { const c = p.reduce((a, v) => [a[0] + v[0] / p.length, a[1] + v[1] / p.length], [0, 0]), g = new THREE.ShapeGeometry(new THREE.Shape(p.map(([x, z]) => new THREE.Vector2(x, -z)))); g.rotateX(-Math.PI / 2); k.geo('pond', g, 0, t.height(c[0], c[1]) + 0.12, 0); } }
+  if (map.id === 'home') { k.base.identity(); townWorks(k, t, shades); }
   for (const line of map.poles) {
     let prev: { x: number; y: number; z: number; a: number } | null = null;
     line.slice(1).forEach((b: P2, i) => {

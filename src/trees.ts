@@ -1,3 +1,4 @@
+import { TOWN } from './home-data';
 import { EYE_GLSL, windU } from './eye';
 import * as THREE from 'three';
 import { Tree } from '@dgreenheck/ez-tree';
@@ -97,7 +98,7 @@ export class Forest {
   private place() {
     if (this.t.survey) { // every tree where the lidar found it, as tall as it was measured; ones under two and a half metres are scrub
       const t = this.t, a = t.survey!.trees, r = rng(t.map.seed + 900), P = t.map.pad;
-      for (let i = 0; i < a.length; i += 3) { const x = a[i], z = a[i + 1], h = a[i + 2]; if (Math.hypot(x - P.x, z - P.z) < 17 || t.map.planted?.some((q) => Math.hypot(q.x - x, q.z - z) < 4) || t.map.buildings.some((b) => onSite(b, x, z)) || (z < P.z && z > P.z - 120 && Math.abs(x - P.x) < 14)) continue; const low = h < 2.6 || (h < 4.2 && r() < 0.45), sp = low ? BUSH : r() < 0.7 ? 0 : 1; this.add(x, z, sp, r); const n = this.trees[this.trees.length - 1]; n.s = low ? clamp(h / 2, 0.45, 1.9) : h / DEFS[sp].h * 1.08; n.h = DEFS[sp].h * n.s; }
+      for (let i = 0; i < a.length; i += 3) { const x = a[i], z = a[i + 1], h = a[i + 2]; if (Math.hypot(x - P.x, z - P.z) < 17 || t.map.planted?.some((q) => Math.hypot(q.x - x, q.z - z) < 4) || t.map.buildings.some((b) => onSite(b, x, z)) || (t.map.id === 'home' && TOWN.some(({ r: q }) => Math.abs(q[0] - x) < 40 && Math.abs(q[1] - z) < 40 && onSite({ kind: 'house', x: q[0], z: q[1], w: q[2], d: q[3], yaw: q[4] }, x, z, 1.2))) || (z < P.z && z > P.z - 120 && Math.abs(x - P.x) < 14)) continue; const low = h < 2.6 || (h < 4.2 && r() < 0.45), sp = low ? BUSH : r() < 0.7 ? 0 : 1; this.add(x, z, sp, r); const n = this.trees[this.trees.length - 1]; n.s = low ? clamp(h / 2, 0.45, 1.9) : h / DEFS[sp].h * 1.08; n.h = DEFS[sp].h * n.s; }
       for (const q of t.map.planted ?? []) { this.add(q.x, q.z, q.sp, r); const n = this.trees[this.trees.length - 1]; n.s = q.h / DEFS[q.sp].h; n.h = q.h; }
       return;
     }

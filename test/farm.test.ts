@@ -4,14 +4,14 @@ import { ColliderGrid, Kit, sphereBox, type Box, type MatId } from '../src/kit.t
 import { rng } from '../src/noise.ts';
 import * as THREE from 'three';
 import { breach, Destruction, loadPaths } from '../src/destruction.ts';
-import { farmBuilding, type FarmKind } from '../src/farm.ts';
+import { farmBuilding, home, type FarmKind } from '../src/farm.ts';
 import { MAPS } from '../src/maps.ts';
 import { MISSIONS } from '../src/missions.ts';
 import { Director } from '../src/objectives.ts';
 
 const make = (kind: FarmKind, seed = 5) => { const k = new Kit(); k.begin(0); farmBuilding(k, rng(seed), { kind, x: 0, z: 0, yaw: 0 }); k.end(); return k; };
 /** Half extents and height each building must stay inside */
-const SIZE: Record<FarmKind, [number, number, number]> = { farmhouse: [10.5, 9, 9], woolshed: [15, 17, 9], shed: [8, 5, 5], tankstand: [3, 3, 9], windmill: [5, 4.5, 13] };
+const SIZE: Record<FarmKind, [number, number, number]> = { home: [7.8, 8.4, 9], farmhouse: [10.5, 9, 9], woolshed: [15, 17, 9], shed: [8, 5, 5], tankstand: [3, 3, 9], windmill: [5, 4.5, 13] };
 const hit = (boxes: Box[], a: number[], b: number[], r: number) => { for (let i = 0; i <= 200; i++) { const p = a.map((v, q) => v + (b[q] - v) * i / 200); for (const x of boxes) if (sphereBox(x, p[0], p[1], p[2], r)) return p.map((v) => v.toFixed(2)).join(); } return null; };
 
 for (const kind of Object.keys(SIZE) as FarmKind[]) test(`${kind} builds from sound, separate parts`, () => {
@@ -29,6 +29,18 @@ test('a drone fits through the main openings, and not through the walls', () => 
 });
 const mats = new Proxy({}, { get: () => new THREE.MeshBasicMaterial() }) as Record<MatId, THREE.Material>;
 const wreck = (k: Kit) => { const grid = new ColliderGrid(); k.boxes.forEach((b) => grid.add(b)); const d = new Destruction(k, k.build(mats), mats, grid, () => 0); return { d, run: () => { for (let i = 0; i < 900 && (i < 60 || d.busy); i++) d.update(1 / 60); } }; };
+const built = () => { const k = new Kit(); k.begin(0); home(k, rng(5)); k.end(); return k; };
+test('the house in town: open passage, solid walls', () => {
+  const b = make('home').boxes; assert.equal(hit(b, [6, 1.5, 1.65], [-6, 1.5, 1.65], 0.25), null, 'porch door to drive door'); assert.ok(hit(b, [1.8, 1.2, 9], [1.8, 1.2, 4], 0.22), 'front wall'); assert.ok(hit(b, [-9, 1.3, 0.2], [-2, 1.3, 0.2], 0.22), 'side wall'); assert.ok(hit(b, [2, 9, -3], [2, 2.7, -3], 0.22), 'roof'); assert.ok(hit(b, [-3.2, 9, 6], [-3.2, 2.7, 6], 0.22), 'roof of the front wing');
+});
+test('the house in town stands by itself', () => {
+  const k = built(), { d } = wreck(k), s = d.sites[0], c = loadPaths(s.nodes), loose = s.nodes.filter((_, i) => c[i] === Infinity).map((n) => `${n.mat} ${n.lo.map((v) => v.toFixed(1))}`); console.log(`home: ${k.pieces.length} parts`); assert.ok(k.pieces.length < 3500); assert.deepEqual(loose, []);
+});
+test('the house in town takes a hit and falls to a bomb', () => {
+  const left = (size: number, at: number[]) => { const { d, run } = wreck(built()); d.blast(at, breach(size)); run(); return d.standing(0); }, bomb = left(40, [0, 1.5, 0]), strike = left(3.2, [4.6, 1.6, 0]);
+  assert.ok(bomb < 0.3, `bomb ${bomb}`); assert.ok(strike > 0.6 && strike < 1, `strike ${strike}`);
+  for (const size of [1.5, 3.2, 7, 40]) { const { d, run } = wreck(built()), q = rng(3); let n = 0; while (d.standing(0) > 0.3 && n < 150) { const a = q() * 6.283; d.blast([Math.cos(a) * 4.6, 0.8 + q() * 2.4, Math.sin(a) * 7], breach(size)); run(); n++; } console.log(`home: ${n} hits of size ${size}, ${d.standing(0).toFixed(2)} left`); }
+});
 test('every demolition goal names buildings that are on its map', () => {
   for (const m of MISSIONS) for (const s of m.stages ?? []) for (const g of s.goals) if (g.kind === 'demolish') assert.ok(MAPS[m.map].buildings.some((b) => b.tag === g.tag), `${m.id}: ${g.tag}`);
 });

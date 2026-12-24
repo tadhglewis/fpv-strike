@@ -1,5 +1,6 @@
 import { ROADS } from './euroa-data';
 import type { FarmKind } from './farm';
+import { HOME, STREETS, TOWN } from './home-data';
 // Map layouts. Coordinates are metres, x east, z south; the map spans +-1024.
 export type P2 = [number, number];
 export interface RoadDef { pts: P2[]; width: number; paved: boolean }
@@ -17,6 +18,8 @@ export interface MapDef {
   /** Trees placed by eye from photos, standing in for any the survey has at the same spot. `sp` is an index into DEFS in trees.ts. */ planted?: { x: number; z: number; h: number; sp: number }[];
 }
 const D = Math.PI / 180;
+/** Launch pad for the house mission, on open ground clear of buildings and streets */
+const HOME_PAD = { x: -400, z: 400, yaw: -0.79 };
 /** The invented farm on the Euroa map: where the house stands, and the launch pad. Both must be on open, fairly level ground. */
 const FARM = { x: 25, z: -475, yaw: 0 }, FARM_PAD = { x: 250, z: -100, yaw: 0.54 };
 /** A farm building, placed in metres from the house with the farm's own turn. Each has its own tag, so a mission can ask for one at a time. */
@@ -81,6 +84,13 @@ export const MAPS: Record<string, MapDef> = {
     ],
     craters: [{ x: 20, z: 140, r: 150, n: 40 }, { x: -20, z: -60, r: 140, n: 18 }],
     poles: [[[-164, 780], [-104, 560], [6, 380], [16, 210], [-14, 60]]],
+  },
+  home: {
+    id: 'home', name: 'Euroa Township', blurb: 'Real streets, outlines and hills in a country town in north-east Victoria.',
+    seed: 71, hills: 0, rim: 0, forest: 0.3, pine: 0, dryness: 0.6, survey: true,
+    pad: HOME_PAD, roads: STREETS, trenches: [], flats: [{ x: HOME_PAD.x, z: HOME_PAD.z, r: 13, gravel: true }, { x: HOME[0], z: HOME[1], r: Math.hypot(HOME[2], HOME[3]) / 2 + 1 }],
+    buildings: [{ kind: 'home', x: HOME[0], z: HOME[1], w: HOME[2], d: HOME[3], h: 6, yaw: HOME[4], tag: 'home' }], craters: [], poles: [],
+    lawn: { x: 4, z: 0, r: 27 }, planted: [{ x: 9.3, z: 14.3, h: 10, sp: 0 }, { x: 3.6, z: 8.8, h: 2.9, sp: 4 }, { x: -10, z: 7.5, h: 2.3, sp: 1 }],
   },
   euroa: {
     id: 'euroa', name: 'Euroa Farmland', blurb: 'Paddocks and scattered gums in north-east Victoria, from survey data. The farm on it is invented.',

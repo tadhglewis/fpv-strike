@@ -41,4 +41,14 @@ node $REPO/tools/euroa/bake.mjs $REPO/public/euroa
 node $REPO/tools/euroa/features.mjs $REPO/src/euroa-data.ts
 ```
 
+The town map (`public/home`, `src/home-data.ts`) comes from the same scripts with another centre. Set `ORIGIN` to its UTM 55S easting and northing.
+It also needs `address.json` and `parcel.json` from Vicmap, and buildings and streets from OpenStreetMap (ODbL) as `osm.json`. `town.mjs` treats the building nearest the centre as the house.
+
+```bash
+export ORIGIN=easting,northing
+node $REPO/tools/euroa/fetch.mjs
+node $REPO/tools/euroa/bake.mjs $REPO/public/home
+node $REPO/tools/euroa/town.mjs $REPO/src/home-data.ts
+```
+
 `survey.bin` is gzipped: a four-number header, then heights, the wider region, trees and ground cover. `src/survey.ts` reads it.
