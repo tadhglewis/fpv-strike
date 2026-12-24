@@ -6,7 +6,7 @@
 
 ### [▶ Play it now](https://fpv-strike.tadhglewis.workers.dev)
 
-![Flying through a warehouse, ramming a helicopter, Hellfires hitting a convoy and a fuel depot exploding](docs/media/hero.webp)
+![Flying through a warehouse, ramming a helicopter, a house blown apart and a fuel depot exploding](docs/media/hero.webp)
 
 3 aircraft · 14 missions · 4 maps · keyboard or a real RC radio
 
@@ -18,6 +18,14 @@
 | :---: | :---: | :---: |
 | ![The strike drone skimming a field with its warhead slung underneath](docs/media/drone-strike.webp) | ![The dropper hovering as it releases a munition](docs/media/drone-dropper.webp) | ![The Reaper firing Hellfires high over farmland](docs/media/drone-reaper.webp) |
 | Fast and one-way. **You are the missile.** | Hover, drop, fly home, rearm. | Hellfires, guided bombs and a zoom camera. |
+
+## Everything comes down
+
+| Blow out the walls | Flatten the lot |
+| :---: | :---: |
+| ![A house losing its front walls and roof, then collapsing into rubble](docs/media/break-house.webp) | ![A woolshed on a hill blown to pieces](docs/media/break-shed.webp) |
+
+Buildings break where you hit them and fall when nothing holds them up, so go for the corners. Trees come down too. A retry puts everything back.
 
 ## Missions
 
@@ -31,9 +39,10 @@
 | ![Diving on a truck in a convoy](docs/media/mission-convoy.webp) | ![Dropping a munition beside a field gun, seen from the belly camera](docs/media/mission-trench.webp) | ![Hitting an armoured vehicle in a field at sunset](docs/media/mission-escort.webp) |
 | Stop an armoured column before the crossroads. | Silence the gun and clear the position from above. | Clear the ambushes ahead of two friendly trucks. |
 
-**Destroy my house:** real streets and outlines in a country town. Take one house down with the Reaper or the drones, and leave the neighbours standing.
-
-**Demolition job:** flatten an invented old farm on real grazing hills.
+| Destroy my house | Demolition job |
+| :---: | :---: |
+| ![A guided bomb landing on one house in a town, seen from the Reaper](docs/media/mission-house.webp) | ![A strike drone flying into an old woolshed on a hill](docs/media/mission-farm.webp) |
+| Take one house down and leave the neighbours standing. | Flatten an old farm, one building at a time. |
 
 **Also in there:** unmask a command truck among decoys, supply a cut-off patrol, hold a crossroads against three waves, burn a jammed fuel depot, hunt tanks between warehouses, or just mess around on the proving ground.
 
@@ -55,9 +64,11 @@
 | :---: | :---: |
 | ![A village and road among green fields under a blue sky](docs/media/map-lowlands.webp) | ![An industrial yard among wooded hills at sunset](docs/media/map-works.webp) |
 
-**Euroa Township** and **Euroa Farmland** are real ground in Victoria, Australia. Streets, outlines and fence lines are mapped; building heights, rooms and the neighbours' materials are invented.
+| Euroa Township | Euroa Farmland |
+| :---: | :---: |
+| ![A country town of tin and tile roofs under a blue sky](docs/media/map-town.webp) | ![A farmhouse, water tank and woolshed on a dry grassy hill](docs/media/map-farm.webp) |
 
-Buildings break where they are hit and fall when nothing holds them up. Trees come down too. A retry puts everything back.
+The two Euroa maps are real ground in Victoria, Australia. Streets, outlines and fence lines are mapped; building heights, rooms and the neighbours' materials are invented.
 
 Fly any of them at midday, at sunset or under heavy cloud.
 
