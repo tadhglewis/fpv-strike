@@ -2174,6 +2174,48 @@
   "heard_radio": "It looks quiet, bringing the good cable.",
   "radio_word_errors": 1
  },
+ "driver-d07c2248": {
+  "id": "driver-d07c2248",
+  "speaker": "driver",
+  "intensity": "tense",
+  "text": "Good to hear you, Kestrel. They're in the wood to the south.",
+  "fingerprint": "8372fbc73f57",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Good to hear you, Kestrel. They're in the wood to the south.",
+    "take": 2,
+    "exaggeration": 0.58,
+    "cfg_weight": 0.4,
+    "temperature": 0.85,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 4,
+  "takes_passed": 3,
+  "record_seconds": 94,
+  "measured_dry": {
+   "seconds": 2.92,
+   "words_per_second": 4.11,
+   "pitch_hz": 157,
+   "pitch_range_semitones": 11.1,
+   "longest_gap": 0.1,
+   "lufs_as_recorded": -14.7
+  },
+  "heard_dry": "Good to hear you, Kestrel. They're in the wood to the south.",
+  "dry_word_errors": 0,
+  "heard_radio": "Good to hear you, Kestrel. You're in the woods to the south.",
+  "radio_word_errors": 1
+ },
  "driver-fe890aae": {
   "id": "driver-fe890aae",
   "speaker": "driver",
@@ -2214,6 +2256,48 @@
   "heard_dry": "Tell the relief to drive faster!",
   "dry_word_errors": 0,
   "heard_radio": "Tell the relief to drive faster!",
+  "radio_word_errors": 0
+ },
+ "driver-5b090e00": {
+  "id": "driver-5b090e00",
+  "speaker": "driver",
+  "intensity": "tense",
+  "text": "Relief here, on the west road. Please don't shoot us.",
+  "fingerprint": "397481614228",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Relief here, on the west road. Please don't shoot us.",
+    "take": 2,
+    "exaggeration": 0.58,
+    "cfg_weight": 0.4,
+    "temperature": 0.85,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 4,
+  "takes_passed": 4,
+  "record_seconds": 95,
+  "measured_dry": {
+   "seconds": 2.81,
+   "words_per_second": 3.55,
+   "pitch_hz": 150,
+   "pitch_range_semitones": 12.7,
+   "longest_gap": 0.14,
+   "lufs_as_recorded": -15.9
+  },
+  "heard_dry": "relief here on the west road, please don't shoot us.",
+  "dry_word_errors": 0,
+  "heard_radio": "Relief here on the west road. Please don't shoot us.",
   "radio_word_errors": 0
  },
  "driver-ebecb04a": {
