@@ -2942,6 +2942,162 @@
   "heard_radio": "Start with the wool shed. See how it holds up.",
   "radio_word_errors": 0
  },
+ "hq-13252558": {
+  "id": "hq-13252558",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "That's a proper hole.",
+  "fingerprint": "40a22372a5a4",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That's a proper hole.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 36,
+  "measured_dry": {
+   "seconds": 0.89,
+   "words_per_second": 4.49,
+   "pitch_hz": 110,
+   "pitch_range_semitones": 7.1,
+   "longest_gap": 0.07,
+   "lufs_as_recorded": -21.3
+  },
+  "heard_dry": "That's a proper hole.",
+  "dry_word_errors": 0,
+  "heard_radio": "That's a proper hole",
+  "radio_word_errors": 0
+ },
+ "hq-c5507928": {
+  "id": "hq-c5507928",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Now the water tank. Take the legs out from under it.",
+  "fingerprint": "68a5467a648b",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Now the water tank. Take the legs out from under it.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 44,
+  "measured_dry": {
+   "seconds": 2.42,
+   "words_per_second": 4.55,
+   "pitch_hz": 120,
+   "pitch_range_semitones": 15.8,
+   "longest_gap": 0.18,
+   "lufs_as_recorded": -18.5
+  },
+  "heard_dry": "Now the water tank. Take the legs out from under it.",
+  "dry_word_errors": 0,
+  "heard_radio": "Now the water tank take the legs out from under it",
+  "radio_word_errors": 0
+ },
+ "hq-5c871b19": {
+  "id": "hq-5c871b19",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Down it comes!",
+  "fingerprint": "b938b789c592",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Down it comes!",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 35,
+  "measured_dry": {
+   "seconds": 1.18,
+   "words_per_second": 2.54,
+   "pitch_hz": 190,
+   "pitch_range_semitones": 14.9,
+   "longest_gap": 0.05,
+   "lufs_as_recorded": -16.1
+  },
+  "heard_dry": "Down it comes!",
+  "dry_word_errors": 0,
+  "heard_radio": "Down it comes!",
+  "radio_word_errors": 0
+ },
+ "hq-a8a43eb3": {
+  "id": "hq-a8a43eb3",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "The owner is enjoying this. There's a Reaper overhead now.",
+  "fingerprint": "37829fbcac8f",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "The owner is enjoying this. There's a Reaper overhead now.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 60,
+  "measured_dry": {
+   "seconds": 2.68,
+   "words_per_second": 3.73,
+   "pitch_hz": 139,
+   "pitch_range_semitones": 14.1,
+   "longest_gap": 0.12,
+   "lufs_as_recorded": -17.7
+  },
+  "heard_dry": "The owner is enjoying this. There's a reaper overhead now.",
+  "dry_word_errors": 0,
+  "heard_radio": "The owner is enjoying this. There's a Reaper overhead now.",
+  "radio_word_errors": 0
+ },
  "coach-55a99282": {
   "id": "coach-55a99282",
   "speaker": "coach",
