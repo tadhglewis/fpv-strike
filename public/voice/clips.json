@@ -506,6 +506,45 @@
   "heard_radio": "Too fast give it a touch more throttle",
   "radio_word_errors": 0
  },
+ "coach-e93acf35": {
+  "id": "coach-e93acf35",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Stop sliding before you go down.",
+  "fingerprint": "8bfdfc2d3528",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Stop sliding before you go down.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 23,
+  "measured_dry": {
+   "seconds": 1.6,
+   "words_per_second": 3.76,
+   "pitch_hz": 153,
+   "pitch_range_semitones": 9.0,
+   "longest_gap": 0.07,
+   "lufs_as_recorded": -17.3
+  },
+  "heard_dry": "Stop sliding before you go down.",
+  "dry_word_errors": 0,
+  "heard_radio": "Stop sliding before you go down.",
+  "radio_word_errors": 0
+ },
  "hq-e029a035": {
   "id": "hq-e029a035",
   "speaker": "hq",
