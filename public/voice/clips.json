@@ -563,6 +563,56 @@
   "heard_radio": "They're close! Fuck it! Fire anyway!",
   "radio_word_errors": 0
  },
+ "borova-8226db06": {
+  "id": "borova-8226db06",
+  "speaker": "commander",
+  "intensity": "scared",
+  "text": "We're in the trench! Oh shit! They're coming back for it!",
+  "fingerprint": "61a196e226db",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "We're in the trench!",
+    "take": 1,
+    "exaggeration": 1.15,
+    "cfg_weight": 0.55,
+    "temperature": 0.9,
+    "seed": 307
+   },
+   {
+    "text": "Oh shit! They're coming back for it!",
+    "take": 0,
+    "exaggeration": 1.6,
+    "cfg_weight": 0.4,
+    "temperature": 0.9,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "heat": 0.8,
+   "act": 0.75,
+   "lift": -1,
+   "gasp": 0.9,
+   "cfg_weight": 0.4,
+   "temperature": 0.9,
+   "drive": 2.2
+  },
+  "takes": 5,
+  "takes_passed": 4,
+  "record_seconds": 88,
+  "measured_dry": {
+   "seconds": 3.84,
+   "words_per_second": 2.86,
+   "pitch_hz": 345,
+   "pitch_range_semitones": 9.9,
+   "longest_gap": 0.15,
+   "lufs_as_recorded": -12.5
+  },
+  "heard_dry": "We're in the trench! Oh, shit! They're coming back for it!",
+  "dry_word_errors": 0,
+  "heard_radio": "We're in the trench, whoa shit, they're coming back for it",
+  "radio_word_errors": 1
+ },
  "sensor-ef8b5f22": {
   "id": "sensor-ef8b5f22",
   "speaker": "sensor",
