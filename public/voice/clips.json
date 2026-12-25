@@ -3864,16 +3864,16 @@
   "speaker": "coach",
   "intensity": "calm",
   "text": "You're sinking. Tap W.",
-  "fingerprint": "b7a8e8ee2acc",
+  "fingerprint": "c4e506f8fec0",
   "passed": false,
   "phrases": [
    {
     "text": "You're sinking. Tap W.",
-    "take": 3,
-    "exaggeration": 0.85,
-    "cfg_weight": 0.55,
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
     "temperature": 0.75,
-    "seed": 321
+    "seed": 307
    }
   ],
   "preset": {
@@ -3882,20 +3882,20 @@
    "temperature": 0.75,
    "drive": 1.0
   },
-  "takes": 4,
+  "takes": 1,
   "takes_passed": 0,
-  "record_seconds": 81,
+  "record_seconds": 20,
   "measured_dry": {
-   "seconds": 2.02,
-   "words_per_second": 1.98,
-   "pitch_hz": 210,
-   "pitch_range_semitones": 10.9,
-   "longest_gap": 0.31,
-   "lufs_as_recorded": -19.9
+   "seconds": 2.0,
+   "words_per_second": 2.0,
+   "pitch_hz": 173,
+   "pitch_range_semitones": 13.4,
+   "longest_gap": 0.22,
+   "lufs_as_recorded": -20.9
   },
-  "heard_dry": "You're thinking. Tap W.",
-  "dry_word_errors": 1,
-  "heard_radio": "You're thinking tap W",
+  "heard_dry": "your syncing. Tap W.",
+  "dry_word_errors": 2,
+  "heard_radio": "You're syncing. Tap W.",
   "radio_word_errors": 1
  },
  "coach-dc140abc": {
