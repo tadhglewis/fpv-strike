@@ -40,6 +40,88 @@
   "heard_radio": "All stations, this is Anvil. Kestin is ours. Go home.",
   "radio_word_errors": 0
  },
+ "borova-57737eef": {
+  "id": "borova-57737eef",
+  "speaker": "commander",
+  "intensity": "tired",
+  "text": "That was the baker's house. Shit. That was a good baker.",
+  "fingerprint": "02bd7c688ac2",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That was the baker's house. Shit. That was a good baker.",
+    "take": 1,
+    "exaggeration": 0.48,
+    "cfg_weight": 0.55,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.4,
+   "cfg_weight": 0.4,
+   "temperature": 0.75,
+   "tempo": 0.92,
+   "semitones": -1,
+   "drive": 1.2
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 89,
+  "measured_dry": {
+   "seconds": 4.17,
+   "words_per_second": 2.64,
+   "pitch_hz": 114,
+   "pitch_range_semitones": 11.5,
+   "longest_gap": 0.41,
+   "lufs_as_recorded": -19.0
+  },
+  "heard_dry": "That was the baker's house. Shit. That was a good baker.",
+  "dry_word_errors": 0,
+  "heard_radio": "That was the baker's house, shit, that was a good baker",
+  "radio_word_errors": 0
+ },
+ "borova-3b088612": {
+  "id": "borova-3b088612",
+  "speaker": "commander",
+  "intensity": "whisper",
+  "text": "No lights, no talking. We'll be right underneath you.",
+  "fingerprint": "002af835439a",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "No lights, no talking. We'll be right underneath you.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.6,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.45,
+   "temperature": 0.7,
+   "tempo": 0.95,
+   "whisper": 1,
+   "drive": 1.2
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 55,
+  "measured_dry": {
+   "seconds": 3.12,
+   "words_per_second": 2.88,
+   "pitch_hz": 1,
+   "pitch_range_semitones": 0.0,
+   "longest_gap": 0.29,
+   "lufs_as_recorded": -18.9
+  },
+  "heard_dry": "No lights, no talking, we'll be right underneath you.",
+  "dry_word_errors": 0,
+  "heard_radio": "No lights, no talking, we'll be right underneath you.",
+  "radio_word_errors": 0
+ },
  "borova-4b5d58f9": {
   "id": "borova-4b5d58f9",
   "speaker": "commander",
