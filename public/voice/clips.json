@@ -1039,6 +1039,190 @@
   "heard_radio": "Each group has the water.",
   "radio_word_errors": 1
  },
+ "borova-4bf83372": {
+  "id": "borova-4bf83372",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "We can hear them again. Good drop.",
+  "fingerprint": "0fc88485e36f",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "We can hear them again. Good drop.",
+    "take": 1,
+    "exaggeration": 0.86,
+    "cfg_weight": 0.6,
+    "temperature": 0.85,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 4,
+  "takes_passed": 4,
+  "record_seconds": 59,
+  "measured_dry": {
+   "seconds": 1.6,
+   "words_per_second": 4.36,
+   "pitch_hz": 188,
+   "pitch_range_semitones": 14.3,
+   "longest_gap": 0.13,
+   "lufs_as_recorded": -13.2
+  },
+  "heard_dry": "We can hear them again. Good, drop.",
+  "dry_word_errors": 0,
+  "heard_radio": "We can hear them again! Good, drop!",
+  "radio_word_errors": 0
+ },
+ "borova-a3c0d8bf": {
+  "id": "borova-a3c0d8bf",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "They've been spotted! Vehicles on the east road! Two minutes out!",
+  "fingerprint": "e84e30132d27",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "They've been spotted!",
+    "take": 1,
+    "exaggeration": 0.86,
+    "cfg_weight": 0.6,
+    "temperature": 0.85,
+    "seed": 307
+   },
+   {
+    "text": "Vehicles on the east road!",
+    "take": 3,
+    "exaggeration": 1.25,
+    "cfg_weight": 0.5,
+    "temperature": 0.85,
+    "seed": 321
+   },
+   {
+    "text": "Two minutes out!",
+    "take": 1,
+    "exaggeration": 1.44,
+    "cfg_weight": 0.6,
+    "temperature": 0.85,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 9,
+  "takes_passed": 6,
+  "record_seconds": 108,
+  "measured_dry": {
+   "seconds": 3.45,
+   "words_per_second": 3.19,
+   "pitch_hz": 271,
+   "pitch_range_semitones": 14.4,
+   "longest_gap": 0.14,
+   "lufs_as_recorded": -13.0
+  },
+  "heard_dry": "They've been spotted. Vehicle's on the east road. Two minutes out.",
+  "dry_word_errors": 0,
+  "heard_radio": "They've been spotted! Vehicle's on the east road! Two minutes out!",
+  "radio_word_errors": 0
+ },
+ "borova-6e57713b": {
+  "id": "borova-6e57713b",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "East is one tank on the road. South is a platoon on foot.",
+  "fingerprint": "8962bfe76ff5",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "East is one tank on the road. South is a platoon on foot.",
+    "take": 0,
+    "exaggeration": 0.72,
+    "cfg_weight": 0.45,
+    "temperature": 0.85,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 3,
+  "takes_passed": 3,
+  "record_seconds": 54,
+  "measured_dry": {
+   "seconds": 2.97,
+   "words_per_second": 4.38,
+   "pitch_hz": 77,
+   "pitch_range_semitones": 20.3,
+   "longest_gap": 0.19,
+   "lufs_as_recorded": -14.5
+  },
+  "heard_dry": "East is one tank on the road, South is a platoon on foot.",
+  "dry_word_errors": 0,
+  "heard_radio": "East is one tank on the road. South is a platoon on foot.",
+  "radio_word_errors": 0
+ },
+ "borova-eb254ea7": {
+  "id": "borova-eb254ea7",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "It has to slow down to land. That's your moment.",
+  "fingerprint": "f8a9b69dad77",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "It has to slow down to land. That's your moment.",
+    "take": 1,
+    "exaggeration": 0.86,
+    "cfg_weight": 0.6,
+    "temperature": 0.85,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 34,
+  "measured_dry": {
+   "seconds": 2.58,
+   "words_per_second": 3.87,
+   "pitch_hz": 1,
+   "pitch_range_semitones": 0.0,
+   "longest_gap": 0.14,
+   "lufs_as_recorded": -13.2
+  },
+  "heard_dry": "It has to slow down to land. That's your moment.",
+  "dry_word_errors": 0,
+  "heard_radio": "It has to slow down to land. That's your moment.",
+  "radio_word_errors": 0
+ },
  "sensor-ef8b5f22": {
   "id": "sensor-ef8b5f22",
   "speaker": "sensor",
