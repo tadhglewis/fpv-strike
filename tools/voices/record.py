@@ -22,6 +22,7 @@ SPEAKERS = {
     'commander': {'shift': 0.84, 'scene': 'firefight'},
     'driver':    {'shift': 1.18, 'pitch': 0.93, 'scene': 'truck'},
     'sensor':    {'shift': 1.16, 'pitch': 1.50, 'scene': 'desk', 'calm': {'exaggeration': 0.25, 'temperature': 0.60}},
+    'coach':     {'shift': 0.88, 'pitch': 1.15, 'scene': 'intercom', 'calm': {'exaggeration': 0.65, 'temperature': 0.75, 'drive': 1.0}},
 }
 # How a frightened line builds from its first phrase to its last; lines with more or fewer than four phrases are fitted to it.
 ARC = {
@@ -164,8 +165,11 @@ def trim(wav):
     wav = wav[max(0, a - 480):b + 1200].copy(); n = 240
     wav[:n] *= np.linspace(0, 1, n); wav[-n:] *= np.linspace(1, 0, n); return wav
 
+def loudness(x):  # the meter needs 0.4 s, and a single shout can be shorter
+    import pyloudnorm
+    return pyloudnorm.Meter(SR).integrated_loudness(np.tile(x, int(np.ceil(0.5 * SR / len(x)))))
 def measure(wav, text):
-    import librosa, pyloudnorm
+    import librosa
     f0, voiced, _ = librosa.pyin(wav, fmin=60, fmax=700, sr=SR, frame_length=2048, hop_length=480)
     f = f0[voiced & np.isfinite(f0)]; f = f if len(f) else np.array([1.0])
     rms = librosa.feature.rms(y=wav, frame_length=1024, hop_length=256)[0]; quiet = rms < rms.max() * 10 ** (-35 / 20)
@@ -173,7 +177,7 @@ def measure(wav, text):
     for q in quiet: run = run + 1 if q else 0; gap = max(gap, run)
     p = np.percentile(f, [10, 50, 90]); sec = len(wav) / SR
     return {'seconds': round(sec, 2), 'words_per_second': round(len(words(text)) / sec, 2), 'pitch_hz': round(float(p[1])),
-            'pitch_range_semitones': round(float(12 * np.log2(p[2] / p[0])), 1), 'lufs': round(float(pyloudnorm.Meter(SR).integrated_loudness(wav)), 1),
+            'pitch_range_semitones': round(float(12 * np.log2(p[2] / p[0])), 1), 'lufs': round(float(loudness(wav)), 1),
             'longest_gap': round(gap * 256 / SR, 2)}
 
 def faults(m, errors):
@@ -280,24 +284,24 @@ def click(rng, ms, closing=False):
     return noise + tick
 
 def radio(voice, scene, drive, seed):
+    lo, hi, light = (200, 5500, 0.3) if scene == 'intercom' else (350, 3000, 1)  # an instructor's intercom is a better line than a field radio
     rng = np.random.default_rng(seed); pre, post = int(0.3 * SR), int(0.35 * SR)
     x = np.concatenate([np.zeros(pre), voice / voiced_rms(voice), np.zeros(post)]); n = len(x)
     bed, level = background(scene, n, rng); bed = band(bed, 200, 5000, 2)
     # Both reach the same microphone; the bed is set after the radio's band-pass, where it counts.
-    v = band(x, 350, 3000); v /= voiced_rms(v); b = band(bed, 350, 3000); b *= 10 ** (level / 20) / rms(b)
+    v = band(x, lo, hi); v /= voiced_rms(v); b = band(bed, lo, hi); b *= 10 ** (level / 20) / rms(b)
     mix = compress(v, 0.55, 4); mix = mix / voiced_rms(mix) * 0.3
     mix = np.tanh((mix + 0.3 * b) * drive * (1 + 0.25 * drive * (smooth(np.abs(mix), 25)))) / np.tanh(drive)  # louder parts are pushed further into the clip
-    mix = band(mix, 350, 3000); mix = mix / voiced_rms(mix) * 0.2
+    mix = band(mix, lo, hi); mix = mix / voiced_rms(mix) * 0.2
     gain = np.ones(n); hiss = band(rng.standard_normal(n), 400, 3000, 2)
-    for _ in range(max(1, round(n / SR * 0.5))):  # dropouts: short, and never fully silent
+    for _ in range(max(1, round(n / SR * 0.5)) if light == 1 else 0):  # dropouts: short, and never fully silent
         a = int(rng.uniform(pre, n - post)); gain[a:a + int(rng.uniform(0.018, 0.05) * SR)] = 0.22
     gain = np.convolve(gain, np.hanning(120) / np.hanning(120).sum(), 'same')
-    mix = mix * gain + hiss * (0.007 + 0.05 * (1 - gain))
-    return np.concatenate([click(rng, 45), mix, click(rng, 130, True), np.zeros(int(0.05 * SR))])
+    mix = mix * gain + hiss * light * (0.007 + 0.05 * (1 - gain))
+    return np.concatenate([click(rng, 45) * light, mix, click(rng, 130, True) * light, np.zeros(int(0.05 * SR))])
 
 def level(x, lufs=-17.0, peak=0.89):
-    import pyloudnorm
-    x = x * 10 ** ((lufs - pyloudnorm.Meter(SR).integrated_loudness(x)) / 20)
+    x = x * 10 ** ((lufs - loudness(x)) / 20)
     over = np.abs(x) > peak * 0.8; x[over] = np.sign(x[over]) * (peak * 0.8 + peak * 0.2 * np.tanh((np.abs(x[over]) - peak * 0.8) / (peak * 0.2)))
     return x
 def encode(path, x, rate):
@@ -311,7 +315,9 @@ def decode(path):
 # ---------- lines ----------
 def recipe(line):  # a speaker or a line may override any preset value
     p = {**INTENSITY[line['intensity']], **SPEAKERS[line['speaker']].get(line['intensity'], {})}; return {k: line.get(k, v) for k, v in p.items()}
-def scene(line): return SPEAKERS[line['speaker']]['scene'] if INTENSITY[line['intensity']].get('heat', 0) >= INTENSITY['scared']['heat'] else 'desk'
+def scene(line):
+    own = SPEAKERS[line['speaker']]['scene']
+    return own if own == 'intercom' or INTENSITY[line['intensity']].get('heat', 0) >= INTENSITY['scared']['heat'] else 'desk'
 def phrases(line): return [x.strip() for x in line['text'].split('|')]
 def fingerprint(line):
     r = recipe(line); own = [line['text'], line['speaker'], SPEAKERS[line['speaker']], r, line.get('seed'), line.get('radio_seed'), line.get('pick'), ARC if 'act' in r else 0]
