@@ -465,19 +465,19 @@
   "phrases": [
    {
     "text": "Now the north!",
-    "take": 4,
+    "take": 0,
     "exaggeration": 1.2,
     "cfg_weight": 0.35,
     "temperature": 0.95,
-    "seed": 328
+    "seed": 300
    },
    {
     "text": "And the east!",
-    "take": 2,
-    "exaggeration": 1.28,
-    "cfg_weight": 0.3,
+    "take": 3,
+    "exaggeration": 2.08,
+    "cfg_weight": 0.4,
     "temperature": 0.95,
-    "seed": 314
+    "seed": 321
    },
    {
     "text": "Fuck! We're out of sides!",
@@ -497,21 +497,21 @@
    "temperature": 0.95,
    "drive": 2.6
   },
-  "takes": 15,
-  "takes_passed": 7,
-  "record_seconds": 292,
+  "takes": 11,
+  "takes_passed": 4,
+  "record_seconds": 225,
   "measured_dry": {
-   "seconds": 3.29,
-   "words_per_second": 3.34,
-   "pitch_hz": 268,
-   "pitch_range_semitones": 20.3,
-   "longest_gap": 0.11,
-   "lufs_as_recorded": -15.4
+   "seconds": 3.27,
+   "words_per_second": 3.36,
+   "pitch_hz": 368,
+   "pitch_range_semitones": 10.1,
+   "longest_gap": 0.12,
+   "lufs_as_recorded": -13.1
   },
-  "heard_dry": "Now the north and the east! Fuck! We're outside!",
-  "dry_word_errors": 3,
-  "heard_radio": "Now the North and the 80s, fuck! We're gonna die!",
-  "radio_word_errors": 4
+  "heard_dry": "Now the North and the East! Fuck! We're out of sides!",
+  "dry_word_errors": 0,
+  "heard_radio": "Down the north, in the east, fuck, we're on fire!",
+  "radio_word_errors": 5
  },
  "driver-70cc60ad": {
   "id": "driver-70cc60ad",
@@ -600,6 +600,123 @@
   "heard_dry": "Kestrel is overhead, the aircraft is yours.",
   "dry_word_errors": 0,
   "heard_radio": "Kestrel is overhead. The aircraft is yours.",
+  "radio_word_errors": 0
+ },
+ "sensor-3181cb08": {
+  "id": "sensor-3181cb08",
+  "speaker": "sensor",
+  "intensity": "calm",
+  "text": "I've got a column running north, for the city. Take that first.",
+  "fingerprint": "0d3ed12e0e4f",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "I've got a column running north, for the city. Take that first.",
+    "take": 0,
+    "exaggeration": 0.25,
+    "cfg_weight": 0.5,
+    "temperature": 0.6,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.25,
+   "cfg_weight": 0.5,
+   "temperature": 0.6,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 64,
+  "measured_dry": {
+   "seconds": 3.21,
+   "words_per_second": 3.74,
+   "pitch_hz": 181,
+   "pitch_range_semitones": 6.2,
+   "longest_gap": 0.46,
+   "lufs_as_recorded": -18.1
+  },
+  "heard_dry": "I've got a column running north for the city. Take that first.",
+  "dry_word_errors": 0,
+  "heard_radio": "I've got a column running north for the city. Take that first.",
+  "radio_word_errors": 0
+ },
+ "sensor-d1c01ca1": {
+  "id": "sensor-d1c01ca1",
+  "speaker": "sensor",
+  "intensity": "calm",
+  "text": "Kestrel is overhead. Some of them have moved into the trees.",
+  "fingerprint": "856513f06ec0",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Kestrel is overhead. Some of them have moved into the trees.",
+    "take": 1,
+    "exaggeration": 0.3,
+    "cfg_weight": 0.65,
+    "temperature": 0.6,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.25,
+   "cfg_weight": 0.5,
+   "temperature": 0.6,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 69,
+  "measured_dry": {
+   "seconds": 3.63,
+   "words_per_second": 3.03,
+   "pitch_hz": 175,
+   "pitch_range_semitones": 13.8,
+   "longest_gap": 0.38,
+   "lufs_as_recorded": -18.7
+  },
+  "heard_dry": "Kestrel is overhead. Some of them have moved into the trees.",
+  "dry_word_errors": 0,
+  "heard_radio": "Kestrel is overhead. Some of them have moved into the trees.",
+  "radio_word_errors": 0
+ },
+ "sensor-578115c6": {
+  "id": "sensor-578115c6",
+  "speaker": "sensor",
+  "intensity": "calm",
+  "text": "Switch to thermal. Engines stay warm for hours.",
+  "fingerprint": "95d5d13b35b4",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Switch to thermal. Engines stay warm for hours.",
+    "take": 0,
+    "exaggeration": 0.25,
+    "cfg_weight": 0.5,
+    "temperature": 0.6,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.25,
+   "cfg_weight": 0.5,
+   "temperature": 0.6,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 61,
+  "measured_dry": {
+   "seconds": 3.06,
+   "words_per_second": 2.62,
+   "pitch_hz": 202,
+   "pitch_range_semitones": 14.5,
+   "longest_gap": 0.37,
+   "lufs_as_recorded": -17.7
+  },
+  "heard_dry": "Switch to thermal. Engines stay warm for hours.",
+  "dry_word_errors": 0,
+  "heard_radio": "Switch to thermal. Engines stay warm for hours.",
   "radio_word_errors": 0
  }
 }
