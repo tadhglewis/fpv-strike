@@ -1,4 +1,82 @@
 {
+ "coach-b643942d": {
+  "id": "coach-b643942d",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Turn right. Hold D.",
+  "fingerprint": "a7e64ca28772",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Turn right. Hold D.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 66,
+  "measured_dry": {
+   "seconds": 1.61,
+   "words_per_second": 2.49,
+   "pitch_hz": 162,
+   "pitch_range_semitones": 13.5,
+   "longest_gap": 0.44,
+   "lufs_as_recorded": -19.6
+  },
+  "heard_dry": "Turn right. Hold D.",
+  "dry_word_errors": 0,
+  "heard_radio": "turn right, hold D",
+  "radio_word_errors": 0
+ },
+ "coach-4e047fe0": {
+  "id": "coach-4e047fe0",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Turn right with the left stick.",
+  "fingerprint": "169b87c6e8dd",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Turn right with the left stick.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 66,
+  "measured_dry": {
+   "seconds": 1.8,
+   "words_per_second": 3.34,
+   "pitch_hz": 148,
+   "pitch_range_semitones": 18.9,
+   "longest_gap": 0.21,
+   "lufs_as_recorded": -19.7
+  },
+  "heard_dry": "turn right with the left stick.",
+  "dry_word_errors": 0,
+  "heard_radio": "Turn right with the left stick.",
+  "radio_word_errors": 0
+ },
  "hq-e029a035": {
   "id": "hq-e029a035",
   "speaker": "hq",
