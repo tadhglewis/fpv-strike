@@ -3858,5 +3858,44 @@
   "dry_word_errors": 0,
   "heard_radio": "That's it. Tiny moves and let it sit.",
   "radio_word_errors": 0
+ },
+ "coach-dc140abc": {
+  "id": "coach-dc140abc",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Watch the ground. Hold W.",
+  "fingerprint": "5bd5f404bc64",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Watch the ground. Hold W.",
+    "take": 1,
+    "exaggeration": 0.96,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.8,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 1,
+  "record_seconds": 39,
+  "measured_dry": {
+   "seconds": 1.92,
+   "words_per_second": 2.61,
+   "pitch_hz": 141,
+   "pitch_range_semitones": 6.5,
+   "longest_gap": 0.32,
+   "lufs_as_recorded": -20.4
+  },
+  "heard_dry": "Watch the ground. Hold. W.",
+  "dry_word_errors": 0,
+  "heard_radio": "Watch the ground hold W",
+  "radio_word_errors": 0
  }
 }
