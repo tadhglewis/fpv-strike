@@ -233,6 +233,45 @@
   "heard_radio": "Slow down. Ease the stick back.",
   "radio_word_errors": 0
  },
+ "coach-1b52955e": {
+  "id": "coach-1b52955e",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Straight ahead. Hold the Up arrow.",
+  "fingerprint": "56f61b445214",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Straight ahead. Hold the Up arrow.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 24,
+  "measured_dry": {
+   "seconds": 1.98,
+   "words_per_second": 3.03,
+   "pitch_hz": 202,
+   "pitch_range_semitones": 14.7,
+   "longest_gap": 0.33,
+   "lufs_as_recorded": -20.2
+  },
+  "heard_dry": "Straight ahead, hold the up arrow.",
+  "dry_word_errors": 0,
+  "heard_radio": "Straight ahead, hold the up arrow.",
+  "radio_word_errors": 0
+ },
  "hq-e029a035": {
   "id": "hq-e029a035",
   "speaker": "hq",
