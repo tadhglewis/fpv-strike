@@ -3,6 +3,6 @@
   { "id": "commander-2-scared", "speaker": "commander", "intensity": "scared", "text": "Contact! Contact left! | Oh shit! Shit! | They're everywhere! | Where the fuck is that Reaper?!" },
   { "id": "commander-3-panicked", "speaker": "commander", "intensity": "panicked", "text": "Contact! Contact left! | Oh shit! Shit! | They're everywhere! | Where the fuck is that Reaper?!", "pick": [0, 0, 0, 0], "radio_seed": 7 },
   { "id": "commander-4-screaming", "speaker": "commander", "intensity": "screaming", "text": "Contact! Contact left! | Oh shit! Shit! | They're everywhere! | Where the fuck is that Reaper?!" },
-  { "id": "driver-panicked", "speaker": "driver", "intensity": "panicked", "text": "Truck two's hit! | Shit! I'm stuck! I'm stuck! | Get them the fuck off me!" },
+  { "id": "driver-panicked", "speaker": "driver", "intensity": "panicked", "text": "Truck two's hit! | Shit! I'm stuck! I'm stuck! | Get them the fuck off me!", "lift": -3, "act": 0.7 },
   { "id": "hq-urgent", "speaker": "hq", "intensity": "calm", "text": "All stations, this is H Q. Fourteen vehicles, north road. Weapons free.", "seed": 100, "pick": [0] }
 ]

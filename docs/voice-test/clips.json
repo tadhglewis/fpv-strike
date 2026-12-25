@@ -1,0 +1,363 @@
+{
+ "commander-1-tense": {
+  "id": "commander-1-tense",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "Contact! Contact left! Oh shit! Shit! They're everywhere! Where the fuck is that Reaper?!",
+  "fingerprint": "536afa47d6fa",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Contact! Contact left!",
+    "take": 0,
+    "exaggeration": 0.72,
+    "cfg_weight": 0.45,
+    "temperature": 0.85,
+    "seed": 300
+   },
+   {
+    "text": "Oh shit! Shit!",
+    "take": 4,
+    "exaggeration": 0.96,
+    "cfg_weight": 0.45,
+    "temperature": 0.85,
+    "seed": 328
+   },
+   {
+    "text": "They're everywhere!",
+    "take": 0,
+    "exaggeration": 0.96,
+    "cfg_weight": 0.45,
+    "temperature": 0.85,
+    "seed": 300
+   },
+   {
+    "text": "Where the fuck is that Reaper?!",
+    "take": 4,
+    "exaggeration": 1.2,
+    "cfg_weight": 0.45,
+    "temperature": 0.85,
+    "seed": 328
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 24,
+  "takes_passed": 15,
+  "record_seconds": 544,
+  "measured_dry": {
+   "seconds": 5.5,
+   "words_per_second": 2.55,
+   "pitch_hz": 193,
+   "pitch_range_semitones": 17.5,
+   "longest_gap": 0.15,
+   "lufs_as_recorded": -13.9
+  },
+  "heard_dry": "Contact! Contact left! Oh shit! Shit! They're everywhere! Where the fuck is that Reaper?",
+  "dry_word_errors": 0,
+  "heard_radio": "Contact! Contact left! Oh, shit! Shit! They're everywhere! Where the fuck is that Reaper?",
+  "radio_word_errors": 0
+ },
+ "commander-2-scared": {
+  "id": "commander-2-scared",
+  "speaker": "commander",
+  "intensity": "scared",
+  "text": "Contact! Contact left! Oh shit! Shit! They're everywhere! Where the fuck is that Reaper?!",
+  "fingerprint": "21c624aa86d7",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Contact! Contact left!",
+    "take": 1,
+    "exaggeration": 1.15,
+    "cfg_weight": 0.55,
+    "temperature": 0.9,
+    "seed": 307
+   },
+   {
+    "text": "Oh shit! Shit!",
+    "take": 2,
+    "exaggeration": 1.02,
+    "cfg_weight": 0.35,
+    "temperature": 0.9,
+    "seed": 314
+   },
+   {
+    "text": "They're everywhere!",
+    "take": 2,
+    "exaggeration": 1.02,
+    "cfg_weight": 0.35,
+    "temperature": 0.9,
+    "seed": 314
+   },
+   {
+    "text": "Where the fuck is that Reaper?!",
+    "take": 3,
+    "exaggeration": 2.08,
+    "cfg_weight": 0.45,
+    "temperature": 0.9,
+    "seed": 321
+   }
+  ],
+  "preset": {
+   "heat": 0.8,
+   "act": 0.75,
+   "lift": -1,
+   "gasp": 0.9,
+   "cfg_weight": 0.4,
+   "temperature": 0.9,
+   "drive": 2.2
+  },
+  "takes": 16,
+  "takes_passed": 12,
+  "record_seconds": 279,
+  "measured_dry": {
+   "seconds": 5.47,
+   "words_per_second": 2.56,
+   "pitch_hz": 139,
+   "pitch_range_semitones": 20.6,
+   "longest_gap": 0.23,
+   "lufs_as_recorded": -13.7
+  },
+  "heard_dry": "Contact! Contact left! Oh shit! Shit! They're everywhere! Where the fuck is that Reaper?!",
+  "dry_word_errors": 0,
+  "heard_radio": "Contact. Contact left. Oh, shit. Shit, they're everywhere. Where the fuck is that reaper?",
+  "radio_word_errors": 0
+ },
+ "commander-3-panicked": {
+  "id": "commander-3-panicked",
+  "speaker": "commander",
+  "intensity": "panicked",
+  "text": "Contact! Contact left! Oh shit! Shit! They're everywhere! Where the fuck is that Reaper?!",
+  "fingerprint": "b3e175ac3e65",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Contact! Contact left!",
+    "take": 0,
+    "exaggeration": 1.2,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 300
+   },
+   {
+    "text": "Oh shit! Shit!",
+    "take": 0,
+    "exaggeration": 1.6,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 300
+   },
+   {
+    "text": "They're everywhere!",
+    "take": 0,
+    "exaggeration": 1.6,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 300
+   },
+   {
+    "text": "Where the fuck is that Reaper?!",
+    "take": 0,
+    "exaggeration": 2.0,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "heat": 1.0,
+   "act": 1.0,
+   "lift": 0,
+   "gasp": 1.0,
+   "cfg_weight": 0.35,
+   "temperature": 0.95,
+   "drive": 2.6
+  },
+  "takes": 4,
+  "takes_passed": 3,
+  "record_seconds": 86,
+  "measured_dry": {
+   "seconds": 5.35,
+   "words_per_second": 2.62,
+   "pitch_hz": 247,
+   "pitch_range_semitones": 15.4,
+   "longest_gap": 0.14,
+   "lufs_as_recorded": -13.7
+  },
+  "heard_dry": "Contact! Contact left! Oh, shit! Shit! They're everywhere! Where the fuck is that Reaper?!",
+  "dry_word_errors": 0,
+  "heard_radio": "Contact! Contact left! Oh, shit, shit, they're everywhere! Where the fuck is that, Reaper?",
+  "radio_word_errors": 0
+ },
+ "commander-4-screaming": {
+  "id": "commander-4-screaming",
+  "speaker": "commander",
+  "intensity": "screaming",
+  "text": "Contact! Contact left! Oh shit! Shit! They're everywhere! Where the fuck is that Reaper?!",
+  "fingerprint": "5fb81b8cee75",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Contact! Contact left!",
+    "take": 1,
+    "exaggeration": 1.58,
+    "cfg_weight": 0.5,
+    "temperature": 0.95,
+    "seed": 307
+   },
+   {
+    "text": "Oh shit! Shit!",
+    "take": 3,
+    "exaggeration": 2.29,
+    "cfg_weight": 0.4,
+    "temperature": 0.95,
+    "seed": 321
+   },
+   {
+    "text": "They're everywhere!",
+    "take": 0,
+    "exaggeration": 1.76,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 300
+   },
+   {
+    "text": "Where the fuck is that Reaper?!",
+    "take": 4,
+    "exaggeration": 2.2,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 328
+   }
+  ],
+  "preset": {
+   "heat": 1.1,
+   "act": 1.2,
+   "lift": 3,
+   "gasp": 1.0,
+   "cfg_weight": 0.35,
+   "temperature": 0.95,
+   "drive": 3.2
+  },
+  "takes": 24,
+  "takes_passed": 12,
+  "record_seconds": 605,
+  "measured_dry": {
+   "seconds": 5.42,
+   "words_per_second": 2.58,
+   "pitch_hz": 426,
+   "pitch_range_semitones": 13.0,
+   "longest_gap": 0.19,
+   "lufs_as_recorded": -13.3
+  },
+  "heard_dry": "Contact! Contact left! Oh shit! Shit! They're everywhere! Where the fuck is that Reaper?!",
+  "dry_word_errors": 0,
+  "heard_radio": "Contact! Contact left! Oh, shit! Shit! They're everywhere! Where the fuck is that reaper?",
+  "radio_word_errors": 0
+ },
+ "driver-panicked": {
+  "id": "driver-panicked",
+  "speaker": "driver",
+  "intensity": "panicked",
+  "text": "Truck two's hit! Shit! I'm stuck! I'm stuck! Get them the fuck off me!",
+  "fingerprint": "19c4493d64a1",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Truck two's hit!",
+    "take": 4,
+    "exaggeration": 1.2,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 328
+   },
+   {
+    "text": "Shit! I'm stuck! I'm stuck!",
+    "take": 6,
+    "exaggeration": 1.28,
+    "cfg_weight": 0.3,
+    "temperature": 0.95,
+    "seed": 342
+   },
+   {
+    "text": "Get them the fuck off me!",
+    "take": 1,
+    "exaggeration": 2.4,
+    "cfg_weight": 0.5,
+    "temperature": 0.95,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "heat": 1.0,
+   "act": 0.7,
+   "lift": -3,
+   "gasp": 1.0,
+   "cfg_weight": 0.35,
+   "temperature": 0.95,
+   "drive": 2.6
+  },
+  "takes": 24,
+  "takes_passed": 13,
+  "record_seconds": 505,
+  "measured_dry": {
+   "seconds": 5.38,
+   "words_per_second": 2.6,
+   "pitch_hz": 556,
+   "pitch_range_semitones": 34.4,
+   "longest_gap": 0.28,
+   "lufs_as_recorded": -15.4
+  },
+  "heard_dry": "Chalk two's hit! Shit! I'm stuck! I'm stuck! Get them the fuck off me!",
+  "dry_word_errors": 1,
+  "heard_radio": "Truck 2's hit! Shit! I'm stuck! I'm stuck! Get them the fuck off me!",
+  "radio_word_errors": 0
+ },
+ "hq-urgent": {
+  "id": "hq-urgent",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "All stations, this is H Q. Fourteen vehicles, north road. Weapons free.",
+  "fingerprint": "4cbc2f55426d",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "All stations, this is H Q. Fourteen vehicles, north road. Weapons free.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 100
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 34,
+  "measured_dry": {
+   "seconds": 4.05,
+   "words_per_second": 2.72,
+   "pitch_hz": 124,
+   "pitch_range_semitones": 13.4,
+   "longest_gap": 0.14,
+   "lufs_as_recorded": -19.0
+  },
+  "heard_dry": "All stations, this is HQ 14 Vehicles, North Road, weapons free.",
+  "dry_word_errors": 0,
+  "heard_radio": "All stations, this is HQ-14 vehicles. North Road, weapons free.",
+  "radio_word_errors": 0
+ }
+}

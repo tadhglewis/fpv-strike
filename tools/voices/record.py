@@ -182,17 +182,24 @@ def act(x, lift, swing, shake, climb, breath):
     f = np.where(v, np.clip(2 ** ((new + 3.5 * crack) / 12), 70, 780), 0)
     return pw.synthesize(f.copy(order='C'), spectrum, np.clip(noise + breath * (1 - noise), 0, 1).copy(order='C'), SR)
 def arc(name, i, n): return float(np.interp(i / max(1, n - 1) if n > 1 else 1, np.linspace(0, 1, 4), ARC[name]))
+def perform(line, x, i, n):
+    """Phrase i of n as the speaker acts it."""
+    r = recipe(line); k = r['act']; a = {name: arc(name, i, n) for name in ARC}
+    x = act(hurry(x, 1 + (a['tempo'] - 1) * k), a['lift'] * k + r['lift'], 1 + (a['swing'] - 1) * k, a['shake'] * k, a['climb'] * k, a['breath'] * k)
+    return x / voiced_rms(x) * (1 + (a['gain'] - 1) * k)
 def join(line, waves):
     r = recipe(line); n = len(waves)
     if 'act' not in r: return np.concatenate([w.astype('float64') for w in waves])
-    k = r['act']; g = gasp(line['speaker']); out = []
+    g = gasp(line['speaker']); out = []
     for i, x in enumerate(waves):
-        a = {name: arc(name, i, n) for name in ARC}
-        x = act(hurry(x, 1 + (a['tempo'] - 1) * k), a['lift'] * k + r['lift'], 1 + (a['swing'] - 1) * k, a['shake'] * k, a['climb'] * k, a['breath'] * k)
         if i and (i % 2 or n == 2): out += [np.zeros(int(0.02 * SR)), g * r['gasp'] * (1 if i == 1 else 0.8)]
-        out.append(x / voiced_rms(x) * (1 + (a['gain'] - 1) * k))
+        out.append(perform(line, x, i, n))
         if i % 2 and i < n - 1: out.append(np.zeros(int(0.02 * SR)))
     return np.concatenate(out)
+def slurred(line, wav, i, n):
+    """Wrong words in the phrase once it is acted and on the radio."""
+    x = level(radio(perform(line, wav, i, n), SPEAKERS[line['speaker']]['scene'], recipe(line)['drive'], 1))
+    return word_errors(phrases(line)[i], transcribe(x.astype('float32'))[0])
 
 # ---------- radio ----------
 def band(x, lo, hi, order=4):
@@ -298,16 +305,19 @@ def take(line, p, i):
 def record(line, out, takes):
     import itertools, perth
     r = recipe(line); ps = phrases(line); said = ' '.join(ps); pools = []; made = []
-    def rank(x):  # right words first; then a moving, hurried voice for the frightened, the clearest one for the calm
-        m = x['measured']; return (x['errors'], len(x['faults']), -(min(m['pitch_range_semitones'], 20) + 3 * m['words_per_second']) if 'act' in r else -x['confidence'])
+    def rank(x):  # right words first, also once acted; then a moving, hurried voice for the frightened, the clearest one for the calm
+        m = x['measured']; return (x['errors'], len(x['faults']), x.get('slurred', 0), m['pitch_hz'] > 420, -(min(m['pitch_range_semitones'], 20) + 3 * m['words_per_second']) if 'act' in r else -x['confidence'])  # above 420 Hz it squeaks
     for p, text in enumerate(ps):
         recs = []
         for i in [line['pick'][p]] if 'pick' in line else range(takes * 2):
             if i >= takes and any(not x['faults'] for x in recs): break  # nothing usable yet: keep trying, up to twice as many
             x = take(line, p, i); recs.append(x); made.append(x)
             print(f"  {line['id']} phrase {p + 1} take {i}: {x['record_seconds']}s {'REJECT ' + ', '.join(x['faults']) if x['faults'] else 'ok'} | {x['heard']}", flush=True)
-        pools.append(sorted(recs, key=rank)[:2])
-    best = None; combos = sorted(itertools.product(*[range(len(x)) for x in pools]), key=sum)[:6]
+        if 'act' in r and len(recs) > 1:
+            for x in recs: x['slurred'] = 9 if x['faults'] else slurred(line, trim(load(CACHE / 'takes' / f"{x['key']}.wav")), p, len(ps))
+            print(f"  {line['id']} phrase {p + 1} acted, wrong words per take: {[x['slurred'] for x in recs]}", flush=True)
+        pools.append(sorted(recs, key=rank)[:3])
+    best = None; combos = sorted(itertools.product(*[range(len(x)) for x in pools]), key=sum)[:12]
     for combo in combos:  # best takes first; a slurred one shows once it is on the radio
         picked = [pool[k] for pool, k in zip(pools, combo)]; voice = join(line, [trim(load(CACHE / 'takes' / f"{x['key']}.wav")) for x in picked])
         wet = level(radio(voice, SPEAKERS[line['speaker']]['scene'], r['drive'], line.get('radio_seed', int(fingerprint(line), 16) % 2 ** 32)))
@@ -344,7 +354,7 @@ def main():
     for l in lines:
         if a.only and l['id'] not in a.only.split(','): continue
         old = read_clips(a.out).get(l['id'], {})
-        if not a.force and old.get('fingerprint') == fingerprint(l) and all((a.out / f"{l['id']}{s}.m4a").exists() for s in ('', '-dry')): print(l['id'], 'already recorded'); continue
+        if not a.force and old.get('passed') and old.get('fingerprint') == fingerprint(l) and all((a.out / f"{l['id']}{s}.m4a").exists() for s in ('', '-dry')): print(l['id'], 'already recorded'); continue
         print(l['id'], flush=True); rec = record(l, a.out, a.takes)
         if not rec['passed']: failed.append(l['id'])
         with lock(CACHE / 'clips.lock'):
