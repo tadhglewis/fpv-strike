@@ -3702,5 +3702,44 @@
   "dry_word_errors": 0,
   "heard_radio": "It's just to your right, a touch of red stick.",
   "radio_word_errors": 1
+ },
+ "coach-83b4eed1": {
+  "id": "coach-83b4eed1",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "It's just to your left. A touch of left stick.",
+  "fingerprint": "277ec8b38aeb",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "It's just to your left. A touch of left stick.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 21,
+  "measured_dry": {
+   "seconds": 2.25,
+   "words_per_second": 4.45,
+   "pitch_hz": 161,
+   "pitch_range_semitones": 9.6,
+   "longest_gap": 0.26,
+   "lufs_as_recorded": -21.4
+  },
+  "heard_dry": "It's just to your left, a touch of left stick.",
+  "dry_word_errors": 0,
+  "heard_radio": "It's just to your left, a touch of left stick.",
+  "radio_word_errors": 0
  }
 }
