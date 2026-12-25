@@ -3585,5 +3585,44 @@
   "dry_word_errors": 0,
   "heard_radio": "It's just behind you. Tap the down arrow.",
   "radio_word_errors": 0
+ },
+ "coach-abf093d9": {
+  "id": "coach-abf093d9",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "It's just behind you. A touch of back stick.",
+  "fingerprint": "5047e4022234",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "It's just behind you. A touch of back stick.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 20,
+  "measured_dry": {
+   "seconds": 2.1,
+   "words_per_second": 4.29,
+   "pitch_hz": 166,
+   "pitch_range_semitones": 8.9,
+   "longest_gap": 0.18,
+   "lufs_as_recorded": -21.2
+  },
+  "heard_dry": "It's just behind you, a touch of back stick.",
+  "dry_word_errors": 0,
+  "heard_radio": "It's just behind you, a touch of back stick.",
+  "radio_word_errors": 0
  }
 }
