@@ -1091,6 +1091,162 @@
   "heard_radio": "Pull out now, throttle up, and stick back.",
   "radio_word_errors": 0
  },
+ "coach-4cced01d": {
+  "id": "coach-4cced01d",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Pull out now. Hold W and the Down arrow.",
+  "fingerprint": "6787a56b784d",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Pull out now. Hold W and the Down arrow.",
+    "take": 2,
+    "exaggeration": 0.64,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.8,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 75,
+  "measured_dry": {
+   "seconds": 2.27,
+   "words_per_second": 3.97,
+   "pitch_hz": 150,
+   "pitch_range_semitones": 15.1,
+   "longest_gap": 0.17,
+   "lufs_as_recorded": -19.3
+  },
+  "heard_dry": "Pull out now. Hold W and the down arrow.",
+  "dry_word_errors": 0,
+  "heard_radio": "Pull out now. Hold W and the down arrow.",
+  "radio_word_errors": 0
+ },
+ "coach-7748fae0": {
+  "id": "coach-7748fae0",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Let it fall.",
+  "fingerprint": "7beabb20c533",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Let it fall.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 38,
+  "measured_dry": {
+   "seconds": 1.02,
+   "words_per_second": 2.94,
+   "pitch_hz": 1,
+   "pitch_range_semitones": 0.0,
+   "longest_gap": 0.25,
+   "lufs_as_recorded": -16.1
+  },
+  "heard_dry": "Let it fall.",
+  "dry_word_errors": 0,
+  "heard_radio": "Let it fall.",
+  "radio_word_errors": 0
+ },
+ "coach-d63221aa": {
+  "id": "coach-d63221aa",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Now throttle down, and push the stick forward. Point it at the ground.",
+  "fingerprint": "b28f74b3e810",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Now throttle down, and push the stick forward. Point it at the ground.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 105,
+  "measured_dry": {
+   "seconds": 3.64,
+   "words_per_second": 3.57,
+   "pitch_hz": 177,
+   "pitch_range_semitones": 10.2,
+   "longest_gap": 0.35,
+   "lufs_as_recorded": -19.4
+  },
+  "heard_dry": "Now throttle down and push the stick forward, point it at the ground.",
+  "dry_word_errors": 0,
+  "heard_radio": "Now throttle down and push the stick forward, point it at the ground.",
+  "radio_word_errors": 0
+ },
+ "coach-825af26f": {
+  "id": "coach-825af26f",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Now hold S and the Up arrow. Point it at the ground.",
+  "fingerprint": "c8eb8c0e133d",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Now hold S and the Up arrow. Point it at the ground.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 51,
+  "measured_dry": {
+   "seconds": 2.99,
+   "words_per_second": 4.01,
+   "pitch_hz": 161,
+   "pitch_range_semitones": 10.8,
+   "longest_gap": 0.39,
+   "lufs_as_recorded": -20.2
+  },
+  "heard_dry": "Now hold S and the up arrow, point it at the ground.",
+  "dry_word_errors": 0,
+  "heard_radio": "Now hold S and the up arrow, point it at the ground.",
+  "radio_word_errors": 0
+ },
  "coach-4f436090": {
   "id": "coach-4f436090",
   "speaker": "coach",
