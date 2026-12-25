@@ -3312,5 +3312,44 @@
   "dry_word_errors": 0,
   "heard_radio": "You're sliding backwards push the stick forward a touch",
   "radio_word_errors": 0
+ },
+ "coach-fbb977ca": {
+  "id": "coach-fbb977ca",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're sliding to the right. Tap the Left arrow.",
+  "fingerprint": "3adac04514f9",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "You're sliding to the right. Tap the Left arrow.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 21,
+  "measured_dry": {
+   "seconds": 2.08,
+   "words_per_second": 4.34,
+   "pitch_hz": 146,
+   "pitch_range_semitones": 10.8,
+   "longest_gap": 0.31,
+   "lufs_as_recorded": -19.3
+  },
+  "heard_dry": "you're sliding to the right, tap the left arrow.",
+  "dry_word_errors": 0,
+  "heard_radio": "If you're sliding to the right, tap the left arrow.",
+  "radio_word_errors": 1
  }
 }
