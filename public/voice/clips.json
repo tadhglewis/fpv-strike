@@ -545,6 +545,45 @@
   "heard_radio": "Stop sliding before you go down.",
   "radio_word_errors": 0
  },
+ "coach-d6498405": {
+  "id": "coach-d6498405",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're down, but not on the pad. Hop back over to it.",
+  "fingerprint": "bf8b5950fbf5",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're down, but not on the pad. Hop back over to it.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 29,
+  "measured_dry": {
+   "seconds": 2.69,
+   "words_per_second": 4.45,
+   "pitch_hz": 146,
+   "pitch_range_semitones": 14.0,
+   "longest_gap": 0.1,
+   "lufs_as_recorded": -18.2
+  },
+  "heard_dry": "You're down, but not on the pad. Hop back over to it.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're down, but not on the pad. Hop back over to it.",
+  "radio_word_errors": 0
+ },
  "hq-e029a035": {
   "id": "hq-e029a035",
   "speaker": "hq",
