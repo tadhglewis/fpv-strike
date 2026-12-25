@@ -506,6 +506,45 @@
   "heard_radio": "Raise the throttle and climb to 20 meters. Height is time.",
   "radio_word_errors": 1
  },
+ "coach-c2e2c6e6": {
+  "id": "coach-c2e2c6e6",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Hold W, and keep climbing until you're above the mast.",
+  "fingerprint": "72dc1309e19f",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Hold W, and keep climbing until you're above the mast.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 16,
+  "measured_dry": {
+   "seconds": 2.58,
+   "words_per_second": 3.88,
+   "pitch_hz": 133,
+   "pitch_range_semitones": 13.0,
+   "longest_gap": 0.16,
+   "lufs_as_recorded": -20.3
+  },
+  "heard_dry": "Hold W and keep climbing until you're above the mast.",
+  "dry_word_errors": 0,
+  "heard_radio": "Hold W and keep climbing until you're above the mast.",
+  "radio_word_errors": 0
+ },
  "coach-0a0318d3": {
   "id": "coach-0a0318d3",
   "speaker": "coach",
@@ -582,6 +621,45 @@
   "heard_dry": "Gently, ease off the throttle.",
   "dry_word_errors": 0,
   "heard_radio": "Gently, ease off the throttle.",
+  "radio_word_errors": 0
+ },
+ "coach-39e8644a": {
+  "id": "coach-39e8644a",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're too low. Add a little throttle.",
+  "fingerprint": "344a472c4202",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're too low. Add a little throttle.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 14,
+  "measured_dry": {
+   "seconds": 1.9,
+   "words_per_second": 3.68,
+   "pitch_hz": 149,
+   "pitch_range_semitones": 15.0,
+   "longest_gap": 0.26,
+   "lufs_as_recorded": -20.8
+  },
+  "heard_dry": "You're too low, add a little throttle.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're too low. Add a little throttle.",
   "radio_word_errors": 0
  },
  "coach-825af26f": {
