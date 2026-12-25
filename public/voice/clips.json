@@ -1247,6 +1247,162 @@
   "heard_radio": "Now hold S and the up arrow, point it at the ground.",
   "radio_word_errors": 0
  },
+ "coach-aad61092": {
+  "id": "coach-aad61092",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're right over it. Throttle down, and drop through.",
+  "fingerprint": "320bfa8e338d",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're right over it. Throttle down, and drop through.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 51,
+  "measured_dry": {
+   "seconds": 2.44,
+   "words_per_second": 3.69,
+   "pitch_hz": 157,
+   "pitch_range_semitones": 11.0,
+   "longest_gap": 0.33,
+   "lufs_as_recorded": -19.0
+  },
+  "heard_dry": "you're right over it, throttle down and drop through.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're right over it, throttle down and drop through.",
+  "radio_word_errors": 0
+ },
+ "coach-7b80dfe8": {
+  "id": "coach-7b80dfe8",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're right over it. Hold S, and drop through.",
+  "fingerprint": "525ceaa51b91",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're right over it. Hold S, and drop through.",
+    "take": 2,
+    "exaggeration": 0.52,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 90,
+  "measured_dry": {
+   "seconds": 2.62,
+   "words_per_second": 3.44,
+   "pitch_hz": 128,
+   "pitch_range_semitones": 11.9,
+   "longest_gap": 0.31,
+   "lufs_as_recorded": -20.4
+  },
+  "heard_dry": "you're right over it, hold S and drop through.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're right over it. Hold S and drop through.",
+  "radio_word_errors": 0
+ },
+ "coach-403bf8ca": {
+  "id": "coach-403bf8ca",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Get above the gate first.",
+  "fingerprint": "111fd6ac8d68",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Get above the gate first.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 43,
+  "measured_dry": {
+   "seconds": 1.48,
+   "words_per_second": 3.38,
+   "pitch_hz": 179,
+   "pitch_range_semitones": 10.2,
+   "longest_gap": 0.05,
+   "lufs_as_recorded": -19.5
+  },
+  "heard_dry": "Get above the gate first.",
+  "dry_word_errors": 0,
+  "heard_radio": "Get above the gate first.",
+  "radio_word_errors": 0
+ },
+ "coach-37bab600": {
+  "id": "coach-37bab600",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "That was the wrong way through. Come round to the other side.",
+  "fingerprint": "658f4d33a50a",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That was the wrong way through. Come round to the other side.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 1,
+  "record_seconds": 113,
+  "measured_dry": {
+   "seconds": 2.64,
+   "words_per_second": 4.54,
+   "pitch_hz": 141,
+   "pitch_range_semitones": 11.6,
+   "longest_gap": 0.31,
+   "lufs_as_recorded": -19.1
+  },
+  "heard_dry": "That was the wrong way through. Come around to the other side.",
+  "dry_word_errors": 1,
+  "heard_radio": "That was the wrong way through. Come round to the other side.",
+  "radio_word_errors": 0
+ },
  "coach-4f436090": {
   "id": "coach-4f436090",
   "speaker": "coach",
