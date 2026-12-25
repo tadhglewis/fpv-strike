@@ -1567,6 +1567,48 @@
   "heard_radio": "Three guns can see that whole slope we go in 90 seconds ready or not",
   "radio_word_errors": 0
  },
+ "borova-6b87b7b0": {
+  "id": "borova-6b87b7b0",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "We're moving. Six people in the back of each carrier.",
+  "fingerprint": "5501c9776fd4",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "We're moving. Six people in the back of each carrier.",
+    "take": 1,
+    "exaggeration": 0.86,
+    "cfg_weight": 0.6,
+    "temperature": 0.85,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 46,
+  "measured_dry": {
+   "seconds": 2.51,
+   "words_per_second": 3.98,
+   "pitch_hz": 124,
+   "pitch_range_semitones": 20.7,
+   "longest_gap": 0.07,
+   "lufs_as_recorded": -13.4
+  },
+  "heard_dry": "We're moving. Six people in the back of each carrier.",
+  "dry_word_errors": 0,
+  "heard_radio": "We're moving. Six people in the back of each carrier.",
+  "radio_word_errors": 0
+ },
  "borova-fa409510": {
   "id": "borova-fa409510",
   "speaker": "commander",
@@ -1649,6 +1691,182 @@
   "heard_dry": "too more behind them. They didn't even slow down.",
   "dry_word_errors": 1,
   "heard_radio": "Two more behind them, they didn't even slow down!",
+  "radio_word_errors": 0
+ },
+ "borova-4cca57cc": {
+  "id": "borova-4cca57cc",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "Last two, and this time they brought a tank.",
+  "fingerprint": "21f61c7b25d8",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Last two, and this time they brought a tank.",
+    "take": 1,
+    "exaggeration": 0.86,
+    "cfg_weight": 0.6,
+    "temperature": 0.85,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 4,
+  "takes_passed": 4,
+  "record_seconds": 58,
+  "measured_dry": {
+   "seconds": 2.21,
+   "words_per_second": 4.06,
+   "pitch_hz": 133,
+   "pitch_range_semitones": 13.6,
+   "longest_gap": 0.15,
+   "lufs_as_recorded": -15.6
+  },
+  "heard_dry": "last two, and this time, they brought a tank.",
+  "dry_word_errors": 0,
+  "heard_radio": "Last two and this time they brought a tank",
+  "radio_word_errors": 0
+ },
+ "borova-681fc3d2": {
+  "id": "borova-681fc3d2",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "First wave, east road. The front one is a carrier with eight men inside.",
+  "fingerprint": "b99c5736da75",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "First wave, east road. The front one is a carrier with eight men inside.",
+    "take": 2,
+    "exaggeration": 0.58,
+    "cfg_weight": 0.4,
+    "temperature": 0.85,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 61,
+  "measured_dry": {
+   "seconds": 4.18,
+   "words_per_second": 3.35,
+   "pitch_hz": 81,
+   "pitch_range_semitones": 11.6,
+   "longest_gap": 0.17,
+   "lufs_as_recorded": -14.6
+  },
+  "heard_dry": "First Wave, East Road. The front one is a carrier with 8 men inside.",
+  "dry_word_errors": 0,
+  "heard_radio": "First wave east road the front one is a carrier with eight men inside",
+  "radio_word_errors": 0
+ },
+ "borova-9be1a92a": {
+  "id": "borova-9be1a92a",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "The rocket truck is ours if you keep it whole. Don't hit it.",
+  "fingerprint": "6b3d83a4efb7",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "The rocket truck is ours if you keep it whole. Don't hit it.",
+    "take": 2,
+    "exaggeration": 0.58,
+    "cfg_weight": 0.4,
+    "temperature": 0.85,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 52,
+  "measured_dry": {
+   "seconds": 3.5,
+   "words_per_second": 3.71,
+   "pitch_hz": 124,
+   "pitch_range_semitones": 15.5,
+   "longest_gap": 0.32,
+   "lufs_as_recorded": -14.5
+  },
+  "heard_dry": "The rocket truck is ours if you keep it whole. Don't hit it.",
+  "dry_word_errors": 0,
+  "heard_radio": "The rocket truck is ours if you keep it whole don't hit it",
+  "radio_word_errors": 0
+ },
+ "borova-db23b9e7": {
+  "id": "borova-db23b9e7",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "Their recovery team is on the east road! Stop them!",
+  "fingerprint": "881063f51d44",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Their recovery team is on the east road!",
+    "take": 1,
+    "exaggeration": 0.86,
+    "cfg_weight": 0.6,
+    "temperature": 0.85,
+    "seed": 307
+   },
+   {
+    "text": "Stop them!",
+    "take": 2,
+    "exaggeration": 0.96,
+    "cfg_weight": 0.4,
+    "temperature": 0.85,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 6,
+  "takes_passed": 2,
+  "record_seconds": 62,
+  "measured_dry": {
+   "seconds": 3.15,
+   "words_per_second": 3.17,
+   "pitch_hz": 158,
+   "pitch_range_semitones": 7.3,
+   "longest_gap": 0.16,
+   "lufs_as_recorded": -13.8
+  },
+  "heard_dry": "Their recovery team is on the east road. Stop them!",
+  "dry_word_errors": 0,
+  "heard_radio": "Their recovery team is on the east road stop them",
   "radio_word_errors": 0
  },
  "sensor-ef8b5f22": {
