@@ -1498,5 +1498,161 @@
   "dry_word_errors": 0,
   "heard_radio": "Get eyes on the wreck. We need to know who walked away.",
   "radio_word_errors": 0
+ },
+ "hq-1a3e2b58": {
+  "id": "hq-1a3e2b58",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "The medevac is ninety seconds out.",
+  "fingerprint": "2ea405522a57",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "The medevac is ninety seconds out.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 45,
+  "measured_dry": {
+   "seconds": 1.77,
+   "words_per_second": 3.4,
+   "pitch_hz": 118,
+   "pitch_range_semitones": 12.0,
+   "longest_gap": 0.06,
+   "lufs_as_recorded": -17.1
+  },
+  "heard_dry": "The medevac is 90 seconds out.",
+  "dry_word_errors": 0,
+  "heard_radio": "The Medivac is 90 seconds out.",
+  "radio_word_errors": 0
+ },
+ "hq-6eba6503": {
+  "id": "hq-6eba6503",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Medevac is coming in now.",
+  "fingerprint": "0b96c67c15a4",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Medevac is coming in now.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 42,
+  "measured_dry": {
+   "seconds": 1.24,
+   "words_per_second": 4.02,
+   "pitch_hz": 109,
+   "pitch_range_semitones": 8.4,
+   "longest_gap": 0.06,
+   "lufs_as_recorded": -17.7
+  },
+  "heard_dry": "Medevac is coming in now.",
+  "dry_word_errors": 0,
+  "heard_radio": "Medivac is coming in now",
+  "radio_word_errors": 0
+ },
+ "hq-425c388c": {
+  "id": "hq-425c388c",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "They need about a minute to reload. Go and find them.",
+  "fingerprint": "9b6a21e39fb5",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "They need about a minute to reload. Go and find them.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 52,
+  "measured_dry": {
+   "seconds": 2.21,
+   "words_per_second": 4.97,
+   "pitch_hz": 155,
+   "pitch_range_semitones": 12.0,
+   "longest_gap": 0.14,
+   "lufs_as_recorded": -16.4
+  },
+  "heard_dry": "They need about a minute to reload. Go and find them.",
+  "dry_word_errors": 0,
+  "heard_radio": "They need about a minute to reload. Go and find them.",
+  "radio_word_errors": 0
+ },
+ "hq-7759adaa": {
+  "id": "hq-7759adaa",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "They're moving. Check the hedges further along.",
+  "fingerprint": "ce3028ef4d5e",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "They're moving. Check the hedges further along.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 58,
+  "measured_dry": {
+   "seconds": 2.51,
+   "words_per_second": 2.79,
+   "pitch_hz": 133,
+   "pitch_range_semitones": 13.3,
+   "longest_gap": 0.25,
+   "lufs_as_recorded": -17.3
+  },
+  "heard_dry": "They're moving. Check the hedges further along.",
+  "dry_word_errors": 0,
+  "heard_radio": "They're moving. Check the hedges further along.",
+  "radio_word_errors": 0
  }
 }
