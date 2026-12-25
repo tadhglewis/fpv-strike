@@ -350,6 +350,45 @@
   "heard_radio": "Raise the throttle and climb to 3 meters.",
   "radio_word_errors": 1
  },
+ "coach-f0a0a6ad": {
+  "id": "coach-f0a0a6ad",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Raise the throttle, and climb to six metres.",
+  "fingerprint": "84eb906acd14",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Raise the throttle, and climb to six metres.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 60,
+  "measured_dry": {
+   "seconds": 1.89,
+   "words_per_second": 4.22,
+   "pitch_hz": 140,
+   "pitch_range_semitones": 9.0,
+   "longest_gap": 0.2,
+   "lufs_as_recorded": -21.0
+  },
+  "heard_dry": "raise the throttle, and climb to 6 meters.",
+  "dry_word_errors": 1,
+  "heard_radio": "Raise the throttle and climb to 6 meters.",
+  "radio_word_errors": 1
+ },
  "coach-825af26f": {
   "id": "coach-825af26f",
   "speaker": "coach",
