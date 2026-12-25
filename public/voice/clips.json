@@ -1910,6 +1910,123 @@
   "heard_radio": "Too low for this. Climb a bit higher first.",
   "radio_word_errors": 0
  },
+ "coach-7d556c18": {
+  "id": "coach-7d556c18",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Keep it coming round.",
+  "fingerprint": "7adb76d76cc1",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Keep it coming round.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 41,
+  "measured_dry": {
+   "seconds": 1.05,
+   "words_per_second": 3.8,
+   "pitch_hz": 207,
+   "pitch_range_semitones": 13.3,
+   "longest_gap": 0.06,
+   "lufs_as_recorded": -16.6
+  },
+  "heard_dry": "Keep it coming round!",
+  "dry_word_errors": 0,
+  "heard_radio": "Keep it coming round",
+  "radio_word_errors": 0
+ },
+ "coach-7a018c8a": {
+  "id": "coach-7a018c8a",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "That's your hover throttle. Remember how it feels.",
+  "fingerprint": "a729be40539f",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That's your hover throttle. Remember how it feels.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 53,
+  "measured_dry": {
+   "seconds": 2.0,
+   "words_per_second": 4.0,
+   "pitch_hz": 144,
+   "pitch_range_semitones": 11.8,
+   "longest_gap": 0.16,
+   "lufs_as_recorded": -20.3
+  },
+  "heard_dry": "That's your hover throttle. Remember how it feels.",
+  "dry_word_errors": 0,
+  "heard_radio": "That's your hover throttle remember how it feels",
+  "radio_word_errors": 0
+ },
+ "coach-8c969278": {
+  "id": "coach-8c969278",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Flip the mode switch to acro.",
+  "fingerprint": "50773ddae6fc",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Flip the mode switch to acro.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 39,
+  "measured_dry": {
+   "seconds": 1.47,
+   "words_per_second": 4.09,
+   "pitch_hz": 159,
+   "pitch_range_semitones": 7.6,
+   "longest_gap": 0.07,
+   "lufs_as_recorded": -19.5
+  },
+  "heard_dry": "Flip the mode switch to Acro.",
+  "dry_word_errors": 0,
+  "heard_radio": "Flip the mode switch to Acro.",
+  "radio_word_errors": 0
+ },
  "coach-4f436090": {
   "id": "coach-4f436090",
   "speaker": "coach",
