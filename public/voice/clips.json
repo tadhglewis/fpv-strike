@@ -729,11 +729,11 @@
   "phrases": [
    {
     "text": "You're the green ones. Everything else is ours.",
-    "take": 1,
-    "exaggeration": 0.3,
-    "cfg_weight": 0.65,
+    "take": 2,
+    "exaggeration": 0.2,
+    "cfg_weight": 0.45,
     "temperature": 0.6,
-    "seed": 307
+    "seed": 314
    }
   ],
   "preset": {
@@ -742,21 +742,21 @@
    "temperature": 0.6,
    "drive": 1.3
   },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 54,
+  "takes": 8,
+  "takes_passed": 8,
+  "record_seconds": 238,
   "measured_dry": {
-   "seconds": 2.56,
-   "words_per_second": 3.13,
-   "pitch_hz": 176,
-   "pitch_range_semitones": 9.1,
-   "longest_gap": 0.21,
-   "lufs_as_recorded": -19.5
+   "seconds": 2.76,
+   "words_per_second": 2.9,
+   "pitch_hz": 210,
+   "pitch_range_semitones": 11.8,
+   "longest_gap": 0.48,
+   "lufs_as_recorded": -18.3
   },
-  "heard_dry": "You're the green ones, everything else is ours.",
+  "heard_dry": "You're the green ones. Everything else is ours.",
   "dry_word_errors": 0,
-  "heard_radio": "Here's the clean ones. Everything else is ours.",
-  "radio_word_errors": 2
+  "heard_radio": "You're the green one. Everything else is ours.",
+  "radio_word_errors": 1
  },
  "sensor-fa69a0a8": {
   "id": "sensor-fa69a0a8",
@@ -2667,6 +2667,123 @@
   "heard_dry": "That was their last reserve out here. Headquarters is the long shed by the City Road.",
   "dry_word_errors": 0,
   "heard_radio": "That was their last reserve out here, headquarters is the long shed by the city road",
+  "radio_word_errors": 0
+ },
+ "hq-3f62eb1d": {
+  "id": "hq-3f62eb1d",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "The Colonel is already in the city. His staff are flying out with the maps.",
+  "fingerprint": "99575885bf39",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "The Colonel is already in the city. His staff are flying out with the maps.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 68,
+  "measured_dry": {
+   "seconds": 2.93,
+   "words_per_second": 5.12,
+   "pitch_hz": 111,
+   "pitch_range_semitones": 12.9,
+   "longest_gap": 0.12,
+   "lufs_as_recorded": -18.6
+  },
+  "heard_dry": "The colonel is already in the city, his staff are flying out with the maps.",
+  "dry_word_errors": 0,
+  "heard_radio": "The Colonel is already in the city. His staff are flying out with the maps.",
+  "radio_word_errors": 0
+ },
+ "hq-4a75009d": {
+  "id": "hq-4a75009d",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "The house is empty. We checked twice.",
+  "fingerprint": "d30e3651c457",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "The house is empty. We checked twice.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 54,
+  "measured_dry": {
+   "seconds": 1.92,
+   "words_per_second": 3.65,
+   "pitch_hz": 130,
+   "pitch_range_semitones": 13.9,
+   "longest_gap": 0.12,
+   "lufs_as_recorded": -19.5
+  },
+  "heard_dry": "The house is empty. We checked twice.",
+  "dry_word_errors": 0,
+  "heard_radio": "The house is empty. We checked twice.",
+  "radio_word_errors": 0
+ },
+ "hq-aa2e4ea3": {
+  "id": "hq-aa2e4ea3",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "That's going to need more than plaster.",
+  "fingerprint": "e7f54ed53c35",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That's going to need more than plaster.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 49,
+  "measured_dry": {
+   "seconds": 1.69,
+   "words_per_second": 4.14,
+   "pitch_hz": 127,
+   "pitch_range_semitones": 7.8,
+   "longest_gap": 0.06,
+   "lufs_as_recorded": -18.0
+  },
+  "heard_dry": "That's going to need more than plaster.",
+  "dry_word_errors": 0,
+  "heard_radio": "That's going to need more than plaster.",
   "radio_word_errors": 0
  },
  "coach-55a99282": {
