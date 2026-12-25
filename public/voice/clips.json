@@ -311,6 +311,162 @@
   "heard_radio": "Raise the throttle and climb to 40 meters. We dive from there.",
   "radio_word_errors": 1
  },
+ "coach-d5f2463a": {
+  "id": "coach-d5f2463a",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Hold W, and climb to forty metres. We dive from there.",
+  "fingerprint": "0dcc6f3ca4ff",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Hold W, and climb to forty metres. We dive from there.",
+    "take": 2,
+    "exaggeration": 0.52,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 124,
+  "measured_dry": {
+   "seconds": 3.27,
+   "words_per_second": 3.36,
+   "pitch_hz": 149,
+   "pitch_range_semitones": 12.7,
+   "longest_gap": 0.28,
+   "lufs_as_recorded": -18.1
+  },
+  "heard_dry": "hold W, and climb to 40 meters. We dive from there.",
+  "dry_word_errors": 1,
+  "heard_radio": "Hold W and climb to 40 meters. We die from there.",
+  "radio_word_errors": 2
+ },
+ "coach-8489a726": {
+  "id": "coach-8489a726",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Push the pitch stick forward, and follow the road.",
+  "fingerprint": "b4b9ba630c4d",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Push the pitch stick forward, and follow the road.",
+    "take": 2,
+    "exaggeration": 0.52,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 89,
+  "measured_dry": {
+   "seconds": 2.49,
+   "words_per_second": 3.61,
+   "pitch_hz": 160,
+   "pitch_range_semitones": 13.3,
+   "longest_gap": 0.28,
+   "lufs_as_recorded": -20.4
+  },
+  "heard_dry": "push the pitch stick forward and follow the road.",
+  "dry_word_errors": 0,
+  "heard_radio": "push the pitch stick forward and follow the road.",
+  "radio_word_errors": 0
+ },
+ "coach-80b53b3a": {
+  "id": "coach-80b53b3a",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Push the right stick forward, and follow the road.",
+  "fingerprint": "cfbb469e4759",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Push the right stick forward, and follow the road.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 54,
+  "measured_dry": {
+   "seconds": 2.27,
+   "words_per_second": 3.97,
+   "pitch_hz": 163,
+   "pitch_range_semitones": 10.0,
+   "longest_gap": 0.25,
+   "lufs_as_recorded": -19.1
+  },
+  "heard_dry": "push the right stick forward and follow the road.",
+  "dry_word_errors": 0,
+  "heard_radio": "Push the right stick forward and follow the road.",
+  "radio_word_errors": 0
+ },
+ "coach-68c57832": {
+  "id": "coach-68c57832",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Hold the Up arrow, and follow the road.",
+  "fingerprint": "f161d52bce61",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Hold the Up arrow, and follow the road.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 48,
+  "measured_dry": {
+   "seconds": 1.96,
+   "words_per_second": 4.09,
+   "pitch_hz": 162,
+   "pitch_range_semitones": 12.8,
+   "longest_gap": 0.14,
+   "lufs_as_recorded": -18.7
+  },
+  "heard_dry": "Hold the up arrow and follow the road.",
+  "dry_word_errors": 0,
+  "heard_radio": "Hold the up arrow and follow the road.",
+  "radio_word_errors": 0
+ },
  "coach-4f436090": {
   "id": "coach-4f436090",
   "speaker": "coach",
