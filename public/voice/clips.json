@@ -3098,6 +3098,45 @@
   "heard_radio": "The owner is enjoying this. There's a Reaper overhead now.",
   "radio_word_errors": 0
  },
+ "hq-0eeacca9": {
+  "id": "hq-0eeacca9",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "House, woolshed, machinery shed. Level the lot.",
+  "fingerprint": "92750d00f421",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "House, woolshed, machinery shed. Level the lot.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 84,
+  "measured_dry": {
+   "seconds": 3.02,
+   "words_per_second": 2.31,
+   "pitch_hz": 121,
+   "pitch_range_semitones": 13.4,
+   "longest_gap": 0.15,
+   "lufs_as_recorded": -17.5
+  },
+  "heard_dry": "House, wool shed, machinery shed, level the lot.",
+  "dry_word_errors": 0,
+  "heard_radio": "House, wool shed, machinery shed, level the lot.",
+  "radio_word_errors": 0
+ },
  "coach-55a99282": {
   "id": "coach-55a99282",
   "speaker": "coach",
