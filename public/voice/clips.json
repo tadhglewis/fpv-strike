@@ -194,6 +194,45 @@
   "heard_radio": "Three jammers, three guns, all on roofs. You choose the order.",
   "radio_word_errors": 0
  },
+ "hq-25a2b9ee": {
+  "id": "hq-25a2b9ee",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Three command cars, three roads. One of them is his.",
+  "fingerprint": "a2380a050ad6",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Three command cars, three roads. One of them is his.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 66,
+  "measured_dry": {
+   "seconds": 3.13,
+   "words_per_second": 3.19,
+   "pitch_hz": 145,
+   "pitch_range_semitones": 11.9,
+   "longest_gap": 0.13,
+   "lufs_as_recorded": -17.1
+  },
+  "heard_dry": "Three command cars, three roads, one of them is his.",
+  "dry_word_errors": 0,
+  "heard_radio": "Three command cars, three roads. One of them is his.",
+  "radio_word_errors": 0
+ },
  "hq-4b8b898f": {
   "id": "hq-4b8b898f",
   "speaker": "hq",
@@ -231,6 +270,123 @@
   "heard_dry": "Some of them won't have heard yet. Hold the square.",
   "dry_word_errors": 0,
   "heard_radio": "Some of them won't have heard yet. Hold the square.",
+  "radio_word_errors": 0
+ },
+ "hq-f89e0d70": {
+  "id": "hq-f89e0d70",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "He's on their radio now. He's telling them to stop.",
+  "fingerprint": "759e3f87972c",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "He's on their radio now. He's telling them to stop.",
+    "take": 2,
+    "exaggeration": 0.36,
+    "cfg_weight": 0.45,
+    "temperature": 0.7,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 79,
+  "measured_dry": {
+   "seconds": 2.57,
+   "words_per_second": 3.9,
+   "pitch_hz": 117,
+   "pitch_range_semitones": 14.9,
+   "longest_gap": 0.11,
+   "lufs_as_recorded": -19.1
+  },
+  "heard_dry": "He's on their radio now. He's telling them to stop.",
+  "dry_word_errors": 0,
+  "heard_radio": "He's on their radio now. He's telling them to stop.",
+  "radio_word_errors": 0
+ },
+ "hq-06b80715": {
+  "id": "hq-06b80715",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "His men don't know that. They're heading for the square, all of them.",
+  "fingerprint": "1ac4fb0c6453",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "His men don't know that. They're heading for the square, all of them.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 67,
+  "measured_dry": {
+   "seconds": 3.37,
+   "words_per_second": 3.86,
+   "pitch_hz": 156,
+   "pitch_range_semitones": 11.2,
+   "longest_gap": 0.3,
+   "lufs_as_recorded": -17.8
+  },
+  "heard_dry": "His men don't know that. They're heading for the square, all of them.",
+  "dry_word_errors": 0,
+  "heard_radio": "His men don't know that they're heading for the square all of them",
+  "radio_word_errors": 0
+ },
+ "hq-01464b74": {
+  "id": "hq-01464b74",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "He's out of the city. He left all of them behind.",
+  "fingerprint": "d9fea7b533cd",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "He's out of the city. He left all of them behind.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 48,
+  "measured_dry": {
+   "seconds": 2.02,
+   "words_per_second": 5.44,
+   "pitch_hz": 131,
+   "pitch_range_semitones": 12.7,
+   "longest_gap": 0.05,
+   "lufs_as_recorded": -18.4
+  },
+  "heard_dry": "He's out of the city. He left all of them behind.",
+  "dry_word_errors": 0,
+  "heard_radio": "He's out of the city. He left all of them behind.",
   "radio_word_errors": 0
  },
  "hq-f825a742": {
@@ -272,6 +428,47 @@
   "heard_dry": "All stations, this is Anvil, Kestin is ours. Go home.",
   "dry_word_errors": 0,
   "heard_radio": "All stations, this is Anvil. Kestin is ours. Go home.",
+  "radio_word_errors": 0
+ },
+ "borova-eb75f9b8": {
+  "id": "borova-eb75f9b8",
+  "speaker": "commander",
+  "intensity": "low",
+  "text": "We're not walking up the middle of that road. Pick us a side.",
+  "fingerprint": "7865538cf146",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "We're not walking up the middle of that road. Pick us a side.",
+    "take": 1,
+    "exaggeration": 0.66,
+    "cfg_weight": 0.6,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.55,
+   "cfg_weight": 0.45,
+   "temperature": 0.75,
+   "tempo": 1.0,
+   "semitones": -1,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 75,
+  "measured_dry": {
+   "seconds": 2.93,
+   "words_per_second": 4.44,
+   "pitch_hz": 116,
+   "pitch_range_semitones": 14.8,
+   "longest_gap": 0.2,
+   "lufs_as_recorded": -17.1
+  },
+  "heard_dry": "We're not walking up the middle of that road. Pick us a side.",
+  "dry_word_errors": 0,
+  "heard_radio": "We're not walking up the middle of that road. Pick us a side.",
   "radio_word_errors": 0
  },
  "borova-57737eef": {
