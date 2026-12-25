@@ -1421,6 +1421,45 @@
   "heard_radio": "Six vehicles leaving, no headlights. I can see everyone.",
   "radio_word_errors": 0
  },
+ "sensor-2f0a33fb": {
+  "id": "sensor-2f0a33fb",
+  "speaker": "sensor",
+  "intensity": "calm",
+  "text": "He'll have a map case on his knees. Get me a close look.",
+  "fingerprint": "cea585d7b961",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "He'll have a map case on his knees. Get me a close look.",
+    "take": 0,
+    "exaggeration": 0.25,
+    "cfg_weight": 0.5,
+    "temperature": 0.6,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.25,
+   "cfg_weight": 0.5,
+   "temperature": 0.6,
+   "drive": 1.3
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 76,
+  "measured_dry": {
+   "seconds": 3.02,
+   "words_per_second": 4.3,
+   "pitch_hz": 209,
+   "pitch_range_semitones": 6.7,
+   "longest_gap": 0.43,
+   "lufs_as_recorded": -17.8
+  },
+  "heard_dry": "He'll have a map case on his knees. Get me a close look.",
+  "dry_word_errors": 0,
+  "heard_radio": "He'll have a map case on his knees. Get me a close look.",
+  "radio_word_errors": 0
+ },
  "sensor-57137604": {
   "id": "sensor-57137604",
   "speaker": "sensor",
@@ -1458,6 +1497,162 @@
   "heard_dry": "That's a driver and a lot of luggage. Not him.",
   "dry_word_errors": 0,
   "heard_radio": "That's a driver and a lot of luggage. Not him.",
+  "radio_word_errors": 0
+ },
+ "sensor-45ad2b16": {
+  "id": "sensor-45ad2b16",
+  "speaker": "sensor",
+  "intensity": "calm",
+  "text": "That's him. He's stopped. The road's blocked and he knows it.",
+  "fingerprint": "921603a277f1",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "That's him. He's stopped. The road's blocked and he knows it.",
+    "take": 3,
+    "exaggeration": 0.33,
+    "cfg_weight": 0.55,
+    "temperature": 0.6,
+    "seed": 321
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.25,
+   "cfg_weight": 0.5,
+   "temperature": 0.6,
+   "drive": 1.3
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 114,
+  "measured_dry": {
+   "seconds": 3.29,
+   "words_per_second": 3.34,
+   "pitch_hz": 184,
+   "pitch_range_semitones": 9.9,
+   "longest_gap": 0.41,
+   "lufs_as_recorded": -18.9
+  },
+  "heard_dry": "That's him. He stopped. The road's blocked and he knows it.",
+  "dry_word_errors": 1,
+  "heard_radio": "That's him. He stopped. The road's blocked and he knows it.",
+  "radio_word_errors": 1
+ },
+ "sensor-cdf0ed91": {
+  "id": "sensor-cdf0ed91",
+  "speaker": "sensor",
+  "intensity": "calm",
+  "text": "His people are coming for him too. A tank and a carrier.",
+  "fingerprint": "ce5717172456",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "His people are coming for him too. A tank and a carrier.",
+    "take": 1,
+    "exaggeration": 0.3,
+    "cfg_weight": 0.65,
+    "temperature": 0.6,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.25,
+   "cfg_weight": 0.5,
+   "temperature": 0.6,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 52,
+  "measured_dry": {
+   "seconds": 3.17,
+   "words_per_second": 3.78,
+   "pitch_hz": 223,
+   "pitch_range_semitones": 6.2,
+   "longest_gap": 0.11,
+   "lufs_as_recorded": -18.8
+  },
+  "heard_dry": "His people are coming for him too, a tank and a carrier.",
+  "dry_word_errors": 0,
+  "heard_radio": "His people are coming for him too, a tank and a carrier.",
+  "radio_word_errors": 0
+ },
+ "sensor-d1706c8b": {
+  "id": "sensor-d1706c8b",
+  "speaker": "sensor",
+  "intensity": "calm",
+  "text": "Nobody of ours is down there, and everyone else left years ago.",
+  "fingerprint": "687e42caabd3",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Nobody of ours is down there, and everyone else left years ago.",
+    "take": 1,
+    "exaggeration": 0.3,
+    "cfg_weight": 0.65,
+    "temperature": 0.6,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.25,
+   "cfg_weight": 0.5,
+   "temperature": 0.6,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 54,
+  "measured_dry": {
+   "seconds": 3.02,
+   "words_per_second": 3.97,
+   "pitch_hz": 167,
+   "pitch_range_semitones": 8.9,
+   "longest_gap": 0.17,
+   "lufs_as_recorded": -18.5
+  },
+  "heard_dry": "Nobody of ours is down there, and everyone else left years ago.",
+  "dry_word_errors": 0,
+  "heard_radio": "Nobody of ours is down there, and everyone else left years ago.",
+  "radio_word_errors": 0
+ },
+ "sensor-7a85189c": {
+  "id": "sensor-7a85189c",
+  "speaker": "sensor",
+  "intensity": "calm",
+  "text": "Now they're awake. More coming in from the south and the east.",
+  "fingerprint": "6aff5eb7ac95",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Now they're awake. More coming in from the south and the east.",
+    "take": 0,
+    "exaggeration": 0.25,
+    "cfg_weight": 0.5,
+    "temperature": 0.6,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.25,
+   "cfg_weight": 0.5,
+   "temperature": 0.6,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 52,
+  "measured_dry": {
+   "seconds": 3.06,
+   "words_per_second": 3.93,
+   "pitch_hz": 186,
+   "pitch_range_semitones": 9.9,
+   "longest_gap": 0.38,
+   "lufs_as_recorded": -17.2
+  },
+  "heard_dry": "Now they're awake. More coming in from the South and the East.",
+  "dry_word_errors": 0,
+  "heard_radio": "Now they're awake. More coming in from the South and the East.",
   "radio_word_errors": 0
  }
 }
