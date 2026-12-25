@@ -28,7 +28,7 @@ The input is a JSON list:
 [{ "id": "driver-panicked", "speaker": "driver", "intensity": "panicked", "text": "Truck two's hit! | Shit! I'm stuck! I'm stuck! | Get them the fuck off me!" }]
 ```
 
-- `speaker`: `hq`, `commander`, `driver` or `sensor`. Add more in `SPEAKERS`.
+- `speaker`: `hq`, `commander`, `driver`, `sensor` or `coach` (the flying instructor, on a cleaner line). Add more in `SPEAKERS`.
 - `intensity`: quiet ones, `calm`, `warm`, `low`, `tired`, `shaken` or `whisper`, and frightened ones, `tense`, `scared`, `panicked` or `screaming`. The presets are in `INTENSITY`; a line can override any value, for example `"act": 1.3`.
 - `|` splits a frightened line into phrases, each performed on its own. Two to four short phrases work best. The quiet ones are said in one go.
 - `pick`, optional: the take to use for each phrase, for example `[0, 2, 0]`, once you have listened and chosen. `seed` and `radio_seed` fix the takes and the noises behind them.
@@ -56,4 +56,4 @@ Takes with wrong words (speech-to-text check), long gaps or an odd speed are rej
 
 ## Voices
 
-No recording of a real person goes in. HQ is the voice built into the model. The commander, the driver and the sensor operator are copied from clips the script made itself: the built-in voice, shifted in pitch and formants. Those clips, one calm, one hoarse, and the gasp, are in `ref/`, with the approved shifted copies (`calm-1.16-1.50.wav` is the sensor operator). Keep them: they are what makes new lines match the old ones. The model's inaudible watermark is left on, and put on again after the acting and the radio, which wear it down. Gunfire, explosions, engine and radio noise are generated in code.
+No recording of a real person goes in. HQ is the voice built into the model. The others are copied from clips the script made itself: the built-in voice, shifted in pitch and formants. Those clips, one calm, one hoarse, and the gasp, are in `ref/`, with the approved shifted copies (`calm-1.16-1.50.wav` is the sensor operator, `calm-0.88-1.15.wav` the instructor). Keep them: they are what makes new lines match the old ones. The model's inaudible watermark is left on, and put on again after the acting and the radio, which wear it down. Gunfire, explosions, engine and radio noise are generated in code.
