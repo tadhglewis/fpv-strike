@@ -1654,5 +1654,161 @@
   "dry_word_errors": 0,
   "heard_radio": "They're moving. Check the hedges further along.",
   "radio_word_errors": 0
+ },
+ "hq-b9079aa7": {
+  "id": "hq-b9079aa7",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Gun first or trench first, your choice. Nobody is coming to help them.",
+  "fingerprint": "b7aec7240131",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Gun first or trench first, your choice. Nobody is coming to help them.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 85,
+  "measured_dry": {
+   "seconds": 3.8,
+   "words_per_second": 3.42,
+   "pitch_hz": 114,
+   "pitch_range_semitones": 14.0,
+   "longest_gap": 0.25,
+   "lufs_as_recorded": -18.0
+  },
+  "heard_dry": "Gun first or trench first? Your choice. Nobody is coming to help them.",
+  "dry_word_errors": 0,
+  "heard_radio": "Gun first or trench first? Your choice. Nobody is coming to help them.",
+  "radio_word_errors": 0
+ },
+ "hq-4c58749f": {
+  "id": "hq-4c58749f",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "That gun is finished.",
+  "fingerprint": "67b0bb2b55e3",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That gun is finished.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 41,
+  "measured_dry": {
+   "seconds": 1.29,
+   "words_per_second": 3.11,
+   "pitch_hz": 127,
+   "pitch_range_semitones": 12.4,
+   "longest_gap": 0.05,
+   "lufs_as_recorded": -19.4
+  },
+  "heard_dry": "That gun is finished.",
+  "dry_word_errors": 0,
+  "heard_radio": "That gun is finished",
+  "radio_word_errors": 0
+ },
+ "hq-6aa4052b": {
+  "id": "hq-6aa4052b",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "One of those three trucks is their command post.",
+  "fingerprint": "a8088aebbc77",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "One of those three trucks is their command post.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 54,
+  "measured_dry": {
+   "seconds": 2.05,
+   "words_per_second": 4.38,
+   "pitch_hz": 212,
+   "pitch_range_semitones": 7.3,
+   "longest_gap": 0.06,
+   "lufs_as_recorded": -18.6
+  },
+  "heard_dry": "One of those three trucks is their command post.",
+  "dry_word_errors": 0,
+  "heard_radio": "One of those three trucks is their command post.",
+  "radio_word_errors": 0
+ },
+ "hq-36a907c4": {
+  "id": "hq-36a907c4",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Get close and hold it in view before you spend a drone.",
+  "fingerprint": "5032dea71dfe",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Get close and hold it in view before you spend a drone.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 55,
+  "measured_dry": {
+   "seconds": 2.47,
+   "words_per_second": 4.86,
+   "pitch_hz": 101,
+   "pitch_range_semitones": 14.8,
+   "longest_gap": 0.05,
+   "lufs_as_recorded": -18.9
+  },
+  "heard_dry": "Get close and hold it in view before you spend a drone.",
+  "dry_word_errors": 0,
+  "heard_radio": "Get close and hold it in view before you spend a drone.",
+  "radio_word_errors": 0
  }
 }
