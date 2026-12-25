@@ -874,5 +874,161 @@
   "dry_word_errors": 0,
   "heard_radio": "Second column, ten more, coming fast from the east.",
   "radio_word_errors": 0
+ },
+ "sensor-cbdea61c": {
+  "id": "sensor-cbdea61c",
+  "speaker": "sensor",
+  "intensity": "calm",
+  "text": "Nobody of ours is near it. Enjoy the view.",
+  "fingerprint": "c7285a5d47ea",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Nobody of ours is near it. Enjoy the view.",
+    "take": 0,
+    "exaggeration": 0.25,
+    "cfg_weight": 0.5,
+    "temperature": 0.6,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.25,
+   "cfg_weight": 0.5,
+   "temperature": 0.6,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 52,
+  "measured_dry": {
+   "seconds": 3.44,
+   "words_per_second": 2.62,
+   "pitch_hz": 183,
+   "pitch_range_semitones": 13.3,
+   "longest_gap": 0.3,
+   "lufs_as_recorded": -19.8
+  },
+  "heard_dry": "Nobody of ours is near it. Enjoy the view.",
+  "dry_word_errors": 0,
+  "heard_radio": "Nobody of ours is near it. Enjoy the view.",
+  "radio_word_errors": 0
+ },
+ "sensor-a757ca2c": {
+  "id": "sensor-a757ca2c",
+  "speaker": "sensor",
+  "intensity": "calm",
+  "text": "Kestrel is overhead and you have the aircraft.",
+  "fingerprint": "4c69997cb075",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Kestrel is overhead and you have the aircraft.",
+    "take": 0,
+    "exaggeration": 0.25,
+    "cfg_weight": 0.5,
+    "temperature": 0.6,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.25,
+   "cfg_weight": 0.5,
+   "temperature": 0.6,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 63,
+  "measured_dry": {
+   "seconds": 2.38,
+   "words_per_second": 3.35,
+   "pitch_hz": 139,
+   "pitch_range_semitones": 10.6,
+   "longest_gap": 0.14,
+   "lufs_as_recorded": -20.0
+  },
+  "heard_dry": "Kestrel is overhead and you have the aircraft.",
+  "dry_word_errors": 0,
+  "heard_radio": "Kestrel is overhead and you have the aircraft.",
+  "radio_word_errors": 0
+ },
+ "hq-67a8d03c": {
+  "id": "hq-67a8d03c",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "One of theirs is stuck in the mud.",
+  "fingerprint": "19f9e7a3f749",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "One of theirs is stuck in the mud.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 43,
+  "measured_dry": {
+   "seconds": 1.37,
+   "words_per_second": 5.83,
+   "pitch_hz": 125,
+   "pitch_range_semitones": 8.4,
+   "longest_gap": 0.05,
+   "lufs_as_recorded": -16.7
+  },
+  "heard_dry": "One of theirs is stuck in the mud.",
+  "dry_word_errors": 0,
+  "heard_radio": "One of theirs is stuck in the mud.",
+  "radio_word_errors": 0
+ },
+ "hq-72ce04ea": {
+  "id": "hq-72ce04ea",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "The crew is getting out and running.",
+  "fingerprint": "75205df4d4e7",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "The crew is getting out and running.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 43,
+  "measured_dry": {
+   "seconds": 1.66,
+   "words_per_second": 4.22,
+   "pitch_hz": 152,
+   "pitch_range_semitones": 10.6,
+   "longest_gap": 0.05,
+   "lufs_as_recorded": -17.3
+  },
+  "heard_dry": "The crew is getting out and running.",
+  "dry_word_errors": 0,
+  "heard_radio": "The crew is getting out and running.",
+  "radio_word_errors": 0
  }
 }
