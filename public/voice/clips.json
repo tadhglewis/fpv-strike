@@ -1223,6 +1223,224 @@
   "heard_radio": "It has to slow down to land. That's your moment.",
   "radio_word_errors": 0
  },
+ "borova-25964081": {
+  "id": "borova-25964081",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "Vehicles heading for the crash! Don't let them reach it!",
+  "fingerprint": "cb60745798f8",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Vehicles heading for the crash!",
+    "take": 0,
+    "exaggeration": 0.72,
+    "cfg_weight": 0.45,
+    "temperature": 0.85,
+    "seed": 300
+   },
+   {
+    "text": "Don't let them reach it!",
+    "take": 1,
+    "exaggeration": 1.44,
+    "cfg_weight": 0.6,
+    "temperature": 0.85,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 4,
+  "takes_passed": 4,
+  "record_seconds": 44,
+  "measured_dry": {
+   "seconds": 2.53,
+   "words_per_second": 3.95,
+   "pitch_hz": 137,
+   "pitch_range_semitones": 14.8,
+   "longest_gap": 0.14,
+   "lufs_as_recorded": -14.8
+  },
+  "heard_dry": "Vehicles heading for the crash. Don't let them reach it!",
+  "dry_word_errors": 0,
+  "heard_radio": "Vehicle's heading for the crash. Don't let them reach it!",
+  "radio_word_errors": 0
+ },
+ "borova-c13bb8a1": {
+  "id": "borova-c13bb8a1",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "There's a flak truck in the east field. It has to go first.",
+  "fingerprint": "874bfdcd4783",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "There's a flak truck in the east field. It has to go first.",
+    "take": 2,
+    "exaggeration": 0.58,
+    "cfg_weight": 0.4,
+    "temperature": 0.85,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 4,
+  "takes_passed": 1,
+  "record_seconds": 70,
+  "measured_dry": {
+   "seconds": 2.84,
+   "words_per_second": 4.58,
+   "pitch_hz": 116,
+   "pitch_range_semitones": 12.7,
+   "longest_gap": 0.18,
+   "lufs_as_recorded": -14.7
+  },
+  "heard_dry": "There's a flak truck in the east field. It has to go first.",
+  "dry_word_errors": 0,
+  "heard_radio": "There's a flak truck in the east field. It has to go first",
+  "radio_word_errors": 0
+ },
+ "borova-fe5bfa48": {
+  "id": "borova-fe5bfa48",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "Infantry moving on the field from the east!",
+  "fingerprint": "4806c22e173d",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Infantry moving on the field from the east!",
+    "take": 1,
+    "exaggeration": 0.86,
+    "cfg_weight": 0.6,
+    "temperature": 0.85,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 29,
+  "measured_dry": {
+   "seconds": 2.29,
+   "words_per_second": 3.49,
+   "pitch_hz": 196,
+   "pitch_range_semitones": 16.8,
+   "longest_gap": 0.05,
+   "lufs_as_recorded": -14.3
+  },
+  "heard_dry": "Infantry moving on the field from the east.",
+  "dry_word_errors": 0,
+  "heard_radio": "Infantry moving on the field from the east.",
+  "radio_word_errors": 0
+ },
+ "borova-188e6bd6": {
+  "id": "borova-188e6bd6",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "More of them, from the wood and the east road. Keep them off it.",
+  "fingerprint": "8afb74c49abb",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "More of them, from the wood and the east road. Keep them off it.",
+    "take": 2,
+    "exaggeration": 0.58,
+    "cfg_weight": 0.4,
+    "temperature": 0.85,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 4,
+  "takes_passed": 4,
+  "record_seconds": 68,
+  "measured_dry": {
+   "seconds": 3.02,
+   "words_per_second": 4.64,
+   "pitch_hz": 155,
+   "pitch_range_semitones": 10.5,
+   "longest_gap": 0.16,
+   "lufs_as_recorded": -13.1
+  },
+  "heard_dry": "More of them from the Wood and the East Road. Keep them off it.",
+  "dry_word_errors": 0,
+  "heard_radio": "More of them from the wood and the east road. Keep them off it.",
+  "radio_word_errors": 0
+ },
+ "borova-f06f96c1": {
+  "id": "borova-f06f96c1",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "There's not much village left to hit.",
+  "fingerprint": "72cc6db6e640",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "There's not much village left to hit.",
+    "take": 2,
+    "exaggeration": 0.58,
+    "cfg_weight": 0.4,
+    "temperature": 0.85,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 3,
+  "takes_passed": 3,
+  "record_seconds": 38,
+  "measured_dry": {
+   "seconds": 1.55,
+   "words_per_second": 4.5,
+   "pitch_hz": 70,
+   "pitch_range_semitones": 1.3,
+   "longest_gap": 0.09,
+   "lufs_as_recorded": -14.0
+  },
+  "heard_dry": "There's not much village left to hit.",
+  "dry_word_errors": 0,
+  "heard_radio": "There's not much village left to hit.",
+  "radio_word_errors": 0
+ },
  "sensor-ef8b5f22": {
   "id": "sensor-ef8b5f22",
   "speaker": "sensor",
