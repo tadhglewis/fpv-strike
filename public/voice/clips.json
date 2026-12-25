@@ -3357,16 +3357,16 @@
   "speaker": "coach",
   "intensity": "calm",
   "text": "You're sliding to the right. A touch of left stick.",
-  "fingerprint": "2351623eaa67",
-  "passed": false,
+  "fingerprint": "0e72134f2270",
+  "passed": true,
   "phrases": [
    {
     "text": "You're sliding to the right. A touch of left stick.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
+    "take": 2,
+    "exaggeration": 0.52,
+    "cfg_weight": 0.45,
     "temperature": 0.75,
-    "seed": 300
+    "seed": 314
    }
   ],
   "preset": {
@@ -3377,19 +3377,19 @@
   },
   "takes": 1,
   "takes_passed": 1,
-  "record_seconds": 22,
+  "record_seconds": 27,
   "measured_dry": {
-   "seconds": 2.38,
-   "words_per_second": 4.19,
-   "pitch_hz": 214,
-   "pitch_range_semitones": 23.3,
-   "longest_gap": 0.51,
-   "lufs_as_recorded": -20.7
+   "seconds": 2.61,
+   "words_per_second": 3.83,
+   "pitch_hz": 139,
+   "pitch_range_semitones": 12.5,
+   "longest_gap": 0.31,
+   "lufs_as_recorded": -20.4
   },
-  "heard_dry": "You're sliding to the right, a touch of left stick.",
+  "heard_dry": "you're sliding to the right, a touch of left stick.",
   "dry_word_errors": 0,
-  "heard_radio": "You're sliding to the right, a touch of elastic.",
-  "radio_word_errors": 2
+  "heard_radio": "You're sliding to the right, a touch of left stick.",
+  "radio_word_errors": 0
  },
  "coach-25c7a4bc": {
   "id": "coach-25c7a4bc",
@@ -3435,16 +3435,16 @@
   "speaker": "coach",
   "intensity": "calm",
   "text": "You're sliding to the left. A touch of right stick.",
-  "fingerprint": "ca99e9f7669d",
-  "passed": false,
+  "fingerprint": "4b95a4e8b45c",
+  "passed": true,
   "phrases": [
    {
     "text": "You're sliding to the left. A touch of right stick.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
     "temperature": 0.75,
-    "seed": 300
+    "seed": 307
    }
   ],
   "preset": {
@@ -3455,19 +3455,19 @@
   },
   "takes": 1,
   "takes_passed": 1,
-  "record_seconds": 21,
+  "record_seconds": 44,
   "measured_dry": {
-   "seconds": 2.29,
-   "words_per_second": 4.37,
-   "pitch_hz": 187,
-   "pitch_range_semitones": 11.9,
-   "longest_gap": 0.33,
-   "lufs_as_recorded": -21.7
+   "seconds": 2.18,
+   "words_per_second": 4.58,
+   "pitch_hz": 171,
+   "pitch_range_semitones": 9.9,
+   "longest_gap": 0.2,
+   "lufs_as_recorded": -19.5
   },
-  "heard_dry": "You're sliding to the left. A touch of right stick.",
+  "heard_dry": "You're sliding to the left, a touch of right stick.",
   "dry_word_errors": 0,
-  "heard_radio": "You're sliding to the left. Attach a right stick.",
-  "radio_word_errors": 3
+  "heard_radio": "You're sliding to the left, a touch of right stick.",
+  "radio_word_errors": 0
  },
  "coach-d5d1aef3": {
   "id": "coach-d5d1aef3",
@@ -3669,16 +3669,16 @@
   "speaker": "coach",
   "intensity": "calm",
   "text": "It's just to your right. A touch of right stick.",
-  "fingerprint": "e40557e3d270",
-  "passed": false,
+  "fingerprint": "4dd803d72d7d",
+  "passed": true,
   "phrases": [
    {
     "text": "It's just to your right. A touch of right stick.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
+    "take": 2,
+    "exaggeration": 0.52,
+    "cfg_weight": 0.45,
     "temperature": 0.75,
-    "seed": 300
+    "seed": 314
    }
   ],
   "preset": {
@@ -3689,19 +3689,19 @@
   },
   "takes": 1,
   "takes_passed": 1,
-  "record_seconds": 19,
+  "record_seconds": 24,
   "measured_dry": {
-   "seconds": 1.85,
-   "words_per_second": 5.4,
-   "pitch_hz": 216,
-   "pitch_range_semitones": 9.1,
-   "longest_gap": 0.25,
-   "lufs_as_recorded": -21.8
+   "seconds": 2.33,
+   "words_per_second": 4.29,
+   "pitch_hz": 168,
+   "pitch_range_semitones": 12.0,
+   "longest_gap": 0.31,
+   "lufs_as_recorded": -19.8
   },
   "heard_dry": "It's just to your right, a touch of right stick.",
   "dry_word_errors": 0,
-  "heard_radio": "It's just to your right, a touch of red stick.",
-  "radio_word_errors": 1
+  "heard_radio": "It's just to your right, a touch of right stick.",
+  "radio_word_errors": 0
  },
  "coach-a38c626f": {
   "id": "coach-a38c626f",
