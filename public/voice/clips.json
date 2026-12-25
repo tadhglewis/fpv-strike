@@ -2162,6 +2162,162 @@
   "heard_radio": "Good. Two more drones on the pad. They will be back.",
   "radio_word_errors": 0
  },
+ "hq-06775551": {
+  "id": "hq-06775551",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Four more drones, and that's everything we have.",
+  "fingerprint": "b0bb96991ba3",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Four more drones, and that's everything we have.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 42,
+  "measured_dry": {
+   "seconds": 2.26,
+   "words_per_second": 3.55,
+   "pitch_hz": 127,
+   "pitch_range_semitones": 10.9,
+   "longest_gap": 0.16,
+   "lufs_as_recorded": -16.7
+  },
+  "heard_dry": "Four more drones, and that's everything we have.",
+  "dry_word_errors": 0,
+  "heard_radio": "Four more drones and that's everything we have",
+  "radio_word_errors": 0
+ },
+ "hq-6ba22f14": {
+  "id": "hq-6ba22f14",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Four flak trucks. Nothing big flies until all four are gone.",
+  "fingerprint": "c261da43b7c3",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Four flak trucks. Nothing big flies until all four are gone.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 71,
+  "measured_dry": {
+   "seconds": 3.59,
+   "words_per_second": 3.06,
+   "pitch_hz": 122,
+   "pitch_range_semitones": 14.0,
+   "longest_gap": 0.16,
+   "lufs_as_recorded": -17.7
+  },
+  "heard_dry": "Four flak trucks. Nothing big flies until all four are gone.",
+  "dry_word_errors": 0,
+  "heard_radio": "Four flak trucks. Nothing big flies until all four are gone",
+  "radio_word_errors": 0
+ },
+ "hq-c5ecb64f": {
+  "id": "hq-c5ecb64f",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Most of them are asleep. The radio truck is parked on its own.",
+  "fingerprint": "b840871e90ae",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Most of them are asleep. The radio truck is parked on its own.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 64,
+  "measured_dry": {
+   "seconds": 3.23,
+   "words_per_second": 4.03,
+   "pitch_hz": 121,
+   "pitch_range_semitones": 35.9,
+   "longest_gap": 0.35,
+   "lufs_as_recorded": -17.2
+  },
+  "heard_dry": "Most of them are asleep. The radio truck is parked on its own.",
+  "dry_word_errors": 0,
+  "heard_radio": "Most of them are asleep the radio truck is parked on its own",
+  "radio_word_errors": 0
+ },
+ "hq-677f65a7": {
+  "id": "hq-677f65a7",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Kill it quickly, and nobody can call for help.",
+  "fingerprint": "3bd9078f842b",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Kill it quickly, and nobody can call for help.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 52,
+  "measured_dry": {
+   "seconds": 2.15,
+   "words_per_second": 4.19,
+   "pitch_hz": 133,
+   "pitch_range_semitones": 7.0,
+   "longest_gap": 0.07,
+   "lufs_as_recorded": -17.8
+  },
+  "heard_dry": "Kill it quickly and nobody can call for help.",
+  "dry_word_errors": 0,
+  "heard_radio": "Kill it quickly and nobody can call for help.",
+  "radio_word_errors": 0
+ },
  "coach-55a99282": {
   "id": "coach-55a99282",
   "speaker": "coach",
