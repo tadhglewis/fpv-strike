@@ -465,27 +465,27 @@
   "phrases": [
    {
     "text": "Now the north!",
-    "take": 0,
+    "take": 4,
     "exaggeration": 1.2,
     "cfg_weight": 0.35,
     "temperature": 0.95,
-    "seed": 300
+    "seed": 328
    },
    {
     "text": "And the east!",
-    "take": 3,
-    "exaggeration": 2.08,
-    "cfg_weight": 0.4,
+    "take": 2,
+    "exaggeration": 1.28,
+    "cfg_weight": 0.3,
     "temperature": 0.95,
-    "seed": 321
+    "seed": 314
    },
    {
     "text": "Fuck! We're out of sides!",
-    "take": 1,
-    "exaggeration": 2.4,
-    "cfg_weight": 0.5,
+    "take": 6,
+    "exaggeration": 1.6,
+    "cfg_weight": 0.3,
     "temperature": 0.95,
-    "seed": 307
+    "seed": 342
    }
   ],
   "preset": {
@@ -497,21 +497,21 @@
    "temperature": 0.95,
    "drive": 2.6
   },
-  "takes": 11,
-  "takes_passed": 4,
-  "record_seconds": 225,
+  "takes": 24,
+  "takes_passed": 9,
+  "record_seconds": 510,
   "measured_dry": {
-   "seconds": 3.27,
-   "words_per_second": 3.36,
-   "pitch_hz": 368,
-   "pitch_range_semitones": 10.1,
-   "longest_gap": 0.12,
-   "lufs_as_recorded": -13.1
+   "seconds": 3.6,
+   "words_per_second": 3.05,
+   "pitch_hz": 304,
+   "pitch_range_semitones": 23.7,
+   "longest_gap": 0.13,
+   "lufs_as_recorded": -15.8
   },
-  "heard_dry": "Now the North and the East! Fuck! We're out of sides!",
-  "dry_word_errors": 0,
-  "heard_radio": "Down the north, in the east, fuck, we're on fire!",
-  "radio_word_errors": 5
+  "heard_dry": "Now the north and the east, fuck, we're out of sight!",
+  "dry_word_errors": 1,
+  "heard_radio": "Now the north and the east rock! We're on a side!",
+  "radio_word_errors": 3
  },
  "driver-70cc60ad": {
   "id": "driver-70cc60ad",
@@ -2550,6 +2550,123 @@
   "heard_dry": "They're finished. They left their fuel at the old yard.",
   "dry_word_errors": 0,
   "heard_radio": "They're finished. They left their fuel at the old yard.",
+  "radio_word_errors": 0
+ },
+ "hq-f745af7a": {
+  "id": "hq-f745af7a",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "This is the last thing between us and Kesten.",
+  "fingerprint": "605ce09b948c",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "This is the last thing between us and Kesten.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 61,
+  "measured_dry": {
+   "seconds": 2.26,
+   "words_per_second": 3.99,
+   "pitch_hz": 108,
+   "pitch_range_semitones": 13.4,
+   "longest_gap": 0.05,
+   "lufs_as_recorded": -18.7
+  },
+  "heard_dry": "This is the last thing between us and Kestin.",
+  "dry_word_errors": 0,
+  "heard_radio": "This is the last thing between us and Kestin.",
+  "radio_word_errors": 0
+ },
+ "hq-dc3bf3f0": {
+  "id": "hq-dc3bf3f0",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "We need the sky first. Two flak trucks and a jammer.",
+  "fingerprint": "512fa11b7b0d",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "We need the sky first. Two flak trucks and a jammer.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 63,
+  "measured_dry": {
+   "seconds": 2.84,
+   "words_per_second": 3.87,
+   "pitch_hz": 133,
+   "pitch_range_semitones": 11.0,
+   "longest_gap": 0.16,
+   "lufs_as_recorded": -18.1
+  },
+  "heard_dry": "We need the sky first, two flak trucks and a jammer.",
+  "dry_word_errors": 0,
+  "heard_radio": "We need the sky first, two flak trucks and a jammer.",
+  "radio_word_errors": 0
+ },
+ "hq-355f4f9d": {
+  "id": "hq-355f4f9d",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "That was their last reserve out here. Headquarters is the long shed, by the city road.",
+  "fingerprint": "8c801f726f0b",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That was their last reserve out here. Headquarters is the long shed, by the city road.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 79,
+  "measured_dry": {
+   "seconds": 3.9,
+   "words_per_second": 4.1,
+   "pitch_hz": 126,
+   "pitch_range_semitones": 16.1,
+   "longest_gap": 0.19,
+   "lufs_as_recorded": -18.4
+  },
+  "heard_dry": "That was their last reserve out here. Headquarters is the long shed by the City Road.",
+  "dry_word_errors": 0,
+  "heard_radio": "That was their last reserve out here, headquarters is the long shed by the city road",
   "radio_word_errors": 0
  },
  "coach-55a99282": {
