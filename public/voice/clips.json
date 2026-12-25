@@ -935,6 +935,162 @@
   "heard_radio": "You can go anywhere now.",
   "radio_word_errors": 0
  },
+ "coach-79fa90c9": {
+  "id": "coach-79fa90c9",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Up, still, and down again. That's most of flying.",
+  "fingerprint": "f6fd9d788d9e",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Up, still, and down again. That's most of flying.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 100,
+  "measured_dry": {
+   "seconds": 3.12,
+   "words_per_second": 2.88,
+   "pitch_hz": 160,
+   "pitch_range_semitones": 11.6,
+   "longest_gap": 0.16,
+   "lufs_as_recorded": -18.4
+  },
+  "heard_dry": "Up, still, and down again, that's most of flying.",
+  "dry_word_errors": 0,
+  "heard_radio": "Up, still, and down again, that's most of flying.",
+  "radio_word_errors": 0
+ },
+ "coach-0409b743": {
+  "id": "coach-0409b743",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "No harm done. You go straight back up.",
+  "fingerprint": "da33fca37f94",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "No harm done. You go straight back up.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 50,
+  "measured_dry": {
+   "seconds": 1.95,
+   "words_per_second": 4.11,
+   "pitch_hz": 152,
+   "pitch_range_semitones": 15.3,
+   "longest_gap": 0.26,
+   "lufs_as_recorded": -18.1
+  },
+  "heard_dry": "No harm done, you go straight back up.",
+  "dry_word_errors": 0,
+  "heard_radio": "No harm done you go straight back up",
+  "radio_word_errors": 0
+ },
+ "coach-ccd943bf": {
+  "id": "coach-ccd943bf",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "What a drop.",
+  "fingerprint": "2d5117da6b99",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "What a drop.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 38,
+  "measured_dry": {
+   "seconds": 0.83,
+   "words_per_second": 3.63,
+   "pitch_hz": 177,
+   "pitch_range_semitones": 10.6,
+   "longest_gap": 0.06,
+   "lufs_as_recorded": -19.3
+  },
+  "heard_dry": "What a drop.",
+  "dry_word_errors": 0,
+  "heard_radio": "What a drop!",
+  "radio_word_errors": 0
+ },
+ "coach-f8133e6b": {
+  "id": "coach-f8133e6b",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Pull out now. Throttle up, and stick back.",
+  "fingerprint": "ec30d7d3377a",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Pull out now. Throttle up, and stick back.",
+    "take": 1,
+    "exaggeration": 0.96,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.8,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 84,
+  "measured_dry": {
+   "seconds": 2.28,
+   "words_per_second": 3.51,
+   "pitch_hz": 211,
+   "pitch_range_semitones": 15.7,
+   "longest_gap": 0.17,
+   "lufs_as_recorded": -19.5
+  },
+  "heard_dry": "Pull out now, throttle up, and stick back.",
+  "dry_word_errors": 0,
+  "heard_radio": "Pull out now, throttle up, and stick back.",
+  "radio_word_errors": 0
+ },
  "coach-4f436090": {
   "id": "coach-4f436090",
   "speaker": "coach",
