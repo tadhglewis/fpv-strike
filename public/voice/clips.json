@@ -2588,6 +2588,47 @@
   "heard_radio": "We're crossing now. Nowhere to turn around on this thing.",
   "radio_word_errors": 1
  },
+ "driver-1a36e5fa": {
+  "id": "driver-1a36e5fa",
+  "speaker": "driver",
+  "intensity": "low",
+  "text": "They're getting out of their trucks. They're just sitting down.",
+  "fingerprint": "82d3422b370b",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "They're getting out of their trucks. They're just sitting down.",
+    "take": 1,
+    "exaggeration": 0.66,
+    "cfg_weight": 0.6,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.55,
+   "cfg_weight": 0.45,
+   "temperature": 0.75,
+   "tempo": 1.0,
+   "semitones": -1,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 47,
+  "measured_dry": {
+   "seconds": 2.16,
+   "words_per_second": 4.63,
+   "pitch_hz": 121,
+   "pitch_range_semitones": 8.0,
+   "longest_gap": 0.21,
+   "lufs_as_recorded": -17.8
+  },
+  "heard_dry": "They're getting out of their trucks. They're just sitting down.",
+  "dry_word_errors": 0,
+  "heard_radio": "They're getting out of their trucks. They're just sitting down",
+  "radio_word_errors": 0
+ },
  "driver-9129c2a5": {
   "id": "driver-9129c2a5",
   "speaker": "driver",
@@ -2646,6 +2687,47 @@
   "heard_radio": "We're over the bridge! Two minutes! Just hold on!",
   "radio_word_errors": 0
  },
+ "driver-1ad0ce08": {
+  "id": "driver-1ad0ce08",
+  "speaker": "driver",
+  "intensity": "tired",
+  "text": "Engine's off. Long way from Borova, this.",
+  "fingerprint": "eb6e11bc464a",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Engine's off. Long way from Borova, this.",
+    "take": 0,
+    "exaggeration": 0.4,
+    "cfg_weight": 0.4,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.4,
+   "cfg_weight": 0.4,
+   "temperature": 0.75,
+   "tempo": 0.92,
+   "semitones": -1,
+   "drive": 1.2
+  },
+  "takes": 4,
+  "takes_passed": 1,
+  "record_seconds": 99,
+  "measured_dry": {
+   "seconds": 3.26,
+   "words_per_second": 2.14,
+   "pitch_hz": 90,
+   "pitch_range_semitones": 15.7,
+   "longest_gap": 0.6,
+   "lufs_as_recorded": -19.4
+  },
+  "heard_dry": "Engines off. Long way from Borova, this.",
+  "dry_word_errors": 0,
+  "heard_radio": "Engines off. Long way from Borova, this.",
+  "radio_word_errors": 0
+ },
  "hq-94f9bb3c": {
   "id": "hq-94f9bb3c",
   "speaker": "hq",
@@ -2684,5 +2766,122 @@
   "dry_word_errors": 0,
   "heard_radio": "Forova heard engines in the north last night. Go and have a look.",
   "radio_word_errors": 1
+ },
+ "hq-b06be3ff": {
+  "id": "hq-b06be3ff",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "There it is. A fuel truck, all alone, and it's one of theirs.",
+  "fingerprint": "490bc2e1b77e",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "There it is. A fuel truck, all alone, and it's one of theirs.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 89,
+  "measured_dry": {
+   "seconds": 3.15,
+   "words_per_second": 4.12,
+   "pitch_hz": 136,
+   "pitch_range_semitones": 13.3,
+   "longest_gap": 0.16,
+   "lufs_as_recorded": -17.0
+  },
+  "heard_dry": "There it is, a fuel truck all alone and it's one of theirs.",
+  "dry_word_errors": 0,
+  "heard_radio": "There it is, a fuel truck all alone, and it's one of theirs.",
+  "radio_word_errors": 0
+ },
+ "borova-6a2ff6d8": {
+  "id": "borova-6a2ff6d8",
+  "speaker": "commander",
+  "intensity": "calm",
+  "text": "We can hear you up there. Eight of us, down in the cellars.",
+  "fingerprint": "13c97f8f806c",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "We can hear you up there. Eight of us, down in the cellars.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 51,
+  "measured_dry": {
+   "seconds": 2.81,
+   "words_per_second": 4.62,
+   "pitch_hz": 91,
+   "pitch_range_semitones": 8.7,
+   "longest_gap": 0.29,
+   "lufs_as_recorded": -19.4
+  },
+  "heard_dry": "We can hear you up there, eight of us down in the cellars.",
+  "dry_word_errors": 0,
+  "heard_radio": "We can hear you up there. Eight of us, down in the cellars.",
+  "radio_word_errors": 0
+ },
+ "borova-eb0a0c52": {
+  "id": "borova-eb0a0c52",
+  "speaker": "commander",
+  "intensity": "calm",
+  "text": "They'll have seen that all the way to Kesten!",
+  "fingerprint": "15e707295961",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "They'll have seen that all the way to Kesten!",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 42,
+  "measured_dry": {
+   "seconds": 2.11,
+   "words_per_second": 4.27,
+   "pitch_hz": 141,
+   "pitch_range_semitones": 13.5,
+   "longest_gap": 0.06,
+   "lufs_as_recorded": -18.2
+  },
+  "heard_dry": "They'll have seen that all the way to Kestin.",
+  "dry_word_errors": 0,
+  "heard_radio": "They'll have seen that all the way to Kestin.",
+  "radio_word_errors": 0
  }
 }
