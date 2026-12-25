@@ -467,6 +467,162 @@
   "heard_radio": "Hold the up arrow and follow the road.",
   "radio_word_errors": 0
  },
+ "coach-059b9dd2": {
+  "id": "coach-059b9dd2",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Now yaw to the left, and look back to the road.",
+  "fingerprint": "04e4bec1767b",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Now yaw to the left, and look back to the road.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 56,
+  "measured_dry": {
+   "seconds": 2.33,
+   "words_per_second": 4.72,
+   "pitch_hz": 127,
+   "pitch_range_semitones": 13.3,
+   "longest_gap": 0.21,
+   "lufs_as_recorded": -21.7
+  },
+  "heard_dry": "Now yaw to the left and look back to the road.",
+  "dry_word_errors": 0,
+  "heard_radio": "Now yaw to the left and look back to the road.",
+  "radio_word_errors": 0
+ },
+ "coach-95281abd": {
+  "id": "coach-95281abd",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Now push the left stick to the left, and look back to the road.",
+  "fingerprint": "7687e43d4e10",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Now push the left stick to the left, and look back to the road.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 67,
+  "measured_dry": {
+   "seconds": 3.13,
+   "words_per_second": 4.47,
+   "pitch_hz": 166,
+   "pitch_range_semitones": 9.4,
+   "longest_gap": 0.31,
+   "lufs_as_recorded": -18.9
+  },
+  "heard_dry": "Now push the left stick to the left and look back to the road.",
+  "dry_word_errors": 0,
+  "heard_radio": "Now push the left stick to the left and look back to the road.",
+  "radio_word_errors": 0
+ },
+ "coach-6f1cdfba": {
+  "id": "coach-6f1cdfba",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Now hold A, and look back to the road.",
+  "fingerprint": "b9d89fc533bd",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Now hold A, and look back to the road.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 53,
+  "measured_dry": {
+   "seconds": 1.94,
+   "words_per_second": 4.65,
+   "pitch_hz": 144,
+   "pitch_range_semitones": 10.3,
+   "longest_gap": 0.2,
+   "lufs_as_recorded": -19.2
+  },
+  "heard_dry": "Now hold A and look back to the road.",
+  "dry_word_errors": 0,
+  "heard_radio": "Now hold A and look back to the road.",
+  "radio_word_errors": 0
+ },
+ "coach-2375feeb": {
+  "id": "coach-2375feeb",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Yaw to the right, and have a look round.",
+  "fingerprint": "36473f9db24e",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Yaw to the right, and have a look round.",
+    "take": 2,
+    "exaggeration": 0.52,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 102,
+  "measured_dry": {
+   "seconds": 2.19,
+   "words_per_second": 4.1,
+   "pitch_hz": 158,
+   "pitch_range_semitones": 11.0,
+   "longest_gap": 0.18,
+   "lufs_as_recorded": -18.9
+  },
+  "heard_dry": "Yaw to the right and have a look around.",
+  "dry_word_errors": 1,
+  "heard_radio": "Yaw to the right and have a look around.",
+  "radio_word_errors": 1
+ },
  "coach-4f436090": {
   "id": "coach-4f436090",
   "speaker": "coach",
