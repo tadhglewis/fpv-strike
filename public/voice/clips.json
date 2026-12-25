@@ -718,5 +718,161 @@
   "dry_word_errors": 0,
   "heard_radio": "Switch to thermal. Engines stay warm for hours.",
   "radio_word_errors": 0
+ },
+ "sensor-1759f5b2": {
+  "id": "sensor-1759f5b2",
+  "speaker": "sensor",
+  "intensity": "calm",
+  "text": "You're the green ones. Everything else is ours.",
+  "fingerprint": "b0f02bcde2c6",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "You're the green ones. Everything else is ours.",
+    "take": 1,
+    "exaggeration": 0.3,
+    "cfg_weight": 0.65,
+    "temperature": 0.6,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.25,
+   "cfg_weight": 0.5,
+   "temperature": 0.6,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 54,
+  "measured_dry": {
+   "seconds": 2.56,
+   "words_per_second": 3.13,
+   "pitch_hz": 176,
+   "pitch_range_semitones": 9.1,
+   "longest_gap": 0.21,
+   "lufs_as_recorded": -19.5
+  },
+  "heard_dry": "You're the green ones, everything else is ours.",
+  "dry_word_errors": 0,
+  "heard_radio": "Here's the clean ones. Everything else is ours.",
+  "radio_word_errors": 2
+ },
+ "sensor-fa69a0a8": {
+  "id": "sensor-fa69a0a8",
+  "speaker": "sensor",
+  "intensity": "calm",
+  "text": "Tanks on the road, both ends. That's all of them.",
+  "fingerprint": "78c38d6bce8c",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Tanks on the road, both ends. That's all of them.",
+    "take": 1,
+    "exaggeration": 0.3,
+    "cfg_weight": 0.65,
+    "temperature": 0.6,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.25,
+   "cfg_weight": 0.5,
+   "temperature": 0.6,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 68,
+  "measured_dry": {
+   "seconds": 2.79,
+   "words_per_second": 3.58,
+   "pitch_hz": 165,
+   "pitch_range_semitones": 9.0,
+   "longest_gap": 0.32,
+   "lufs_as_recorded": -19.7
+  },
+  "heard_dry": "Tanks on the road, both ends, that's all of them.",
+  "dry_word_errors": 0,
+  "heard_radio": "Tanks on the road, both ends. That's all of them.",
+  "radio_word_errors": 0
+ },
+ "sensor-b747c5e8": {
+  "id": "sensor-b747c5e8",
+  "speaker": "sensor",
+  "intensity": "calm",
+  "text": "You're not going to believe this. Fourteen vehicles on the north road.",
+  "fingerprint": "4f4a693c63a8",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're not going to believe this. Fourteen vehicles on the north road.",
+    "take": 2,
+    "exaggeration": 0.2,
+    "cfg_weight": 0.45,
+    "temperature": 0.6,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.25,
+   "cfg_weight": 0.5,
+   "temperature": 0.6,
+   "drive": 1.3
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 98,
+  "measured_dry": {
+   "seconds": 3.45,
+   "words_per_second": 3.48,
+   "pitch_hz": 159,
+   "pitch_range_semitones": 12.4,
+   "longest_gap": 0.37,
+   "lufs_as_recorded": -19.1
+  },
+  "heard_dry": "You're not going to believe this. 14 vehicles on the North Road.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're not going to believe this. Fourteen vehicles on the north road.",
+  "radio_word_errors": 0
+ },
+ "sensor-20f6fa16": {
+  "id": "sensor-20f6fa16",
+  "speaker": "sensor",
+  "intensity": "calm",
+  "text": "Second column, ten more, coming fast from the east.",
+  "fingerprint": "d16b811d44b4",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Second column, ten more, coming fast from the east.",
+    "take": 0,
+    "exaggeration": 0.25,
+    "cfg_weight": 0.5,
+    "temperature": 0.6,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.25,
+   "cfg_weight": 0.5,
+   "temperature": 0.6,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 67,
+  "measured_dry": {
+   "seconds": 2.92,
+   "words_per_second": 3.08,
+   "pitch_hz": 176,
+   "pitch_range_semitones": 10.7,
+   "longest_gap": 0.12,
+   "lufs_as_recorded": -18.9
+  },
+  "heard_dry": "Second column, 10 more, coming fast from the east.",
+  "dry_word_errors": 0,
+  "heard_radio": "Second column, ten more, coming fast from the east.",
+  "radio_word_errors": 0
  }
 }
