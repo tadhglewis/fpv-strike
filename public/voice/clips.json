@@ -563,6 +563,64 @@
   "heard_radio": "They're close! Fuck it! Fire anyway!",
   "radio_word_errors": 0
  },
+ "borova-ca97552f": {
+  "id": "borova-ca97552f",
+  "speaker": "commander",
+  "intensity": "scared",
+  "text": "We've lost a vehicle! Shit! Keep them off the rest!",
+  "fingerprint": "9dad83a72eb0",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "We've lost a vehicle!",
+    "take": 1,
+    "exaggeration": 1.15,
+    "cfg_weight": 0.55,
+    "temperature": 0.9,
+    "seed": 307
+   },
+   {
+    "text": "Shit!",
+    "take": 1,
+    "exaggeration": 1.54,
+    "cfg_weight": 0.55,
+    "temperature": 0.9,
+    "seed": 307
+   },
+   {
+    "text": "Keep them off the rest!",
+    "take": 0,
+    "exaggeration": 1.6,
+    "cfg_weight": 0.4,
+    "temperature": 0.9,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "heat": 0.8,
+   "act": 0.75,
+   "lift": -1,
+   "gasp": 0.9,
+   "cfg_weight": 0.4,
+   "temperature": 0.9,
+   "drive": 2.2
+  },
+  "takes": 10,
+  "takes_passed": 2,
+  "record_seconds": 153,
+  "measured_dry": {
+   "seconds": 4.74,
+   "words_per_second": 2.11,
+   "pitch_hz": 237,
+   "pitch_range_semitones": 25.0,
+   "longest_gap": 0.2,
+   "lufs_as_recorded": -13.5
+  },
+  "heard_dry": "We've lost a vehicle. Switch! Wub-wub-wub-boy! Three! Keep them off the rest!",
+  "dry_word_errors": 6,
+  "heard_radio": "We've lost a vehicle",
+  "radio_word_errors": 6
+ },
  "borova-8226db06": {
   "id": "borova-8226db06",
   "speaker": "commander",
@@ -612,6 +670,56 @@
   "dry_word_errors": 0,
   "heard_radio": "We're in the trench, whoa shit, they're coming back for it",
   "radio_word_errors": 1
+ },
+ "borova-372cd409": {
+  "id": "borova-372cd409",
+  "speaker": "commander",
+  "intensity": "scared",
+  "text": "Man down! In front of the trench! We're getting him!",
+  "fingerprint": "5034f0587827",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Man down! In front of the trench!",
+    "take": 1,
+    "exaggeration": 1.15,
+    "cfg_weight": 0.55,
+    "temperature": 0.9,
+    "seed": 307
+   },
+   {
+    "text": "We're getting him!",
+    "take": 0,
+    "exaggeration": 1.6,
+    "cfg_weight": 0.4,
+    "temperature": 0.9,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "heat": 0.8,
+   "act": 0.75,
+   "lift": -1,
+   "gasp": 0.9,
+   "cfg_weight": 0.4,
+   "temperature": 0.9,
+   "drive": 2.2
+  },
+  "takes": 8,
+  "takes_passed": 5,
+  "record_seconds": 101,
+  "measured_dry": {
+   "seconds": 2.47,
+   "words_per_second": 4.05,
+   "pitch_hz": 240,
+   "pitch_range_semitones": 18.8,
+   "longest_gap": 0.13,
+   "lufs_as_recorded": -14.5
+  },
+  "heard_dry": "Man down, in front of the trench, we're getting him!",
+  "dry_word_errors": 0,
+  "heard_radio": "Man down, in front of the trench! We got him!",
+  "radio_word_errors": 2
  },
  "sensor-ef8b5f22": {
   "id": "sensor-ef8b5f22",
