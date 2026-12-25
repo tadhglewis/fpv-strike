@@ -621,6 +621,64 @@
   "heard_radio": "We've lost a vehicle",
   "radio_word_errors": 6
  },
+ "borova-013c2b15": {
+  "id": "borova-013c2b15",
+  "speaker": "commander",
+  "intensity": "scared",
+  "text": "Shit! That field gun's seen us! Get down!",
+  "fingerprint": "adab7f343d4c",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Shit!",
+    "take": 2,
+    "exaggeration": 0.77,
+    "cfg_weight": 0.35,
+    "temperature": 0.9,
+    "seed": 314
+   },
+   {
+    "text": "That field gun's seen us!",
+    "take": 2,
+    "exaggeration": 1.02,
+    "cfg_weight": 0.35,
+    "temperature": 0.9,
+    "seed": 314
+   },
+   {
+    "text": "Get down!",
+    "take": 0,
+    "exaggeration": 1.6,
+    "cfg_weight": 0.4,
+    "temperature": 0.9,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "heat": 0.8,
+   "act": 0.75,
+   "lift": -1,
+   "gasp": 0.9,
+   "cfg_weight": 0.4,
+   "temperature": 0.9,
+   "drive": 2.2
+  },
+  "takes": 12,
+  "takes_passed": 2,
+  "record_seconds": 138,
+  "measured_dry": {
+   "seconds": 3.33,
+   "words_per_second": 2.41,
+   "pitch_hz": 280,
+   "pitch_range_semitones": 17.0,
+   "longest_gap": 0.2,
+   "lufs_as_recorded": -15.8
+  },
+  "heard_dry": "Shit! That field gun's seen us! Ugh! Get down!",
+  "dry_word_errors": 1,
+  "heard_radio": "Shut up! That field gun's seen us! Get down!",
+  "radio_word_errors": 2
+ },
  "borova-8226db06": {
   "id": "borova-8226db06",
   "speaker": "commander",
@@ -720,6 +778,90 @@
   "dry_word_errors": 0,
   "heard_radio": "Man down, in front of the trench! We got him!",
   "radio_word_errors": 2
+ },
+ "borova-eda7611d": {
+  "id": "borova-eda7611d",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "Those are family homes down there. Mind what you drop.",
+  "fingerprint": "c21917b5ea39",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Those are family homes down there. Mind what you drop.",
+    "take": 2,
+    "exaggeration": 0.58,
+    "cfg_weight": 0.4,
+    "temperature": 0.85,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 4,
+  "takes_passed": 3,
+  "record_seconds": 69,
+  "measured_dry": {
+   "seconds": 2.63,
+   "words_per_second": 3.8,
+   "pitch_hz": 157,
+   "pitch_range_semitones": 13.0,
+   "longest_gap": 0.16,
+   "lufs_as_recorded": -12.3
+  },
+  "heard_dry": "Those are family homes down there. Mind what you drop.",
+  "dry_word_errors": 0,
+  "heard_radio": "Those are family homes down there mind what you drop",
+  "radio_word_errors": 0
+ },
+ "borova-9e950960": {
+  "id": "borova-9e950960",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "That was somebody's house.",
+  "fingerprint": "c1d60f530c72",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That was somebody's house.",
+    "take": 0,
+    "exaggeration": 0.72,
+    "cfg_weight": 0.45,
+    "temperature": 0.85,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 24,
+  "measured_dry": {
+   "seconds": 1.36,
+   "words_per_second": 2.94,
+   "pitch_hz": 132,
+   "pitch_range_semitones": 15.9,
+   "longest_gap": 0.05,
+   "lufs_as_recorded": -13.9
+  },
+  "heard_dry": "That was somebody's house.",
+  "dry_word_errors": 0,
+  "heard_radio": "That was somebody's house",
+  "radio_word_errors": 0
  },
  "sensor-ef8b5f22": {
   "id": "sensor-ef8b5f22",
