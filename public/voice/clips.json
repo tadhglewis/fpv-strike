@@ -3819,5 +3819,44 @@
   "dry_word_errors": 0,
   "heard_radio": "That's it hands off and let it sit",
   "radio_word_errors": 0
+ },
+ "coach-82d20ef8": {
+  "id": "coach-82d20ef8",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "That's it. Tiny moves, and let it sit.",
+  "fingerprint": "2efbb38cd5ff",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That's it. Tiny moves, and let it sit.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 22,
+  "measured_dry": {
+   "seconds": 2.38,
+   "words_per_second": 3.35,
+   "pitch_hz": 144,
+   "pitch_range_semitones": 12.6,
+   "longest_gap": 0.47,
+   "lufs_as_recorded": -16.5
+  },
+  "heard_dry": "That's it, tiny moves and let it sit.",
+  "dry_word_errors": 0,
+  "heard_radio": "That's it. Tiny moves and let it sit.",
+  "radio_word_errors": 0
  }
 }
