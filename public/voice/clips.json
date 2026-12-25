@@ -1,2149 +1,4 @@
 {
- "coach-334a9c37": {
-  "id": "coach-334a9c37",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "I have the sticks with you. Watch how it goes.",
-  "fingerprint": "b0cb4bf4e626",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "I have the sticks with you. Watch how it goes.",
-    "take": 1,
-    "exaggeration": 0.78,
-    "cfg_weight": 0.65,
-    "temperature": 0.75,
-    "seed": 307
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 75,
-  "measured_dry": {
-   "seconds": 1.82,
-   "words_per_second": 5.5,
-   "pitch_hz": 168,
-   "pitch_range_semitones": 20.1,
-   "longest_gap": 0.15,
-   "lufs_as_recorded": -20.2
-  },
-  "heard_dry": "I have the sticks with you. Watch how it goes.",
-  "dry_word_errors": 0,
-  "heard_radio": "I have the sticks with you, watch how it goes.",
-  "radio_word_errors": 0
- },
- "coach-f31f6a9b": {
-  "id": "coach-f31f6a9b",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "No harm done. Here's another one.",
-  "fingerprint": "50104e745c84",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "No harm done. Here's another one.",
-    "take": 1,
-    "exaggeration": 0.78,
-    "cfg_weight": 0.65,
-    "temperature": 0.75,
-    "seed": 307
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 65,
-  "measured_dry": {
-   "seconds": 1.54,
-   "words_per_second": 3.89,
-   "pitch_hz": 133,
-   "pitch_range_semitones": 18.8,
-   "longest_gap": 0.21,
-   "lufs_as_recorded": -17.3
-  },
-  "heard_dry": "No harm done. Here's another one.",
-  "dry_word_errors": 0,
-  "heard_radio": "No harm done. Here's another one",
-  "radio_word_errors": 0
- },
- "coach-db641779": {
-  "id": "coach-db641779",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "You flew past it. Turn round, there's time.",
-  "fingerprint": "21bac2773bc4",
-  "passed": false,
-  "phrases": [
-   {
-    "text": "You flew past it. Turn round, there's time.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 4,
-  "takes_passed": 0,
-  "record_seconds": 99,
-  "measured_dry": {
-   "seconds": 2.08,
-   "words_per_second": 3.85,
-   "pitch_hz": 173,
-   "pitch_range_semitones": 12.3,
-   "longest_gap": 0.32,
-   "lufs_as_recorded": -19.8
-  },
-  "heard_dry": "You flew past it. Turn around, there's time.",
-  "dry_word_errors": 1,
-  "heard_radio": "You flew past it. Turn around. There's time.",
-  "radio_word_errors": 1
- },
- "coach-ff77c65e": {
-  "id": "coach-ff77c65e",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Pull the throttle all the way down, then press Enter.",
-  "fingerprint": "55fe3065fd95",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Pull the throttle all the way down, then press Enter.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 3,
-  "takes_passed": 2,
-  "record_seconds": 89,
-  "measured_dry": {
-   "seconds": 2.4,
-   "words_per_second": 4.17,
-   "pitch_hz": 149,
-   "pitch_range_semitones": 7.2,
-   "longest_gap": 0.21,
-   "lufs_as_recorded": -17.4
-  },
-  "heard_dry": "Pull the throttle all the way down, then press enter.",
-  "dry_word_errors": 0,
-  "heard_radio": "Pull the throttle all the way down then press enter",
-  "radio_word_errors": 0
- },
- "coach-e180b228": {
-  "id": "coach-e180b228",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Same again. Put the truck in the middle, and fly right into it.",
-  "fingerprint": "45d6791b3f30",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Same again. Put the truck in the middle, and fly right into it.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 80,
-  "measured_dry": {
-   "seconds": 2.8,
-   "words_per_second": 4.64,
-   "pitch_hz": 122,
-   "pitch_range_semitones": 9.6,
-   "longest_gap": 0.26,
-   "lufs_as_recorded": -19.1
-  },
-  "heard_dry": "Same again, put the truck in the middle, and fly right into it.",
-  "dry_word_errors": 0,
-  "heard_radio": "Same again, put the truck in the middle and fly right into it.",
-  "radio_word_errors": 0
- },
- "coach-380c729f": {
-  "id": "coach-380c729f",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Pull the throttle down, push forward, and dive at the marker.",
-  "fingerprint": "ea8900b743cf",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Pull the throttle down, push forward, and dive at the marker.",
-    "take": 2,
-    "exaggeration": 0.52,
-    "cfg_weight": 0.45,
-    "temperature": 0.75,
-    "seed": 314
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 3,
-  "takes_passed": 2,
-  "record_seconds": 107,
-  "measured_dry": {
-   "seconds": 3.15,
-   "words_per_second": 3.49,
-   "pitch_hz": 135,
-   "pitch_range_semitones": 14.7,
-   "longest_gap": 0.28,
-   "lufs_as_recorded": -18.8
-  },
-  "heard_dry": "pull the throttle down, push forward, and dive at the marker.",
-  "dry_word_errors": 0,
-  "heard_radio": "Pull the throttle down, push forward, and dive at the marker.",
-  "radio_word_errors": 0
- },
- "coach-c86df60c": {
-  "id": "coach-c86df60c",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Hold S and the Up arrow, and dive at the marker.",
-  "fingerprint": "28f9334e96ea",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Hold S and the Up arrow, and dive at the marker.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 70,
-  "measured_dry": {
-   "seconds": 3.17,
-   "words_per_second": 3.47,
-   "pitch_hz": 165,
-   "pitch_range_semitones": 11.4,
-   "longest_gap": 0.3,
-   "lufs_as_recorded": -18.0
-  },
-  "heard_dry": "Hold S and the up arrow and dive at the marker.",
-  "dry_word_errors": 0,
-  "heard_radio": "Hold S and the up arrow and dive at the marker.",
-  "radio_word_errors": 0
- },
- "coach-90b26e0f": {
-  "id": "coach-90b26e0f",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Raise the throttle, and climb to forty metres. We dive from there.",
-  "fingerprint": "9dc1931fc85f",
-  "passed": false,
-  "phrases": [
-   {
-    "text": "Raise the throttle, and climb to forty metres. We dive from there.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 4,
-  "takes_passed": 0,
-  "record_seconds": 136,
-  "measured_dry": {
-   "seconds": 3.14,
-   "words_per_second": 3.82,
-   "pitch_hz": 152,
-   "pitch_range_semitones": 9.7,
-   "longest_gap": 0.31,
-   "lufs_as_recorded": -18.4
-  },
-  "heard_dry": "Raise the throttle and climb to 40 meters. We dive from there.",
-  "dry_word_errors": 1,
-  "heard_radio": "Raise the throttle and climb to 40 meters. We dive from there.",
-  "radio_word_errors": 1
- },
- "coach-d5f2463a": {
-  "id": "coach-d5f2463a",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Hold W, and climb to forty metres. We dive from there.",
-  "fingerprint": "0dcc6f3ca4ff",
-  "passed": false,
-  "phrases": [
-   {
-    "text": "Hold W, and climb to forty metres. We dive from there.",
-    "take": 2,
-    "exaggeration": 0.52,
-    "cfg_weight": 0.45,
-    "temperature": 0.75,
-    "seed": 314
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 4,
-  "takes_passed": 0,
-  "record_seconds": 124,
-  "measured_dry": {
-   "seconds": 3.27,
-   "words_per_second": 3.36,
-   "pitch_hz": 149,
-   "pitch_range_semitones": 12.7,
-   "longest_gap": 0.28,
-   "lufs_as_recorded": -18.1
-  },
-  "heard_dry": "hold W, and climb to 40 meters. We dive from there.",
-  "dry_word_errors": 1,
-  "heard_radio": "Hold W and climb to 40 meters. We die from there.",
-  "radio_word_errors": 2
- },
- "coach-8489a726": {
-  "id": "coach-8489a726",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Push the pitch stick forward, and follow the road.",
-  "fingerprint": "b4b9ba630c4d",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Push the pitch stick forward, and follow the road.",
-    "take": 2,
-    "exaggeration": 0.52,
-    "cfg_weight": 0.45,
-    "temperature": 0.75,
-    "seed": 314
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 3,
-  "takes_passed": 2,
-  "record_seconds": 89,
-  "measured_dry": {
-   "seconds": 2.49,
-   "words_per_second": 3.61,
-   "pitch_hz": 160,
-   "pitch_range_semitones": 13.3,
-   "longest_gap": 0.28,
-   "lufs_as_recorded": -20.4
-  },
-  "heard_dry": "push the pitch stick forward and follow the road.",
-  "dry_word_errors": 0,
-  "heard_radio": "push the pitch stick forward and follow the road.",
-  "radio_word_errors": 0
- },
- "coach-80b53b3a": {
-  "id": "coach-80b53b3a",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Push the right stick forward, and follow the road.",
-  "fingerprint": "cfbb469e4759",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Push the right stick forward, and follow the road.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 54,
-  "measured_dry": {
-   "seconds": 2.27,
-   "words_per_second": 3.97,
-   "pitch_hz": 163,
-   "pitch_range_semitones": 10.0,
-   "longest_gap": 0.25,
-   "lufs_as_recorded": -19.1
-  },
-  "heard_dry": "push the right stick forward and follow the road.",
-  "dry_word_errors": 0,
-  "heard_radio": "Push the right stick forward and follow the road.",
-  "radio_word_errors": 0
- },
- "coach-68c57832": {
-  "id": "coach-68c57832",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Hold the Up arrow, and follow the road.",
-  "fingerprint": "f161d52bce61",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Hold the Up arrow, and follow the road.",
-    "take": 1,
-    "exaggeration": 0.78,
-    "cfg_weight": 0.65,
-    "temperature": 0.75,
-    "seed": 307
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 48,
-  "measured_dry": {
-   "seconds": 1.96,
-   "words_per_second": 4.09,
-   "pitch_hz": 162,
-   "pitch_range_semitones": 12.8,
-   "longest_gap": 0.14,
-   "lufs_as_recorded": -18.7
-  },
-  "heard_dry": "Hold the up arrow and follow the road.",
-  "dry_word_errors": 0,
-  "heard_radio": "Hold the up arrow and follow the road.",
-  "radio_word_errors": 0
- },
- "coach-059b9dd2": {
-  "id": "coach-059b9dd2",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Now yaw to the left, and look back to the road.",
-  "fingerprint": "04e4bec1767b",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Now yaw to the left, and look back to the road.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 56,
-  "measured_dry": {
-   "seconds": 2.33,
-   "words_per_second": 4.72,
-   "pitch_hz": 127,
-   "pitch_range_semitones": 13.3,
-   "longest_gap": 0.21,
-   "lufs_as_recorded": -21.7
-  },
-  "heard_dry": "Now yaw to the left and look back to the road.",
-  "dry_word_errors": 0,
-  "heard_radio": "Now yaw to the left and look back to the road.",
-  "radio_word_errors": 0
- },
- "coach-95281abd": {
-  "id": "coach-95281abd",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Now push the left stick to the left, and look back to the road.",
-  "fingerprint": "7687e43d4e10",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Now push the left stick to the left, and look back to the road.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 67,
-  "measured_dry": {
-   "seconds": 3.13,
-   "words_per_second": 4.47,
-   "pitch_hz": 166,
-   "pitch_range_semitones": 9.4,
-   "longest_gap": 0.31,
-   "lufs_as_recorded": -18.9
-  },
-  "heard_dry": "Now push the left stick to the left and look back to the road.",
-  "dry_word_errors": 0,
-  "heard_radio": "Now push the left stick to the left and look back to the road.",
-  "radio_word_errors": 0
- },
- "coach-6f1cdfba": {
-  "id": "coach-6f1cdfba",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Now hold A, and look back to the road.",
-  "fingerprint": "b9d89fc533bd",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Now hold A, and look back to the road.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 53,
-  "measured_dry": {
-   "seconds": 1.94,
-   "words_per_second": 4.65,
-   "pitch_hz": 144,
-   "pitch_range_semitones": 10.3,
-   "longest_gap": 0.2,
-   "lufs_as_recorded": -19.2
-  },
-  "heard_dry": "Now hold A and look back to the road.",
-  "dry_word_errors": 0,
-  "heard_radio": "Now hold A and look back to the road.",
-  "radio_word_errors": 0
- },
- "coach-2375feeb": {
-  "id": "coach-2375feeb",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Yaw to the right, and have a look round.",
-  "fingerprint": "36473f9db24e",
-  "passed": false,
-  "phrases": [
-   {
-    "text": "Yaw to the right, and have a look round.",
-    "take": 2,
-    "exaggeration": 0.52,
-    "cfg_weight": 0.45,
-    "temperature": 0.75,
-    "seed": 314
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 4,
-  "takes_passed": 0,
-  "record_seconds": 102,
-  "measured_dry": {
-   "seconds": 2.19,
-   "words_per_second": 4.1,
-   "pitch_hz": 158,
-   "pitch_range_semitones": 11.0,
-   "longest_gap": 0.18,
-   "lufs_as_recorded": -18.9
-  },
-  "heard_dry": "Yaw to the right and have a look around.",
-  "dry_word_errors": 1,
-  "heard_radio": "Yaw to the right and have a look around.",
-  "radio_word_errors": 1
- },
- "coach-c017fe62": {
-  "id": "coach-c017fe62",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Push the left stick to the right, and have a look round.",
-  "fingerprint": "6f829ec9a57a",
-  "passed": false,
-  "phrases": [
-   {
-    "text": "Push the left stick to the right, and have a look round.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 4,
-  "takes_passed": 0,
-  "record_seconds": 114,
-  "measured_dry": {
-   "seconds": 2.26,
-   "words_per_second": 5.32,
-   "pitch_hz": 173,
-   "pitch_range_semitones": 11.1,
-   "longest_gap": 0.25,
-   "lufs_as_recorded": -20.1
-  },
-  "heard_dry": "push the left stick to the right and have a look around.",
-  "dry_word_errors": 1,
-  "heard_radio": "Push the left stick to the right and have a look around.",
-  "radio_word_errors": 1
- },
- "coach-512b7eb1": {
-  "id": "coach-512b7eb1",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Hold D, and have a look round to the right.",
-  "fingerprint": "1ed711160eaf",
-  "passed": false,
-  "phrases": [
-   {
-    "text": "Hold D, and have a look round to the right.",
-    "take": 2,
-    "exaggeration": 0.52,
-    "cfg_weight": 0.45,
-    "temperature": 0.75,
-    "seed": 314
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 4,
-  "takes_passed": 0,
-  "record_seconds": 107,
-  "measured_dry": {
-   "seconds": 2.09,
-   "words_per_second": 4.79,
-   "pitch_hz": 139,
-   "pitch_range_semitones": 12.4,
-   "longest_gap": 0.25,
-   "lufs_as_recorded": -19.7
-  },
-  "heard_dry": "Hold D and have a look around to the right.",
-  "dry_word_errors": 1,
-  "heard_radio": "Hold D and have a look around to the right.",
-  "radio_word_errors": 1
- },
- "coach-e14abdb2": {
-  "id": "coach-e14abdb2",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "That feeling is why people do this.",
-  "fingerprint": "f15c26c4d902",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "That feeling is why people do this.",
-    "take": 1,
-    "exaggeration": 0.78,
-    "cfg_weight": 0.65,
-    "temperature": 0.75,
-    "seed": 307
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 47,
-  "measured_dry": {
-   "seconds": 1.83,
-   "words_per_second": 3.83,
-   "pitch_hz": 149,
-   "pitch_range_semitones": 10.2,
-   "longest_gap": 0.09,
-   "lufs_as_recorded": -20.0
-  },
-  "heard_dry": "That feeling is why people do this.",
-  "dry_word_errors": 0,
-  "heard_radio": "That feeling is why people do this.",
-  "radio_word_errors": 0
- },
- "coach-ba4dc046": {
-  "id": "coach-ba4dc046",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Straight through. Try it faster in free flight.",
-  "fingerprint": "5b9c3c2d9954",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Straight through. Try it faster in free flight.",
-    "take": 1,
-    "exaggeration": 0.78,
-    "cfg_weight": 0.65,
-    "temperature": 0.75,
-    "seed": 307
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 56,
-  "measured_dry": {
-   "seconds": 2.08,
-   "words_per_second": 3.85,
-   "pitch_hz": 189,
-   "pitch_range_semitones": 7.0,
-   "longest_gap": 0.15,
-   "lufs_as_recorded": -19.8
-  },
-  "heard_dry": "Straight through. Try it faster in free flight.",
-  "dry_word_errors": 0,
-  "heard_radio": "Straight through. Try it faster in free flight.",
-  "radio_word_errors": 0
- },
- "coach-d740aee7": {
-  "id": "coach-d740aee7",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Your first tricks. Free flight scores them.",
-  "fingerprint": "97c0763fbb01",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Your first tricks. Free flight scores them.",
-    "take": 1,
-    "exaggeration": 0.78,
-    "cfg_weight": 0.65,
-    "temperature": 0.75,
-    "seed": 307
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 3,
-  "takes_passed": 2,
-  "record_seconds": 79,
-  "measured_dry": {
-   "seconds": 2.34,
-   "words_per_second": 2.99,
-   "pitch_hz": 196,
-   "pitch_range_semitones": 9.7,
-   "longest_gap": 0.35,
-   "lufs_as_recorded": -20.0
-  },
-  "heard_dry": "Your first tricks, free flight scores them.",
-  "dry_word_errors": 0,
-  "heard_radio": "Your first tricks! Free flight scores them!",
-  "radio_word_errors": 0
- },
- "coach-4cbb15b9": {
-  "id": "coach-4cbb15b9",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "That's real throttle control.",
-  "fingerprint": "4e2fc87bc21a",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "That's real throttle control.",
-    "take": 1,
-    "exaggeration": 0.78,
-    "cfg_weight": 0.65,
-    "temperature": 0.75,
-    "seed": 307
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 45,
-  "measured_dry": {
-   "seconds": 1.52,
-   "words_per_second": 2.63,
-   "pitch_hz": 149,
-   "pitch_range_semitones": 8.4,
-   "longest_gap": 0.06,
-   "lufs_as_recorded": -19.2
-  },
-  "heard_dry": "That's real throttle control.",
-  "dry_word_errors": 0,
-  "heard_radio": "That's real throttle control",
-  "radio_word_errors": 0
- },
- "coach-b02291b4": {
-  "id": "coach-b02291b4",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Six from six. The courses are open to you.",
-  "fingerprint": "89ff738f987f",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Six from six. The courses are open to you.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 53,
-  "measured_dry": {
-   "seconds": 2.7,
-   "words_per_second": 3.33,
-   "pitch_hz": 157,
-   "pitch_range_semitones": 12.5,
-   "longest_gap": 0.35,
-   "lufs_as_recorded": -19.9
-  },
-  "heard_dry": "6 from 6. The courses are open to you.",
-  "dry_word_errors": 0,
-  "heard_radio": "6 from 6. The courses are open to you.",
-  "radio_word_errors": 0
- },
- "coach-f718346b": {
-  "id": "coach-f718346b",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "You can go anywhere now.",
-  "fingerprint": "fb43de36c839",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "You can go anywhere now.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 43,
-  "measured_dry": {
-   "seconds": 1.14,
-   "words_per_second": 4.4,
-   "pitch_hz": 154,
-   "pitch_range_semitones": 16.6,
-   "longest_gap": 0.06,
-   "lufs_as_recorded": -19.4
-  },
-  "heard_dry": "You can go anywhere now.",
-  "dry_word_errors": 0,
-  "heard_radio": "You can go anywhere now.",
-  "radio_word_errors": 0
- },
- "coach-79fa90c9": {
-  "id": "coach-79fa90c9",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Up, still, and down again. That's most of flying.",
-  "fingerprint": "f6fd9d788d9e",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Up, still, and down again. That's most of flying.",
-    "take": 1,
-    "exaggeration": 0.78,
-    "cfg_weight": 0.65,
-    "temperature": 0.75,
-    "seed": 307
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 3,
-  "takes_passed": 2,
-  "record_seconds": 100,
-  "measured_dry": {
-   "seconds": 3.12,
-   "words_per_second": 2.88,
-   "pitch_hz": 160,
-   "pitch_range_semitones": 11.6,
-   "longest_gap": 0.16,
-   "lufs_as_recorded": -18.4
-  },
-  "heard_dry": "Up, still, and down again, that's most of flying.",
-  "dry_word_errors": 0,
-  "heard_radio": "Up, still, and down again, that's most of flying.",
-  "radio_word_errors": 0
- },
- "coach-0409b743": {
-  "id": "coach-0409b743",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "No harm done. You go straight back up.",
-  "fingerprint": "da33fca37f94",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "No harm done. You go straight back up.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 50,
-  "measured_dry": {
-   "seconds": 1.95,
-   "words_per_second": 4.11,
-   "pitch_hz": 152,
-   "pitch_range_semitones": 15.3,
-   "longest_gap": 0.26,
-   "lufs_as_recorded": -18.1
-  },
-  "heard_dry": "No harm done, you go straight back up.",
-  "dry_word_errors": 0,
-  "heard_radio": "No harm done you go straight back up",
-  "radio_word_errors": 0
- },
- "coach-ccd943bf": {
-  "id": "coach-ccd943bf",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "What a drop.",
-  "fingerprint": "2d5117da6b99",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "What a drop.",
-    "take": 1,
-    "exaggeration": 0.78,
-    "cfg_weight": 0.65,
-    "temperature": 0.75,
-    "seed": 307
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 38,
-  "measured_dry": {
-   "seconds": 0.83,
-   "words_per_second": 3.63,
-   "pitch_hz": 177,
-   "pitch_range_semitones": 10.6,
-   "longest_gap": 0.06,
-   "lufs_as_recorded": -19.3
-  },
-  "heard_dry": "What a drop.",
-  "dry_word_errors": 0,
-  "heard_radio": "What a drop!",
-  "radio_word_errors": 0
- },
- "coach-f8133e6b": {
-  "id": "coach-f8133e6b",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Pull out now. Throttle up, and stick back.",
-  "fingerprint": "ec30d7d3377a",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Pull out now. Throttle up, and stick back.",
-    "take": 1,
-    "exaggeration": 0.96,
-    "cfg_weight": 0.65,
-    "temperature": 0.75,
-    "seed": 307
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.8,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 3,
-  "takes_passed": 2,
-  "record_seconds": 84,
-  "measured_dry": {
-   "seconds": 2.28,
-   "words_per_second": 3.51,
-   "pitch_hz": 211,
-   "pitch_range_semitones": 15.7,
-   "longest_gap": 0.17,
-   "lufs_as_recorded": -19.5
-  },
-  "heard_dry": "Pull out now, throttle up, and stick back.",
-  "dry_word_errors": 0,
-  "heard_radio": "Pull out now, throttle up, and stick back.",
-  "radio_word_errors": 0
- },
- "coach-4cced01d": {
-  "id": "coach-4cced01d",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Pull out now. Hold W and the Down arrow.",
-  "fingerprint": "6787a56b784d",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Pull out now. Hold W and the Down arrow.",
-    "take": 2,
-    "exaggeration": 0.64,
-    "cfg_weight": 0.45,
-    "temperature": 0.75,
-    "seed": 314
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.8,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 3,
-  "takes_passed": 2,
-  "record_seconds": 75,
-  "measured_dry": {
-   "seconds": 2.27,
-   "words_per_second": 3.97,
-   "pitch_hz": 150,
-   "pitch_range_semitones": 15.1,
-   "longest_gap": 0.17,
-   "lufs_as_recorded": -19.3
-  },
-  "heard_dry": "Pull out now. Hold W and the down arrow.",
-  "dry_word_errors": 0,
-  "heard_radio": "Pull out now. Hold W and the down arrow.",
-  "radio_word_errors": 0
- },
- "coach-7748fae0": {
-  "id": "coach-7748fae0",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Let it fall.",
-  "fingerprint": "7beabb20c533",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Let it fall.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 38,
-  "measured_dry": {
-   "seconds": 1.02,
-   "words_per_second": 2.94,
-   "pitch_hz": 1,
-   "pitch_range_semitones": 0.0,
-   "longest_gap": 0.25,
-   "lufs_as_recorded": -16.1
-  },
-  "heard_dry": "Let it fall.",
-  "dry_word_errors": 0,
-  "heard_radio": "Let it fall.",
-  "radio_word_errors": 0
- },
- "coach-d63221aa": {
-  "id": "coach-d63221aa",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Now throttle down, and push the stick forward. Point it at the ground.",
-  "fingerprint": "b28f74b3e810",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Now throttle down, and push the stick forward. Point it at the ground.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 3,
-  "takes_passed": 2,
-  "record_seconds": 105,
-  "measured_dry": {
-   "seconds": 3.64,
-   "words_per_second": 3.57,
-   "pitch_hz": 177,
-   "pitch_range_semitones": 10.2,
-   "longest_gap": 0.35,
-   "lufs_as_recorded": -19.4
-  },
-  "heard_dry": "Now throttle down and push the stick forward, point it at the ground.",
-  "dry_word_errors": 0,
-  "heard_radio": "Now throttle down and push the stick forward, point it at the ground.",
-  "radio_word_errors": 0
- },
- "coach-825af26f": {
-  "id": "coach-825af26f",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Now hold S and the Up arrow. Point it at the ground.",
-  "fingerprint": "c8eb8c0e133d",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Now hold S and the Up arrow. Point it at the ground.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 51,
-  "measured_dry": {
-   "seconds": 2.99,
-   "words_per_second": 4.01,
-   "pitch_hz": 161,
-   "pitch_range_semitones": 10.8,
-   "longest_gap": 0.39,
-   "lufs_as_recorded": -20.2
-  },
-  "heard_dry": "Now hold S and the up arrow, point it at the ground.",
-  "dry_word_errors": 0,
-  "heard_radio": "Now hold S and the up arrow, point it at the ground.",
-  "radio_word_errors": 0
- },
- "coach-aad61092": {
-  "id": "coach-aad61092",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "You're right over it. Throttle down, and drop through.",
-  "fingerprint": "320bfa8e338d",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "You're right over it. Throttle down, and drop through.",
-    "take": 1,
-    "exaggeration": 0.78,
-    "cfg_weight": 0.65,
-    "temperature": 0.75,
-    "seed": 307
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 51,
-  "measured_dry": {
-   "seconds": 2.44,
-   "words_per_second": 3.69,
-   "pitch_hz": 157,
-   "pitch_range_semitones": 11.0,
-   "longest_gap": 0.33,
-   "lufs_as_recorded": -19.0
-  },
-  "heard_dry": "you're right over it, throttle down and drop through.",
-  "dry_word_errors": 0,
-  "heard_radio": "You're right over it, throttle down and drop through.",
-  "radio_word_errors": 0
- },
- "coach-7b80dfe8": {
-  "id": "coach-7b80dfe8",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "You're right over it. Hold S, and drop through.",
-  "fingerprint": "525ceaa51b91",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "You're right over it. Hold S, and drop through.",
-    "take": 2,
-    "exaggeration": 0.52,
-    "cfg_weight": 0.45,
-    "temperature": 0.75,
-    "seed": 314
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 3,
-  "takes_passed": 2,
-  "record_seconds": 90,
-  "measured_dry": {
-   "seconds": 2.62,
-   "words_per_second": 3.44,
-   "pitch_hz": 128,
-   "pitch_range_semitones": 11.9,
-   "longest_gap": 0.31,
-   "lufs_as_recorded": -20.4
-  },
-  "heard_dry": "you're right over it, hold S and drop through.",
-  "dry_word_errors": 0,
-  "heard_radio": "You're right over it. Hold S and drop through.",
-  "radio_word_errors": 0
- },
- "coach-403bf8ca": {
-  "id": "coach-403bf8ca",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Get above the gate first.",
-  "fingerprint": "111fd6ac8d68",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Get above the gate first.",
-    "take": 1,
-    "exaggeration": 0.78,
-    "cfg_weight": 0.65,
-    "temperature": 0.75,
-    "seed": 307
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 43,
-  "measured_dry": {
-   "seconds": 1.48,
-   "words_per_second": 3.38,
-   "pitch_hz": 179,
-   "pitch_range_semitones": 10.2,
-   "longest_gap": 0.05,
-   "lufs_as_recorded": -19.5
-  },
-  "heard_dry": "Get above the gate first.",
-  "dry_word_errors": 0,
-  "heard_radio": "Get above the gate first.",
-  "radio_word_errors": 0
- },
- "coach-37bab600": {
-  "id": "coach-37bab600",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "That was the wrong way through. Come round to the other side.",
-  "fingerprint": "658f4d33a50a",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "That was the wrong way through. Come round to the other side.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 4,
-  "takes_passed": 1,
-  "record_seconds": 113,
-  "measured_dry": {
-   "seconds": 2.64,
-   "words_per_second": 4.54,
-   "pitch_hz": 141,
-   "pitch_range_semitones": 11.6,
-   "longest_gap": 0.31,
-   "lufs_as_recorded": -19.1
-  },
-  "heard_dry": "That was the wrong way through. Come around to the other side.",
-  "dry_word_errors": 1,
-  "heard_radio": "That was the wrong way through. Come round to the other side.",
-  "radio_word_errors": 0
- },
- "coach-ab2cb1e3": {
-  "id": "coach-ab2cb1e3",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "You went past it. Come round and try again.",
-  "fingerprint": "c97ade43037a",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "You went past it. Come round and try again.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 3,
-  "takes_passed": 2,
-  "record_seconds": 95,
-  "measured_dry": {
-   "seconds": 2.54,
-   "words_per_second": 3.54,
-   "pitch_hz": 139,
-   "pitch_range_semitones": 10.4,
-   "longest_gap": 0.34,
-   "lufs_as_recorded": -18.7
-  },
-  "heard_dry": "You went past it. Come round and try again.",
-  "dry_word_errors": 0,
-  "heard_radio": "You went past it. Come round and try again.",
-  "radio_word_errors": 0
- },
- "coach-c582914c": {
-  "id": "coach-c582914c",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "That's all of them. Well flown.",
-  "fingerprint": "7942ed848e75",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "That's all of them. Well flown.",
-    "take": 1,
-    "exaggeration": 0.78,
-    "cfg_weight": 0.65,
-    "temperature": 0.75,
-    "seed": 307
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 65,
-  "measured_dry": {
-   "seconds": 1.51,
-   "words_per_second": 3.97,
-   "pitch_hz": 127,
-   "pitch_range_semitones": 12.7,
-   "longest_gap": 0.2,
-   "lufs_as_recorded": -18.7
-  },
-  "heard_dry": "That's all of them. Well flown.",
-  "dry_word_errors": 0,
-  "heard_radio": "That's all of them. Well-flown.",
-  "radio_word_errors": 0
- },
- "coach-ed013383": {
-  "id": "coach-ed013383",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Lovely line. Keep going.",
-  "fingerprint": "515a4d7ea610",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Lovely line. Keep going.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 40,
-  "measured_dry": {
-   "seconds": 1.49,
-   "words_per_second": 2.69,
-   "pitch_hz": 168,
-   "pitch_range_semitones": 9.8,
-   "longest_gap": 0.21,
-   "lufs_as_recorded": -19.1
-  },
-  "heard_dry": "Lovely line. Keep going.",
-  "dry_word_errors": 0,
-  "heard_radio": "Lovely line. Keep going.",
-  "radio_word_errors": 0
- },
- "coach-8a7f5caf": {
-  "id": "coach-8a7f5caf",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "You're through. Look for the next one.",
-  "fingerprint": "c1bd6f5fdd99",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "You're through. Look for the next one.",
-    "take": 1,
-    "exaggeration": 0.78,
-    "cfg_weight": 0.65,
-    "temperature": 0.75,
-    "seed": 307
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 4,
-  "takes_passed": 2,
-  "record_seconds": 99,
-  "measured_dry": {
-   "seconds": 1.44,
-   "words_per_second": 4.88,
-   "pitch_hz": 207,
-   "pitch_range_semitones": 7.5,
-   "longest_gap": 0.17,
-   "lufs_as_recorded": -19.4
-  },
-  "heard_dry": "You're through. Look for the next one.",
-  "dry_word_errors": 0,
-  "heard_radio": "You're through look for the next one",
-  "radio_word_errors": 0
- },
- "coach-e5ad030a": {
-  "id": "coach-e5ad030a",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Good. That's the spot.",
-  "fingerprint": "a716a768ec1e",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Good. That's the spot.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 46,
-  "measured_dry": {
-   "seconds": 1.38,
-   "words_per_second": 2.89,
-   "pitch_hz": 200,
-   "pitch_range_semitones": 12.3,
-   "longest_gap": 0.33,
-   "lufs_as_recorded": -19.5
-  },
-  "heard_dry": "Good, that's the spot.",
-  "dry_word_errors": 0,
-  "heard_radio": "Good. That's the spot.",
-  "radio_word_errors": 0
- },
- "coach-5d47c72e": {
-  "id": "coach-5d47c72e",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "That was it. Nicely done.",
-  "fingerprint": "d1c43449b9e6",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "That was it. Nicely done.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 42,
-  "measured_dry": {
-   "seconds": 1.45,
-   "words_per_second": 3.46,
-   "pitch_hz": 148,
-   "pitch_range_semitones": 13.3,
-   "longest_gap": 0.3,
-   "lufs_as_recorded": -19.4
-  },
-  "heard_dry": "That was it. Nicely done.",
-  "dry_word_errors": 0,
-  "heard_radio": "That was it. Nicely done.",
-  "radio_word_errors": 0
- },
- "coach-871a9a77": {
-  "id": "coach-871a9a77",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Punch the throttle, then pull the stick right back, all the way round.",
-  "fingerprint": "f46edba51a9c",
-  "passed": false,
-  "phrases": [
-   {
-    "text": "Punch the throttle, then pull the stick right back, all the way round.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 4,
-  "takes_passed": 0,
-  "record_seconds": 142,
-  "measured_dry": {
-   "seconds": 3.15,
-   "words_per_second": 4.12,
-   "pitch_hz": 186,
-   "pitch_range_semitones": 11.0,
-   "longest_gap": 0.29,
-   "lufs_as_recorded": -19.1
-  },
-  "heard_dry": "Punch the throttle, then pull the stick right back, all the way around.",
-  "dry_word_errors": 1,
-  "heard_radio": "Punch the throttle then pull the stick right back all the way around",
-  "radio_word_errors": 1
- },
- "coach-4b836e85": {
-  "id": "coach-4b836e85",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Give it a burst of W, then hold the Down arrow all the way round.",
-  "fingerprint": "674c6a9f5f67",
-  "passed": false,
-  "phrases": [
-   {
-    "text": "Give it a burst of W, then hold the Down arrow all the way round.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 4,
-  "takes_passed": 0,
-  "record_seconds": 138,
-  "measured_dry": {
-   "seconds": 3.16,
-   "words_per_second": 4.74,
-   "pitch_hz": 137,
-   "pitch_range_semitones": 14.1,
-   "longest_gap": 0.18,
-   "lufs_as_recorded": -19.6
-  },
-  "heard_dry": "Give it a burst of W, then hold the down arrow all the way around.",
-  "dry_word_errors": 1,
-  "heard_radio": "Give it a burst of W, then hold the down arrow all the way around.",
-  "radio_word_errors": 1
- },
- "coach-60ca7016": {
-  "id": "coach-60ca7016",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Punch the throttle, then hold full right stick until you're level again.",
-  "fingerprint": "a6953d6a322d",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Punch the throttle, then hold full right stick until you're level again.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 76,
-  "measured_dry": {
-   "seconds": 3.28,
-   "words_per_second": 3.66,
-   "pitch_hz": 141,
-   "pitch_range_semitones": 13.1,
-   "longest_gap": 0.27,
-   "lufs_as_recorded": -18.9
-  },
-  "heard_dry": "Punch the throttle, then hold full right stick until you're level again.",
-  "dry_word_errors": 0,
-  "heard_radio": "Punch the throttle, then hold full right stick until you're level again.",
-  "radio_word_errors": 0
- },
- "coach-edc5efb1": {
-  "id": "coach-edc5efb1",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Give it a burst of W, then hold the Right arrow until you're level again.",
-  "fingerprint": "e5f6048512f2",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Give it a burst of W, then hold the Right arrow until you're level again.",
-    "take": 1,
-    "exaggeration": 0.78,
-    "cfg_weight": 0.65,
-    "temperature": 0.75,
-    "seed": 307
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 77,
-  "measured_dry": {
-   "seconds": 3.12,
-   "words_per_second": 4.81,
-   "pitch_hz": 153,
-   "pitch_range_semitones": 12.6,
-   "longest_gap": 0.19,
-   "lufs_as_recorded": -18.5
-  },
-  "heard_dry": "Give it a burst of W, then hold the right arrow until you're level again.",
-  "dry_word_errors": 0,
-  "heard_radio": "Give it a burst of W, then hold the right arrow until you're level again.",
-  "radio_word_errors": 0
- },
- "coach-31e6db4d": {
-  "id": "coach-31e6db4d",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Level out, then try again.",
-  "fingerprint": "d2b515dd92fd",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Level out, then try again.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 50,
-  "measured_dry": {
-   "seconds": 1.51,
-   "words_per_second": 3.31,
-   "pitch_hz": 227,
-   "pitch_range_semitones": 15.4,
-   "longest_gap": 0.26,
-   "lufs_as_recorded": -17.4
-  },
-  "heard_dry": "level out, then try again.",
-  "dry_word_errors": 0,
-  "heard_radio": "Level out, then try again.",
-  "radio_word_errors": 0
- },
- "coach-149b958f": {
-  "id": "coach-149b958f",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "You're falling. Hold W.",
-  "fingerprint": "3d3ee691318e",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "You're falling. Hold W.",
-    "take": 0,
-    "exaggeration": 0.8,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.8,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 45,
-  "measured_dry": {
-   "seconds": 1.35,
-   "words_per_second": 2.96,
-   "pitch_hz": 150,
-   "pitch_range_semitones": 12.1,
-   "longest_gap": 0.07,
-   "lufs_as_recorded": -18.7
-  },
-  "heard_dry": "You're falling. Hold W.",
-  "dry_word_errors": 0,
-  "heard_radio": "You're falling. Hold W.",
-  "radio_word_errors": 0
- },
- "coach-27fd6d58": {
-  "id": "coach-27fd6d58",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Too low for this. Climb a bit higher first.",
-  "fingerprint": "407b517375e6",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Too low for this. Climb a bit higher first.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 59,
-  "measured_dry": {
-   "seconds": 2.54,
-   "words_per_second": 3.54,
-   "pitch_hz": 180,
-   "pitch_range_semitones": 12.7,
-   "longest_gap": 0.39,
-   "lufs_as_recorded": -18.2
-  },
-  "heard_dry": "Too low for this. Climb a bit higher first.",
-  "dry_word_errors": 0,
-  "heard_radio": "Too low for this. Climb a bit higher first.",
-  "radio_word_errors": 0
- },
- "coach-7d556c18": {
-  "id": "coach-7d556c18",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Keep it coming round.",
-  "fingerprint": "7adb76d76cc1",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Keep it coming round.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 41,
-  "measured_dry": {
-   "seconds": 1.05,
-   "words_per_second": 3.8,
-   "pitch_hz": 207,
-   "pitch_range_semitones": 13.3,
-   "longest_gap": 0.06,
-   "lufs_as_recorded": -16.6
-  },
-  "heard_dry": "Keep it coming round!",
-  "dry_word_errors": 0,
-  "heard_radio": "Keep it coming round",
-  "radio_word_errors": 0
- },
- "coach-7a018c8a": {
-  "id": "coach-7a018c8a",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "That's your hover throttle. Remember how it feels.",
-  "fingerprint": "a729be40539f",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "That's your hover throttle. Remember how it feels.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 53,
-  "measured_dry": {
-   "seconds": 2.0,
-   "words_per_second": 4.0,
-   "pitch_hz": 144,
-   "pitch_range_semitones": 11.8,
-   "longest_gap": 0.16,
-   "lufs_as_recorded": -20.3
-  },
-  "heard_dry": "That's your hover throttle. Remember how it feels.",
-  "dry_word_errors": 0,
-  "heard_radio": "That's your hover throttle remember how it feels",
-  "radio_word_errors": 0
- },
- "coach-8c969278": {
-  "id": "coach-8c969278",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Flip the mode switch to acro.",
-  "fingerprint": "50773ddae6fc",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Flip the mode switch to acro.",
-    "take": 1,
-    "exaggeration": 0.78,
-    "cfg_weight": 0.65,
-    "temperature": 0.75,
-    "seed": 307
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 39,
-  "measured_dry": {
-   "seconds": 1.47,
-   "words_per_second": 4.09,
-   "pitch_hz": 159,
-   "pitch_range_semitones": 7.6,
-   "longest_gap": 0.07,
-   "lufs_as_recorded": -19.5
-  },
-  "heard_dry": "Flip the mode switch to Acro.",
-  "dry_word_errors": 0,
-  "heard_radio": "Flip the mode switch to Acro.",
-  "radio_word_errors": 0
- },
- "coach-4f436090": {
-  "id": "coach-4f436090",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "You're falling. More throttle.",
-  "fingerprint": "4a31b8cfcab1",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "You're falling. More throttle.",
-    "take": 0,
-    "exaggeration": 0.8,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.8,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 43,
-  "measured_dry": {
-   "seconds": 1.42,
-   "words_per_second": 2.81,
-   "pitch_hz": 163,
-   "pitch_range_semitones": 12.5,
-   "longest_gap": 0.19,
-   "lufs_as_recorded": -16.7
-  },
-  "heard_dry": "You're falling. More throttle.",
-  "dry_word_errors": 0,
-  "heard_radio": "You're falling. More throttle.",
-  "radio_word_errors": 0
- },
- "coach-3ffc3304": {
-  "id": "coach-3ffc3304",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "And you're down. Lovely.",
-  "fingerprint": "b3240ff98cc8",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "And you're down. Lovely.",
-    "take": 2,
-    "exaggeration": 0.52,
-    "cfg_weight": 0.45,
-    "temperature": 0.75,
-    "seed": 314
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 3,
-  "takes_passed": 2,
-  "record_seconds": 64,
-  "measured_dry": {
-   "seconds": 1.83,
-   "words_per_second": 2.19,
-   "pitch_hz": 136,
-   "pitch_range_semitones": 15.3,
-   "longest_gap": 0.64,
-   "lufs_as_recorded": -17.4
-  },
-  "heard_dry": "and you're down. Lovely.",
-  "dry_word_errors": 0,
-  "heard_radio": "And you're down. Lovely.",
-  "radio_word_errors": 0
- },
- "coach-55a99282": {
-  "id": "coach-55a99282",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Hold W to lift off.",
-  "fingerprint": "e1fb00fd4019",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Hold W to lift off.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 72,
-  "measured_dry": {
-   "seconds": 1.74,
-   "words_per_second": 2.87,
-   "pitch_hz": 139,
-   "pitch_range_semitones": 16.2,
-   "longest_gap": 0.07,
-   "lufs_as_recorded": -18.8
-  },
-  "heard_dry": "Hold W to lift off.",
-  "dry_word_errors": 0,
-  "heard_radio": "Hold W to lift off.",
-  "radio_word_errors": 0
- },
  "borova-4b5d58f9": {
   "id": "borova-4b5d58f9",
   "speaker": "commander",
@@ -5280,6 +3135,2151 @@
   "heard_dry": "House, wool shed, machinery shed, level the lot.",
   "dry_word_errors": 0,
   "heard_radio": "House, wool shed, machinery shed, level the lot.",
+  "radio_word_errors": 0
+ },
+ "coach-55a99282": {
+  "id": "coach-55a99282",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Hold W to lift off.",
+  "fingerprint": "e1fb00fd4019",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Hold W to lift off.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 72,
+  "measured_dry": {
+   "seconds": 1.74,
+   "words_per_second": 2.87,
+   "pitch_hz": 139,
+   "pitch_range_semitones": 16.2,
+   "longest_gap": 0.07,
+   "lufs_as_recorded": -18.8
+  },
+  "heard_dry": "Hold W to lift off.",
+  "dry_word_errors": 0,
+  "heard_radio": "Hold W to lift off.",
+  "radio_word_errors": 0
+ },
+ "coach-3ffc3304": {
+  "id": "coach-3ffc3304",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "And you're down. Lovely.",
+  "fingerprint": "b3240ff98cc8",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "And you're down. Lovely.",
+    "take": 2,
+    "exaggeration": 0.52,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 64,
+  "measured_dry": {
+   "seconds": 1.83,
+   "words_per_second": 2.19,
+   "pitch_hz": 136,
+   "pitch_range_semitones": 15.3,
+   "longest_gap": 0.64,
+   "lufs_as_recorded": -17.4
+  },
+  "heard_dry": "and you're down. Lovely.",
+  "dry_word_errors": 0,
+  "heard_radio": "And you're down. Lovely.",
+  "radio_word_errors": 0
+ },
+ "coach-4f436090": {
+  "id": "coach-4f436090",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're falling. More throttle.",
+  "fingerprint": "4a31b8cfcab1",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're falling. More throttle.",
+    "take": 0,
+    "exaggeration": 0.8,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.8,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 43,
+  "measured_dry": {
+   "seconds": 1.42,
+   "words_per_second": 2.81,
+   "pitch_hz": 163,
+   "pitch_range_semitones": 12.5,
+   "longest_gap": 0.19,
+   "lufs_as_recorded": -16.7
+  },
+  "heard_dry": "You're falling. More throttle.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're falling. More throttle.",
+  "radio_word_errors": 0
+ },
+ "coach-8c969278": {
+  "id": "coach-8c969278",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Flip the mode switch to acro.",
+  "fingerprint": "50773ddae6fc",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Flip the mode switch to acro.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 39,
+  "measured_dry": {
+   "seconds": 1.47,
+   "words_per_second": 4.09,
+   "pitch_hz": 159,
+   "pitch_range_semitones": 7.6,
+   "longest_gap": 0.07,
+   "lufs_as_recorded": -19.5
+  },
+  "heard_dry": "Flip the mode switch to Acro.",
+  "dry_word_errors": 0,
+  "heard_radio": "Flip the mode switch to Acro.",
+  "radio_word_errors": 0
+ },
+ "coach-7a018c8a": {
+  "id": "coach-7a018c8a",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "That's your hover throttle. Remember how it feels.",
+  "fingerprint": "a729be40539f",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That's your hover throttle. Remember how it feels.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 53,
+  "measured_dry": {
+   "seconds": 2.0,
+   "words_per_second": 4.0,
+   "pitch_hz": 144,
+   "pitch_range_semitones": 11.8,
+   "longest_gap": 0.16,
+   "lufs_as_recorded": -20.3
+  },
+  "heard_dry": "That's your hover throttle. Remember how it feels.",
+  "dry_word_errors": 0,
+  "heard_radio": "That's your hover throttle remember how it feels",
+  "radio_word_errors": 0
+ },
+ "coach-7d556c18": {
+  "id": "coach-7d556c18",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Keep it coming round.",
+  "fingerprint": "7adb76d76cc1",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Keep it coming round.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 41,
+  "measured_dry": {
+   "seconds": 1.05,
+   "words_per_second": 3.8,
+   "pitch_hz": 207,
+   "pitch_range_semitones": 13.3,
+   "longest_gap": 0.06,
+   "lufs_as_recorded": -16.6
+  },
+  "heard_dry": "Keep it coming round!",
+  "dry_word_errors": 0,
+  "heard_radio": "Keep it coming round",
+  "radio_word_errors": 0
+ },
+ "coach-27fd6d58": {
+  "id": "coach-27fd6d58",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Too low for this. Climb a bit higher first.",
+  "fingerprint": "407b517375e6",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Too low for this. Climb a bit higher first.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 59,
+  "measured_dry": {
+   "seconds": 2.54,
+   "words_per_second": 3.54,
+   "pitch_hz": 180,
+   "pitch_range_semitones": 12.7,
+   "longest_gap": 0.39,
+   "lufs_as_recorded": -18.2
+  },
+  "heard_dry": "Too low for this. Climb a bit higher first.",
+  "dry_word_errors": 0,
+  "heard_radio": "Too low for this. Climb a bit higher first.",
+  "radio_word_errors": 0
+ },
+ "coach-149b958f": {
+  "id": "coach-149b958f",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're falling. Hold W.",
+  "fingerprint": "3d3ee691318e",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're falling. Hold W.",
+    "take": 0,
+    "exaggeration": 0.8,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.8,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 45,
+  "measured_dry": {
+   "seconds": 1.35,
+   "words_per_second": 2.96,
+   "pitch_hz": 150,
+   "pitch_range_semitones": 12.1,
+   "longest_gap": 0.07,
+   "lufs_as_recorded": -18.7
+  },
+  "heard_dry": "You're falling. Hold W.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're falling. Hold W.",
+  "radio_word_errors": 0
+ },
+ "coach-31e6db4d": {
+  "id": "coach-31e6db4d",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Level out, then try again.",
+  "fingerprint": "d2b515dd92fd",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Level out, then try again.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 50,
+  "measured_dry": {
+   "seconds": 1.51,
+   "words_per_second": 3.31,
+   "pitch_hz": 227,
+   "pitch_range_semitones": 15.4,
+   "longest_gap": 0.26,
+   "lufs_as_recorded": -17.4
+  },
+  "heard_dry": "level out, then try again.",
+  "dry_word_errors": 0,
+  "heard_radio": "Level out, then try again.",
+  "radio_word_errors": 0
+ },
+ "coach-edc5efb1": {
+  "id": "coach-edc5efb1",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Give it a burst of W, then hold the Right arrow until you're level again.",
+  "fingerprint": "e5f6048512f2",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Give it a burst of W, then hold the Right arrow until you're level again.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 77,
+  "measured_dry": {
+   "seconds": 3.12,
+   "words_per_second": 4.81,
+   "pitch_hz": 153,
+   "pitch_range_semitones": 12.6,
+   "longest_gap": 0.19,
+   "lufs_as_recorded": -18.5
+  },
+  "heard_dry": "Give it a burst of W, then hold the right arrow until you're level again.",
+  "dry_word_errors": 0,
+  "heard_radio": "Give it a burst of W, then hold the right arrow until you're level again.",
+  "radio_word_errors": 0
+ },
+ "coach-60ca7016": {
+  "id": "coach-60ca7016",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Punch the throttle, then hold full right stick until you're level again.",
+  "fingerprint": "a6953d6a322d",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Punch the throttle, then hold full right stick until you're level again.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 76,
+  "measured_dry": {
+   "seconds": 3.28,
+   "words_per_second": 3.66,
+   "pitch_hz": 141,
+   "pitch_range_semitones": 13.1,
+   "longest_gap": 0.27,
+   "lufs_as_recorded": -18.9
+  },
+  "heard_dry": "Punch the throttle, then hold full right stick until you're level again.",
+  "dry_word_errors": 0,
+  "heard_radio": "Punch the throttle, then hold full right stick until you're level again.",
+  "radio_word_errors": 0
+ },
+ "coach-4b836e85": {
+  "id": "coach-4b836e85",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Give it a burst of W, then hold the Down arrow all the way round.",
+  "fingerprint": "674c6a9f5f67",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Give it a burst of W, then hold the Down arrow all the way round.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 138,
+  "measured_dry": {
+   "seconds": 3.16,
+   "words_per_second": 4.74,
+   "pitch_hz": 137,
+   "pitch_range_semitones": 14.1,
+   "longest_gap": 0.18,
+   "lufs_as_recorded": -19.6
+  },
+  "heard_dry": "Give it a burst of W, then hold the down arrow all the way around.",
+  "dry_word_errors": 1,
+  "heard_radio": "Give it a burst of W, then hold the down arrow all the way around.",
+  "radio_word_errors": 1
+ },
+ "coach-871a9a77": {
+  "id": "coach-871a9a77",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Punch the throttle, then pull the stick right back, all the way round.",
+  "fingerprint": "f46edba51a9c",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Punch the throttle, then pull the stick right back, all the way round.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 142,
+  "measured_dry": {
+   "seconds": 3.15,
+   "words_per_second": 4.12,
+   "pitch_hz": 186,
+   "pitch_range_semitones": 11.0,
+   "longest_gap": 0.29,
+   "lufs_as_recorded": -19.1
+  },
+  "heard_dry": "Punch the throttle, then pull the stick right back, all the way around.",
+  "dry_word_errors": 1,
+  "heard_radio": "Punch the throttle then pull the stick right back all the way around",
+  "radio_word_errors": 1
+ },
+ "coach-5d47c72e": {
+  "id": "coach-5d47c72e",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "That was it. Nicely done.",
+  "fingerprint": "d1c43449b9e6",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That was it. Nicely done.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 42,
+  "measured_dry": {
+   "seconds": 1.45,
+   "words_per_second": 3.46,
+   "pitch_hz": 148,
+   "pitch_range_semitones": 13.3,
+   "longest_gap": 0.3,
+   "lufs_as_recorded": -19.4
+  },
+  "heard_dry": "That was it. Nicely done.",
+  "dry_word_errors": 0,
+  "heard_radio": "That was it. Nicely done.",
+  "radio_word_errors": 0
+ },
+ "coach-e5ad030a": {
+  "id": "coach-e5ad030a",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Good. That's the spot.",
+  "fingerprint": "a716a768ec1e",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Good. That's the spot.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 46,
+  "measured_dry": {
+   "seconds": 1.38,
+   "words_per_second": 2.89,
+   "pitch_hz": 200,
+   "pitch_range_semitones": 12.3,
+   "longest_gap": 0.33,
+   "lufs_as_recorded": -19.5
+  },
+  "heard_dry": "Good, that's the spot.",
+  "dry_word_errors": 0,
+  "heard_radio": "Good. That's the spot.",
+  "radio_word_errors": 0
+ },
+ "coach-8a7f5caf": {
+  "id": "coach-8a7f5caf",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're through. Look for the next one.",
+  "fingerprint": "c1bd6f5fdd99",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're through. Look for the next one.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 2,
+  "record_seconds": 99,
+  "measured_dry": {
+   "seconds": 1.44,
+   "words_per_second": 4.88,
+   "pitch_hz": 207,
+   "pitch_range_semitones": 7.5,
+   "longest_gap": 0.17,
+   "lufs_as_recorded": -19.4
+  },
+  "heard_dry": "You're through. Look for the next one.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're through look for the next one",
+  "radio_word_errors": 0
+ },
+ "coach-ed013383": {
+  "id": "coach-ed013383",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Lovely line. Keep going.",
+  "fingerprint": "515a4d7ea610",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Lovely line. Keep going.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 40,
+  "measured_dry": {
+   "seconds": 1.49,
+   "words_per_second": 2.69,
+   "pitch_hz": 168,
+   "pitch_range_semitones": 9.8,
+   "longest_gap": 0.21,
+   "lufs_as_recorded": -19.1
+  },
+  "heard_dry": "Lovely line. Keep going.",
+  "dry_word_errors": 0,
+  "heard_radio": "Lovely line. Keep going.",
+  "radio_word_errors": 0
+ },
+ "coach-c582914c": {
+  "id": "coach-c582914c",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "That's all of them. Well flown.",
+  "fingerprint": "7942ed848e75",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That's all of them. Well flown.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 65,
+  "measured_dry": {
+   "seconds": 1.51,
+   "words_per_second": 3.97,
+   "pitch_hz": 127,
+   "pitch_range_semitones": 12.7,
+   "longest_gap": 0.2,
+   "lufs_as_recorded": -18.7
+  },
+  "heard_dry": "That's all of them. Well flown.",
+  "dry_word_errors": 0,
+  "heard_radio": "That's all of them. Well-flown.",
+  "radio_word_errors": 0
+ },
+ "coach-ab2cb1e3": {
+  "id": "coach-ab2cb1e3",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You went past it. Come round and try again.",
+  "fingerprint": "c97ade43037a",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You went past it. Come round and try again.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 95,
+  "measured_dry": {
+   "seconds": 2.54,
+   "words_per_second": 3.54,
+   "pitch_hz": 139,
+   "pitch_range_semitones": 10.4,
+   "longest_gap": 0.34,
+   "lufs_as_recorded": -18.7
+  },
+  "heard_dry": "You went past it. Come round and try again.",
+  "dry_word_errors": 0,
+  "heard_radio": "You went past it. Come round and try again.",
+  "radio_word_errors": 0
+ },
+ "coach-37bab600": {
+  "id": "coach-37bab600",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "That was the wrong way through. Come round to the other side.",
+  "fingerprint": "658f4d33a50a",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That was the wrong way through. Come round to the other side.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 1,
+  "record_seconds": 113,
+  "measured_dry": {
+   "seconds": 2.64,
+   "words_per_second": 4.54,
+   "pitch_hz": 141,
+   "pitch_range_semitones": 11.6,
+   "longest_gap": 0.31,
+   "lufs_as_recorded": -19.1
+  },
+  "heard_dry": "That was the wrong way through. Come around to the other side.",
+  "dry_word_errors": 1,
+  "heard_radio": "That was the wrong way through. Come round to the other side.",
+  "radio_word_errors": 0
+ },
+ "coach-403bf8ca": {
+  "id": "coach-403bf8ca",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Get above the gate first.",
+  "fingerprint": "111fd6ac8d68",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Get above the gate first.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 43,
+  "measured_dry": {
+   "seconds": 1.48,
+   "words_per_second": 3.38,
+   "pitch_hz": 179,
+   "pitch_range_semitones": 10.2,
+   "longest_gap": 0.05,
+   "lufs_as_recorded": -19.5
+  },
+  "heard_dry": "Get above the gate first.",
+  "dry_word_errors": 0,
+  "heard_radio": "Get above the gate first.",
+  "radio_word_errors": 0
+ },
+ "coach-7b80dfe8": {
+  "id": "coach-7b80dfe8",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're right over it. Hold S, and drop through.",
+  "fingerprint": "525ceaa51b91",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're right over it. Hold S, and drop through.",
+    "take": 2,
+    "exaggeration": 0.52,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 90,
+  "measured_dry": {
+   "seconds": 2.62,
+   "words_per_second": 3.44,
+   "pitch_hz": 128,
+   "pitch_range_semitones": 11.9,
+   "longest_gap": 0.31,
+   "lufs_as_recorded": -20.4
+  },
+  "heard_dry": "you're right over it, hold S and drop through.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're right over it. Hold S and drop through.",
+  "radio_word_errors": 0
+ },
+ "coach-aad61092": {
+  "id": "coach-aad61092",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're right over it. Throttle down, and drop through.",
+  "fingerprint": "320bfa8e338d",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're right over it. Throttle down, and drop through.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 51,
+  "measured_dry": {
+   "seconds": 2.44,
+   "words_per_second": 3.69,
+   "pitch_hz": 157,
+   "pitch_range_semitones": 11.0,
+   "longest_gap": 0.33,
+   "lufs_as_recorded": -19.0
+  },
+  "heard_dry": "you're right over it, throttle down and drop through.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're right over it, throttle down and drop through.",
+  "radio_word_errors": 0
+ },
+ "coach-825af26f": {
+  "id": "coach-825af26f",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Now hold S and the Up arrow. Point it at the ground.",
+  "fingerprint": "c8eb8c0e133d",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Now hold S and the Up arrow. Point it at the ground.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 51,
+  "measured_dry": {
+   "seconds": 2.99,
+   "words_per_second": 4.01,
+   "pitch_hz": 161,
+   "pitch_range_semitones": 10.8,
+   "longest_gap": 0.39,
+   "lufs_as_recorded": -20.2
+  },
+  "heard_dry": "Now hold S and the up arrow, point it at the ground.",
+  "dry_word_errors": 0,
+  "heard_radio": "Now hold S and the up arrow, point it at the ground.",
+  "radio_word_errors": 0
+ },
+ "coach-d63221aa": {
+  "id": "coach-d63221aa",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Now throttle down, and push the stick forward. Point it at the ground.",
+  "fingerprint": "b28f74b3e810",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Now throttle down, and push the stick forward. Point it at the ground.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 105,
+  "measured_dry": {
+   "seconds": 3.64,
+   "words_per_second": 3.57,
+   "pitch_hz": 177,
+   "pitch_range_semitones": 10.2,
+   "longest_gap": 0.35,
+   "lufs_as_recorded": -19.4
+  },
+  "heard_dry": "Now throttle down and push the stick forward, point it at the ground.",
+  "dry_word_errors": 0,
+  "heard_radio": "Now throttle down and push the stick forward, point it at the ground.",
+  "radio_word_errors": 0
+ },
+ "coach-7748fae0": {
+  "id": "coach-7748fae0",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Let it fall.",
+  "fingerprint": "7beabb20c533",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Let it fall.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 38,
+  "measured_dry": {
+   "seconds": 1.02,
+   "words_per_second": 2.94,
+   "pitch_hz": 1,
+   "pitch_range_semitones": 0.0,
+   "longest_gap": 0.25,
+   "lufs_as_recorded": -16.1
+  },
+  "heard_dry": "Let it fall.",
+  "dry_word_errors": 0,
+  "heard_radio": "Let it fall.",
+  "radio_word_errors": 0
+ },
+ "coach-4cced01d": {
+  "id": "coach-4cced01d",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Pull out now. Hold W and the Down arrow.",
+  "fingerprint": "6787a56b784d",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Pull out now. Hold W and the Down arrow.",
+    "take": 2,
+    "exaggeration": 0.64,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.8,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 75,
+  "measured_dry": {
+   "seconds": 2.27,
+   "words_per_second": 3.97,
+   "pitch_hz": 150,
+   "pitch_range_semitones": 15.1,
+   "longest_gap": 0.17,
+   "lufs_as_recorded": -19.3
+  },
+  "heard_dry": "Pull out now. Hold W and the down arrow.",
+  "dry_word_errors": 0,
+  "heard_radio": "Pull out now. Hold W and the down arrow.",
+  "radio_word_errors": 0
+ },
+ "coach-f8133e6b": {
+  "id": "coach-f8133e6b",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Pull out now. Throttle up, and stick back.",
+  "fingerprint": "ec30d7d3377a",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Pull out now. Throttle up, and stick back.",
+    "take": 1,
+    "exaggeration": 0.96,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.8,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 84,
+  "measured_dry": {
+   "seconds": 2.28,
+   "words_per_second": 3.51,
+   "pitch_hz": 211,
+   "pitch_range_semitones": 15.7,
+   "longest_gap": 0.17,
+   "lufs_as_recorded": -19.5
+  },
+  "heard_dry": "Pull out now, throttle up, and stick back.",
+  "dry_word_errors": 0,
+  "heard_radio": "Pull out now, throttle up, and stick back.",
+  "radio_word_errors": 0
+ },
+ "coach-ccd943bf": {
+  "id": "coach-ccd943bf",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "What a drop.",
+  "fingerprint": "2d5117da6b99",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "What a drop.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 38,
+  "measured_dry": {
+   "seconds": 0.83,
+   "words_per_second": 3.63,
+   "pitch_hz": 177,
+   "pitch_range_semitones": 10.6,
+   "longest_gap": 0.06,
+   "lufs_as_recorded": -19.3
+  },
+  "heard_dry": "What a drop.",
+  "dry_word_errors": 0,
+  "heard_radio": "What a drop!",
+  "radio_word_errors": 0
+ },
+ "coach-0409b743": {
+  "id": "coach-0409b743",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "No harm done. You go straight back up.",
+  "fingerprint": "da33fca37f94",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "No harm done. You go straight back up.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 50,
+  "measured_dry": {
+   "seconds": 1.95,
+   "words_per_second": 4.11,
+   "pitch_hz": 152,
+   "pitch_range_semitones": 15.3,
+   "longest_gap": 0.26,
+   "lufs_as_recorded": -18.1
+  },
+  "heard_dry": "No harm done, you go straight back up.",
+  "dry_word_errors": 0,
+  "heard_radio": "No harm done you go straight back up",
+  "radio_word_errors": 0
+ },
+ "coach-79fa90c9": {
+  "id": "coach-79fa90c9",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Up, still, and down again. That's most of flying.",
+  "fingerprint": "f6fd9d788d9e",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Up, still, and down again. That's most of flying.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 100,
+  "measured_dry": {
+   "seconds": 3.12,
+   "words_per_second": 2.88,
+   "pitch_hz": 160,
+   "pitch_range_semitones": 11.6,
+   "longest_gap": 0.16,
+   "lufs_as_recorded": -18.4
+  },
+  "heard_dry": "Up, still, and down again, that's most of flying.",
+  "dry_word_errors": 0,
+  "heard_radio": "Up, still, and down again, that's most of flying.",
+  "radio_word_errors": 0
+ },
+ "coach-f718346b": {
+  "id": "coach-f718346b",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You can go anywhere now.",
+  "fingerprint": "fb43de36c839",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You can go anywhere now.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 43,
+  "measured_dry": {
+   "seconds": 1.14,
+   "words_per_second": 4.4,
+   "pitch_hz": 154,
+   "pitch_range_semitones": 16.6,
+   "longest_gap": 0.06,
+   "lufs_as_recorded": -19.4
+  },
+  "heard_dry": "You can go anywhere now.",
+  "dry_word_errors": 0,
+  "heard_radio": "You can go anywhere now.",
+  "radio_word_errors": 0
+ },
+ "coach-b02291b4": {
+  "id": "coach-b02291b4",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Six from six. The courses are open to you.",
+  "fingerprint": "89ff738f987f",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Six from six. The courses are open to you.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 53,
+  "measured_dry": {
+   "seconds": 2.7,
+   "words_per_second": 3.33,
+   "pitch_hz": 157,
+   "pitch_range_semitones": 12.5,
+   "longest_gap": 0.35,
+   "lufs_as_recorded": -19.9
+  },
+  "heard_dry": "6 from 6. The courses are open to you.",
+  "dry_word_errors": 0,
+  "heard_radio": "6 from 6. The courses are open to you.",
+  "radio_word_errors": 0
+ },
+ "coach-4cbb15b9": {
+  "id": "coach-4cbb15b9",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "That's real throttle control.",
+  "fingerprint": "4e2fc87bc21a",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That's real throttle control.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 45,
+  "measured_dry": {
+   "seconds": 1.52,
+   "words_per_second": 2.63,
+   "pitch_hz": 149,
+   "pitch_range_semitones": 8.4,
+   "longest_gap": 0.06,
+   "lufs_as_recorded": -19.2
+  },
+  "heard_dry": "That's real throttle control.",
+  "dry_word_errors": 0,
+  "heard_radio": "That's real throttle control",
+  "radio_word_errors": 0
+ },
+ "coach-d740aee7": {
+  "id": "coach-d740aee7",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Your first tricks. Free flight scores them.",
+  "fingerprint": "97c0763fbb01",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Your first tricks. Free flight scores them.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 79,
+  "measured_dry": {
+   "seconds": 2.34,
+   "words_per_second": 2.99,
+   "pitch_hz": 196,
+   "pitch_range_semitones": 9.7,
+   "longest_gap": 0.35,
+   "lufs_as_recorded": -20.0
+  },
+  "heard_dry": "Your first tricks, free flight scores them.",
+  "dry_word_errors": 0,
+  "heard_radio": "Your first tricks! Free flight scores them!",
+  "radio_word_errors": 0
+ },
+ "coach-ba4dc046": {
+  "id": "coach-ba4dc046",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Straight through. Try it faster in free flight.",
+  "fingerprint": "5b9c3c2d9954",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Straight through. Try it faster in free flight.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 56,
+  "measured_dry": {
+   "seconds": 2.08,
+   "words_per_second": 3.85,
+   "pitch_hz": 189,
+   "pitch_range_semitones": 7.0,
+   "longest_gap": 0.15,
+   "lufs_as_recorded": -19.8
+  },
+  "heard_dry": "Straight through. Try it faster in free flight.",
+  "dry_word_errors": 0,
+  "heard_radio": "Straight through. Try it faster in free flight.",
+  "radio_word_errors": 0
+ },
+ "coach-e14abdb2": {
+  "id": "coach-e14abdb2",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "That feeling is why people do this.",
+  "fingerprint": "f15c26c4d902",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That feeling is why people do this.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 47,
+  "measured_dry": {
+   "seconds": 1.83,
+   "words_per_second": 3.83,
+   "pitch_hz": 149,
+   "pitch_range_semitones": 10.2,
+   "longest_gap": 0.09,
+   "lufs_as_recorded": -20.0
+  },
+  "heard_dry": "That feeling is why people do this.",
+  "dry_word_errors": 0,
+  "heard_radio": "That feeling is why people do this.",
+  "radio_word_errors": 0
+ },
+ "coach-512b7eb1": {
+  "id": "coach-512b7eb1",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Hold D, and have a look round to the right.",
+  "fingerprint": "1ed711160eaf",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Hold D, and have a look round to the right.",
+    "take": 2,
+    "exaggeration": 0.52,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 107,
+  "measured_dry": {
+   "seconds": 2.09,
+   "words_per_second": 4.79,
+   "pitch_hz": 139,
+   "pitch_range_semitones": 12.4,
+   "longest_gap": 0.25,
+   "lufs_as_recorded": -19.7
+  },
+  "heard_dry": "Hold D and have a look around to the right.",
+  "dry_word_errors": 1,
+  "heard_radio": "Hold D and have a look around to the right.",
+  "radio_word_errors": 1
+ },
+ "coach-c017fe62": {
+  "id": "coach-c017fe62",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Push the left stick to the right, and have a look round.",
+  "fingerprint": "6f829ec9a57a",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Push the left stick to the right, and have a look round.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 114,
+  "measured_dry": {
+   "seconds": 2.26,
+   "words_per_second": 5.32,
+   "pitch_hz": 173,
+   "pitch_range_semitones": 11.1,
+   "longest_gap": 0.25,
+   "lufs_as_recorded": -20.1
+  },
+  "heard_dry": "push the left stick to the right and have a look around.",
+  "dry_word_errors": 1,
+  "heard_radio": "Push the left stick to the right and have a look around.",
+  "radio_word_errors": 1
+ },
+ "coach-2375feeb": {
+  "id": "coach-2375feeb",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Yaw to the right, and have a look round.",
+  "fingerprint": "36473f9db24e",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Yaw to the right, and have a look round.",
+    "take": 2,
+    "exaggeration": 0.52,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 102,
+  "measured_dry": {
+   "seconds": 2.19,
+   "words_per_second": 4.1,
+   "pitch_hz": 158,
+   "pitch_range_semitones": 11.0,
+   "longest_gap": 0.18,
+   "lufs_as_recorded": -18.9
+  },
+  "heard_dry": "Yaw to the right and have a look around.",
+  "dry_word_errors": 1,
+  "heard_radio": "Yaw to the right and have a look around.",
+  "radio_word_errors": 1
+ },
+ "coach-6f1cdfba": {
+  "id": "coach-6f1cdfba",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Now hold A, and look back to the road.",
+  "fingerprint": "b9d89fc533bd",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Now hold A, and look back to the road.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 53,
+  "measured_dry": {
+   "seconds": 1.94,
+   "words_per_second": 4.65,
+   "pitch_hz": 144,
+   "pitch_range_semitones": 10.3,
+   "longest_gap": 0.2,
+   "lufs_as_recorded": -19.2
+  },
+  "heard_dry": "Now hold A and look back to the road.",
+  "dry_word_errors": 0,
+  "heard_radio": "Now hold A and look back to the road.",
+  "radio_word_errors": 0
+ },
+ "coach-95281abd": {
+  "id": "coach-95281abd",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Now push the left stick to the left, and look back to the road.",
+  "fingerprint": "7687e43d4e10",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Now push the left stick to the left, and look back to the road.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 67,
+  "measured_dry": {
+   "seconds": 3.13,
+   "words_per_second": 4.47,
+   "pitch_hz": 166,
+   "pitch_range_semitones": 9.4,
+   "longest_gap": 0.31,
+   "lufs_as_recorded": -18.9
+  },
+  "heard_dry": "Now push the left stick to the left and look back to the road.",
+  "dry_word_errors": 0,
+  "heard_radio": "Now push the left stick to the left and look back to the road.",
+  "radio_word_errors": 0
+ },
+ "coach-059b9dd2": {
+  "id": "coach-059b9dd2",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Now yaw to the left, and look back to the road.",
+  "fingerprint": "04e4bec1767b",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Now yaw to the left, and look back to the road.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 56,
+  "measured_dry": {
+   "seconds": 2.33,
+   "words_per_second": 4.72,
+   "pitch_hz": 127,
+   "pitch_range_semitones": 13.3,
+   "longest_gap": 0.21,
+   "lufs_as_recorded": -21.7
+  },
+  "heard_dry": "Now yaw to the left and look back to the road.",
+  "dry_word_errors": 0,
+  "heard_radio": "Now yaw to the left and look back to the road.",
+  "radio_word_errors": 0
+ },
+ "coach-68c57832": {
+  "id": "coach-68c57832",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Hold the Up arrow, and follow the road.",
+  "fingerprint": "f161d52bce61",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Hold the Up arrow, and follow the road.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 48,
+  "measured_dry": {
+   "seconds": 1.96,
+   "words_per_second": 4.09,
+   "pitch_hz": 162,
+   "pitch_range_semitones": 12.8,
+   "longest_gap": 0.14,
+   "lufs_as_recorded": -18.7
+  },
+  "heard_dry": "Hold the up arrow and follow the road.",
+  "dry_word_errors": 0,
+  "heard_radio": "Hold the up arrow and follow the road.",
+  "radio_word_errors": 0
+ },
+ "coach-80b53b3a": {
+  "id": "coach-80b53b3a",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Push the right stick forward, and follow the road.",
+  "fingerprint": "cfbb469e4759",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Push the right stick forward, and follow the road.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 54,
+  "measured_dry": {
+   "seconds": 2.27,
+   "words_per_second": 3.97,
+   "pitch_hz": 163,
+   "pitch_range_semitones": 10.0,
+   "longest_gap": 0.25,
+   "lufs_as_recorded": -19.1
+  },
+  "heard_dry": "push the right stick forward and follow the road.",
+  "dry_word_errors": 0,
+  "heard_radio": "Push the right stick forward and follow the road.",
+  "radio_word_errors": 0
+ },
+ "coach-8489a726": {
+  "id": "coach-8489a726",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Push the pitch stick forward, and follow the road.",
+  "fingerprint": "b4b9ba630c4d",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Push the pitch stick forward, and follow the road.",
+    "take": 2,
+    "exaggeration": 0.52,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 89,
+  "measured_dry": {
+   "seconds": 2.49,
+   "words_per_second": 3.61,
+   "pitch_hz": 160,
+   "pitch_range_semitones": 13.3,
+   "longest_gap": 0.28,
+   "lufs_as_recorded": -20.4
+  },
+  "heard_dry": "push the pitch stick forward and follow the road.",
+  "dry_word_errors": 0,
+  "heard_radio": "push the pitch stick forward and follow the road.",
+  "radio_word_errors": 0
+ },
+ "coach-d5f2463a": {
+  "id": "coach-d5f2463a",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Hold W, and climb to forty metres. We dive from there.",
+  "fingerprint": "0dcc6f3ca4ff",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Hold W, and climb to forty metres. We dive from there.",
+    "take": 2,
+    "exaggeration": 0.52,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 124,
+  "measured_dry": {
+   "seconds": 3.27,
+   "words_per_second": 3.36,
+   "pitch_hz": 149,
+   "pitch_range_semitones": 12.7,
+   "longest_gap": 0.28,
+   "lufs_as_recorded": -18.1
+  },
+  "heard_dry": "hold W, and climb to 40 meters. We dive from there.",
+  "dry_word_errors": 1,
+  "heard_radio": "Hold W and climb to 40 meters. We die from there.",
+  "radio_word_errors": 2
+ },
+ "coach-90b26e0f": {
+  "id": "coach-90b26e0f",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Raise the throttle, and climb to forty metres. We dive from there.",
+  "fingerprint": "9dc1931fc85f",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Raise the throttle, and climb to forty metres. We dive from there.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 136,
+  "measured_dry": {
+   "seconds": 3.14,
+   "words_per_second": 3.82,
+   "pitch_hz": 152,
+   "pitch_range_semitones": 9.7,
+   "longest_gap": 0.31,
+   "lufs_as_recorded": -18.4
+  },
+  "heard_dry": "Raise the throttle and climb to 40 meters. We dive from there.",
+  "dry_word_errors": 1,
+  "heard_radio": "Raise the throttle and climb to 40 meters. We dive from there.",
+  "radio_word_errors": 1
+ },
+ "coach-c86df60c": {
+  "id": "coach-c86df60c",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Hold S and the Up arrow, and dive at the marker.",
+  "fingerprint": "28f9334e96ea",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Hold S and the Up arrow, and dive at the marker.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 70,
+  "measured_dry": {
+   "seconds": 3.17,
+   "words_per_second": 3.47,
+   "pitch_hz": 165,
+   "pitch_range_semitones": 11.4,
+   "longest_gap": 0.3,
+   "lufs_as_recorded": -18.0
+  },
+  "heard_dry": "Hold S and the up arrow and dive at the marker.",
+  "dry_word_errors": 0,
+  "heard_radio": "Hold S and the up arrow and dive at the marker.",
+  "radio_word_errors": 0
+ },
+ "coach-380c729f": {
+  "id": "coach-380c729f",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Pull the throttle down, push forward, and dive at the marker.",
+  "fingerprint": "ea8900b743cf",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Pull the throttle down, push forward, and dive at the marker.",
+    "take": 2,
+    "exaggeration": 0.52,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 107,
+  "measured_dry": {
+   "seconds": 3.15,
+   "words_per_second": 3.49,
+   "pitch_hz": 135,
+   "pitch_range_semitones": 14.7,
+   "longest_gap": 0.28,
+   "lufs_as_recorded": -18.8
+  },
+  "heard_dry": "pull the throttle down, push forward, and dive at the marker.",
+  "dry_word_errors": 0,
+  "heard_radio": "Pull the throttle down, push forward, and dive at the marker.",
+  "radio_word_errors": 0
+ },
+ "coach-e180b228": {
+  "id": "coach-e180b228",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Same again. Put the truck in the middle, and fly right into it.",
+  "fingerprint": "45d6791b3f30",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Same again. Put the truck in the middle, and fly right into it.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 80,
+  "measured_dry": {
+   "seconds": 2.8,
+   "words_per_second": 4.64,
+   "pitch_hz": 122,
+   "pitch_range_semitones": 9.6,
+   "longest_gap": 0.26,
+   "lufs_as_recorded": -19.1
+  },
+  "heard_dry": "Same again, put the truck in the middle, and fly right into it.",
+  "dry_word_errors": 0,
+  "heard_radio": "Same again, put the truck in the middle and fly right into it.",
+  "radio_word_errors": 0
+ },
+ "coach-ff77c65e": {
+  "id": "coach-ff77c65e",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Pull the throttle all the way down, then press Enter.",
+  "fingerprint": "55fe3065fd95",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Pull the throttle all the way down, then press Enter.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 89,
+  "measured_dry": {
+   "seconds": 2.4,
+   "words_per_second": 4.17,
+   "pitch_hz": 149,
+   "pitch_range_semitones": 7.2,
+   "longest_gap": 0.21,
+   "lufs_as_recorded": -17.4
+  },
+  "heard_dry": "Pull the throttle all the way down, then press enter.",
+  "dry_word_errors": 0,
+  "heard_radio": "Pull the throttle all the way down then press enter",
+  "radio_word_errors": 0
+ },
+ "coach-db641779": {
+  "id": "coach-db641779",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You flew past it. Turn round, there's time.",
+  "fingerprint": "21bac2773bc4",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "You flew past it. Turn round, there's time.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 99,
+  "measured_dry": {
+   "seconds": 2.08,
+   "words_per_second": 3.85,
+   "pitch_hz": 173,
+   "pitch_range_semitones": 12.3,
+   "longest_gap": 0.32,
+   "lufs_as_recorded": -19.8
+  },
+  "heard_dry": "You flew past it. Turn around, there's time.",
+  "dry_word_errors": 1,
+  "heard_radio": "You flew past it. Turn around. There's time.",
+  "radio_word_errors": 1
+ },
+ "coach-f31f6a9b": {
+  "id": "coach-f31f6a9b",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "No harm done. Here's another one.",
+  "fingerprint": "50104e745c84",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "No harm done. Here's another one.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 65,
+  "measured_dry": {
+   "seconds": 1.54,
+   "words_per_second": 3.89,
+   "pitch_hz": 133,
+   "pitch_range_semitones": 18.8,
+   "longest_gap": 0.21,
+   "lufs_as_recorded": -17.3
+  },
+  "heard_dry": "No harm done. Here's another one.",
+  "dry_word_errors": 0,
+  "heard_radio": "No harm done. Here's another one",
+  "radio_word_errors": 0
+ },
+ "coach-334a9c37": {
+  "id": "coach-334a9c37",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "I have the sticks with you. Watch how it goes.",
+  "fingerprint": "b0cb4bf4e626",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "I have the sticks with you. Watch how it goes.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 75,
+  "measured_dry": {
+   "seconds": 1.82,
+   "words_per_second": 5.5,
+   "pitch_hz": 168,
+   "pitch_range_semitones": 20.1,
+   "longest_gap": 0.15,
+   "lufs_as_recorded": -20.2
+  },
+  "heard_dry": "I have the sticks with you. Watch how it goes.",
+  "dry_word_errors": 0,
+  "heard_radio": "I have the sticks with you, watch how it goes.",
   "radio_word_errors": 0
  }
 }
