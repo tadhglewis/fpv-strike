@@ -11,20 +11,22 @@ warnings.filterwarnings('ignore')
 SR = 24000
 CACHE = Path(os.environ.get('VOICE_CACHE', Path.home() / '.cache' / 'fpv-strike-voices'))  # takes and references, never in the repo
 
-# shift: pitch and formants together, 1 = the default voice. scene: what the microphone hears behind the voice.
+# shift: size of the voice, 1 = the default voice; moves the formants and, unless 'pitch' says otherwise, the pitch with them.
+# (A small voice at full pitch turns cartoonish when it panics, so the driver keeps a normal pitch.) scene: what the microphone hears behind the voice.
 SPEAKERS = {
     'hq':        {'shift': 1.00, 'scene': 'desk'},
     'commander': {'shift': 0.84, 'scene': 'firefight'},
-    'driver':    {'shift': 1.24, 'scene': 'truck'},
+    'driver':    {'shift': 1.18, 'pitch': 0.93, 'scene': 'truck'},
 }
-# mood: which reference the voice is copied from (the emotion of the reference carries over). lift: how far above the
+# mood: which reference the voice is copied from (the emotion of the reference
+# carries over, and does more than exaggeration: tense and scared sounded flat when copied from milder ones). lift: how far above the
 # speaker's calm pitch the line should sit, in semitones; of the good takes the closest one wins. drive: microphone overdrive.
 INTENSITY = {
     'calm':      {'exaggeration': 0.45, 'cfg_weight': 0.50, 'temperature': 0.70, 'mood': 'calm',     'lift': 0,  'drive': 1.3},
-    'tense':     {'exaggeration': 0.70, 'cfg_weight': 0.45, 'temperature': 0.75, 'mood': 'calm',     'lift': 4,  'drive': 1.8},
-    'scared':    {'exaggeration': 1.10, 'cfg_weight': 0.40, 'temperature': 0.85, 'mood': 'scared',   'lift': 8,  'drive': 2.4},
-    'panicked':  {'exaggeration': 1.50, 'cfg_weight': 0.30, 'temperature': 0.90, 'mood': 'panicked', 'lift': 12, 'drive': 3.2},
-    'screaming': {'exaggeration': 2.00, 'cfg_weight': 0.25, 'temperature': 1.00, 'mood': 'panicked', 'lift': 16, 'drive': 4.5},
+    'tense':     {'exaggeration': 0.90, 'cfg_weight': 0.40, 'temperature': 0.85, 'mood': 'panicked', 'lift': 14, 'drive': 1.8},
+    'scared':    {'exaggeration': 1.25, 'cfg_weight': 0.35, 'temperature': 0.90, 'mood': 'panicked', 'lift': 18, 'drive': 2.4},
+    'panicked':  {'exaggeration': 1.50, 'cfg_weight': 0.30, 'temperature': 0.90, 'mood': 'panicked', 'lift': 20, 'drive': 3.2},
+    'screaming': {'exaggeration': 2.00, 'cfg_weight': 0.25, 'temperature': 1.00, 'mood': 'panicked', 'lift': 22, 'drive': 4.5},
 }
 MOODS = {  # text, exaggeration, cfg_weight, temperature of the reference clips
     'calm':     ('Copy that. We are holding at the crossroads and we can see the whole road from here. Send the next truck when you are ready.', 0.5, 0.5, 0.7),
@@ -80,9 +82,10 @@ def reference(speaker, mood):
     """The clip the voice is copied from. None = the voice built into the model."""
     shift = SPEAKERS[speaker]['shift']
     if shift == 1 and mood == 'calm': return None
-    base = base_clip(mood); out = CACHE / 'ref' / f'{mood}-{shift:.2f}.wav'
+    pitch = SPEAKERS[speaker].get('pitch', shift); base = base_clip(mood); out = CACHE / 'ref' / f'{mood}-{shift:.2f}-{pitch:.2f}.wav'
+    fx = f'rubberband=pitch={shift}:formant=shifted' + (f',rubberband=pitch={pitch / shift}:formant=preserved' if pitch != shift else '')
     with lock(CACHE / 'ref' / f'{mood}.lock'):
-        if not out.exists(): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', base, '-af', f'rubberband=pitch={shift}:formant=shifted', '-ar', str(SR), out], check=True)
+        if not out.exists(): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', base, '-af', fx, '-ar', str(SR), out], check=True)
     return out
 
 def load(path):
@@ -99,7 +102,7 @@ def transcribe(wav):
 NUMBERS = dict(zip('0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20'.split(),
     'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split()))
 def words(text):
-    text = re.sub(r"['’]", '', text.lower()); text = re.sub(r'\b(\d+)(s?)\b', lambda m: NUMBERS.get(m[1], m[1]) + m[2], text)
+    text = re.sub(r'([a-z])(\d)', r'\1 \2', re.sub(r"['’]", '', text.lower())); text = re.sub(r'\b(\d+)(s?)\b', lambda m: NUMBERS.get(m[1], m[1]) + m[2], text)
     return re.sub(r'\bh q\b', 'hq', ' '.join(re.findall(r'[a-z0-9]+', text))).split()
 def word_errors(want, got):
     a, b = words(want), words(got); d = list(range(len(b) + 1))
@@ -216,9 +219,10 @@ def decode(path):
 # ---------- lines ----------
 def recipe(line):  # a line may override any preset value: exaggeration, cfg_weight, temperature, mood, lift, drive
     p = INTENSITY[line['intensity']]; return {k: line.get(k, v) for k, v in p.items()}
-def fingerprint(line): return hashlib.sha1(json.dumps([line['text'], line['speaker'], SPEAKERS[line['speaker']], recipe(line)], sort_keys=True).encode()).hexdigest()[:12]
+# 'lift' only picks between takes, so changing it does not make a recording out of date
+def fingerprint(line): return hashlib.sha1(json.dumps([line['text'], line['speaker'], SPEAKERS[line['speaker']], {k: v for k, v in recipe(line).items() if k != 'lift'}], sort_keys=True).encode()).hexdigest()[:12]
 
-def calm_pitch(speaker): return measure(trim(load(base_clip('calm'))), '')['pitch_hz'] * SPEAKERS[speaker]['shift']
+def calm_pitch(speaker): return measure(trim(load(base_clip('calm'))), '')['pitch_hz'] * SPEAKERS[speaker].get('pitch', SPEAKERS[speaker]['shift'])
 
 def take(line, i):
     """Makes (or finds) take i of a line, checks it, and returns its record."""
@@ -240,15 +244,16 @@ def record(line, out, takes):
         print(f"  {line['id']} take {x['take']}: {x['record_seconds']}s {x['measured']['pitch_hz']}Hz {'REJECT ' + ', '.join(x['faults']) if x['faults'] else 'ok'} | {x['heard']}", flush=True)
     target = calm_pitch(line['speaker']) * 2 ** (r['lift'] / 12)
     off = lambda x: abs(12 * np.log2(x['measured']['pitch_hz'] / target))
-    good = [x for x in recs if not x['faults']]
-    best = min(good, key=off) if good else min(recs, key=lambda x: (x['errors'], len(x['faults'])))
-    voice = trim(load(best['wav'])); seed = int(fingerprint(line), 16) % 2 ** 32
-    dry = level(voice.astype('float64')); wet = level(radio(voice.astype('float64'), SPEAKERS[line['speaker']]['scene'], r['drive'], seed))
-    encode(out / f"{line['id']}-dry.m4a", dry, '64k'); encode(out / f"{line['id']}.m4a", wet, '56k')
-    heard = transcribe(decode(out / f"{line['id']}.m4a"))[0]
+    good = [x for x in recs if not x['faults']]; seed = int(fingerprint(line), 16) % 2 ** 32; best = None
+    for x in sorted(good, key=off) or [min(recs, key=lambda x: (x['errors'], len(x['faults'])))]:  # closest first; a slurred take shows once it is on the radio
+        voice = trim(load(x['wav'])).astype('float64'); wet = level(radio(voice, SPEAKERS[line['speaker']]['scene'], r['drive'], seed))
+        heard = transcribe(wet.astype('float32'))[0]; wrong = word_errors(line['text'], heard)
+        if best is None or wrong < best_wrong: best, best_wrong, best_heard, best_voice, best_wet = x, wrong, heard, voice, wet
+        if not wrong: break
+    encode(out / f"{line['id']}-dry.m4a", level(best_voice), '64k'); encode(out / f"{line['id']}.m4a", best_wet, '56k')
     return {'id': line['id'], 'speaker': line['speaker'], 'intensity': line['intensity'], 'text': line['text'], 'fingerprint': fingerprint(line), 'passed': bool(good),
             **best['settings'], 'take': best['take'] + 1, 'takes': len(recs), 'takes_passed': len(good), 'record_seconds': round(sum(x['record_seconds'] for x in recs)),
-            'measured_before_levelling': best['measured'], 'heard_dry': best['heard'], 'heard_radio': heard, 'radio_word_errors': word_errors(line['text'], heard)}
+            'measured_before_levelling': best['measured'], 'heard_dry': best['heard'], 'heard_radio': best_heard, 'radio_word_errors': best_wrong}
 
 def read_clips(out):
     f = out / 'clips.json'; return json.loads(f.read_text()) if f.exists() else {}

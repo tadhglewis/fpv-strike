@@ -1,8 +1,8 @@
 [
-  { "id": "commander-1-tense", "speaker": "commander", "intensity": "tense", "text": "Contact! Contact left! They're all around us! Where's that Reaper?!" },
-  { "id": "commander-2-scared", "speaker": "commander", "intensity": "scared", "text": "Contact! Contact left! They're all around us! Where's that Reaper?!" },
-  { "id": "commander-3-panicked", "speaker": "commander", "intensity": "panicked", "text": "Contact! Contact left! They're all around us! Where's that Reaper?!" },
-  { "id": "commander-4-screaming", "speaker": "commander", "intensity": "screaming", "text": "Contact! Contact left! They're all around us! Where's that Reaper?!" },
-  { "id": "driver-panicked", "speaker": "driver", "intensity": "panicked", "text": "Truck two's hit! I'm stuck! I'm stuck! Get them off me!" },
+  { "id": "commander-1-tense", "speaker": "commander", "intensity": "tense", "text": "Contact! Contact left! Shit! They're everywhere! Where the fuck is that Reaper?!" },
+  { "id": "commander-2-scared", "speaker": "commander", "intensity": "scared", "text": "Contact! Contact left! Shit! They're everywhere! Where the fuck is that Reaper?!" },
+  { "id": "commander-3-panicked", "speaker": "commander", "intensity": "panicked", "text": "Contact! Contact left! Shit! They're everywhere! Where the fuck is that Reaper?!" },
+  { "id": "commander-4-screaming", "speaker": "commander", "intensity": "screaming", "text": "Contact! Contact left! Shit! They're everywhere! Where the fuck is that Reaper?!" },
+  { "id": "driver-panicked", "speaker": "driver", "intensity": "panicked", "text": "Truck two's hit! Shit! I'm stuck! I'm stuck! Get them the fuck off me!" },
   { "id": "hq-urgent", "speaker": "hq", "intensity": "calm", "text": "All stations, this is H Q. Fourteen vehicles, north road. Weapons free." }
 ]
