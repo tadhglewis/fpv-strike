@@ -2786,6 +2786,162 @@
   "heard_radio": "That's going to need more than plaster.",
   "radio_word_errors": 0
  },
+ "hq-a6a95946": {
+  "id": "hq-a6a95946",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Good hit. Now the rest of it. Mind the neighbours.",
+  "fingerprint": "511327d994f0",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Good hit. Now the rest of it. Mind the neighbours.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 70,
+  "measured_dry": {
+   "seconds": 3.13,
+   "words_per_second": 3.19,
+   "pitch_hz": 170,
+   "pitch_range_semitones": 13.4,
+   "longest_gap": 0.22,
+   "lufs_as_recorded": -17.8
+  },
+  "heard_dry": "Good hit, now the rest of it, mind the neighbors.",
+  "dry_word_errors": 0,
+  "heard_radio": "Good hit. Now the rest of it. Mind the neighbors.",
+  "radio_word_errors": 0
+ },
+ "hq-3e533bd0": {
+  "id": "hq-3e533bd0",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "There goes the house!",
+  "fingerprint": "750e1bf2120f",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "There goes the house!",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 32,
+  "measured_dry": {
+   "seconds": 1.05,
+   "words_per_second": 3.8,
+   "pitch_hz": 187,
+   "pitch_range_semitones": 11.1,
+   "longest_gap": 0.06,
+   "lufs_as_recorded": -16.1
+  },
+  "heard_dry": "There goes the house.",
+  "dry_word_errors": 0,
+  "heard_radio": "There goes the house",
+  "radio_word_errors": 0
+ },
+ "hq-a69278e6": {
+  "id": "hq-a69278e6",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Nobody home. We walked every room.",
+  "fingerprint": "ae98ea8ca7c9",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Nobody home. We walked every room.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 56,
+  "measured_dry": {
+   "seconds": 1.85,
+   "words_per_second": 3.24,
+   "pitch_hz": 139,
+   "pitch_range_semitones": 12.6,
+   "longest_gap": 0.17,
+   "lufs_as_recorded": -17.9
+  },
+  "heard_dry": "Nobody home. We walked every room.",
+  "dry_word_errors": 0,
+  "heard_radio": "Nobody home. We walked every room.",
+  "radio_word_errors": 0
+ },
+ "hq-44d21d1b": {
+  "id": "hq-44d21d1b",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Start with the woolshed. See how it holds up.",
+  "fingerprint": "19bf6400b144",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Start with the woolshed. See how it holds up.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 72,
+  "measured_dry": {
+   "seconds": 2.06,
+   "words_per_second": 4.36,
+   "pitch_hz": 154,
+   "pitch_range_semitones": 14.0,
+   "longest_gap": 0.19,
+   "lufs_as_recorded": -19.4
+  },
+  "heard_dry": "Start with the wool shed. See how it holds up.",
+  "dry_word_errors": 0,
+  "heard_radio": "Start with the wool shed. See how it holds up.",
+  "radio_word_errors": 0
+ },
  "coach-55a99282": {
   "id": "coach-55a99282",
   "speaker": "coach",
