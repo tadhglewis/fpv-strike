@@ -623,6 +623,162 @@
   "heard_radio": "Yaw to the right and have a look around.",
   "radio_word_errors": 1
  },
+ "coach-c017fe62": {
+  "id": "coach-c017fe62",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Push the left stick to the right, and have a look round.",
+  "fingerprint": "6f829ec9a57a",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Push the left stick to the right, and have a look round.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 114,
+  "measured_dry": {
+   "seconds": 2.26,
+   "words_per_second": 5.32,
+   "pitch_hz": 173,
+   "pitch_range_semitones": 11.1,
+   "longest_gap": 0.25,
+   "lufs_as_recorded": -20.1
+  },
+  "heard_dry": "push the left stick to the right and have a look around.",
+  "dry_word_errors": 1,
+  "heard_radio": "Push the left stick to the right and have a look around.",
+  "radio_word_errors": 1
+ },
+ "coach-512b7eb1": {
+  "id": "coach-512b7eb1",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Hold D, and have a look round to the right.",
+  "fingerprint": "1ed711160eaf",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Hold D, and have a look round to the right.",
+    "take": 2,
+    "exaggeration": 0.52,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 107,
+  "measured_dry": {
+   "seconds": 2.09,
+   "words_per_second": 4.79,
+   "pitch_hz": 139,
+   "pitch_range_semitones": 12.4,
+   "longest_gap": 0.25,
+   "lufs_as_recorded": -19.7
+  },
+  "heard_dry": "Hold D and have a look around to the right.",
+  "dry_word_errors": 1,
+  "heard_radio": "Hold D and have a look around to the right.",
+  "radio_word_errors": 1
+ },
+ "coach-e14abdb2": {
+  "id": "coach-e14abdb2",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "That feeling is why people do this.",
+  "fingerprint": "f15c26c4d902",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That feeling is why people do this.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 47,
+  "measured_dry": {
+   "seconds": 1.83,
+   "words_per_second": 3.83,
+   "pitch_hz": 149,
+   "pitch_range_semitones": 10.2,
+   "longest_gap": 0.09,
+   "lufs_as_recorded": -20.0
+  },
+  "heard_dry": "That feeling is why people do this.",
+  "dry_word_errors": 0,
+  "heard_radio": "That feeling is why people do this.",
+  "radio_word_errors": 0
+ },
+ "coach-d740aee7": {
+  "id": "coach-d740aee7",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Your first tricks. Free flight scores them.",
+  "fingerprint": "97c0763fbb01",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Your first tricks. Free flight scores them.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 79,
+  "measured_dry": {
+   "seconds": 2.34,
+   "words_per_second": 2.99,
+   "pitch_hz": 196,
+   "pitch_range_semitones": 9.7,
+   "longest_gap": 0.35,
+   "lufs_as_recorded": -20.0
+  },
+  "heard_dry": "Your first tricks, free flight scores them.",
+  "dry_word_errors": 0,
+  "heard_radio": "Your first tricks! Free flight scores them!",
+  "radio_word_errors": 0
+ },
  "coach-4f436090": {
   "id": "coach-4f436090",
   "speaker": "coach",
