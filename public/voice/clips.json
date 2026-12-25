@@ -779,6 +779,56 @@
   "heard_radio": "Man down, in front of the trench! We got him!",
   "radio_word_errors": 2
  },
+ "borova-e737734e": {
+  "id": "borova-e737734e",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "Man down! We're pulling him back!",
+  "fingerprint": "21968965029f",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Man down!",
+    "take": 0,
+    "exaggeration": 0.72,
+    "cfg_weight": 0.45,
+    "temperature": 0.85,
+    "seed": 300
+   },
+   {
+    "text": "We're pulling him back!",
+    "take": 1,
+    "exaggeration": 1.44,
+    "cfg_weight": 0.6,
+    "temperature": 0.85,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 7,
+  "takes_passed": 3,
+  "record_seconds": 74,
+  "measured_dry": {
+   "seconds": 1.88,
+   "words_per_second": 3.19,
+   "pitch_hz": 236,
+   "pitch_range_semitones": 2.6,
+   "longest_gap": 0.15,
+   "lufs_as_recorded": -13.4
+  },
+  "heard_dry": "Man down! We're pulling him back!",
+  "dry_word_errors": 0,
+  "heard_radio": "Man down, we're pulling him back",
+  "radio_word_errors": 0
+ },
  "borova-eda7611d": {
   "id": "borova-eda7611d",
   "speaker": "commander",
@@ -862,6 +912,132 @@
   "dry_word_errors": 0,
   "heard_radio": "That was somebody's house",
   "radio_word_errors": 0
+ },
+ "borova-2b89bf63": {
+  "id": "borova-2b89bf63",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "Take the front one first. The rest will have to go round.",
+  "fingerprint": "d4f549b81d2b",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Take the front one first. The rest will have to go round.",
+    "take": 0,
+    "exaggeration": 0.72,
+    "cfg_weight": 0.45,
+    "temperature": 0.85,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 3,
+  "takes_passed": 3,
+  "record_seconds": 55,
+  "measured_dry": {
+   "seconds": 2.34,
+   "words_per_second": 5.13,
+   "pitch_hz": 135,
+   "pitch_range_semitones": 21.0,
+   "longest_gap": 0.16,
+   "lufs_as_recorded": -14.7
+  },
+  "heard_dry": "Take the front one first, the rest will have to go round.",
+  "dry_word_errors": 0,
+  "heard_radio": "Take the front one first the rest will have to go round",
+  "radio_word_errors": 0
+ },
+ "borova-0da81226": {
+  "id": "borova-0da81226",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "One more, from the east, and it's in a hurry!",
+  "fingerprint": "89d1f827ba61",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "One more, from the east, and it's in a hurry!",
+    "take": 0,
+    "exaggeration": 0.72,
+    "cfg_weight": 0.45,
+    "temperature": 0.85,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 29,
+  "measured_dry": {
+   "seconds": 2.02,
+   "words_per_second": 4.94,
+   "pitch_hz": 162,
+   "pitch_range_semitones": 14.8,
+   "longest_gap": 0.06,
+   "lufs_as_recorded": -14.3
+  },
+  "heard_dry": "One more from the east and it's in a hurry.",
+  "dry_word_errors": 0,
+  "heard_radio": "One more from the east and it's in a hurry",
+  "radio_word_errors": 0
+ },
+ "borova-7206a768": {
+  "id": "borova-7206a768",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "East group has the water.",
+  "fingerprint": "9ed023041fb9",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "East group has the water.",
+    "take": 2,
+    "exaggeration": 0.58,
+    "cfg_weight": 0.4,
+    "temperature": 0.85,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 4,
+  "takes_passed": 2,
+  "record_seconds": 44,
+  "measured_dry": {
+   "seconds": 1.1,
+   "words_per_second": 4.52,
+   "pitch_hz": 142,
+   "pitch_range_semitones": 14.3,
+   "longest_gap": 0.05,
+   "lufs_as_recorded": -14.5
+  },
+  "heard_dry": "East Group has the water.",
+  "dry_word_errors": 0,
+  "heard_radio": "Each group has the water.",
+  "radio_word_errors": 1
  },
  "sensor-ef8b5f22": {
   "id": "sensor-ef8b5f22",
