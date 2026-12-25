@@ -3703,6 +3703,45 @@
   "heard_radio": "It's just to your right, a touch of red stick.",
   "radio_word_errors": 1
  },
+ "coach-a38c626f": {
+  "id": "coach-a38c626f",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "It's just to your left. Tap the Left arrow.",
+  "fingerprint": "e6260e248a22",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "It's just to your left. Tap the Left arrow.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 22,
+  "measured_dry": {
+   "seconds": 2.53,
+   "words_per_second": 3.55,
+   "pitch_hz": 161,
+   "pitch_range_semitones": 10.3,
+   "longest_gap": 0.45,
+   "lufs_as_recorded": -20.9
+  },
+  "heard_dry": "It's just to your left, tap the left arrow.",
+  "dry_word_errors": 0,
+  "heard_radio": "It's just to your left. Tap the left arrow.",
+  "radio_word_errors": 0
+ },
  "coach-83b4eed1": {
   "id": "coach-83b4eed1",
   "speaker": "coach",
