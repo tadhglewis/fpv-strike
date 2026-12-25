@@ -3624,5 +3624,83 @@
   "dry_word_errors": 0,
   "heard_radio": "It's just behind you, a touch of back stick.",
   "radio_word_errors": 0
+ },
+ "coach-01a055a3": {
+  "id": "coach-01a055a3",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "It's just to your right. Tap the Right arrow.",
+  "fingerprint": "5a3d17fe8e1f",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "It's just to your right. Tap the Right arrow.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 22,
+  "measured_dry": {
+   "seconds": 2.25,
+   "words_per_second": 4.01,
+   "pitch_hz": 176,
+   "pitch_range_semitones": 5.0,
+   "longest_gap": 0.59,
+   "lufs_as_recorded": -20.5
+  },
+  "heard_dry": "It's just to your right. Tap the right arrow.",
+  "dry_word_errors": 0,
+  "heard_radio": "It's just to your right. Tap the right arrow.",
+  "radio_word_errors": 0
+ },
+ "coach-8c2cf179": {
+  "id": "coach-8c2cf179",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "It's just to your right. A touch of right stick.",
+  "fingerprint": "e40557e3d270",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "It's just to your right. A touch of right stick.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 19,
+  "measured_dry": {
+   "seconds": 1.85,
+   "words_per_second": 5.4,
+   "pitch_hz": 216,
+   "pitch_range_semitones": 9.1,
+   "longest_gap": 0.25,
+   "lufs_as_recorded": -21.8
+  },
+  "heard_dry": "It's just to your right, a touch of right stick.",
+  "dry_word_errors": 0,
+  "heard_radio": "It's just to your right, a touch of red stick.",
+  "radio_word_errors": 1
  }
 }
