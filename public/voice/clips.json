@@ -1403,6 +1403,162 @@
   "heard_radio": "That was the wrong way through. Come round to the other side.",
   "radio_word_errors": 0
  },
+ "coach-ab2cb1e3": {
+  "id": "coach-ab2cb1e3",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You went past it. Come round and try again.",
+  "fingerprint": "c97ade43037a",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You went past it. Come round and try again.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 95,
+  "measured_dry": {
+   "seconds": 2.54,
+   "words_per_second": 3.54,
+   "pitch_hz": 139,
+   "pitch_range_semitones": 10.4,
+   "longest_gap": 0.34,
+   "lufs_as_recorded": -18.7
+  },
+  "heard_dry": "You went past it. Come round and try again.",
+  "dry_word_errors": 0,
+  "heard_radio": "You went past it. Come round and try again.",
+  "radio_word_errors": 0
+ },
+ "coach-c582914c": {
+  "id": "coach-c582914c",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "That's all of them. Well flown.",
+  "fingerprint": "7942ed848e75",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That's all of them. Well flown.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 65,
+  "measured_dry": {
+   "seconds": 1.51,
+   "words_per_second": 3.97,
+   "pitch_hz": 127,
+   "pitch_range_semitones": 12.7,
+   "longest_gap": 0.2,
+   "lufs_as_recorded": -18.7
+  },
+  "heard_dry": "That's all of them. Well flown.",
+  "dry_word_errors": 0,
+  "heard_radio": "That's all of them. Well-flown.",
+  "radio_word_errors": 0
+ },
+ "coach-ed013383": {
+  "id": "coach-ed013383",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Lovely line. Keep going.",
+  "fingerprint": "515a4d7ea610",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Lovely line. Keep going.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 40,
+  "measured_dry": {
+   "seconds": 1.49,
+   "words_per_second": 2.69,
+   "pitch_hz": 168,
+   "pitch_range_semitones": 9.8,
+   "longest_gap": 0.21,
+   "lufs_as_recorded": -19.1
+  },
+  "heard_dry": "Lovely line. Keep going.",
+  "dry_word_errors": 0,
+  "heard_radio": "Lovely line. Keep going.",
+  "radio_word_errors": 0
+ },
+ "coach-e5ad030a": {
+  "id": "coach-e5ad030a",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Good. That's the spot.",
+  "fingerprint": "a716a768ec1e",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Good. That's the spot.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 46,
+  "measured_dry": {
+   "seconds": 1.38,
+   "words_per_second": 2.89,
+   "pitch_hz": 200,
+   "pitch_range_semitones": 12.3,
+   "longest_gap": 0.33,
+   "lufs_as_recorded": -19.5
+  },
+  "heard_dry": "Good, that's the spot.",
+  "dry_word_errors": 0,
+  "heard_radio": "Good. That's the spot.",
+  "radio_word_errors": 0
+ },
  "coach-4f436090": {
   "id": "coach-4f436090",
   "speaker": "coach",
