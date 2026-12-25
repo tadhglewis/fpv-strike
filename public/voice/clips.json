@@ -38,6 +38,45 @@
   "heard_radio": "This is Kestin. One street first. Go slowly.",
   "radio_word_errors": 0
  },
+ "hq-b81b499d": {
+  "id": "hq-b81b499d",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "That's all they have on this side. Hold them there.",
+  "fingerprint": "b6c3a83a89d3",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That's all they have on this side. Hold them there.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 80,
+  "measured_dry": {
+   "seconds": 2.01,
+   "words_per_second": 4.97,
+   "pitch_hz": 148,
+   "pitch_range_semitones": 13.4,
+   "longest_gap": 0.14,
+   "lufs_as_recorded": -16.9
+  },
+  "heard_dry": "That's all they have on this side, hold them there.",
+  "dry_word_errors": 0,
+  "heard_radio": "That's all they have on this side hold them there",
+  "radio_word_errors": 0
+ },
  "hq-280b2781": {
   "id": "hq-280b2781",
   "speaker": "hq",
@@ -1297,6 +1336,64 @@
   "heard_radio": "And there's the east side. Don't let them near the bridge!",
   "radio_word_errors": 0
  },
+ "borova-4f0841dc": {
+  "id": "borova-4f0841dc",
+  "speaker": "commander",
+  "intensity": "panicked",
+  "text": "All three roads! They're coming down all three! Fuck!",
+  "fingerprint": "f9d4fc56a0f9",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "All three roads!",
+    "take": 3,
+    "exaggeration": 1.56,
+    "cfg_weight": 0.4,
+    "temperature": 0.95,
+    "seed": 321
+   },
+   {
+    "text": "They're coming down all three!",
+    "take": 1,
+    "exaggeration": 1.92,
+    "cfg_weight": 0.5,
+    "temperature": 0.95,
+    "seed": 307
+   },
+   {
+    "text": "Fuck!",
+    "take": 0,
+    "exaggeration": 2.0,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "heat": 1.0,
+   "act": 1.0,
+   "lift": 0,
+   "gasp": 1.0,
+   "cfg_weight": 0.35,
+   "temperature": 0.95,
+   "drive": 2.6
+  },
+  "takes": 10,
+  "takes_passed": 3,
+  "record_seconds": 204,
+  "measured_dry": {
+   "seconds": 2.9,
+   "words_per_second": 3.1,
+   "pitch_hz": 339,
+   "pitch_range_semitones": 6.5,
+   "longest_gap": 0.13,
+   "lufs_as_recorded": -13.9
+  },
+  "heard_dry": "All three roads! They're coming down! All three! Fuck!",
+  "dry_word_errors": 0,
+  "heard_radio": "All three roads! They're coming down! All three! Fuck!",
+  "radio_word_errors": 0
+ },
  "borova-3b088612": {
   "id": "borova-3b088612",
   "speaker": "commander",
@@ -1600,6 +1697,56 @@
   "heard_radio": "We can't get to him. Do it your way. Finish it.",
   "radio_word_errors": 0
  },
+ "borova-1ea102cd": {
+  "id": "borova-1ea102cd",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "Got him! We've got him! He's complaining about the noise!",
+  "fingerprint": "431824a2b4bc",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Got him! We've got him!",
+    "take": 0,
+    "exaggeration": 0.72,
+    "cfg_weight": 0.45,
+    "temperature": 0.85,
+    "seed": 300
+   },
+   {
+    "text": "He's complaining about the noise!",
+    "take": 2,
+    "exaggeration": 0.96,
+    "cfg_weight": 0.4,
+    "temperature": 0.85,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 5,
+  "takes_passed": 4,
+  "record_seconds": 132,
+  "measured_dry": {
+   "seconds": 3.11,
+   "words_per_second": 3.22,
+   "pitch_hz": 173,
+   "pitch_range_semitones": 9.3,
+   "longest_gap": 0.17,
+   "lufs_as_recorded": -13.3
+  },
+  "heard_dry": "Got him. We've got him. He's complaining about the noise",
+  "dry_word_errors": 0,
+  "heard_radio": "Got him. We've got him. He's complaining about the noise.",
+  "radio_word_errors": 0
+ },
  "borova-aaa52839": {
   "id": "borova-aaa52839",
   "speaker": "commander",
@@ -1640,6 +1787,106 @@
   "dry_word_errors": 0,
   "heard_radio": "And they're still fighting for him. They're coming at the square.",
   "radio_word_errors": 0
+ },
+ "borova-e85b873a": {
+  "id": "borova-e85b873a",
+  "speaker": "commander",
+  "intensity": "panicked",
+  "text": "More of them! Both sides! Nobody's told these bastards to stop!",
+  "fingerprint": "e2cb1deff967",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "More of them! Both sides!",
+    "take": 0,
+    "exaggeration": 1.2,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 300
+   },
+   {
+    "text": "Nobody's told these bastards to stop!",
+    "take": 2,
+    "exaggeration": 1.6,
+    "cfg_weight": 0.3,
+    "temperature": 0.95,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "heat": 1.0,
+   "act": 1.0,
+   "lift": 0,
+   "gasp": 1.0,
+   "cfg_weight": 0.35,
+   "temperature": 0.95,
+   "drive": 2.6
+  },
+  "takes": 6,
+  "takes_passed": 4,
+  "record_seconds": 177,
+  "measured_dry": {
+   "seconds": 3.37,
+   "words_per_second": 3.26,
+   "pitch_hz": 339,
+   "pitch_range_semitones": 1.6,
+   "longest_gap": 0.14,
+   "lufs_as_recorded": -13.7
+  },
+  "heard_dry": "More of them, both sides! Nobody's told these bastards to stop!",
+  "dry_word_errors": 0,
+  "heard_radio": "More of them, both sides! Nobody told these bastards to stop!",
+  "radio_word_errors": 0
+ },
+ "borova-c08393e4": {
+  "id": "borova-c08393e4",
+  "speaker": "commander",
+  "intensity": "panicked",
+  "text": "We haven't got two minutes! Come on, Mule! Come on!",
+  "fingerprint": "b9c22a5ed101",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "We haven't got two minutes!",
+    "take": 0,
+    "exaggeration": 1.2,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 300
+   },
+   {
+    "text": "Come on, Mule! Come on!",
+    "take": 2,
+    "exaggeration": 1.6,
+    "cfg_weight": 0.3,
+    "temperature": 0.95,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "heat": 1.0,
+   "act": 1.0,
+   "lift": 0,
+   "gasp": 1.0,
+   "cfg_weight": 0.35,
+   "temperature": 0.95,
+   "drive": 2.6
+  },
+  "takes": 5,
+  "takes_passed": 4,
+  "record_seconds": 125,
+  "measured_dry": {
+   "seconds": 3.5,
+   "words_per_second": 2.86,
+   "pitch_hz": 425,
+   "pitch_range_semitones": 0.9,
+   "longest_gap": 0.14,
+   "lufs_as_recorded": -12.6
+  },
+  "heard_dry": "We haven't got two minutes. Come on, Mule, come on!",
+  "dry_word_errors": 0,
+  "heard_radio": "We haven't got two minutes! Come on, you! Come on!",
+  "radio_word_errors": 1
  },
  "borova-5f22cb4d": {
   "id": "borova-5f22cb4d",
