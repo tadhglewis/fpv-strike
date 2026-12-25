@@ -3897,5 +3897,44 @@
   "dry_word_errors": 0,
   "heard_radio": "Watch the ground hold W",
   "radio_word_errors": 0
+ },
+ "coach-22f7dd34": {
+  "id": "coach-22f7dd34",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're too high. Hold S for a moment.",
+  "fingerprint": "456a9c92e38d",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're too high. Hold S for a moment.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 23,
+  "measured_dry": {
+   "seconds": 2.22,
+   "words_per_second": 3.6,
+   "pitch_hz": 205,
+   "pitch_range_semitones": 13.6,
+   "longest_gap": 0.14,
+   "lufs_as_recorded": -20.8
+  },
+  "heard_dry": "You're too high. Hold S for a moment.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're too high. Hold S for a moment.",
+  "radio_word_errors": 0
  }
 }
