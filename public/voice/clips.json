@@ -350,6 +350,45 @@
   "heard_radio": "Turn around until the mark of her home is dead ahead.",
   "radio_word_errors": 4
  },
+ "coach-74ae3514": {
+  "id": "coach-74ae3514",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're over the pad. Tap S, a little at a time.",
+  "fingerprint": "de3c5cd45a15",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're over the pad. Tap S, a little at a time.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 31,
+  "measured_dry": {
+   "seconds": 3.93,
+   "words_per_second": 2.8,
+   "pitch_hz": 175,
+   "pitch_range_semitones": 17.1,
+   "longest_gap": 0.49,
+   "lufs_as_recorded": -19.5
+  },
+  "heard_dry": "You're over the pad. Tap S a little at a time.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're over the pad. Tap S a little at a time.",
+  "radio_word_errors": 0
+ },
  "hq-e029a035": {
   "id": "hq-e029a035",
   "speaker": "hq",
