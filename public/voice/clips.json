@@ -1734,6 +1734,46 @@
   "heard_radio": "Now they're awake. More coming in from the South and the East.",
   "radio_word_errors": 0
  },
+ "sensor-abb621ca": {
+  "id": "sensor-abb621ca",
+  "speaker": "sensor",
+  "intensity": "shaken",
+  "text": "Side streets! They're coming out of everywhere!",
+  "fingerprint": "f3c826dc87e9",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Side streets! They're coming out of everywhere!",
+    "take": 2,
+    "exaggeration": 0.76,
+    "cfg_weight": 0.4,
+    "temperature": 0.8,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.95,
+   "cfg_weight": 0.45,
+   "temperature": 0.8,
+   "tempo": 1.06,
+   "drive": 1.4
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 75,
+  "measured_dry": {
+   "seconds": 2.54,
+   "words_per_second": 2.75,
+   "pitch_hz": 276,
+   "pitch_range_semitones": 6.9,
+   "longest_gap": 0.29,
+   "lufs_as_recorded": -16.9
+  },
+  "heard_dry": "side streets. They're coming out of everywhere.",
+  "dry_word_errors": 0,
+  "heard_radio": "Side streets. They're coming out of everywhere.",
+  "radio_word_errors": 0
+ },
  "sensor-bfa2c93a": {
   "id": "sensor-bfa2c93a",
   "speaker": "sensor",
@@ -1865,5 +1905,47 @@
   "dry_word_errors": 0,
   "heard_radio": "We roll in 40 seconds. Have a look down the road for us.",
   "radio_word_errors": 0
+ },
+ "driver-b536113a": {
+  "id": "driver-b536113a",
+  "speaker": "driver",
+  "intensity": "tense",
+  "text": "Road looks clear. Watch us in.",
+  "fingerprint": "ed4a7a892515",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Road looks clear. Watch us in.",
+    "take": 3,
+    "exaggeration": 0.94,
+    "cfg_weight": 0.5,
+    "temperature": 0.85,
+    "seed": 321
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 4,
+  "takes_passed": 2,
+  "record_seconds": 80,
+  "measured_dry": {
+   "seconds": 1.76,
+   "words_per_second": 3.41,
+   "pitch_hz": 234,
+   "pitch_range_semitones": 5.1,
+   "longest_gap": 0.12,
+   "lufs_as_recorded": -13.5
+  },
+  "heard_dry": "Roblox Clear, watch us in!",
+  "dry_word_errors": 2,
+  "heard_radio": "The road looks clear. Watch us in!",
+  "radio_word_errors": 1
  }
 }
