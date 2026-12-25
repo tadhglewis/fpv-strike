@@ -350,6 +350,45 @@
   "heard_radio": "Raise the throttle and climb to 3 meters.",
   "radio_word_errors": 1
  },
+ "coach-a5a099a0": {
+  "id": "coach-a5a099a0",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Hold W, and climb to six metres.",
+  "fingerprint": "f06bbea7c43e",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Hold W, and climb to six metres.",
+    "take": 2,
+    "exaggeration": 0.52,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 62,
+  "measured_dry": {
+   "seconds": 2.42,
+   "words_per_second": 2.9,
+   "pitch_hz": 142,
+   "pitch_range_semitones": 10.9,
+   "longest_gap": 0.1,
+   "lufs_as_recorded": -20.9
+  },
+  "heard_dry": "Hold W and climb to six meters.",
+  "dry_word_errors": 1,
+  "heard_radio": "Hold W and climb to 6 meters.",
+  "radio_word_errors": 1
+ },
  "coach-f0a0a6ad": {
   "id": "coach-f0a0a6ad",
   "speaker": "coach",
