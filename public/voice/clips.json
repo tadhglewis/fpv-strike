@@ -1,4 +1,43 @@
 {
+ "coach-55a99282": {
+  "id": "coach-55a99282",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Hold W to lift off.",
+  "fingerprint": "e1fb00fd4019",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Hold W to lift off.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 72,
+  "measured_dry": {
+   "seconds": 1.74,
+   "words_per_second": 2.87,
+   "pitch_hz": 139,
+   "pitch_range_semitones": 16.2,
+   "longest_gap": 0.07,
+   "lufs_as_recorded": -18.8
+  },
+  "heard_dry": "Hold W to lift off.",
+  "dry_word_errors": 0,
+  "heard_radio": "Hold W to lift off.",
+  "radio_word_errors": 0
+ },
  "borova-4b5d58f9": {
   "id": "borova-4b5d58f9",
   "speaker": "commander",
@@ -1965,6 +2004,123 @@
   "heard_dry": "The jammer is the truck with the mast. Your picture comes back when it dies.",
   "dry_word_errors": 0,
   "heard_radio": "The jammer is the truck with the mast. Your picture comes back when it dies.",
+  "radio_word_errors": 0
+ },
+ "hq-5050bbd7": {
+  "id": "hq-5050bbd7",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Picture is clean again. Go to work.",
+  "fingerprint": "bfcba53bcf2e",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Picture is clean again. Go to work.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 54,
+  "measured_dry": {
+   "seconds": 2.02,
+   "words_per_second": 3.46,
+   "pitch_hz": 188,
+   "pitch_range_semitones": 17.0,
+   "longest_gap": 0.16,
+   "lufs_as_recorded": -18.7
+  },
+  "heard_dry": "Picture is clean again. Go to work.",
+  "dry_word_errors": 0,
+  "heard_radio": "Picture is clean again. Go to work.",
+  "radio_word_errors": 0
+ },
+ "hq-bfedca4a": {
+  "id": "hq-bfedca4a",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Four tanks. One is hiding in the west warehouse, one is out on the road.",
+  "fingerprint": "56efef72dbd2",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Four tanks. One is hiding in the west warehouse, one is out on the road.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 79,
+  "measured_dry": {
+   "seconds": 3.31,
+   "words_per_second": 4.53,
+   "pitch_hz": 124,
+   "pitch_range_semitones": 9.6,
+   "longest_gap": 0.14,
+   "lufs_as_recorded": -17.3
+  },
+  "heard_dry": "Four tanks. One is hiding in the west warehouse. One is out on the road.",
+  "dry_word_errors": 0,
+  "heard_radio": "Four tanks one is hiding in the west warehouse one is out on the road",
+  "radio_word_errors": 0
+ },
+ "hq-661b0f0b": {
+  "id": "hq-661b0f0b",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Stay low and follow the gates. Any other way and they will hear you.",
+  "fingerprint": "585ad7e5d1ca",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Stay low and follow the gates. Any other way and they will hear you.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 71,
+  "measured_dry": {
+   "seconds": 3.26,
+   "words_per_second": 4.3,
+   "pitch_hz": 122,
+   "pitch_range_semitones": 12.7,
+   "longest_gap": 0.18,
+   "lufs_as_recorded": -17.1
+  },
+  "heard_dry": "Stay low and follow the gates. Any other way and they will hear you.",
+  "dry_word_errors": 0,
+  "heard_radio": "Stay low and follow the gates. Any other way and they will hear you.",
   "radio_word_errors": 0
  }
 }
