@@ -430,6 +430,47 @@
   "heard_radio": "All stations, this is Anvil. Kestin is ours. Go home.",
   "radio_word_errors": 0
  },
+ "borova-c4819bdb": {
+  "id": "borova-c4819bdb",
+  "speaker": "commander",
+  "intensity": "whisper",
+  "text": "There's somebody in the first houses. We can hear them talking.",
+  "fingerprint": "ffec8939041a",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "There's somebody in the first houses. We can hear them talking.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.6,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.45,
+   "temperature": 0.7,
+   "tempo": 0.95,
+   "whisper": 1,
+   "drive": 1.2
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 66,
+  "measured_dry": {
+   "seconds": 2.78,
+   "words_per_second": 3.96,
+   "pitch_hz": 1,
+   "pitch_range_semitones": 0.0,
+   "longest_gap": 0.12,
+   "lufs_as_recorded": -18.5
+  },
+  "heard_dry": "There's somebody in the first houses. We can hear them talking.",
+  "dry_word_errors": 0,
+  "heard_radio": "There's somebody in the first houses we can hear them talking",
+  "radio_word_errors": 0
+ },
  "borova-eb75f9b8": {
   "id": "borova-eb75f9b8",
   "speaker": "commander",
@@ -469,6 +510,170 @@
   "heard_dry": "We're not walking up the middle of that road. Pick us a side.",
   "dry_word_errors": 0,
   "heard_radio": "We're not walking up the middle of that road. Pick us a side.",
+  "radio_word_errors": 0
+ },
+ "borova-67e492ee": {
+  "id": "borova-67e492ee",
+  "speaker": "commander",
+  "intensity": "low",
+  "text": "Back gardens, or across the park. Fly to the one you want.",
+  "fingerprint": "94f122088b24",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Back gardens, or across the park. Fly to the one you want.",
+    "take": 0,
+    "exaggeration": 0.55,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.55,
+   "cfg_weight": 0.45,
+   "temperature": 0.75,
+   "tempo": 1.0,
+   "semitones": -1,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 59,
+  "measured_dry": {
+   "seconds": 3.7,
+   "words_per_second": 3.25,
+   "pitch_hz": 100,
+   "pitch_range_semitones": 11.7,
+   "longest_gap": 0.23,
+   "lufs_as_recorded": -18.4
+  },
+  "heard_dry": "back gardens, or across the park, fly to the one you want.",
+  "dry_word_errors": 0,
+  "heard_radio": "Back gardens or across the park fly to the one you want",
+  "radio_word_errors": 0
+ },
+ "borova-124f8bd5": {
+  "id": "borova-124f8bd5",
+  "speaker": "commander",
+  "intensity": "low",
+  "text": "Gardens. Okay. Stay off the fences, they can hear us.",
+  "fingerprint": "a3efafe67458",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Gardens. Okay. Stay off the fences, they can hear us.",
+    "take": 1,
+    "exaggeration": 0.66,
+    "cfg_weight": 0.6,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.55,
+   "cfg_weight": 0.45,
+   "temperature": 0.75,
+   "tempo": 1.0,
+   "semitones": -1,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 58,
+  "measured_dry": {
+   "seconds": 3.12,
+   "words_per_second": 3.2,
+   "pitch_hz": 153,
+   "pitch_range_semitones": 9.0,
+   "longest_gap": 0.2,
+   "lufs_as_recorded": -18.7
+  },
+  "heard_dry": "Gardens. Okay, stay off the fences. They can hear us.",
+  "dry_word_errors": 0,
+  "heard_radio": "Gardens. Okay, stay off the fences. They can hear us.",
+  "radio_word_errors": 0
+ },
+ "borova-ad3c7b71": {
+  "id": "borova-ad3c7b71",
+  "speaker": "commander",
+  "intensity": "low",
+  "text": "Last block. I can see the crossroads from here.",
+  "fingerprint": "bc7b58fc858f",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Last block. I can see the crossroads from here.",
+    "take": 2,
+    "exaggeration": 0.44,
+    "cfg_weight": 0.4,
+    "temperature": 0.75,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.55,
+   "cfg_weight": 0.45,
+   "temperature": 0.75,
+   "tempo": 1.0,
+   "semitones": -1,
+   "drive": 1.3
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 78,
+  "measured_dry": {
+   "seconds": 2.86,
+   "words_per_second": 3.14,
+   "pitch_hz": 108,
+   "pitch_range_semitones": 12.6,
+   "longest_gap": 0.31,
+   "lufs_as_recorded": -18.9
+  },
+  "heard_dry": "Last block. I can see the crossroads from here.",
+  "dry_word_errors": 0,
+  "heard_radio": "Last block I can see the crossroads from here",
+  "radio_word_errors": 0
+ },
+ "borova-930dd447": {
+  "id": "borova-930dd447",
+  "speaker": "commander",
+  "intensity": "tired",
+  "text": "I grew up two streets from here. Please be careful with it.",
+  "fingerprint": "4f4e88923212",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "I grew up two streets from here. Please be careful with it.",
+    "take": 1,
+    "exaggeration": 0.48,
+    "cfg_weight": 0.55,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.4,
+   "cfg_weight": 0.4,
+   "temperature": 0.75,
+   "tempo": 0.92,
+   "semitones": -1,
+   "drive": 1.2
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 54,
+  "measured_dry": {
+   "seconds": 2.96,
+   "words_per_second": 4.05,
+   "pitch_hz": 120,
+   "pitch_range_semitones": 14.0,
+   "longest_gap": 0.15,
+   "lufs_as_recorded": -20.1
+  },
+  "heard_dry": "I grew up two streets from here, please be careful with it.",
+  "dry_word_errors": 0,
+  "heard_radio": "I grew up two streets from here. Please be careful with it.",
   "radio_word_errors": 0
  },
  "borova-57737eef": {
