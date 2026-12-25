@@ -1520,6 +1520,45 @@
   "heard_radio": "Lovely line. Keep going.",
   "radio_word_errors": 0
  },
+ "coach-8a7f5caf": {
+  "id": "coach-8a7f5caf",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're through. Look for the next one.",
+  "fingerprint": "c1bd6f5fdd99",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're through. Look for the next one.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 2,
+  "record_seconds": 99,
+  "measured_dry": {
+   "seconds": 1.44,
+   "words_per_second": 4.88,
+   "pitch_hz": 207,
+   "pitch_range_semitones": 7.5,
+   "longest_gap": 0.17,
+   "lufs_as_recorded": -19.4
+  },
+  "heard_dry": "You're through. Look for the next one.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're through look for the next one",
+  "radio_word_errors": 0
+ },
  "coach-e5ad030a": {
   "id": "coach-e5ad030a",
   "speaker": "coach",
@@ -1558,6 +1597,123 @@
   "dry_word_errors": 0,
   "heard_radio": "Good. That's the spot.",
   "radio_word_errors": 0
+ },
+ "coach-5d47c72e": {
+  "id": "coach-5d47c72e",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "That was it. Nicely done.",
+  "fingerprint": "d1c43449b9e6",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That was it. Nicely done.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 42,
+  "measured_dry": {
+   "seconds": 1.45,
+   "words_per_second": 3.46,
+   "pitch_hz": 148,
+   "pitch_range_semitones": 13.3,
+   "longest_gap": 0.3,
+   "lufs_as_recorded": -19.4
+  },
+  "heard_dry": "That was it. Nicely done.",
+  "dry_word_errors": 0,
+  "heard_radio": "That was it. Nicely done.",
+  "radio_word_errors": 0
+ },
+ "coach-871a9a77": {
+  "id": "coach-871a9a77",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Punch the throttle, then pull the stick right back, all the way round.",
+  "fingerprint": "f46edba51a9c",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Punch the throttle, then pull the stick right back, all the way round.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 142,
+  "measured_dry": {
+   "seconds": 3.15,
+   "words_per_second": 4.12,
+   "pitch_hz": 186,
+   "pitch_range_semitones": 11.0,
+   "longest_gap": 0.29,
+   "lufs_as_recorded": -19.1
+  },
+  "heard_dry": "Punch the throttle, then pull the stick right back, all the way around.",
+  "dry_word_errors": 1,
+  "heard_radio": "Punch the throttle then pull the stick right back all the way around",
+  "radio_word_errors": 1
+ },
+ "coach-4b836e85": {
+  "id": "coach-4b836e85",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Give it a burst of W, then hold the Down arrow all the way round.",
+  "fingerprint": "674c6a9f5f67",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Give it a burst of W, then hold the Down arrow all the way round.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 138,
+  "measured_dry": {
+   "seconds": 3.16,
+   "words_per_second": 4.74,
+   "pitch_hz": 137,
+   "pitch_range_semitones": 14.1,
+   "longest_gap": 0.18,
+   "lufs_as_recorded": -19.6
+  },
+  "heard_dry": "Give it a burst of W, then hold the down arrow all the way around.",
+  "dry_word_errors": 1,
+  "heard_radio": "Give it a burst of W, then hold the down arrow all the way around.",
+  "radio_word_errors": 1
  },
  "coach-4f436090": {
   "id": "coach-4f436090",
