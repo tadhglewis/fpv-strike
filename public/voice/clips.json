@@ -1342,5 +1342,161 @@
   "dry_word_errors": 0,
   "heard_radio": "South it is. Clear that field.",
   "radio_word_errors": 0
+ },
+ "hq-5d554e46": {
+  "id": "hq-5d554e46",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Something armoured is moving onto that road. Get to it first.",
+  "fingerprint": "30fb7ffaaac7",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Something armoured is moving onto that road. Get to it first.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 69,
+  "measured_dry": {
+   "seconds": 3.21,
+   "words_per_second": 3.43,
+   "pitch_hz": 124,
+   "pitch_range_semitones": 11.3,
+   "longest_gap": 0.22,
+   "lufs_as_recorded": -18.1
+  },
+  "heard_dry": "Something armored is moving onto that road. Get to it first.",
+  "dry_word_errors": 0,
+  "heard_radio": "Something armored is moving onto that road. Get to it first.",
+  "radio_word_errors": 0
+ },
+ "hq-54314ba8": {
+  "id": "hq-54314ba8",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Helicopter out of Kesten, coming in low from the north-east.",
+  "fingerprint": "103e8869999c",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Helicopter out of Kesten, coming in low from the north-east.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 62,
+  "measured_dry": {
+   "seconds": 2.66,
+   "words_per_second": 4.13,
+   "pitch_hz": 113,
+   "pitch_range_semitones": 7.3,
+   "longest_gap": 0.15,
+   "lufs_as_recorded": -17.8
+  },
+  "heard_dry": "helicopter out of Kestin, coming in low from the northeast.",
+  "dry_word_errors": 0,
+  "heard_radio": "Helicopter out of Kestin, coming in low from the northeast.",
+  "radio_word_errors": 0
+ },
+ "hq-c533e56a": {
+  "id": "hq-c533e56a",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Good hit! It's down.",
+  "fingerprint": "e46b409dbd4e",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Good hit! It's down.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 37,
+  "measured_dry": {
+   "seconds": 1.09,
+   "words_per_second": 3.66,
+   "pitch_hz": 124,
+   "pitch_range_semitones": 9.9,
+   "longest_gap": 0.19,
+   "lufs_as_recorded": -18.5
+  },
+  "heard_dry": "Good hit. It's down.",
+  "dry_word_errors": 0,
+  "heard_radio": "Good hit it's down",
+  "radio_word_errors": 0
+ },
+ "hq-61358da6": {
+  "id": "hq-61358da6",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Get eyes on the wreck. We need to know who walked away.",
+  "fingerprint": "996ca90f1c94",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Get eyes on the wreck. We need to know who walked away.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 55,
+  "measured_dry": {
+   "seconds": 2.42,
+   "words_per_second": 4.97,
+   "pitch_hz": 128,
+   "pitch_range_semitones": 15.3,
+   "longest_gap": 0.13,
+   "lufs_as_recorded": -17.6
+  },
+  "heard_dry": "Get eyes on the wreck, we need to know who walked away.",
+  "dry_word_errors": 0,
+  "heard_radio": "Get eyes on the wreck. We need to know who walked away.",
+  "radio_word_errors": 0
  }
 }
