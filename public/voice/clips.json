@@ -1814,6 +1814,56 @@
   "heard_radio": "Holy shit! That's the rest of them! All of them!",
   "radio_word_errors": 0
  },
+ "driver-169f4786": {
+  "id": "driver-169f4786",
+  "speaker": "driver",
+  "intensity": "scared",
+  "text": "Tank! There's a tank just short of the village!",
+  "fingerprint": "a526cd9730aa",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Tank!",
+    "take": 0,
+    "exaggeration": 0.96,
+    "cfg_weight": 0.4,
+    "temperature": 0.9,
+    "seed": 300
+   },
+   {
+    "text": "There's a tank just short of the village!",
+    "take": 0,
+    "exaggeration": 1.6,
+    "cfg_weight": 0.4,
+    "temperature": 0.9,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "heat": 0.8,
+   "act": 0.75,
+   "lift": -1,
+   "gasp": 0.9,
+   "cfg_weight": 0.4,
+   "temperature": 0.9,
+   "drive": 2.2
+  },
+  "takes": 7,
+  "takes_passed": 4,
+  "record_seconds": 159,
+  "measured_dry": {
+   "seconds": 2.37,
+   "words_per_second": 3.8,
+   "pitch_hz": 516,
+   "pitch_range_semitones": 8.3,
+   "longest_gap": 0.13,
+   "lufs_as_recorded": -14.8
+  },
+  "heard_dry": "There's a tank just short of the village!",
+  "dry_word_errors": 1,
+  "heard_radio": "Hey, there's a tank just due to the village!",
+  "radio_word_errors": 3
+ },
  "driver-a6fc6312": {
   "id": "driver-a6fc6312",
   "speaker": "driver",
@@ -1863,6 +1913,56 @@
   "dry_word_errors": 0,
   "heard_radio": "We've got one burning! We're still here!",
   "radio_word_errors": 0
+ },
+ "driver-35c67851": {
+  "id": "driver-35c67851",
+  "speaker": "driver",
+  "intensity": "scared",
+  "text": "Man down! Man down! Pulling him in behind the trucks!",
+  "fingerprint": "2f2d6fedd371",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Man down! Man down!",
+    "take": 0,
+    "exaggeration": 0.96,
+    "cfg_weight": 0.4,
+    "temperature": 0.9,
+    "seed": 300
+   },
+   {
+    "text": "Pulling him in behind the trucks!",
+    "take": 1,
+    "exaggeration": 1.92,
+    "cfg_weight": 0.55,
+    "temperature": 0.9,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "heat": 0.8,
+   "act": 0.75,
+   "lift": -1,
+   "gasp": 0.9,
+   "cfg_weight": 0.4,
+   "temperature": 0.9,
+   "drive": 2.2
+  },
+  "takes": 7,
+  "takes_passed": 3,
+  "record_seconds": 138,
+  "measured_dry": {
+   "seconds": 3.66,
+   "words_per_second": 2.73,
+   "pitch_hz": 372,
+   "pitch_range_semitones": 19.9,
+   "longest_gap": 0.33,
+   "lufs_as_recorded": -12.4
+  },
+  "heard_dry": "Man down! Man down! Only the van behind the trucks!",
+  "dry_word_errors": 3,
+  "heard_radio": "Man down! Man down! Oh, the link's behind the truck!",
+  "radio_word_errors": 3
  },
  "driver-49466206": {
   "id": "driver-49466206",
@@ -1947,5 +2047,131 @@
   "dry_word_errors": 2,
   "heard_radio": "The road looks clear. Watch us in!",
   "radio_word_errors": 1
+ },
+ "driver-cf6434e8": {
+  "id": "driver-cf6434e8",
+  "speaker": "driver",
+  "intensity": "tense",
+  "text": "Field looks quiet. Bringing the good cable.",
+  "fingerprint": "40015d97ace3",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Field looks quiet. Bringing the good cable.",
+    "take": 0,
+    "exaggeration": 0.72,
+    "cfg_weight": 0.45,
+    "temperature": 0.85,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 110,
+  "measured_dry": {
+   "seconds": 2.36,
+   "words_per_second": 2.97,
+   "pitch_hz": 215,
+   "pitch_range_semitones": 32.5,
+   "longest_gap": 0.13,
+   "lufs_as_recorded": -15.3
+  },
+  "heard_dry": "The field looks quiet, bringing the good cable.",
+  "dry_word_errors": 1,
+  "heard_radio": "It looks quiet, bringing the good cable.",
+  "radio_word_errors": 1
+ },
+ "driver-fe890aae": {
+  "id": "driver-fe890aae",
+  "speaker": "driver",
+  "intensity": "tense",
+  "text": "Tell the relief to drive faster.",
+  "fingerprint": "41bf51cd6066",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Tell the relief to drive faster.",
+    "take": 1,
+    "exaggeration": 0.86,
+    "cfg_weight": 0.6,
+    "temperature": 0.85,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 37,
+  "measured_dry": {
+   "seconds": 1.35,
+   "words_per_second": 4.44,
+   "pitch_hz": 160,
+   "pitch_range_semitones": 9.0,
+   "longest_gap": 0.05,
+   "lufs_as_recorded": -14.5
+  },
+  "heard_dry": "Tell the relief to drive faster!",
+  "dry_word_errors": 0,
+  "heard_radio": "Tell the relief to drive faster!",
+  "radio_word_errors": 0
+ },
+ "driver-ebecb04a": {
+  "id": "driver-ebecb04a",
+  "speaker": "driver",
+  "intensity": "tense",
+  "text": "Column is moving. See you at the crossroads.",
+  "fingerprint": "8fa5869d4aee",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Column is moving. See you at the crossroads.",
+    "take": 2,
+    "exaggeration": 0.58,
+    "cfg_weight": 0.4,
+    "temperature": 0.85,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 4,
+  "takes_passed": 1,
+  "record_seconds": 81,
+  "measured_dry": {
+   "seconds": 2.23,
+   "words_per_second": 3.58,
+   "pitch_hz": 125,
+   "pitch_range_semitones": 14.1,
+   "longest_gap": 0.17,
+   "lufs_as_recorded": -14.7
+  },
+  "heard_dry": "Column is moving. See you at the crossroads.",
+  "dry_word_errors": 0,
+  "heard_radio": "Column is moving. See you at the crossroads.",
+  "radio_word_errors": 0
  }
 }
