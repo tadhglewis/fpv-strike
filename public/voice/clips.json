@@ -438,11 +438,11 @@
   "phrases": [
    {
     "text": "All stations, this is Anvil. Kesten is ours. Go home.",
-    "take": 0,
-    "exaggeration": 0.4,
-    "cfg_weight": 0.4,
+    "take": 3,
+    "exaggeration": 0.52,
+    "cfg_weight": 0.45,
     "temperature": 0.75,
-    "seed": 300
+    "seed": 321
    }
   ],
   "preset": {
@@ -453,18 +453,18 @@
    "semitones": -1,
    "drive": 1.2
   },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 87,
+  "takes": 4,
+  "takes_passed": 4,
+  "record_seconds": 171,
   "measured_dry": {
-   "seconds": 4.2,
-   "words_per_second": 2.38,
-   "pitch_hz": 145,
-   "pitch_range_semitones": 11.5,
-   "longest_gap": 0.23,
-   "lufs_as_recorded": -18.2
+   "seconds": 3.64,
+   "words_per_second": 2.75,
+   "pitch_hz": 113,
+   "pitch_range_semitones": 13.8,
+   "longest_gap": 0.14,
+   "lufs_as_recorded": -18.4
   },
-  "heard_dry": "All stations, this is Anvil, Kestin is ours. Go home.",
+  "heard_dry": "All stations, this is Anvil, Kestin is ours, go home.",
   "dry_word_errors": 0,
   "heard_radio": "All stations, this is Anvil. Kestin is ours. Go home.",
   "radio_word_errors": 0
