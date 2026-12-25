@@ -1,43 +1,4 @@
 {
- "coach-55a99282": {
-  "id": "coach-55a99282",
-  "speaker": "coach",
-  "intensity": "calm",
-  "text": "Hold W to lift off.",
-  "fingerprint": "e1fb00fd4019",
-  "passed": true,
-  "phrases": [
-   {
-    "text": "Hold W to lift off.",
-    "take": 0,
-    "exaggeration": 0.65,
-    "cfg_weight": 0.5,
-    "temperature": 0.75,
-    "seed": 300
-   }
-  ],
-  "preset": {
-   "exaggeration": 0.65,
-   "cfg_weight": 0.5,
-   "temperature": 0.75,
-   "drive": 1.0
-  },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 72,
-  "measured_dry": {
-   "seconds": 1.74,
-   "words_per_second": 2.87,
-   "pitch_hz": 139,
-   "pitch_range_semitones": 16.2,
-   "longest_gap": 0.07,
-   "lufs_as_recorded": -18.8
-  },
-  "heard_dry": "Hold W to lift off.",
-  "dry_word_errors": 0,
-  "heard_radio": "Hold W to lift off.",
-  "radio_word_errors": 0
- },
  "borova-4b5d58f9": {
   "id": "borova-4b5d58f9",
   "speaker": "commander",
@@ -2121,6 +2082,201 @@
   "heard_dry": "Stay low and follow the gates. Any other way and they will hear you.",
   "dry_word_errors": 0,
   "heard_radio": "Stay low and follow the gates. Any other way and they will hear you.",
+  "radio_word_errors": 0
+ },
+ "hq-ab089ee6": {
+  "id": "hq-ab089ee6",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "You're in. He's running north. Get him!",
+  "fingerprint": "98ea0f42f61d",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're in. He's running north. Get him!",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 55,
+  "measured_dry": {
+   "seconds": 2.01,
+   "words_per_second": 3.48,
+   "pitch_hz": 127,
+   "pitch_range_semitones": 7.9,
+   "longest_gap": 0.15,
+   "lufs_as_recorded": -16.9
+  },
+  "heard_dry": "You're in. He's running north. Get him!",
+  "dry_word_errors": 0,
+  "heard_radio": "You're in he's running north get him",
+  "radio_word_errors": 0
+ },
+ "hq-e1cfc9f6": {
+  "id": "hq-e1cfc9f6",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Good. Two more drones on the pad. They will be back.",
+  "fingerprint": "652bb2c45ed2",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Good. Two more drones on the pad. They will be back.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 60,
+  "measured_dry": {
+   "seconds": 2.84,
+   "words_per_second": 3.87,
+   "pitch_hz": 105,
+   "pitch_range_semitones": 15.8,
+   "longest_gap": 0.39,
+   "lufs_as_recorded": -19.7
+  },
+  "heard_dry": "Good. Two more drones on the pad. They will be back.",
+  "dry_word_errors": 0,
+  "heard_radio": "Good. Two more drones on the pad. They will be back.",
+  "radio_word_errors": 0
+ },
+ "coach-55a99282": {
+  "id": "coach-55a99282",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Hold W to lift off.",
+  "fingerprint": "e1fb00fd4019",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Hold W to lift off.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 72,
+  "measured_dry": {
+   "seconds": 1.74,
+   "words_per_second": 2.87,
+   "pitch_hz": 139,
+   "pitch_range_semitones": 16.2,
+   "longest_gap": 0.07,
+   "lufs_as_recorded": -18.8
+  },
+  "heard_dry": "Hold W to lift off.",
+  "dry_word_errors": 0,
+  "heard_radio": "Hold W to lift off.",
+  "radio_word_errors": 0
+ },
+ "coach-3ffc3304": {
+  "id": "coach-3ffc3304",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "And you're down. Lovely.",
+  "fingerprint": "b3240ff98cc8",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "And you're down. Lovely.",
+    "take": 2,
+    "exaggeration": 0.52,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 64,
+  "measured_dry": {
+   "seconds": 1.83,
+   "words_per_second": 2.19,
+   "pitch_hz": 136,
+   "pitch_range_semitones": 15.3,
+   "longest_gap": 0.64,
+   "lufs_as_recorded": -17.4
+  },
+  "heard_dry": "and you're down. Lovely.",
+  "dry_word_errors": 0,
+  "heard_radio": "And you're down. Lovely.",
+  "radio_word_errors": 0
+ },
+ "coach-4f436090": {
+  "id": "coach-4f436090",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're falling. More throttle.",
+  "fingerprint": "4a31b8cfcab1",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're falling. More throttle.",
+    "take": 0,
+    "exaggeration": 0.8,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.8,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 43,
+  "measured_dry": {
+   "seconds": 1.42,
+   "words_per_second": 2.81,
+   "pitch_hz": 163,
+   "pitch_range_semitones": 12.5,
+   "longest_gap": 0.19,
+   "lufs_as_recorded": -16.7
+  },
+  "heard_dry": "You're falling. More throttle.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're falling. More throttle.",
   "radio_word_errors": 0
  }
 }
