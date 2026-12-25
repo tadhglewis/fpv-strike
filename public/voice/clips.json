@@ -467,6 +467,45 @@
   "heard_radio": "Raise the throttle and climb to 20 meters. Height is time.",
   "radio_word_errors": 1
  },
+ "coach-0a0318d3": {
+  "id": "coach-0a0318d3",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Raise the throttle, and keep climbing until you're above the mast.",
+  "fingerprint": "4636489e9896",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Raise the throttle, and keep climbing until you're above the mast.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 19,
+  "measured_dry": {
+   "seconds": 3.07,
+   "words_per_second": 3.59,
+   "pitch_hz": 138,
+   "pitch_range_semitones": 11.2,
+   "longest_gap": 0.19,
+   "lufs_as_recorded": -19.0
+  },
+  "heard_dry": "Raise the throttle and keep climbing until you're above the mast.",
+  "dry_word_errors": 0,
+  "heard_radio": "Raise the throttle and keep climbing until you're above the mast.",
+  "radio_word_errors": 0
+ },
  "coach-825af26f": {
   "id": "coach-825af26f",
   "speaker": "coach",
