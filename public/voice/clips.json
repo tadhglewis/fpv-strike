@@ -1441,6 +1441,216 @@
   "heard_radio": "There's not much village left to hit.",
   "radio_word_errors": 0
  },
+ "borova-a2d4e450": {
+  "id": "borova-a2d4e450",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "One more like that and we have to pull out.",
+  "fingerprint": "c0e109e1e99b",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "One more like that and we have to pull out.",
+    "take": 0,
+    "exaggeration": 0.72,
+    "cfg_weight": 0.45,
+    "temperature": 0.85,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 28,
+  "measured_dry": {
+   "seconds": 2.08,
+   "words_per_second": 4.82,
+   "pitch_hz": 159,
+   "pitch_range_semitones": 15.8,
+   "longest_gap": 0.06,
+   "lufs_as_recorded": -13.2
+  },
+  "heard_dry": "One more like that and we have to pull out.",
+  "dry_word_errors": 0,
+  "heard_radio": "One more like that and we have to pull out",
+  "radio_word_errors": 0
+ },
+ "borova-51ebd0bc": {
+  "id": "borova-51ebd0bc",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "Two vehicles on the main road, coming to see what happened.",
+  "fingerprint": "99efdba949f9",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Two vehicles on the main road, coming to see what happened.",
+    "take": 2,
+    "exaggeration": 0.58,
+    "cfg_weight": 0.4,
+    "temperature": 0.85,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 3,
+  "takes_passed": 3,
+  "record_seconds": 48,
+  "measured_dry": {
+   "seconds": 2.94,
+   "words_per_second": 3.74,
+   "pitch_hz": 158,
+   "pitch_range_semitones": 19.9,
+   "longest_gap": 0.16,
+   "lufs_as_recorded": -14.1
+  },
+  "heard_dry": "Two vehicles on the main road, coming to see what happened.",
+  "dry_word_errors": 0,
+  "heard_radio": "Two vehicles on the main road coming to see what happened",
+  "radio_word_errors": 0
+ },
+ "borova-63074e2f": {
+  "id": "borova-63074e2f",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "Three guns can see that whole slope. We go in ninety seconds, ready or not.",
+  "fingerprint": "35a795acad10",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Three guns can see that whole slope. We go in ninety seconds, ready or not.",
+    "take": 1,
+    "exaggeration": 0.86,
+    "cfg_weight": 0.6,
+    "temperature": 0.85,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 41,
+  "measured_dry": {
+   "seconds": 3.23,
+   "words_per_second": 4.64,
+   "pitch_hz": 168,
+   "pitch_range_semitones": 13.1,
+   "longest_gap": 0.17,
+   "lufs_as_recorded": -13.6
+  },
+  "heard_dry": "Three guns can see that whole slope. We go in 90 seconds. Ready or not.",
+  "dry_word_errors": 0,
+  "heard_radio": "Three guns can see that whole slope we go in 90 seconds ready or not",
+  "radio_word_errors": 0
+ },
+ "borova-fa409510": {
+  "id": "borova-fa409510",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "Two carriers on the north track, coming for the trench.",
+  "fingerprint": "395653304ea6",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Two carriers on the north track, coming for the trench.",
+    "take": 1,
+    "exaggeration": 0.86,
+    "cfg_weight": 0.6,
+    "temperature": 0.85,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 32,
+  "measured_dry": {
+   "seconds": 2.27,
+   "words_per_second": 4.41,
+   "pitch_hz": 154,
+   "pitch_range_semitones": 9.5,
+   "longest_gap": 0.09,
+   "lufs_as_recorded": -13.9
+  },
+  "heard_dry": "Two carriers on the north track coming for the trench.",
+  "dry_word_errors": 0,
+  "heard_radio": "Two carriers on the north tracks coming for the trench.",
+  "radio_word_errors": 0
+ },
+ "borova-7dc2485e": {
+  "id": "borova-7dc2485e",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "Two more behind them. They didn't even slow down.",
+  "fingerprint": "60ab1a84653c",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Two more behind them. They didn't even slow down.",
+    "take": 3,
+    "exaggeration": 0.94,
+    "cfg_weight": 0.5,
+    "temperature": 0.85,
+    "seed": 321
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 4,
+  "takes_passed": 4,
+  "record_seconds": 61,
+  "measured_dry": {
+   "seconds": 2.08,
+   "words_per_second": 4.32,
+   "pitch_hz": 155,
+   "pitch_range_semitones": 12.7,
+   "longest_gap": 0.13,
+   "lufs_as_recorded": -13.7
+  },
+  "heard_dry": "too more behind them. They didn't even slow down.",
+  "dry_word_errors": 1,
+  "heard_radio": "Two more behind them, they didn't even slow down!",
+  "radio_word_errors": 0
+ },
  "sensor-ef8b5f22": {
   "id": "sensor-ef8b5f22",
   "speaker": "sensor",
