@@ -1,6 +1,7 @@
 import { DEFAULT_TUNE, type Tune } from './physics';
 import type { FeedStyle } from './post';
 export interface Settings { tune: Tune; tilt: { strike: number; dropper: number; freestyle: number }; fov: number; feed: FeedStyle; quality: 'low' | 'medium' | 'high'; volume: number; /** Loudness of radio talk */ voice: number; /** Radio talk written on screen. Shown anyway while the voice is off */ subtitles: boolean; markers: boolean; dropAid: boolean; infinite: boolean }
+export interface Settings { /** Offer to show the best moments again. On unless turned off */ replays?: boolean }
 const KEY = 'last-mile.settings.v1';
 const D: Settings = { tune: DEFAULT_TUNE, tilt: { strike: 25, dropper: 12, freestyle: 28 }, fov: 96, feed: 'digital', quality: 'medium', volume: 0.6, voice: 0.8, subtitles: true, markers: true, dropAid: true, infinite: false };
 export function loadSettings(): Settings { const d = structuredClone(D); try { const s = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Settings>; return { ...d, ...s, tune: { ...d.tune, ...s.tune, rates: { ...d.tune.rates, ...s.tune?.rates } }, tilt: { ...d.tilt, ...s.tilt } }; } catch { return d; } }

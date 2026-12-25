@@ -96,6 +96,7 @@ npm run dev      # http://localhost:5199
 | M | Flight mode | Thermal view |
 | C | Nose / belly camera | See the aircraft |
 | R | Reset | Leave the Reaper |
+| V | Watch your last good moment, once you have landed or lost the drone | Same, once you have left it |
 
 The Reaper flies itself. Let go of the arrows near a target and the camera locks on.
 

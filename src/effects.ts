@@ -5,6 +5,8 @@ import { fbm, rng, smooth } from './noise';
 interface P { x: number; y: number; z: number; vx: number; vy: number; vz: number; life: number; age: number; s0: number; s1: number; rot: number; vr: number; r: number; g: number; b: number; a: number; heat: number; grav: number; drag: number; tile: number; stretch: number; floor: boolean }
 interface Emitter { x: number; y: number; z: number; t: number; until: number; size: number; fire: number; acc: number; follow?: THREE.Object3D }
 interface Debris { m: THREE.Mesh; v: THREE.Vector3; w: THREE.Vector3; t: number; smoke: boolean }
+/** All that Effects.swap() sets aside */
+export interface Air { ps: P[]; em: Emitter[]; debris: Debris[]; shake: number; dusty: number; lit: { t: number; p: number; at: THREE.Vector3 }[] }
 /** Smoke from wrecks may only use part of the budget, so there is always room for the next explosion */
 const MAX = 3600, SMOKE = 1500, RED = [1, 0.16, 0.05], GREEN = [0.12, 1, 0.3];
 
@@ -103,6 +105,11 @@ export class Effects {
     this.geo.instanceCount = o.length; for (const a of [this.a0, this.a1, this.a2, this.a3]) { a.clearUpdateRanges(); a.addUpdateRange(0, o.length * a.itemSize); a.needsUpdate = true; }
     for (const l of this.lights) { l.t += dt; l.l.intensity = l.t < 0.5 ? l.p * Math.exp(-l.t * 11) : 0; }
     this.shake *= Math.exp(-dt * 5);
+  }
+  /** Everything in the air, burning and tumbling, set aside for another lot. Hands back the old one, so a replay can put it back just as it was. */
+  swap(o: Air = { ps: [], em: [], debris: [], shake: 0, dusty: 0, lit: this.lights.map(() => ({ t: 9, p: 0, at: new THREE.Vector3() })) }): Air {
+    const was: Air = { ps: this.ps, em: this.em, debris: this.debris, shake: this.shake, dusty: this.dusty, lit: this.lights.map((l) => ({ t: l.t, p: l.p, at: l.l.position.clone() })) };
+    this.debris.forEach((d) => this.group.remove(d.m)); o.debris.forEach((d) => this.group.add(d.m)); this.ps = o.ps; this.em = o.em; this.debris = o.debris; this.shake = o.shake; this.dusty = o.dusty; this.lights.forEach((l, i) => { l.t = o.lit[i].t; l.p = o.lit[i].p; l.l.position.copy(o.lit[i].at); }); return was;
   }
   clear() { this.ps = []; this.em = []; this.debris.forEach((d) => this.group.remove(d.m)); this.debris = []; this.shake = 0; }
 }

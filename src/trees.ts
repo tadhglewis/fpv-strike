@@ -251,6 +251,7 @@ export class Forest {
       t.fall = 0.02; t.spin = 0; t.way = d > 0.05 ? Math.atan2(t.x - p[0], t.z - p[2]) : t.rot; this.down.push(t); this.toppling.push(t); this.impostor(t, false);
     });
   }
+  /** Every tree knocked over so far, in order */ get felled(): readonly TreeInst[] { return this.down; }
   topple(dt: number) { if (this.toppling.length) this.toppling = this.toppling.filter((t) => tip(t as Tipping, dt, t.h)); }
   restore() { for (const t of this.down) { delete t.fall; this.impostor(t, true); } this.down = []; this.toppling = []; }
 

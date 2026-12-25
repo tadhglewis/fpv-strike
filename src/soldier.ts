@@ -57,6 +57,7 @@ export class Soldier {
     // Thrown away from the hit: onto his back when it came from the front
     const front = (dx * Math.sin(this.yaw) + dz * Math.cos(this.yaw)) / l > 0; this.body.pose = was ? 'limp' : front ? 'limp' : 'limpFront'; this.fallen = 0;
   }
+  /** The weapon he dropped, for replays */ get dropped() { return this.lost; }
   /** Leave the weapon lying where he fell. */
   private drop() { if (this.lost || !this.armed) return; const g = this.body.tube ? this.body.launcher : this.body.rifle, a = this.yaw + 0.6 + this.r() * 1.2, x = this.pos[0] + Math.cos(a) * 0.6, z = this.pos[2] - Math.sin(a) * 0.6; this.lost = g.clone(); this.lost.visible = true; this.lost.position.set(x, this.w.ground(x, z) + 0.035, z); this.lost.rotation.set(0, a + this.r(), 1.5, 'YXZ'); this.w.scene.add(this.lost); this.body.rifle.visible = this.body.launcher.visible = false; }
 

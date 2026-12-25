@@ -336,6 +336,7 @@ export class Combat {
     const D = flat(G.at, p), off = u.aim([G.at[0], p[1] + D * 0.55, G.at[2]], dt); if (u.speed > 0.8 || (off > 0.06 && this.now - G.since < (off === Infinity ? 5 : 14)) || (G.gap -= dt) > 0) return; G.gap = 0.32; G.burst--; G.t = this.now; const m = u.muzzle(), a = this.r() * 6.283, q = 42 * Math.sqrt(this.r()), b: Vec3 = [G.at[0] + Math.cos(a) * q, 0, G.at[2] + Math.sin(a) * q]; b[1] = g.w.ground(b[0], b[2]);
     this.shells.push({ fire: 'arty', p: [...m], a: m, b, t: 0, T: 1.6 + D / 170, to: null, by: u.ours ? 'ours' : 'theirs', from: [...p], high: D * 0.24, smoke: 0, mesh: this.missile() }); g.fx.backblast(m, u.yaw, 1.6); g.snd.gunfire(m, 'rockets'); this.noise(m, 500, u.ours); if (G.burst === SALVO - 1 && !u.ours) g.say('Rockets incoming', true); if (G.burst <= 0) { G.at = null; G.big = 38 + this.r() * 14; }
   }
+  /** What is in flight, for replays */ get rounds(): readonly { mesh: THREE.Object3D | null }[] { return this.shells; }
   dispose() { for (const s of this.shells) if (s.mesh) this.g.w.scene.remove(s.mesh); this.shells = []; this.rocket?.geometry.dispose(); }
 }
 const M = new THREE.Vector3(), V = new THREE.Vector3(), AHEAD = new THREE.Vector3(0, 0, -1);

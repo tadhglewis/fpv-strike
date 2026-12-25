@@ -149,6 +149,7 @@ export class Destruction {
     n.dead = true; n.boxes.forEach((b) => this.grid.remove(b)); const a = n.mesh!.geometry.getAttribute('position') as THREE.BufferAttribute, arr = a.array as Float32Array;
     if (!n.block) this.saved.set(n, arr.slice(n.start * 3, (n.start + n.count) * 3)); arr.fill(0, n.start * 3, (n.start + n.count) * 3); a.addUpdateRange(n.start * 3, n.count * 3); a.needsUpdate = true;
     if (n.block && --n.mesh!.userData.left === 0) n.mesh!.visible = false;
+    this.onBreak?.(n);
   }
   private drop(n: Node, s: Site, P: THREE.Vector3 | null, speed: number) {
     if (n.dead) return; this.hide(n); const M = n.piece.size ? n.piece.M : null, c = new THREE.Vector3(...(n.block?.c ?? [0, 0, 0])), h: Vec3 = [...(n.block?.h ?? (n.piece.size ? n.piece.size.map((v) => v / 2) as Vec3 : [0.3, 0.1, 0.3]))], q = new THREE.Quaternion(); if (M) { c.applyMatrix4(M); q.setFromRotationMatrix(M); } else if (!n.block) c.set((n.lo[0] + n.hi[0]) / 2, (n.lo[1] + n.hi[1]) / 2, (n.lo[2] + n.hi[2]) / 2).applyMatrix4(s.inv.clone().invert());
@@ -172,6 +173,8 @@ export class Destruction {
     const k = this.cell(c.p.x, c.p.z), e = this.pile.get(k) ?? this.pile.set(k, { h: 0, box: null }).get(k)!, under = this.top(c.p.x, c.p.z, c.site) - e.h; e.h = Math.min(1.9, e.h + Math.min(0.5, c.s.x * c.s.y * c.s.z / (PILE * PILE) * 0.8));
     if (e.h > 0.3) { if (e.box) this.grid.remove(e.box); const x = (Math.floor(c.p.x / PILE) + 0.5) * PILE, z = (Math.floor(c.p.z / PILE) + 0.5) * PILE, h = e.h / 2; e.box = { c: [x, under + h, z], h: [PILE / 2, h, PILE / 2], m: [1, 0, 0, 0, 1, 0, 0, 0, 1], r: Math.hypot(PILE / 2, h, PILE / 2), what: 'rubble' }; this.grid.add(e.box); }
   }
+  /** For replays: told of every part or block that comes away, and a look at the loose pieces and at how whole parts were */ onBreak: ((n: Node) => void) | null = null;
+  get loose(): readonly Readonly<Chunk>[] { return this.chunks; } get pools(): ReadonlyMap<MatId, { im: THREE.InstancedMesh }> { return this.inst; } get whole(): ReadonlyMap<Node, Float32Array> { return this.saved; }
   /** Quick enough to call every frame: does nothing once the dust settles. */
   update(dt: number) {
     if (this.falling.length) { for (const f of this.falling) f.t -= dt; const now = this.falling.filter((f) => f.t <= 0); if (now.length) { this.falling = this.falling.filter((f) => f.t > 0); for (const f of now) this.drop(f.n, f.s, null, 0); } }

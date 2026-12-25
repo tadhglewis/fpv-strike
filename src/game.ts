@@ -212,5 +212,6 @@ export class Game {
     if (this.phase !== 'fly' && this.spare <= 0 && !this.bombs.length) { this.end(false); return true; } return false;
   }
   private end(win: boolean, why = '', more: Partial<Result> = {}) { const left = this.spare; this.result = { win, score: this.score + (win && !this.mission.practice ? left * 150 : 0), time: this.clock, used: this.used, kills: this.kills, text: win ? this.mission.won ?? 'Every objective is down.' : why || (this.primaries.left ? `${this.primaries.left} of ${this.primaries.total} targets are still standing.` : ''), ...more }; this.drone.armed = false; this.set('over'); }
+  /** Headlights and firelight, for replays; null by day */ get glow() { return this.lights; }
   dispose() { this.lights?.dispose(); this.combat.dispose(); this.units.forEach((u) => this.snd.engineOff(u)); this.flying?.dispose(); this.w.rebuild(); this.dropShots(); [...this.units, ...this.reserve].forEach((u) => u.dispose()); [...this.squad, ...this.reserveMen].forEach((s) => s.dispose()); this.parcels.forEach((p) => this.w.scene.remove(p)); this.bombs.forEach((b) => this.w.scene.remove(b.mesh)); this.fx.clear(); this.w.dynamic = []; this.w.terrain.scorch.forEach((s) => s.set(0, 0, 0, 0)); }
 }

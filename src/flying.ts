@@ -30,6 +30,7 @@ export class Flying {
   /** What the instructor is saying, empty for nothing */ get line() { return this.coach.line; }
   /** Gaps already known from earlier visits, and the best score here. */
   remember(gaps: string[], best: number) { if (!this.style) return; for (const n of gaps) if (this.gaps.some((q) => q.def.name === n)) this.found.add(n); this.style.gaps = this.found.size; this.style.best = best; }
+  /** Tricks flown this moment in a lesson, for replays */ get feats(): readonly Trick[] { return this.tricks; }
   /** Where a flight begins. */
   get pad(): { p: Vec3; yaw: number } { const { w, mission: m } = this.g, s = m.course?.start; if (s) return { p: [s.x, w.ground(s.x, s.z), s.z], yaw: yawOf(s.dir) }; return { p: w.home, yaw: w.terrain.map.pad.yaw }; }
 
