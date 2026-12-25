@@ -1030,5 +1030,161 @@
   "dry_word_errors": 0,
   "heard_radio": "The crew is getting out and running.",
   "radio_word_errors": 0
+ },
+ "hq-61124cbf": {
+  "id": "hq-61124cbf",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Their flak truck has opened fire!",
+  "fingerprint": "32fb239cf6ac",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Their flak truck has opened fire!",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 48,
+  "measured_dry": {
+   "seconds": 1.85,
+   "words_per_second": 3.24,
+   "pitch_hz": 124,
+   "pitch_range_semitones": 6.9,
+   "longest_gap": 0.06,
+   "lufs_as_recorded": -17.9
+  },
+  "heard_dry": "Their flak truck has opened fire.",
+  "dry_word_errors": 0,
+  "heard_radio": "Their flak truck has opened fire",
+  "radio_word_errors": 0
+ },
+ "hq-31d6e5d8": {
+  "id": "hq-31d6e5d8",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Not that one. Keep looking.",
+  "fingerprint": "39c78cd23a3e",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Not that one. Keep looking.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 35,
+  "measured_dry": {
+   "seconds": 1.46,
+   "words_per_second": 3.43,
+   "pitch_hz": 106,
+   "pitch_range_semitones": 9.3,
+   "longest_gap": 0.15,
+   "lufs_as_recorded": -20.4
+  },
+  "heard_dry": "Not that one. Keep looking.",
+  "dry_word_errors": 0,
+  "heard_radio": "Not that one. Keep looking.",
+  "radio_word_errors": 0
+ },
+ "hq-dfbdc32a": {
+  "id": "hq-dfbdc32a",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Five vehicles out of Kesten, on the north road. Two are tanks.",
+  "fingerprint": "b16c881991ea",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Five vehicles out of Kesten, on the north road. Two are tanks.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 63,
+  "measured_dry": {
+   "seconds": 3.38,
+   "words_per_second": 3.55,
+   "pitch_hz": 141,
+   "pitch_range_semitones": 13.8,
+   "longest_gap": 0.26,
+   "lufs_as_recorded": -18.5
+  },
+  "heard_dry": "Five vehicles out of Kestin on the north road, two are tanks.",
+  "dry_word_errors": 0,
+  "heard_radio": "Five vehicles out of Kestin on the North Road. Two are tanks.",
+  "radio_word_errors": 0
+ },
+ "hq-1f389571": {
+  "id": "hq-1f389571",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "The patrol is in two groups, east of the village.",
+  "fingerprint": "c5c840be0c2d",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "The patrol is in two groups, east of the village.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 56,
+  "measured_dry": {
+   "seconds": 2.53,
+   "words_per_second": 3.95,
+   "pitch_hz": 175,
+   "pitch_range_semitones": 12.8,
+   "longest_gap": 0.12,
+   "lufs_as_recorded": -18.5
+  },
+  "heard_dry": "The patrol is in two groups, east of the village.",
+  "dry_word_errors": 0,
+  "heard_radio": "The patrol is in two groups, east of the village.",
+  "radio_word_errors": 0
  }
 }
