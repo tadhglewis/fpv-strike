@@ -740,6 +740,45 @@
   "heard_radio": "That feeling is why people do this.",
   "radio_word_errors": 0
  },
+ "coach-ba4dc046": {
+  "id": "coach-ba4dc046",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Straight through. Try it faster in free flight.",
+  "fingerprint": "5b9c3c2d9954",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Straight through. Try it faster in free flight.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 56,
+  "measured_dry": {
+   "seconds": 2.08,
+   "words_per_second": 3.85,
+   "pitch_hz": 189,
+   "pitch_range_semitones": 7.0,
+   "longest_gap": 0.15,
+   "lufs_as_recorded": -19.8
+  },
+  "heard_dry": "Straight through. Try it faster in free flight.",
+  "dry_word_errors": 0,
+  "heard_radio": "Straight through. Try it faster in free flight.",
+  "radio_word_errors": 0
+ },
  "coach-d740aee7": {
   "id": "coach-d740aee7",
   "speaker": "coach",
@@ -777,6 +816,123 @@
   "heard_dry": "Your first tricks, free flight scores them.",
   "dry_word_errors": 0,
   "heard_radio": "Your first tricks! Free flight scores them!",
+  "radio_word_errors": 0
+ },
+ "coach-4cbb15b9": {
+  "id": "coach-4cbb15b9",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "That's real throttle control.",
+  "fingerprint": "4e2fc87bc21a",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That's real throttle control.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 45,
+  "measured_dry": {
+   "seconds": 1.52,
+   "words_per_second": 2.63,
+   "pitch_hz": 149,
+   "pitch_range_semitones": 8.4,
+   "longest_gap": 0.06,
+   "lufs_as_recorded": -19.2
+  },
+  "heard_dry": "That's real throttle control.",
+  "dry_word_errors": 0,
+  "heard_radio": "That's real throttle control",
+  "radio_word_errors": 0
+ },
+ "coach-b02291b4": {
+  "id": "coach-b02291b4",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Six from six. The courses are open to you.",
+  "fingerprint": "89ff738f987f",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Six from six. The courses are open to you.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 53,
+  "measured_dry": {
+   "seconds": 2.7,
+   "words_per_second": 3.33,
+   "pitch_hz": 157,
+   "pitch_range_semitones": 12.5,
+   "longest_gap": 0.35,
+   "lufs_as_recorded": -19.9
+  },
+  "heard_dry": "6 from 6. The courses are open to you.",
+  "dry_word_errors": 0,
+  "heard_radio": "6 from 6. The courses are open to you.",
+  "radio_word_errors": 0
+ },
+ "coach-f718346b": {
+  "id": "coach-f718346b",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You can go anywhere now.",
+  "fingerprint": "fb43de36c839",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You can go anywhere now.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 43,
+  "measured_dry": {
+   "seconds": 1.14,
+   "words_per_second": 4.4,
+   "pitch_hz": 154,
+   "pitch_range_semitones": 16.6,
+   "longest_gap": 0.06,
+   "lufs_as_recorded": -19.4
+  },
+  "heard_dry": "You can go anywhere now.",
+  "dry_word_errors": 0,
+  "heard_radio": "You can go anywhere now.",
   "radio_word_errors": 0
  },
  "coach-4f436090": {
