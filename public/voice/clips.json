@@ -55,7 +55,7 @@
   "intensity": "panicked",
   "text": "Rockets! Rockets! Get down! Get down! Three trucks, behind the ridge!",
   "fingerprint": "c8c77b1f416b",
-  "passed": false,
+  "passed": true,
   "phrases": [
    {
     "text": "Rockets! Rockets!",
@@ -75,11 +75,11 @@
    },
    {
     "text": "Three trucks, behind the ridge!",
-    "take": 4,
-    "exaggeration": 2.0,
-    "cfg_weight": 0.35,
+    "take": 1,
+    "exaggeration": 2.4,
+    "cfg_weight": 0.5,
     "temperature": 0.95,
-    "seed": 328
+    "seed": 307
    }
   ],
   "preset": {
@@ -91,21 +91,21 @@
    "temperature": 0.95,
    "drive": 2.6
   },
-  "takes": 20,
-  "takes_passed": 9,
-  "record_seconds": 586,
+  "takes": 8,
+  "takes_passed": 4,
+  "record_seconds": 316,
   "measured_dry": {
-   "seconds": 4.55,
-   "words_per_second": 2.42,
-   "pitch_hz": 335,
-   "pitch_range_semitones": 4.8,
-   "longest_gap": 0.17,
-   "lufs_as_recorded": -13.1
+   "seconds": 5.56,
+   "words_per_second": 1.98,
+   "pitch_hz": 358,
+   "pitch_range_semitones": 2.4,
+   "longest_gap": 0.18,
+   "lufs_as_recorded": -13.6
   },
-  "heard_dry": "Rockets! Rockets! Get down! Get down! Three trucks behind the ridge! Rage!",
-  "dry_word_errors": 1,
-  "heard_radio": "Rockets! Rockets! Get down! Get down! Three trucks behind the ridge! Reach!",
-  "radio_word_errors": 1
+  "heard_dry": "Rockets! Rockets! Get down! Get down! Three trucks behind the ridge! Ridge! RIDGE! RIDGE!",
+  "dry_word_errors": 3,
+  "heard_radio": "Rocket! Rocket! Get down! Get down! Three trucks behind the ridge! Ridge! RIDGE! RIDGE!",
+  "radio_word_errors": 0
  },
  "borova-bcc81aba": {
   "id": "borova-bcc81aba",
@@ -113,23 +113,23 @@
   "intensity": "panicked",
   "text": "Tanks! Tanks on every road! Oh shit! This is the big one!",
   "fingerprint": "101ed66a2b87",
-  "passed": false,
+  "passed": true,
   "phrases": [
    {
     "text": "Tanks! Tanks on every road!",
-    "take": 0,
-    "exaggeration": 1.2,
-    "cfg_weight": 0.35,
+    "take": 2,
+    "exaggeration": 0.96,
+    "cfg_weight": 0.3,
     "temperature": 0.95,
-    "seed": 300
+    "seed": 314
    },
    {
     "text": "Oh shit!",
-    "take": 0,
-    "exaggeration": 1.6,
-    "cfg_weight": 0.35,
+    "take": 3,
+    "exaggeration": 2.08,
+    "cfg_weight": 0.4,
     "temperature": 0.95,
-    "seed": 300
+    "seed": 321
    },
    {
     "text": "This is the big one!",
@@ -149,21 +149,21 @@
    "temperature": 0.95,
    "drive": 2.6
   },
-  "takes": 15,
-  "takes_passed": 4,
-  "record_seconds": 272,
+  "takes": 10,
+  "takes_passed": 5,
+  "record_seconds": 170,
   "measured_dry": {
-   "seconds": 3.88,
-   "words_per_second": 3.09,
+   "seconds": 3.63,
+   "words_per_second": 3.3,
    "pitch_hz": 403,
-   "pitch_range_semitones": 9.8,
-   "longest_gap": 0.19,
+   "pitch_range_semitones": 7.8,
+   "longest_gap": 0.15,
    "lufs_as_recorded": -13.6
   },
-  "heard_dry": "Tanks! Tanks on every road! Oh shit! This is the big one!",
-  "dry_word_errors": 0,
-  "heard_radio": "Thanks! Tanks on every road! Oh, shit! This is the big one!",
-  "radio_word_errors": 1
+  "heard_dry": "Thanks! Thanks on every road! Oh, shit! This is the big one!",
+  "dry_word_errors": 2,
+  "heard_radio": "Thanks! Thanks on every road! Oh shit! This is the big one!",
+  "radio_word_errors": 0
  },
  "borova-b4694a5e": {
   "id": "borova-b4694a5e",
@@ -171,31 +171,31 @@
   "intensity": "panicked",
   "text": "Oh shit! They're everywhere! We're the green ones! Don't hit the green ones!",
   "fingerprint": "ebabde206137",
-  "passed": false,
+  "passed": true,
   "phrases": [
    {
     "text": "Oh shit! They're everywhere!",
-    "take": 1,
-    "exaggeration": 1.44,
-    "cfg_weight": 0.5,
+    "take": 0,
+    "exaggeration": 1.2,
+    "cfg_weight": 0.35,
     "temperature": 0.95,
-    "seed": 307
+    "seed": 300
    },
    {
     "text": "We're the green ones!",
-    "take": 4,
-    "exaggeration": 1.6,
-    "cfg_weight": 0.35,
-    "temperature": 0.95,
-    "seed": 328
-   },
-   {
-    "text": "Don't hit the green ones!",
     "take": 2,
-    "exaggeration": 1.6,
+    "exaggeration": 1.28,
     "cfg_weight": 0.3,
     "temperature": 0.95,
     "seed": 314
+   },
+   {
+    "text": "Don't hit the green ones!",
+    "take": 1,
+    "exaggeration": 2.4,
+    "cfg_weight": 0.5,
+    "temperature": 0.95,
+    "seed": 307
    }
   ],
   "preset": {
@@ -207,21 +207,21 @@
    "temperature": 0.95,
    "drive": 2.6
   },
-  "takes": 15,
-  "takes_passed": 10,
-  "record_seconds": 329,
+  "takes": 8,
+  "takes_passed": 5,
+  "record_seconds": 183,
   "measured_dry": {
-   "seconds": 3.87,
-   "words_per_second": 3.36,
-   "pitch_hz": 466,
-   "pitch_range_semitones": 15.1,
-   "longest_gap": 0.2,
-   "lufs_as_recorded": -14.5
+   "seconds": 3.82,
+   "words_per_second": 3.4,
+   "pitch_hz": 330,
+   "pitch_range_semitones": 10.5,
+   "longest_gap": 0.15,
+   "lufs_as_recorded": -12.6
   },
-  "heard_dry": "Oh, shit! They're everywhere! We're the green ones! Go hit the green ones!",
-  "dry_word_errors": 1,
-  "heard_radio": "Aw, shit! They're everywhere! We're the green ones! Don't hit the green ones!",
-  "radio_word_errors": 1
+  "heard_dry": "Oh shit! They're everywhere! We're the green ones! Don't hit the green ones!",
+  "dry_word_errors": 0,
+  "heard_radio": "Oh, shit! They're everywhere! We're the green ones! Don't hit the green ones!",
+  "radio_word_errors": 0
  },
  "driver-2f9c6b4a": {
   "id": "driver-2f9c6b4a",
@@ -265,9 +265,9 @@
    "temperature": 0.95,
    "drive": 2.6
   },
-  "takes": 15,
-  "takes_passed": 9,
-  "record_seconds": 313,
+  "takes": 9,
+  "takes_passed": 5,
+  "record_seconds": 199,
   "measured_dry": {
    "seconds": 3.98,
    "words_per_second": 2.76,
@@ -407,11 +407,11 @@
   "phrases": [
    {
     "text": "Two carriers behind us!",
-    "take": 3,
-    "exaggeration": 1.56,
-    "cfg_weight": 0.4,
+    "take": 2,
+    "exaggeration": 0.96,
+    "cfg_weight": 0.3,
     "temperature": 0.95,
-    "seed": 321
+    "seed": 314
    },
    {
     "text": "Full of men!",
@@ -423,11 +423,11 @@
    },
    {
     "text": "Hit them before the doors open!",
-    "take": 2,
-    "exaggeration": 1.6,
-    "cfg_weight": 0.3,
+    "take": 1,
+    "exaggeration": 2.4,
+    "cfg_weight": 0.5,
     "temperature": 0.95,
-    "seed": 314
+    "seed": 307
    }
   ],
   "preset": {
@@ -439,21 +439,21 @@
    "temperature": 0.95,
    "drive": 2.6
   },
-  "takes": 20,
-  "takes_passed": 6,
-  "record_seconds": 377,
+  "takes": 11,
+  "takes_passed": 4,
+  "record_seconds": 215,
   "measured_dry": {
-   "seconds": 4.09,
-   "words_per_second": 3.17,
-   "pitch_hz": 474,
-   "pitch_range_semitones": 17.6,
-   "longest_gap": 0.13,
-   "lufs_as_recorded": -13.4
+   "seconds": 4.25,
+   "words_per_second": 3.06,
+   "pitch_hz": 507,
+   "pitch_range_semitones": 21.8,
+   "longest_gap": 0.12,
+   "lufs_as_recorded": -13.8
   },
-  "heard_dry": "Two carriers behind us, full of men! Hit them before the doors open!",
-  "dry_word_errors": 0,
-  "heard_radio": "Two carriers behind us! Throw a mat at them before the doors open!",
-  "radio_word_errors": 4
+  "heard_dry": "Two carriers behind us, it's full of men! Get there before the doors open!",
+  "dry_word_errors": 3,
+  "heard_radio": "Two carriers behind us! Follow us, man! Get there before the doors open!",
+  "radio_word_errors": 5
  },
  "driver-27ab2f7e": {
   "id": "driver-27ab2f7e",
@@ -561,6 +561,45 @@
   "heard_dry": "They're close! Fucking fire anyway!",
   "dry_word_errors": 2,
   "heard_radio": "They're close! Fuck it! Fire anyway!",
+  "radio_word_errors": 0
+ },
+ "sensor-ef8b5f22": {
+  "id": "sensor-ef8b5f22",
+  "speaker": "sensor",
+  "intensity": "calm",
+  "text": "Kestrel is overhead. The aircraft is yours.",
+  "fingerprint": "4287bddde4f1",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Kestrel is overhead. The aircraft is yours.",
+    "take": 0,
+    "exaggeration": 0.25,
+    "cfg_weight": 0.5,
+    "temperature": 0.6,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.25,
+   "cfg_weight": 0.5,
+   "temperature": 0.6,
+   "drive": 1.3
+  },
+  "takes": 4,
+  "takes_passed": 1,
+  "record_seconds": 144,
+  "measured_dry": {
+   "seconds": 2.59,
+   "words_per_second": 2.71,
+   "pitch_hz": 180,
+   "pitch_range_semitones": 16.2,
+   "longest_gap": 0.18,
+   "lufs_as_recorded": -20.3
+  },
+  "heard_dry": "Kestrel is overhead, the aircraft is yours.",
+  "dry_word_errors": 0,
+  "heard_radio": "Kestrel is overhead. The aircraft is yours.",
   "radio_word_errors": 0
  }
 }
