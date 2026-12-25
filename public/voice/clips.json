@@ -1715,6 +1715,201 @@
   "heard_radio": "Give it a burst of W, then hold the down arrow all the way around.",
   "radio_word_errors": 1
  },
+ "coach-60ca7016": {
+  "id": "coach-60ca7016",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Punch the throttle, then hold full right stick until you're level again.",
+  "fingerprint": "a6953d6a322d",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Punch the throttle, then hold full right stick until you're level again.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 76,
+  "measured_dry": {
+   "seconds": 3.28,
+   "words_per_second": 3.66,
+   "pitch_hz": 141,
+   "pitch_range_semitones": 13.1,
+   "longest_gap": 0.27,
+   "lufs_as_recorded": -18.9
+  },
+  "heard_dry": "Punch the throttle, then hold full right stick until you're level again.",
+  "dry_word_errors": 0,
+  "heard_radio": "Punch the throttle, then hold full right stick until you're level again.",
+  "radio_word_errors": 0
+ },
+ "coach-edc5efb1": {
+  "id": "coach-edc5efb1",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Give it a burst of W, then hold the Right arrow until you're level again.",
+  "fingerprint": "e5f6048512f2",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Give it a burst of W, then hold the Right arrow until you're level again.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 77,
+  "measured_dry": {
+   "seconds": 3.12,
+   "words_per_second": 4.81,
+   "pitch_hz": 153,
+   "pitch_range_semitones": 12.6,
+   "longest_gap": 0.19,
+   "lufs_as_recorded": -18.5
+  },
+  "heard_dry": "Give it a burst of W, then hold the right arrow until you're level again.",
+  "dry_word_errors": 0,
+  "heard_radio": "Give it a burst of W, then hold the right arrow until you're level again.",
+  "radio_word_errors": 0
+ },
+ "coach-31e6db4d": {
+  "id": "coach-31e6db4d",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Level out, then try again.",
+  "fingerprint": "d2b515dd92fd",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Level out, then try again.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 50,
+  "measured_dry": {
+   "seconds": 1.51,
+   "words_per_second": 3.31,
+   "pitch_hz": 227,
+   "pitch_range_semitones": 15.4,
+   "longest_gap": 0.26,
+   "lufs_as_recorded": -17.4
+  },
+  "heard_dry": "level out, then try again.",
+  "dry_word_errors": 0,
+  "heard_radio": "Level out, then try again.",
+  "radio_word_errors": 0
+ },
+ "coach-149b958f": {
+  "id": "coach-149b958f",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're falling. Hold W.",
+  "fingerprint": "3d3ee691318e",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're falling. Hold W.",
+    "take": 0,
+    "exaggeration": 0.8,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.8,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 45,
+  "measured_dry": {
+   "seconds": 1.35,
+   "words_per_second": 2.96,
+   "pitch_hz": 150,
+   "pitch_range_semitones": 12.1,
+   "longest_gap": 0.07,
+   "lufs_as_recorded": -18.7
+  },
+  "heard_dry": "You're falling. Hold W.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're falling. Hold W.",
+  "radio_word_errors": 0
+ },
+ "coach-27fd6d58": {
+  "id": "coach-27fd6d58",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Too low for this. Climb a bit higher first.",
+  "fingerprint": "407b517375e6",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Too low for this. Climb a bit higher first.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 59,
+  "measured_dry": {
+   "seconds": 2.54,
+   "words_per_second": 3.54,
+   "pitch_hz": 180,
+   "pitch_range_semitones": 12.7,
+   "longest_gap": 0.39,
+   "lufs_as_recorded": -18.2
+  },
+  "heard_dry": "Too low for this. Climb a bit higher first.",
+  "dry_word_errors": 0,
+  "heard_radio": "Too low for this. Climb a bit higher first.",
+  "radio_word_errors": 0
+ },
  "coach-4f436090": {
   "id": "coach-4f436090",
   "speaker": "coach",
