@@ -11,7 +11,8 @@ import numpy as np
 warnings.filterwarnings('ignore')
 
 SR = 24000
-CACHE = Path(os.environ.get('VOICE_CACHE', Path.home() / '.cache' / 'fpv-strike-voices'))  # takes and references, never in the repo
+CACHE = Path(os.environ.get('VOICE_CACHE', Path.home() / '.cache' / 'fpv-strike-voices'))  # takes, never in the repo
+REF = Path(__file__).resolve().parent / 'ref'  # the synthetic clips the voices are copied from; in the repo, so that the voices never drift
 
 # shift: size of the voice, 1 = the default voice; moves the formants and, unless 'pitch' says otherwise, the pitch with them.
 # (A small voice at full pitch turns cartoonish when it panics, so the driver keeps a normal pitch.) scene: what the microphone hears behind the voice.
@@ -39,8 +40,9 @@ INTENSITY = {
     'panicked':  {'heat': 1.00, 'act': 1.00, 'lift': 0,  'gasp': 1.0, 'cfg_weight': 0.35, 'temperature': 0.95, 'drive': 2.6},
     'screaming': {'heat': 1.10, 'act': 1.20, 'lift': 3,  'gasp': 1.0, 'cfg_weight': 0.35, 'temperature': 0.95, 'drive': 3.2},
 }
-MOODS = {  # text, exaggeration, cfg_weight, temperature, first seed of the clips the voices are copied from; their emotion carries over
+MOODS = {  # how the clips in ref/ were made, by the default voice: text, exaggeration, cfg_weight, temperature, first seed of the clips the voices are copied from; their emotion carries over
     'rough': ("He's down! He's down! Oh my God, they're everywhere! Run! Run! What are you doing?! RUN! Get out of there!", 1.3, 0.4, 0.9, 21),
+    'calm':  ('Copy that. We are holding at the crossroads and we can see the whole road from here. Send the next truck when you are ready.', 0.5, 0.5, 0.7, 1),
 }
 GASP = "[fear] Contact! Contact left! [gasp] Oh shit, shit! They're everywhere! Where the fuck is that Reaper?!"  # Chatterbox Turbo knows [gasp]
 # Steps around the preset (times exaggeration, plus cfg_weight), so the takes differ in more than the seed.
@@ -79,7 +81,7 @@ def generate(path, text, voice, seed, exaggeration, cfg_weight, temperature):
 
 def base_clip(mood):
     """The default voice in that mood. The other speakers are shifted copies of it."""
-    text, ex, cfg, temp, first = MOODS[mood]; base = CACHE / 'ref' / f'{mood}-base.wav'
+    text, ex, cfg, temp, first = MOODS[mood]; base = REF / f'{mood}.wav'
     with lock(CACHE / 'ref' / f'{mood}.lock'):
         for seed in range(first, first + 6):
             if base.exists(): break
@@ -93,20 +95,21 @@ def shifted(src, out, shift, pitch):
     with lock(out.with_suffix('.lock')):
         if not out.exists(): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-af', fx, '-ar', str(SR), out], check=True)
     return out
-def reference(speaker):
-    """The frightened clip a speaker's voice is copied from."""
+def reference(speaker, mood):
+    """The clip a speaker's voice is copied from. None = the voice built into the model."""
     v = SPEAKERS[speaker]; pitch = v.get('pitch', v['shift'])
-    return shifted(base_clip('rough'), CACHE / 'ref' / f"rough-{v['shift']:.2f}-{pitch:.2f}.wav", v['shift'], pitch)
+    if mood == 'calm' and v['shift'] == pitch == 1: return None
+    return shifted(base_clip(mood), CACHE / 'ref' / f"{mood}-{v['shift']:.2f}-{pitch:.2f}.wav", v['shift'], pitch)
 
 def gasp(speaker):
     """A sharp breath: Chatterbox Turbo says a line with [gasp] in it, and the breath is cut out."""
     import librosa, soundfile as sf
-    cutout, said = CACHE / 'ref' / 'gasp.wav', CACHE / 'ref' / 'gasp-line.wav'
+    cutout, said = REF / 'gasp.wav', CACHE / 'ref' / 'gasp-line.wav'
     with lock(CACHE / 'ref' / 'gasp.lock'):
-        if not said.exists():
+        if not cutout.exists() and not said.exists():
             import torch; from chatterbox.tts_turbo import ChatterboxTurboTTS as Turbo
             norm = Turbo.norm_loudness; Turbo.norm_loudness = lambda *a, **k: norm(*a, **k).astype('float32')  # it returns doubles with numpy 2, which the model refuses
-            m = Turbo.from_pretrained('cpu'); m.prepare_conditionals(str(reference('commander'))); torch.manual_seed(1)
+            m = Turbo.from_pretrained('cpu'); m.prepare_conditionals(str(reference('commander', 'rough'))); torch.manual_seed(1)
             sf.write(said, m.generate(GASP, temperature=0.9)[0].numpy(), SR); del m
         if not cutout.exists():
             x = trim(load(said)); segs, _ = stt().transcribe(librosa.resample(x, orig_sr=SR, target_sr=16000), word_timestamps=True, language='en')
@@ -293,7 +296,7 @@ def take(line, p, i):
     r = recipe(line); text = phrases(line)[p]; ex, cfg = STEPS[i % len(STEPS)]; frightened = 'act' in r
     base = arc('exaggeration', p, len(phrases(line))) * r['heat'] if frightened else r['exaggeration']
     s = {'exaggeration': round(base * ex, 2), 'cfg_weight': round(r['cfg_weight'] + cfg, 2), 'temperature': r['temperature'], 'seed': line.get('seed', 300) + 7 * i}
-    voice = reference(line['speaker']) if frightened else None
+    voice = reference(line['speaker'], 'rough' if frightened else 'calm')
     key = hashlib.sha1(json.dumps([text, str(voice and voice.name), s], sort_keys=True).encode()).hexdigest()[:16]
     wav = CACHE / 'takes' / f'{key}.wav'; info = wav.with_suffix('.json')
     if info.exists() and wav.exists(): return json.loads(info.read_text())

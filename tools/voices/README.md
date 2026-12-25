@@ -50,4 +50,4 @@ Takes with wrong words (speech-to-text check), long gaps or an odd speed are rej
 
 ## Voices
 
-No recording of a real person goes in. HQ is the voice built into the model. The commander and the driver are copied from a clip the script makes itself: the built-in voice, shifted in pitch and formants. That clip lives in the cache; deleting it, or using another machine, can change the voices slightly. The model's inaudible watermark is left on, and put on again after the acting and the radio, which wear it down. Gunfire, explosions, engine and radio noise are generated in code.
+No recording of a real person goes in. HQ is the voice built into the model. The commander and the driver are copied from clips the script made itself: the built-in voice, shifted in pitch and formants. Those clips, one calm, one hoarse, and the gasp, are in `ref/`. Keep them: they are what makes new lines match the old ones. The model's inaudible watermark is left on, and put on again after the acting and the radio, which wear it down. Gunfire, explosions, engine and radio noise are generated in code.
