@@ -3039,5 +3039,161 @@
   "dry_word_errors": 0,
   "heard_radio": "The roads cost them too much. They're flying troops in now. Hit them before they land.",
   "radio_word_errors": 0
+ },
+ "coach-8356763a": {
+  "id": "coach-8356763a",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're sinking. Add some throttle.",
+  "fingerprint": "eaa9afe09269",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're sinking. Add some throttle.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 62,
+  "measured_dry": {
+   "seconds": 2.05,
+   "words_per_second": 2.43,
+   "pitch_hz": 214,
+   "pitch_range_semitones": 24.7,
+   "longest_gap": 0.3,
+   "lufs_as_recorded": -19.4
+  },
+  "heard_dry": "You're sinking. Add some throttle.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're sinking. Add some throttle.",
+  "radio_word_errors": 0
+ },
+ "coach-c2f4bc2d": {
+  "id": "coach-c2f4bc2d",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're climbing. Tap S.",
+  "fingerprint": "77e4c0747d0c",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're climbing. Tap S.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 62,
+  "measured_dry": {
+   "seconds": 1.9,
+   "words_per_second": 2.1,
+   "pitch_hz": 165,
+   "pitch_range_semitones": 12.4,
+   "longest_gap": 0.44,
+   "lufs_as_recorded": -21.2
+  },
+  "heard_dry": "You're climbing, tap S.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're climbing. Tap S.",
+  "radio_word_errors": 0
+ },
+ "coach-cc631de9": {
+  "id": "coach-cc631de9",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're climbing. Take some throttle off.",
+  "fingerprint": "c8c5d5b8ddd2",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're climbing. Take some throttle off.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 38,
+  "measured_dry": {
+   "seconds": 1.94,
+   "words_per_second": 3.1,
+   "pitch_hz": 172,
+   "pitch_range_semitones": 11.4,
+   "longest_gap": 0.18,
+   "lufs_as_recorded": -19.6
+  },
+  "heard_dry": "You're climbing. Take some throttle off.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're climbing take some throttle off",
+  "radio_word_errors": 0
+ },
+ "coach-6b23965a": {
+  "id": "coach-6b23965a",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're sliding forward. Tap the Down arrow.",
+  "fingerprint": "0891241a4d77",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're sliding forward. Tap the Down arrow.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 40,
+  "measured_dry": {
+   "seconds": 2.12,
+   "words_per_second": 3.31,
+   "pitch_hz": 187,
+   "pitch_range_semitones": 12.8,
+   "longest_gap": 0.35,
+   "lufs_as_recorded": -17.4
+  },
+  "heard_dry": "you're sliding forward, tap the down arrow.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're sliding forward, tap the down arrow.",
+  "radio_word_errors": 0
  }
 }
