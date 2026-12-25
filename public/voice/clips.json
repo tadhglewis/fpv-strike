@@ -1186,5 +1186,278 @@
   "dry_word_errors": 0,
   "heard_radio": "The patrol is in two groups, east of the village.",
   "radio_word_errors": 0
+ },
+ "sensor-2c0a8199": {
+  "id": "sensor-2c0a8199",
+  "speaker": "sensor",
+  "intensity": "calm",
+  "text": "Engines. All of them. They're leaving, by the west road.",
+  "fingerprint": "267aae063243",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Engines. All of them. They're leaving, by the west road.",
+    "take": 1,
+    "exaggeration": 0.3,
+    "cfg_weight": 0.65,
+    "temperature": 0.6,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.25,
+   "cfg_weight": 0.5,
+   "temperature": 0.6,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 96,
+  "measured_dry": {
+   "seconds": 3.59,
+   "words_per_second": 2.79,
+   "pitch_hz": 174,
+   "pitch_range_semitones": 10.6,
+   "longest_gap": 0.36,
+   "lufs_as_recorded": -18.4
+  },
+  "heard_dry": "Engines, all of them, they're leaving by the west road.",
+  "dry_word_errors": 0,
+  "heard_radio": "Engines. All of them. They're leaving by the West Road.",
+  "radio_word_errors": 0
+ },
+ "sensor-5e99c142": {
+  "id": "sensor-5e99c142",
+  "speaker": "sensor",
+  "intensity": "calm",
+  "text": "Past the last house it's all fields. I'd wait for that.",
+  "fingerprint": "a6bf669c1378",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Past the last house it's all fields. I'd wait for that.",
+    "take": 0,
+    "exaggeration": 0.25,
+    "cfg_weight": 0.5,
+    "temperature": 0.6,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.25,
+   "cfg_weight": 0.5,
+   "temperature": 0.6,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 87,
+  "measured_dry": {
+   "seconds": 2.85,
+   "words_per_second": 3.85,
+   "pitch_hz": 216,
+   "pitch_range_semitones": 9.8,
+   "longest_gap": 0.2,
+   "lufs_as_recorded": -19.2
+  },
+  "heard_dry": "Past the last house, it's all fields. I'd wait for that.",
+  "dry_word_errors": 0,
+  "heard_radio": "Pass the last house, it's all fields. I'd wait for that.",
+  "radio_word_errors": 1
+ },
+ "sensor-876ed2d9": {
+  "id": "sensor-876ed2d9",
+  "speaker": "sensor",
+  "intensity": "calm",
+  "text": "Too many got through. They've sent another carrier back up the road.",
+  "fingerprint": "e33e42ae2f3e",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Too many got through. They've sent another carrier back up the road.",
+    "take": 3,
+    "exaggeration": 0.33,
+    "cfg_weight": 0.55,
+    "temperature": 0.6,
+    "seed": 321
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.25,
+   "cfg_weight": 0.5,
+   "temperature": 0.6,
+   "drive": 1.3
+  },
+  "takes": 4,
+  "takes_passed": 1,
+  "record_seconds": 120,
+  "measured_dry": {
+   "seconds": 3.09,
+   "words_per_second": 3.89,
+   "pitch_hz": 200,
+   "pitch_range_semitones": 12.2,
+   "longest_gap": 0.26,
+   "lufs_as_recorded": -17.2
+  },
+  "heard_dry": "Too many got through. They've sent another carrier back of the road.",
+  "dry_word_errors": 1,
+  "heard_radio": "Too many got through they've sent another carrier back up the road",
+  "radio_word_errors": 0
+ },
+ "sensor-69358418": {
+  "id": "sensor-69358418",
+  "speaker": "sensor",
+  "intensity": "calm",
+  "text": "I can't come any closer. There's flak on the roofs over there.",
+  "fingerprint": "c3c22b8c58b5",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "I can't come any closer. There's flak on the roofs over there.",
+    "take": 0,
+    "exaggeration": 0.25,
+    "cfg_weight": 0.5,
+    "temperature": 0.6,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.25,
+   "cfg_weight": 0.5,
+   "temperature": 0.6,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 55,
+  "measured_dry": {
+   "seconds": 3.1,
+   "words_per_second": 3.87,
+   "pitch_hz": 166,
+   "pitch_range_semitones": 4.4,
+   "longest_gap": 0.35,
+   "lufs_as_recorded": -19.9
+  },
+  "heard_dry": "I can't come any closer. There's flack on the roofs over there.",
+  "dry_word_errors": 0,
+  "heard_radio": "I can't come any closer. There's flack on the roof over there.",
+  "radio_word_errors": 1
+ },
+ "sensor-fce927cf": {
+  "id": "sensor-fce927cf",
+  "speaker": "sensor",
+  "intensity": "calm",
+  "text": "Kestrel's over the city. First time in a year.",
+  "fingerprint": "168c3f65a7d8",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Kestrel's over the city. First time in a year.",
+    "take": 0,
+    "exaggeration": 0.25,
+    "cfg_weight": 0.5,
+    "temperature": 0.6,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.25,
+   "cfg_weight": 0.5,
+   "temperature": 0.6,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 46,
+  "measured_dry": {
+   "seconds": 2.64,
+   "words_per_second": 3.41,
+   "pitch_hz": 178,
+   "pitch_range_semitones": 9.5,
+   "longest_gap": 0.2,
+   "lufs_as_recorded": -18.5
+  },
+  "heard_dry": "Kestrels Over the City, first time in a year.",
+  "dry_word_errors": 0,
+  "heard_radio": "Kestrels over the city. First time in a year.",
+  "radio_word_errors": 0
+ },
+ "sensor-8b5da29d": {
+  "id": "sensor-8b5da29d",
+  "speaker": "sensor",
+  "intensity": "calm",
+  "text": "Six vehicles leaving, no headlights. I can see every one.",
+  "fingerprint": "7b9e47284081",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Six vehicles leaving, no headlights. I can see every one.",
+    "take": 0,
+    "exaggeration": 0.25,
+    "cfg_weight": 0.5,
+    "temperature": 0.6,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.25,
+   "cfg_weight": 0.5,
+   "temperature": 0.6,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 62,
+  "measured_dry": {
+   "seconds": 3.73,
+   "words_per_second": 2.68,
+   "pitch_hz": 167,
+   "pitch_range_semitones": 13.6,
+   "longest_gap": 0.34,
+   "lufs_as_recorded": -18.6
+  },
+  "heard_dry": "Six vehicles leaving, no headlights. I can see everyone.",
+  "dry_word_errors": 0,
+  "heard_radio": "Six vehicles leaving, no headlights. I can see everyone.",
+  "radio_word_errors": 0
+ },
+ "sensor-57137604": {
+  "id": "sensor-57137604",
+  "speaker": "sensor",
+  "intensity": "calm",
+  "text": "That's a driver and a lot of luggage. Not him.",
+  "fingerprint": "b01d671ba665",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That's a driver and a lot of luggage. Not him.",
+    "take": 0,
+    "exaggeration": 0.25,
+    "cfg_weight": 0.5,
+    "temperature": 0.6,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.25,
+   "cfg_weight": 0.5,
+   "temperature": 0.6,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 50,
+  "measured_dry": {
+   "seconds": 2.91,
+   "words_per_second": 3.44,
+   "pitch_hz": 157,
+   "pitch_range_semitones": 9.7,
+   "longest_gap": 0.5,
+   "lufs_as_recorded": -18.4
+  },
+  "heard_dry": "That's a driver and a lot of luggage. Not him.",
+  "dry_word_errors": 0,
+  "heard_radio": "That's a driver and a lot of luggage. Not him.",
+  "radio_word_errors": 0
  }
 }
