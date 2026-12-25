@@ -27,7 +27,7 @@ export class Post {
     this.comp = new THREE.WebGLRenderTarget(s.x, s.y, { ...half, depthBuffer: false }); this.ao = [0, 1].map(() => new THREE.WebGLRenderTarget(s.x / 2, s.y / 2, { depthBuffer: false }));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(s.x / 2, s.y / 2), 0.14, 0.6, 3.5);
     const depth = { value: this.rt.depthTexture }, pi = { value: cam.projectionMatrixInverse }, px = { value: new THREE.Vector2(1, 1) };
-    const u: U = this.u = { t: { value: 0 }, exposure: { value: 1 }, tint: { value: new THREE.Vector3(1, 1, 1) }, sat: { value: 1 }, lens: { value: 0.2 }, sig: { value: 1 }, dead: { value: 0 }, style: { value: 0 }, asp: { value: 1 }, res: { value: new THREE.Vector2(1, 1) }, jello: { value: 0 }, fade: { value: 0 }, shutter: { value: 0 }, therm: { value: 0 } };
+    const u: U = this.u = { t: { value: 0 }, exposure: { value: 1 }, tint: { value: new THREE.Vector3(1, 1, 1) }, sat: { value: 1 }, lens: { value: 0.2 }, sig: { value: 1 }, dead: { value: 0 }, style: { value: 0 }, asp: { value: 1 }, res: { value: new THREE.Vector2(1, 1) }, jello: { value: 0 }, fade: { value: 0 }, shutter: { value: 0 }, therm: { value: 0 }, gain: { value: 1 } };
 
     // Contact shading: how much of the hemisphere above each point is blocked by nearby geometry
     this.aoQ = quad({ tDepth: depth, pi, px, scale: { value: 1 } }, `varying vec2 v; uniform float scale; ${DEPTH}
@@ -47,7 +47,7 @@ export class Post {
       void main(){ vec3 c = g(v); if (shutter > 0.) { float d = texture2D(tDepth,v).r; vec4 q = reproj*vec4(vec3(v,d)*2.-1.,1.); vec2 m = (v-(q.xy/q.w*.5+.5))*shutter; m *= min(1., .05/max(length(m),1e-5)); m *= smoothstep(.7,1.2,-vp(v).z);
           if (length(m/px) > .8) { float j = ign(gl_FragCoord.xy)-.5; float w = 1.; for (int i=1;i<8;i++){ vec2 s = v+m*((float(i)+j)/8.-.5); float k = step(.8,-vp(s).z); c += g(s)*k; w += k; } c /= w; } }
         gl_FragColor = vec4(c*exposure*1.4,1.); }`);
-    this.outQ = quad({ tDiffuse: { value: this.comp.texture }, toneMappingExposure: { value: 1 }, ...u }, `varying vec2 v; uniform sampler2D tDiffuse; uniform float t,lens,sig,dead,style,asp,jello,fade,therm; uniform vec2 res; uniform vec3 tint; uniform float sat;
+    this.outQ = quad({ tDiffuse: { value: this.comp.texture }, toneMappingExposure: { value: 1 }, ...u }, `varying vec2 v; uniform sampler2D tDiffuse; uniform float t,lens,sig,dead,style,asp,jello,fade,therm,gain; uniform vec2 res; uniform vec3 tint; uniform float sat;
       #include <tonemapping_pars_fragment>
       float h(vec2 p){ p=fract(p*vec2(443.897,441.423)); p+=dot(p,p.yx+19.19); return fract(p.x*p.y); }
       float n1(float x){ float i=floor(x), f=fract(x); return mix(h(vec2(i,1.7)),h(vec2(i+1.,1.7)),f*f*(3.-2.*f)); }
@@ -71,7 +71,8 @@ export class Post {
         else { // Sharpen against the neighbours, held inside their range so edges never ring
           vec2 px = 1./res; c = crisp(u); vec3 n = grab(u+vec2(0.,px.y)), s = grab(u-vec2(0.,px.y)), e = grab(u+vec2(px.x,0.)), w = grab(u-vec2(px.x,0.)), lo = min(c,min(min(n,s),min(e,w))), hi = max(c,max(max(n,s),max(e,w)));
           c = clamp(c + (c-(n+s+e+w)*.25)*.55, lo*.92, hi*1.06); }
-        float hot = max(c.r, max(c.g, c.b)); c = film(c); c = pow(c, vec3(1./2.2));
+        float hot = max(c.r, max(c.g, c.b)); c = film(therm > .5 ? c*gain : c); // a thermal camera does not care that it is night
+        c = pow(c, vec3(1./2.2));
         if (therm > .5) { float Y = dot(c, vec3(.5,.4,.1)), w = smoothstep(2.6, 5., hot); c = vec3(mix(.07+.42*smoothstep(.1,.95,Y), .72+.28*smoothstep(4.,11.,hot), w)); c += (h(vec2(floor(v.x*res.x), 3.))-.5)*.018; }
         c *= 1.-.2*pow(r2,1.4);
         float g = h(v*res*.5+fract(t)*91.)-.5; c += g*(an>.5?.026:.007);

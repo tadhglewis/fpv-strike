@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { decimate } from './decimate';
 import { loadVehicles } from './vehicles';
-import { dressSoldier } from './soldier-kit';
+import { loadSoldiers } from './soldier-kit';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MAPS, SKIES, type SkyId } from './maps';
@@ -38,7 +38,7 @@ const SHADOW_R = 92;
 
 export class World {
   scene = new THREE.Scene(); terrain: Terrain; mesh: TerrainMesh; forest: Forest; grid = new ColliderGrid(); mats = makeMaterials();
-  sun = new THREE.DirectionalLight(); sunDir = new THREE.Vector3(0, 1, 0); amb = new THREE.Color(); exposure = 1; tint = new THREE.Vector3(1, 1, 1); sat = 1; wind: Vec3 = [2.2, 0, 0.9]; gust = 1.1; soldier!: GLTF;
+  sun = new THREE.DirectionalLight(); sunDir = new THREE.Vector3(0, 1, 0); amb = new THREE.Color(); exposure = 1; tint = new THREE.Vector3(1, 1, 1); sat = 1; /** What a thermal camera adds back when the world is dark */ gain = 1; wind: Vec3 = [2.2, 0, 0.9]; gust = 1.1; soldier!: GLTF;
   /** Moving colliders (vehicles), refreshed by the game */
   dynamic: Box[] = []; private view = new THREE.Frustum(); private sets: PropSet[] = []; private cover: Awaited<ReturnType<typeof makeGroundCover>> | null = null; private disc: THREE.Mesh | null = null; private envRT: THREE.WebGLRenderTarget | null = null; private nearBoxes: Box[] = []; private trunks: { x: number; z: number; y: number; h: number; r: number; crown: number }[] = [];
   /** Fetches what a map needs before it can be built */
@@ -54,7 +54,7 @@ export class World {
     progress(0.6, 'Props'); await this.props(renderer);
     progress(0.75, 'Ground'); await this.mesh.init(this.quality.albedo, 105); this.scene.add(this.mesh.group, this.forest.group);
     this.cover = await makeGroundCover(this.terrain, { height: this.mesh.heightTex, splat: this.mesh.splatTex, aux: this.mesh.auxTex }, this.quality.grass, HEIGHT_GLSL, this.quality.aa); this.scene.add(this.cover.group);
-    progress(0.92, 'Troops'); await loadVehicles(); this.soldier = await new GLTFLoader().loadAsync('/assets/models/Soldier.glb'); dressSoldier(this.soldier); this.pad();
+    progress(0.92, 'Troops'); await loadVehicles(); this.soldier = await loadSoldiers(); this.pad();
     windU.uWind.value.set(this.wind[0], this.wind[2]).multiplyScalar(0.35);
   }
 
@@ -71,17 +71,17 @@ export class World {
     const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromEquirectangular(tex), env = rt.texture; this.envRT = rt; pm.dispose(); this.scene.environment = env; this.scene.background = tex;
     const I = Math.max(E.r, E.g, E.b), sunE = I > 1e-4 ? I : 0; const el = Math.asin(this.sunDir.y); if (el < 0.16) { const f = Math.cos(0.16) / Math.cos(el); this.sunDir.set(this.sunDir.x * f, Math.sin(0.16), this.sunDir.z * f).normalize(); }
     if (this.skyId === 'overcast') this.sunDir.set(this.sunDir.x, Math.max(this.sunDir.y, 0.7), this.sunDir.z).normalize();
-    this.sun.color.setRGB(sunE ? E.r / I : 1, sunE ? E.g / I : 1, sunE ? E.b / I : 1); this.sun.intensity = Math.min(sunE, avg * Math.PI * 7) * s.sun; this.sun.color.multiply(new THREE.Color(...s.warm)); this.scene.backgroundIntensity = s.back; this.tint.set(...s.tint); this.sat = s.sat; this.scene.environmentIntensity = s.fill;
+    this.sun.color.setRGB(sunE ? E.r / I : 1, sunE ? E.g / I : 1, sunE ? E.b / I : 1); this.sun.intensity = Math.min(sunE, avg * Math.PI * 7) * s.sun; this.sun.color.multiply(new THREE.Color(...s.warm)); this.scene.backgroundIntensity = s.back; this.tint.set(...s.tint); this.sat = s.sat; this.gain = 1 / (s.dim ?? 1); this.scene.environmentIntensity = s.fill;
     this.exposure = s.exposure * 1.75 * Math.PI / (avg * Math.PI * 0.75 * s.fill + this.sun.intensity * Math.max(0.35, this.sunDir.y) * 0.8);
-    if (this.skyId !== 'overcast') { this.disc = makeSun(seenAt, this.sun.color.clone().multiplyScalar(avg * 6)); this.scene.add(this.disc); }
-    hor.multiplyScalar(1 / hw); this.scene.fog = new THREE.FogExp2(hor.multiplyScalar(s.back), s.fog); this.amb.setRGB(avg, avg, avg * 1.05).multiplyScalar(0.8);
+    if (this.skyId !== 'overcast') { this.disc = makeSun(seenAt, this.sun.color.clone().multiplyScalar(avg * 6 * (s.dim ?? 1))); this.scene.add(this.disc); }
+    hor.multiplyScalar(1 / hw); this.scene.fog = new THREE.FogExp2(hor.multiplyScalar(s.back), s.fog); this.amb.setRGB(avg, avg, avg * 1.05).multiplyScalar(0.8 * (s.dim ?? 1));
     const sh = this.sun.shadow; this.sun.castShadow = true; sh.mapSize.setScalar(this.quality.shadow); const c = sh.camera; c.left = c.bottom = -SHADOW_R; c.right = c.top = SHADOW_R; c.near = 1; c.far = 420; sh.bias = -0.0004; sh.normalBias = 0.06; sh.radius = 2; this.scene.add(this.sun, this.sun.target);
     console.info(`sky ${this.skyId}: avg ${avg.toFixed(3)} sunE ${sunE.toFixed(2)} dir ${this.sunDir.toArray().map((v) => v.toFixed(2))} exposure ${this.exposure.toFixed(3)}`);
   }
 
   private async props(_r: THREE.WebGLRenderer) {
     const m = this.terrain.map, r = rng(m.seed + 44), L = new GLTFLoader(), want: Record<string, { x: number; z: number; ry: number; s?: number; y?: number; rx?: number }[]> = {};
-    const put = (id: string, x: number, z: number, ry = r() * 6.28, o = {}) => { (want[id] ??= []).push({ x, z, ry, ...o }); };
+    const put = (id: string, x: number, z: number, ry = r() * 6.28, o = {}) => { if (m.peace && /military|ammo|green/.test(id)) return; (want[id] ??= []).push({ x, z, ry, ...o }); };
     for (const b of m.buildings) {
       const W = (b.w ?? 11) / 2, D = (b.d ?? 8) / 2, at = (u: number, v: number): [number, number] => [b.x + Math.cos(b.yaw) * u + Math.sin(b.yaw) * v, b.z - Math.sin(b.yaw) * u + Math.cos(b.yaw) * v];
       const side = (id: string, n: number, off = 1) => { for (let i = 0; i < n; i++) put(id, ...at((r() < 0.5 ? -1 : 1) * (W + off + r() * 0.8), (r() - 0.5) * D * 1.6)); };

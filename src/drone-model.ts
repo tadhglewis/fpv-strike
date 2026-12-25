@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Kit, type MatId } from './kit';
 import type { AirframeId } from './physics';
 
@@ -55,9 +56,18 @@ function sweep(blades: THREE.BufferGeometry, base: THREE.Material) {
   const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 5; return { mesh, u };
 }
 
+/** The freestyle quad, built by tools/build-quad.py. Without the file the code-built frame below stands in. */
+let quad: THREE.Group | null = null;
+export async function loadQuad() { if (!quad) try { quad = (await new GLTFLoader().loadAsync('/fly/quad.glb')).scene; } catch (e) { console.warn('No quad model, using the plain one', e); } }
+/** Shorten a modelled propeller's blades: whatever stuck out past the break folds down to a ragged end. */
+function snap(whole: ArrayLike<number>, to: THREE.BufferAttribute, R: number, left: readonly number[]) {
+  for (let i = 0; i < to.count; i++) { const x = whole[i * 3], y = whole[i * 3 + 1], z = whole[i * 3 + 2], q = Math.hypot(x, z), b = (Math.round(Math.atan2(-z, x) / 2.0944) + 3) % 3, end = left[b] >= 1 ? 1e9 : (left[b] + 0.05 * Math.sin(x * 900 + z * 700)) * R, k = q > end ? end / q : 1; to.setXYZ(i, x * k, y, z * k); } to.needsUpdate = true;
+}
+
 export class DroneModel {
-  group = new THREE.Group(); private props: { m: THREE.Mesh; blur: ReturnType<typeof sweep>; a: number; R: number; dir: number; eff: number }[] = []; private front: THREE.Group; bombs: THREE.Object3D[] = [];
-  constructor(mats: Mats, public type: AirframeId, wheelbase: number, propD: number) {
+  group = new THREE.Group(); private props: { m: THREE.Mesh; blur: ReturnType<typeof sweep>; a: number; R: number; dir: number; eff: number; whole?: ArrayLike<number> }[] = []; private bells: THREE.Object3D[] = []; private blade: THREE.Material; private front: THREE.Group; bombs: THREE.Object3D[] = [];
+  constructor(mats: Mats, public type: AirframeId, wheelbase: number, propD: number, /** See-through, for the ghost of an earlier run */ faint = false) {
+    this.blade = mats.prop; if (type === 'freestyle' && quad) { this.front = new THREE.Group(); this.modelled(quad, mats, propD / 2, faint); return; }
     const big = type === 'dropper', k = new Kit(0.0012), fore = new Kit(0.0012), W = wheelbase / 2, a = W / Math.SQRT2, u = wheelbase / 0.295, mr = big ? 0.0225 : 0.0165;
     // Frame: two carbon plates on standoffs, arms clamped between
     k.plan('carbon', ([[-0.022, -0.082], [0.022, -0.082], [0.027, -0.05], [0.021, 0], [0.027, 0.05], [0.022, 0.09], [-0.022, 0.09], [-0.027, 0.05], [-0.021, 0], [-0.027, -0.05]] as [number, number][]).map(([x, z]) => [x * u, z * u]), 0.0028, 0, 0.031, 0, 0.0005);
@@ -76,22 +86,33 @@ export class DroneModel {
     // Antennas: circular-polarised video at the back, control-link dipole across the rear
     wire(k, 'dark', 0.0019, [0.004, 0.03, 0.085 * u], [0.006, 0.05, 0.105 * u], [0.006, 0.092 * u, 0.122 * u]); k.cyl('tpu', 0.0095, 0.016, 0.006, 0.099 * u, 0.125 * u, 'y', 20, 0.0082); wire(k, 'dark', 0.0011, [-0.05, 0.028, 0.093 * u], [0, 0.03, 0.095 * u], [0.05, 0.028, 0.093 * u]); k.box('tpu', 0.05, 0.007, 0.012, 0, 0.028, 0.089 * u);
     if (big) { k.box('carbon', 0.2, 0.0025, 0.03, 0, -0.012, -0.03); k.box('carbon', 0.2, 0.0025, 0.03, 0, -0.012, 0.04); for (let i = 0; i < 4; i++) { const x = (i - 1.5) * 0.052; k.box('dark', 0.024, 0.012, 0.024, x, -0.018, 0.005); const b = new Kit(0.001); munition(b, x, -0.046, 0); const g = b.build(mats); this.bombs.push(g); this.group.add(g); } for (const x of [-1, 1]) { for (const z of [-1, 1]) wire(k, 'carbon', 0.003, [x * 0.07, -0.006, z * 0.055], [x * 0.105, -0.045, z * 0.062], [x * 0.125, -0.086, z * 0.068]); wire(k, 'tpu', 0.0042, [x * 0.125, -0.086, -0.1], [x * 0.125, -0.086, 0], [x * 0.125, -0.086, 0.1]); } }
-    else { warhead(k, 0, -0.044, 0.075, 1.12); for (const z of [-0.022, 0.03]) { const g = new THREE.TorusGeometry(0.0315, 0.0013, 5, 28); k.geo('white', g, 0, -0.0405, z); } k.box('tpu', 0.026, 0.02, 0.09, 0, -0.016, 0); }
+    else if (type === 'strike') { warhead(k, 0, -0.044, 0.075, 1.12); for (const z of [-0.022, 0.03]) { const g = new THREE.TorusGeometry(0.0315, 0.0013, 5, 28); k.geo('white', g, 0, -0.0405, z); } k.box('tpu', 0.026, 0.02, 0.09, 0, -0.016, 0); }
     this.group.add(k.build(mats), this.front = fore.build(mats));
     for (const sz of [-1, 1]) for (const sx of [1, -1]) { const y = 0.0035 + mr * 1.5, geo = propeller(propD / 2, sx * sz), m = new THREE.Mesh(geo, mats.prop), blur = sweep(geo, mats.prop), a0 = sx * 0.7 + sz * 1.9; m.castShadow = m.receiveShadow = true; m.position.set(sx * a, y, sz * a); blur.mesh.position.copy(m.position); m.rotation.y = a0; blur.mesh.visible = false; this.group.add(m, blur.mesh); this.props.push({ m, blur, a: a0, R: propD / 2, dir: sx * sz, eff: 1 }); }
   }
+  /** Dress the Blender model in the world's own materials, so it sits in the light like everything else. */
+  private modelled(src: THREE.Group, mats: Mats, R: number, faint: boolean) {
+    const own: Record<string, THREE.Material> = { mount: new THREE.MeshStandardMaterial({ color: 0xe8480c, roughness: 0.62 }), anod: new THREE.MeshStandardMaterial({ color: 0xd8440e, roughness: 0.3, metalness: 0.85 }), yellow: new THREE.MeshStandardMaterial({ color: 0xd9a514, roughness: 0.5 }), rubber: new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.92 }), white: new THREE.MeshStandardMaterial({ color: 0xdedcd4, roughness: 0.55 }), blades: new THREE.MeshPhysicalMaterial({ color: 0x1f8fd6, roughness: 0.24, clearcoat: 0.6, clearcoatRoughness: 0.15, side: THREE.DoubleSide }) }, thin = new Map<string, THREE.Material>();
+    const of = (n: string) => { const m = own[n] ?? mats[n as MatId] ?? mats.dark; if (!faint) return m; let t = thin.get(n); if (!t) { t = m.clone(); t.transparent = true; t.opacity = 0.42; thin.set(n, t); } return t; };
+    const dress = (node: THREE.Object3D) => { const k = new Kit(), names = new Map<string, MatId>(), g = new THREE.Group(); node.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const n = (m.material as THREE.Material).name, key = n as MatId; names.set(n, key); k.geo(key, m.geometry); }); for (const m of k.build(Object.fromEntries([...names].map(([n]) => [n, of(n)])) as unknown as Mats).children.slice()) { m.castShadow = m.receiveShadow = !faint; g.add(m); } g.position.copy(node.position); return g; };
+    this.blade = of('blades'); const node = (n: string) => src.getObjectByName(n)!; this.group.add(dress(node('body')), this.front = dress(node('front')));
+    for (let i = 0; i < 4; i++) {
+      const bell = dress(node(`bell_${i}`)), hub = node(`prop_${i}`), geo = (dress(hub).children[0] as THREE.Mesh).geometry, m = new THREE.Mesh(geo, this.blade), blur = sweep(geo, own.blades); m.position.copy(hub.position); blur.mesh.position.copy(hub.position); m.castShadow = m.receiveShadow = !faint; blur.mesh.visible = false; m.rotation.y = i * 1.9 + 0.5; this.bells.push(bell); this.group.add(bell, m, blur.mesh);
+      this.props.push({ m, blur, a: i * 1.9 + 0.5, R, dir: i === 0 || i === 3 ? 1 : -1, eff: 1, whole: Float32Array.from(geo.getAttribute('position').array) });
+    }
+  }
   private solid = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>(); private static unseen = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
   /** Flown from its own camera: the whole craft still casts a shadow, but only the props, front motors and front arms are drawn. */
-  ghost(on: boolean) { if (on === this.solid.size > 0) return; if (on) { const keep = new Set<THREE.Object3D>(this.props.flatMap((p) => [p.m, p.blur.mesh])); this.front.traverse((o) => keep.add(o)); this.group.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !keep.has(m)) { this.solid.set(m, m.material); m.material = DroneModel.unseen; } }); } else { this.solid.forEach((v, m) => { m.material = v; }); this.solid.clear(); } }
+  ghost(on: boolean) { if (on === this.solid.size > 0) return; if (on) { const keep = new Set<THREE.Object3D>(this.props.flatMap((p) => [p.m, p.blur.mesh])); for (const f of [this.front, ...this.bells.slice(0, 2)]) f.traverse((o) => keep.add(o)); this.group.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !keep.has(m)) { this.solid.set(m, m.material); m.material = DroneModel.unseen; } }); } else { this.solid.forEach((v, m) => { m.material = v; }); this.solid.clear(); } }
   /** Snap or replace blades to match each rotor's remaining thrust. Only touches rotors that changed. */
   damage(eff: ArrayLike<number>) {
-    this.props.forEach((p, i) => { const e = Math.round((eff[i] ?? 1) * 50) / 50; if (e === p.eff) return; p.eff = e; const g = propeller(p.R, p.dir, bladesLeft(e, i * 2 + 1)); // same layout, so the solid and blurred blades both take the new shape
+    this.props.forEach((p, i) => { const e = Math.round((eff[i] ?? 1) * 50) / 50; if (e === p.eff) return; p.eff = e; if (p.whole) { snap(p.whole, p.m.geometry.getAttribute('position') as THREE.BufferAttribute, p.R, bladesLeft(e, i * 2 + 1)); return; } const g = propeller(p.R, p.dir, bladesLeft(e, i * 2 + 1)); // same layout, so the solid and blurred blades both take the new shape
       for (const k of ['position', 'normal'] as const) { const a = p.m.geometry.getAttribute(k) as THREE.BufferAttribute; a.array.set(g.getAttribute(k).array); a.needsUpdate = true; } });
   }
   /** Motor speeds in rad/s, in the order the physics uses. */
   spin(om: ArrayLike<number>, dt: number, mats: Mats) {
     this.props.forEach((p, i) => {
-      const w = om[i] ?? 0, dir = i === 0 || i === 3 ? 1 : -1, arc = w * SHUTTER, moving = arc > 0.03, { u, mesh } = p.blur; p.a = (p.a + w * dt * dir) % 6.2832; p.m.rotation.y = p.a; mesh.visible = moving; p.m.material = moving ? DroneModel.unseen : mats.prop;
+      const w = om[i] ?? 0, dir = i === 0 || i === 3 ? 1 : -1, arc = w * SHUTTER, moving = arc > 0.03, { u, mesh } = p.blur; p.a = (p.a + w * dt * dir) % 6.2832; p.m.rotation.y = p.a; mesh.visible = moving; p.m.material = moving ? DroneModel.unseen : this.blade; if (this.bells[i]) this.bells[i].rotation.y = p.a; void mats;
       // Share of the exposure a blade spends over any one spot, split across the copies that land there
       const share = Math.min(0.985, 0.3 / Math.max(arc, 1e-3)), hits = COPIES * Math.min(1, 0.3 / Math.max(arc, 1e-3)); u.uAngle.value = p.a; u.uSweep.value = arc * dir; u.uBend.value = w * READOUT * dir; u.uFaint.value = 1 - (1 - share) ** (1 / Math.max(1, hits));
     });

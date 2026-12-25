@@ -50,11 +50,11 @@ export class ReaperModel {
   }
 }
 
-export interface Thing { centre: Vec3; alive: boolean; ours: boolean; falling?: boolean }
+export interface Thing { centre: Vec3; /** Knocked out, or a man who is down */ out: boolean; ours: boolean; falling?: boolean }
 export interface Shot { kind: Store; p: Vec3; v: Vec3; t: number; mesh: THREE.Group; /** What it was locked on when fired */ to: Thing | null }
 /** The aircraft flies itself in a circle around whatever its camera is looking at. The player aims the camera, zooms, and may bank it by hand. */
 export class Reaper {
-  p: Vec3; yaw = 0; bank = 0; aim: Vec3; zoom = 0.12; left: Record<Store, number> = { agm: STORES.agm.load, gbu: STORES.gbu.load }; shots: Shot[] = []; thermal = false; chase = false; cool = 0; empty = 0; lock: Thing | null = null; private still = 0; static SPEED = 62; static R = 600;
+  p: Vec3; yaw = 0; bank = 0; aim: Vec3; zoom = 0.12; left: Record<Store, number> = { agm: STORES.agm.load, gbu: STORES.gbu.load }; shots: Shot[] = []; thermal = false; chase = false; /** What flak has left of it, and a knock to the camera after a hit */ hp = 1; jolt = 0; private hitT = 0; cool = 0; empty = 0; lock: Thing | null = null; private still = 0; static SPEED = 62; static R = 600;
   constructor(private w: World, at: Vec3) { this.aim = [at[0], w.ground(at[0], at[2]), at[2]]; this.p = [at[0] + 150, w.ground(at[0], at[2]) + 520, at[2] + Reaper.R]; this.yaw = -Math.PI / 2; }
   get fov() { return 36 * (2 / 36) ** this.zoom; }
   get range() { return Math.hypot(this.p[0] - this.aim[0], this.p[1] - this.aim[1], this.p[2] - this.aim[2]); }
@@ -71,9 +71,10 @@ export class Reaper {
     // Slew: stick deflection moves the crosshair a share of the picture per second, so it feels the same at any zoom
     const dx = aim[0] - p[0], dz = aim[2] - p[2], l = Math.hypot(dx, dz) || 1, fx = dx / l, fz = dz / l, k = this.width * 0.62 * dt, moving = Math.abs(c.roll) + Math.abs(c.pitch) > 0.05, cu = (x: number) => x * (0.35 + 0.65 * Math.abs(x));
     if (moving) { this.lock = null; this.still = 0; aim[0] += (cu(c.pitch) * fx * 1.4 - cu(c.roll) * fz) * k; aim[2] += (cu(c.pitch) * fz * 1.4 + cu(c.roll) * fx) * k; aim[1] = this.w.ground(aim[0], aim[2]); }
-    else if (this.lock && !this.lock.alive && !this.lock.falling) { this.lock = null; this.still = -0.5; }
-    else if (!this.lock && (this.still += dt) > 0.2) { let best = Math.max(4, this.width * 0.06); for (const t of things) { if (!t.alive) continue; const q = t.centre, s = this.offAxis(q); if (s < best) { best = s; this.lock = t; } } }
+    else if (this.lock && this.lock.out && !this.lock.falling) { this.lock = null; this.still = -0.5; }
+    else if (!this.lock && (this.still += dt) > 0.2) { let best = Math.max(4, this.width * 0.06); for (const t of things) { if (t.out) continue; const q = t.centre, s = this.offAxis(q); if (s < best) { best = s; this.lock = t; } } }
     if (this.lock) { const q = this.lock.centre, e = Math.min(1, dt * 7); for (let i = 0; i < 3; i++) aim[i] += (q[i] - aim[i]) * e; if (e < 1 && Math.hypot(q[0] - aim[0], q[2] - aim[2]) < 3) { aim[0] = q[0]; aim[1] = q[1]; aim[2] = q[2]; } }
+    if (this.jolt > 0.02) { this.jolt *= Math.exp(-dt * 4); this.hitT += dt; const q = this.width * 0.05 * this.jolt; aim[0] += Math.sin(this.hitT * 61) * q; aim[2] += Math.cos(this.hitT * 47) * q; this.bank += Math.sin(this.hitT * 23) * this.jolt * dt; }
     for (const i of [0, 2]) aim[i] = clamp(aim[i], -1000, 1000);
     const rx = p[0] - aim[0], rz = p[2] - aim[2], R = Math.hypot(rx, rz), out = clamp((R - Reaper.R) / 260, -1.2, 1.35), want = Math.atan2(-rx, -rz) + Math.PI + Math.PI / 2 + out, hd = this.yaw + Math.PI; let e = Math.atan2(Math.sin(want - hd), Math.cos(want - hd));
     const b = Math.abs(c.yaw) > 0.06 ? -c.yaw * 0.95 : clamp(e * 1.1, -0.72, 0.72); this.bank += clamp(b - this.bank, -0.55 * dt, 0.55 * dt); this.yaw += 9.81 * Math.tan(this.bank) / Reaper.SPEED * dt; const v = this.v; p[0] += v[0] * dt; p[2] += v[2] * dt; p[1] += (Math.max(this.w.ground(p[0], p[2]) + 420, this.w.ground(aim[0], aim[2]) + 520) - p[1]) * Math.min(1, dt * 0.2);

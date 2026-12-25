@@ -151,10 +151,11 @@ export function weather(m: THREE.MeshStandardMaterial, kind: 'building' | 'sheet
       ${kind === 'dusty' ? `{ // Scanned vehicles carry their own paint; this only sets them in the ground they drove over
         float up = max(0., normalize(vLN).y), mud = smoothstep(1.15,.05, vL.y + (kn(vL*2.4)-.5)*1.1), dust = up*(.10+.34*kn(vL*2.1))*smoothstep(.35,.7,kn(vL*.9+4.)*.6+kn(vL*7.)*.4);
         float lum = dot(diffuseColor.rgb, vec3(.333)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.165,.128,.084)*(.55+.7*kn(vL*11.)), clamp(mud*.55*smoothstep(.25,.6,kn(vL*5.)*.6+kn(vL*19.)*.4)+dust,0.,.8)); wRough = .2*max(mud,dust); }` : ''}
-      ${kind === 'charred' ? `{ float a = kn(vL*1.7)*.55+kn(vL*7.)*.45, up = max(0., normalize(vLN).y), lum = dot(diffuseColor.rgb, vec3(.3,.5,.2)); vec3 soot = vec3(.018,.017,.016)*(.5+4.*lum), rust = vec3(.082,.046,.030)*(.4+5.*lum);
-        diffuseColor.rgb = mix(soot, rust, smoothstep(.48,.72,a)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.21,.20,.185), up*smoothstep(.56,.8,kn(vL*4.))*.5); wRough = .35; }` : ''}
-      ${kind === 'burnt' ? `{ float a = kn(vL*2.)*.6+kn(vL*8.)*.4, up = max(0., normalize(vLN).y); diffuseColor.rgb = mix(vec3(.014,.013,.012), diffuseColor.rgb*vec3(.62,.36,.22), smoothstep(.42,.78,a)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.20,.19,.175), up*smoothstep(.55,.8,kn(vL*4.))*.5); }` : ''}`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + wRough, .2, 1.);');
+      ${kind === 'charred' ? `{ // Capped, so pale paint, white marks and bare steel all end up as dark as the rest
+        float a = kn(vL*1.7)*.40+kn(vL*7.)*.35+kn(vL*23.)*.25, up = max(0., normalize(vLN).y), lum = min(dot(diffuseColor.rgb, vec3(.3,.5,.2)), .14); vec3 soot = vec3(.017,.0155,.014)*(.55+4.*lum), rust = vec3(.029,.0195,.0150)*(.55+3.2*lum);
+        diffuseColor.rgb = mix(soot, rust, smoothstep(.50,.70,a)*.85); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.046,.044,.041), up*smoothstep(.52,.80,kn(vL*4.)*.6+kn(vL*17.)*.4)*.45); wRough = .35; }` : ''}
+      ${kind === 'burnt' ? `{ float a = kn(vL*2.)*.6+kn(vL*8.)*.4, up = max(0., normalize(vLN).y); diffuseColor.rgb = mix(vec3(.014,.013,.012), vec3(.029,.0195,.0150)*(.55+3.2*min(dot(diffuseColor.rgb, vec3(.333)), .14)), smoothstep(.46,.72,a)*.85); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.046,.044,.041), up*smoothstep(.55,.8,kn(vL*4.))*.45); }` : ''}`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + wRough, ${kind === 'charred' || kind === 'burnt' ? '.78' : '.2'}, 1.);`).replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>${kind === 'charred' || kind === 'burnt' ? '\nmaterial.specularColor *= .3; // soot has no sheen' : ''}`).replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>${kind === 'charred' || kind === 'burnt' ? '\nmetalnessFactor *= .15;' : ''}`);
   };
   m.customProgramCacheKey = () => 'w' + kind + wet; return m;
 }

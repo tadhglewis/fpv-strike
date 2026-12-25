@@ -6,7 +6,7 @@ interface P { x: number; y: number; z: number; vx: number; vy: number; vz: numbe
 interface Emitter { x: number; y: number; z: number; t: number; until: number; size: number; fire: number; acc: number; follow?: THREE.Object3D }
 interface Debris { m: THREE.Mesh; v: THREE.Vector3; w: THREE.Vector3; t: number; smoke: boolean }
 /** Smoke from wrecks may only use part of the budget, so there is always room for the next explosion */
-const MAX = 3600, SMOKE = 1500;
+const MAX = 3600, SMOKE = 1500, RED = [1, 0.16, 0.05], GREEN = [0.12, 1, 0.3];
 
 function puffAtlas() {
   const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d')!, im = g.createImageData(S, S), T = S / 2;
@@ -30,12 +30,12 @@ export class Effects {
       uniforms: { map: { value: puffAtlas() }, sun: { value: sun }, sc: { value: sunCol }, am: { value: amb }, fc: { value: fog.color }, fd: { value: fog.density } },
       vertexShader: `attribute vec4 a0,a1,a2; attribute vec3 a3; varying vec2 vU,vQ; varying vec4 vC; varying float vH,vD; varying vec3 vS; uniform vec3 sun;
         void main(){ vec4 mv = viewMatrix*vec4(a0.xyz,1.); float c=cos(a1.x), s=sin(a1.x); vec2 p=position.xy;
-          if (a1.w>0.) { vec3 vv = (viewMatrix*vec4(a3,0.)).xyz; vec2 d = normalize(vv.xy+vec2(1e-4)); vec2 n=vec2(-d.y,d.x); mv.xyz += vv*p.x*a1.w + vec3(n*p.y*a0.w,0.); } else mv.xy += mat2(c,s,-s,c)*p*a0.w;
+          if (a1.w>0.) { vec3 vv = (viewMatrix*vec4(a3,0.)).xyz; vec2 d = normalize(vv.xy+vec2(1e-4)); vec2 n=vec2(-d.y,d.x); mv.xyz += vv*p.x*a1.w + vec3(n*p.y*max(a0.w, -mv.z*.0026/projectionMatrix[1][1]),0.); } /* never thinner than a pixel or so, or distant fire would vanish */ else mv.xy += mat2(c,s,-s,c)*p*a0.w;
           vQ = p*2.; vU = (uv + vec2(mod(a1.z,2.), floor(a1.z/2.)))*.5; vC = a2; vH = a1.y; vD = -mv.z; vec3 sv = (viewMatrix*vec4(sun,0.)).xyz; sv.xy = mat2(c,-s,s,c)*sv.xy; vS = sv; gl_Position = projectionMatrix*mv; }`,
       fragmentShader: `uniform sampler2D map; uniform vec3 sc,am,fc; uniform float fd; varying vec2 vU,vQ; varying vec4 vC; varying float vH,vD; varying vec3 vS;
         void main(){ vec4 t = texture2D(map,vU); float a = t.a*vC.a*smoothstep(.15,1.6,vD); if (a<.003) discard; vec2 n = t.xy*2.-1.; vec3 N = normalize(vec3(n, .75));
           vec3 lit = vC.rgb*(sc*(.08+.22*max(0.,dot(N,normalize(vS)))) + am)*(.55+.7*t.z); float f = 1.-exp(-fd*fd*vD*vD); lit = mix(lit, fc, f);
-          float h = clamp(vH*(2.*t.z*t.z+.12)*(1.15-.45*length(vQ)),0.,3.); vec3 fire = vec3(1.,.22,.03)*h*h*3.4 + vec3(1.,.62,.22)*pow(max(h-.55,0.),2.)*26.; fire *= t.a*min(1.,vC.a*1.6)*smoothstep(.15,1.6,vD);
+          float h = clamp(abs(vH)*(2.*t.z*t.z+.12)*(1.15-.45*length(vQ)),0.,3.); vec3 fire = vec3(1.,.22,.03)*h*h*3.4 + vec3(1.,.62,.22)*pow(max(h-.55,0.),2.)*26.; fire *= t.a*min(1.,vC.a*1.6)*smoothstep(.15,1.6,vD); if (vH < 0.) { float c = exp(-dot(vQ,vQ)*3.5)*vC.a; gl_FragColor = vec4((vC.rgb*9.+vec3(3.)*c)*c, 0.); return; }
           gl_FragColor = vec4(lit*a*(1.-min(1.,h*h*.8)) + fire, a*(1.-min(.85,h*.6))); }` });
     const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 10; this.group.add(mesh);
     for (let i = 0; i < 2; i++) { const l = new THREE.PointLight(0xffa050, 0, 90, 1.6); this.group.add(l); this.lights.push({ l, t: 9, p: 0 }); }
@@ -56,12 +56,27 @@ export class Effects {
     const L = this.lights.sort((a, b) => b.t - a.t)[0]; L.t = 0; L.p = 900 * size; L.l.position.set(x, y + 1.5 * S, z);
   }
   dust(x: number, y: number, z: number, k: number, vx = 0, vz = 0) { const r = this.r; this.add({ x: x + (r() - 0.5) * 0.7, y: y + 0.1, z: z + (r() - 0.5) * 0.7, vx: vx + (r() - 0.5) * 2, vy: 0.4 + r() * 0.8, vz: vz + (r() - 0.5) * 2, life: 0.8 + r() * 1.4 * k, s0: 0.35 * k, s1: 2.1 * k, r: 0.40, g: 0.34, b: 0.25, a: 0.2, drag: 1.8 }); }
+  /** A clod of wet earth thrown up by spinning wheels. */
+  mud(x: number, y: number, z: number, vx: number, vy: number, vz: number) { const r = this.r, u = () => r() - 0.5; this.add({ x: x + u() * 0.5, y: y + 0.1, z: z + u() * 0.5, vx: vx + u() * 2, vy: vy + u() * 1.5, vz: vz + u() * 2, life: 0.6 + r() * 0.6, s0: 0.1 + r() * 0.12, s1: 0.22 + r() * 0.2, r: 0.075, g: 0.055, b: 0.036, a: 0.95, grav: 9.8, drag: 0.4, floor: true }); }
   /** Masonry dust: hangs in the air and drifts off. */
   rubble(p: ArrayLike<number>, k: number) { const r = this.r; if (this.dusty > 90) return; this.dusty += 1; { this.add({ x: p[0] + (r() - 0.5) * k, y: p[1], z: p[2] + (r() - 0.5) * k, vx: (r() - 0.5) * 4 * k, vy: 0.3 + r() * 1.6, vz: (r() - 0.5) * 4 * k, life: 1.3 + r() * 2.1, s0: 0.5 * k, s1: (1.9 + r() * 1.6) * k, r: 0.36, g: 0.32, b: 0.27, a: 0.26, drag: 1.5, grav: -0.04 }); } }
   /** One puff of a rocket's trail. */
-  trail(p: ArrayLike<number>) { const r = this.r; this.add({ x: p[0], y: p[1], z: p[2], vx: r() - 0.5, vy: r() - 0.5, vz: r() - 0.5, life: 1.4 + r(), s0: 0.35, s1: 1.8, r: 0.55, g: 0.55, b: 0.55, a: 0.42, drag: 2 }); this.add({ x: p[0], y: p[1], z: p[2], life: 0.05, s0: 0.5, s1: 0.3, heat: 2.6, r: 0, g: 0, b: 0 }); }
+  trail(p: ArrayLike<number>, k = 1) { const r = this.r; this.add({ x: p[0], y: p[1], z: p[2], vx: r() - 0.5, vy: r() - 0.5, vz: r() - 0.5, life: 1.4 + r(), s0: 0.35 * k, s1: 1.8 * k, r: 0.55, g: 0.55, b: 0.55, a: 0.42, drag: 2 }); this.add({ x: p[0], y: p[1], z: p[2], life: 0.05, s0: 0.5 * k, s1: 0.3 * k, heat: 2.6, r: 0, g: 0, b: 0 }); }
   spark(p: ArrayLike<number>, n = 8) { const r = this.r; for (let i = 0; i < n; i++) this.add({ x: p[0], y: p[1], z: p[2], vx: (r() - 0.5) * 12, vy: r() * 7, vz: (r() - 0.5) * 12, life: 0.2 + r() * 0.3, s0: 0.03, s1: 0.01, heat: 2.4, r: 0, g: 0, b: 0, grav: 9, stretch: 0.02 }); }
-  tracer(a: ArrayLike<number>, d: Vec3, dist: number) { const v = 420; this.add({ x: a[0], y: a[1], z: a[2], vx: d[0] * v, vy: d[1] * v, vz: d[2] * v, life: Math.max(0.05, dist / v), s0: 0.05, s1: 0.05, heat: 3, r: 0, g: 0, b: 0, a: 1, drag: 0, stretch: 0.013 }); this.add({ x: a[0], y: a[1], z: a[2], life: 0.05, s0: 0.35, s1: 0.5, heat: 2.5, r: 0, g: 0, b: 0 }); }
+  /** A streak from a towards d. Ours glow red, theirs green; `k` is how heavy the round is. */
+  tracer(a: ArrayLike<number>, d: Vec3, dist: number, ours = false, k = 1) { const v = 420, c = ours ? RED : GREEN; this.add({ x: a[0], y: a[1], z: a[2], vx: d[0] * v, vy: d[1] * v, vz: d[2] * v, life: Math.max(0.05, dist / v), s0: 0.045 * k, s1: 0.045 * k, heat: -3, r: c[0], g: c[1], b: c[2], a: 1, drag: 0, stretch: 0.011 + 0.002 * k }); }
+  /** Fire at a muzzle: a ball and a short tongue */
+  flash(a: ArrayLike<number>, d: Vec3, k: number) { const r = this.r; this.add({ x: a[0] + d[0] * 0.1 * k, y: a[1] + d[1] * 0.1 * k, z: a[2] + d[2] * 0.1 * k, life: 0.045, s0: 0.3 * k, s1: 0.42 * k, heat: 2.5, r: 0, g: 0, b: 0 }); this.add({ x: a[0] + d[0] * 0.3 * k, y: a[1] + d[1] * 0.3 * k, z: a[2] + d[2] * 0.3 * k, vx: d[0] * 22, vy: d[1] * 22, vz: d[2] * 22, life: 0.05, s0: 0.12 * k, s1: 0.06, heat: 2.8, r: 0, g: 0, b: 0, stretch: 0.02 * k, drag: 0 }); if (r() < 0.35) this.add({ x: a[0] + d[0] * 0.4, y: a[1] + d[1] * 0.4, z: a[2] + d[2] * 0.4, vx: d[0] * 2, vy: 0.4, vz: d[2] * 2, life: 0.7, s0: 0.15 * k, s1: 0.7 * k, r: 0.4, g: 0.4, b: 0.4, a: 0.16, drag: 3 }); }
+  /** Dirt jumping where a round lands */
+  kick(x: number, y: number, z: number, k: number) { const r = this.r; for (let i = 0; i < 3; i++) this.add({ x, y: y + 0.05, z, vx: (r() - 0.5) * 1.6, vy: (2.2 + r() * 3.2) * k, vz: (r() - 0.5) * 1.6, life: 0.45 + r() * 0.35, s0: 0.12 * k, s1: (0.5 + r() * 0.5) * k, r: 0.2, g: 0.165, b: 0.12, a: 0.6, drag: 1.6, grav: 8 }); this.add({ x, y: y + 0.1, z, vy: 0.5, life: 1.1 + r() * 0.6, s0: 0.3 * k, s1: 1.5 * k, r: 0.38, g: 0.33, b: 0.25, a: 0.24, drag: 2 }); }
+  /** A tank gun going off: a tongue of fire, smoke, and dust blown off the ground */
+  gun(a: ArrayLike<number>, d: Vec3) { const r = this.r; for (let i = 0; i < 9; i++) { const v = 8 + r() * 26; this.add({ x: a[0], y: a[1], z: a[2], vx: d[0] * v + (r() - 0.5) * 5, vy: d[1] * v + (r() - 0.5) * 5, vz: d[2] * v + (r() - 0.5) * 5, life: 0.12 + r() * 0.12, s0: 0.7, s1: 1.9, r: 0.05, g: 0.045, b: 0.04, heat: 1.9, drag: 5 }); } for (let i = 0; i < 12; i++) { const v = 3 + r() * 12; this.add({ x: a[0], y: a[1], z: a[2], vx: d[0] * v + (r() - 0.5) * 4, vy: d[1] * v + r() * 1.5, vz: d[2] * v + (r() - 0.5) * 4, life: 1.2 + r() * 1.6, s0: 0.6, s1: 3 + r() * 1.5, r: 0.5, g: 0.49, b: 0.47, a: 0.3, drag: 3 }); } const y = this.ground(a[0], a[2]); for (let i = 0; i < 14; i++) { const q = r() * 6.28; this.dust(a[0] + Math.cos(q) * 1.5, y, a[2] + Math.sin(q) * 1.5, 1.8, Math.cos(q) * 6 + d[0] * 4, Math.sin(q) * 6 + d[2] * 4); } }
+  /** Smoke and dust thrown out behind a rocket as it leaves. `yaw`: where the shooter faces */
+  backblast(a: ArrayLike<number>, yaw: number, k = 1) { const r = this.r, x = Math.sin(yaw), z = Math.cos(yaw); this.add({ x: a[0] + x * 1.2, y: a[1], z: a[2] + z * 1.2, life: 0.08, s0: 0.9 * k, s1: 1.3 * k, heat: 2.4, r: 0, g: 0, b: 0 }); for (let i = 0; i < 9 * k; i++) { const v = (5 + r() * 12) * k; this.add({ x: a[0] + x, y: a[1], z: a[2] + z, vx: x * v + (r() - 0.5) * 3, vy: (r() - 0.35) * 2, vz: z * v + (r() - 0.5) * 3, life: 0.9 + r() * 1.3, s0: 0.35 * k, s1: 1.9 * k, r: 0.52, g: 0.5, b: 0.46, a: 0.36, drag: 3.4 }); } }
+  /** A flak shell bursting in the air */
+  puff(p: ArrayLike<number>, k: number) { const r = this.r; this.add({ x: p[0], y: p[1], z: p[2], life: 0.09, s0: 0.8 * k, s1: 1.2 * k, heat: 2.6, r: 0, g: 0, b: 0 }); for (let i = 0; i < 5; i++) this.add({ x: p[0], y: p[1], z: p[2], vx: (r() - 0.5) * 5 * k, vy: (r() - 0.5) * 5 * k, vz: (r() - 0.5) * 5 * k, life: 1.4 + r() * 1.8, s0: 0.5 * k, s1: 1.7 * k, r: 0.018, g: 0.024, b: 0.034 /* cool, or a low sun turns it to rust */, a: 0.82, drag: 3.5 }); }
+  /** Everything on fire right now, for whoever lights the ground at night */
+  get burning() { return this.em.filter((e) => e.fire > 0.25 && e.t < e.until); }
   burn(x: number, y: number, z: number, size: number, fire: number, seconds = 1e9, follow?: THREE.Object3D) { const e: Emitter = { x, y, z, t: 0, until: seconds, size, fire, acc: 0, follow }; this.em.push(e); return e; }
 
   update(dt: number, cam: THREE.Vector3) {

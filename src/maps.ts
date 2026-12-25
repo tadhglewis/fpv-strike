@@ -1,21 +1,24 @@
 import { ROADS } from './euroa-data';
+import { CITY_MAPS, type CitySpec } from './maps-city';
 import type { FarmKind } from './farm';
 import { HOME, STREETS, TOWN } from './home-data';
 // Map layouts. Coordinates are metres, x east, z south; the map spans +-1024.
 export type P2 = [number, number];
-export interface RoadDef { pts: P2[]; width: number; paved: boolean }
+export interface RoadDef { pts: P2[]; width: number; paved: boolean; /** Already part of the ground (a city street): there to drive along, not to be drawn */ laid?: boolean }
 export interface TrenchDef { pts: P2[] }
-export type BuildingKind = 'house' | 'ruin' | 'barn' | 'warehouse' | 'bunker' | 'tower' | 'tank' | FarmKind;
-export interface BuildingDef { kind: BuildingKind; x: number; z: number; yaw: number; w?: number; d?: number; h?: number; /** Lets a mission ask how much of it still stands */ tag?: string }
-export type SkyId = 'day' | 'sunset' | 'overcast';
+export type BuildingKind = 'house' | 'ruin' | 'barn' | 'warehouse' | 'bunker' | 'tower' | 'tank' | 'villa' | FarmKind;
+export interface BuildingDef { kind: BuildingKind; x: number; z: number; yaw: number; w?: number; d?: number; h?: number; /** Lets a mission ask how much of it still stands */ tag?: string; /** People live here: counted by World.homes() */ home?: boolean; /** Wrecked before the mission began */ hurt?: boolean }
+export type SkyId = 'day' | 'sunset' | 'overcast' | 'night';
 export interface MapDef {
   id: string; name: string; blurb: string; seed: number; hills: number; rim: number; forest: number; pine: number;
   dryness: number; craters: { x: number; z: number; r: number; n: number }[];
   pad: { x: number; z: number; yaw: number };
   roads: RoadDef[]; trenches: TrenchDef[]; buildings: BuildingDef[]; flats: { x: number; z: number; r: number; gravel?: boolean }[];
   poles: P2[][]; /** A real place: ground, trees and photos come from public/<id>, see survey.ts */ survey?: boolean;
+  /** Never fought over: no ammunition or army crates lying about */ peace?: boolean;
   /** Mown ground, kept clear of long grass */ lawn?: { x: number; z: number; r: number };
   /** Trees placed by eye from photos, standing in for any the survey has at the same spot. `sp` is an index into DEFS in trees.ts. */ planted?: { x: number; z: number; h: number; sp: number }[];
+  /** Built by city.ts from the plan in maps-city.ts */ city?: CitySpec;
 }
 const D = Math.PI / 180;
 /** Launch pad for the house mission, on open ground clear of buildings and streets */
@@ -25,10 +28,13 @@ const FARM = { x: 25, z: -475, yaw: 0 }, FARM_PAD = { x: 250, z: -100, yaw: 0.54
 /** A farm building, placed in metres from the house with the farm's own turn. Each has its own tag, so a mission can ask for one at a time. */
 const onFarm = (kind: FarmKind, dx: number, dz: number, yaw: number, w: number, d: number, tag: string): BuildingDef => ({ kind, x: FARM.x + Math.cos(FARM.yaw) * dx + Math.sin(FARM.yaw) * dz, z: FARM.z - Math.sin(FARM.yaw) * dx + Math.cos(FARM.yaw) * dz, yaw: FARM.yaw + yaw, w, d, h: 6, tag });
 const FARM_BUILDINGS = [onFarm('farmhouse', 0, 0, 0, 18, 15, 'farmhouse'), onFarm('tankstand', 13, -13, 0.1, 4, 4, 'tank'), onFarm('woolshed', 50, -16, 0.35, 26, 24, 'woolshed'), onFarm('shed', -34, 6, 0.5, 14, 8, 'sheds'), onFarm('windmill', -24, -34, -0.4, 4, 4, 'windmill')];
-export const SKIES: Record<SkyId, { file: string; name: string; exposure: number; /** Sun strength against the photo, whose sun is clipped */ sun: number; /** Sky fill light */ fill: number; fog: number; /** Brightness of the sky photo as seen, against the ground it lights */ back: number; /** White balance and saturation of the camera */ tint: [number, number, number]; sat: number; /** Colour laid over the sunlight */ warm: [number, number, number] }> = {
+const NIGHT = 0.14;
+export const SKIES: Record<SkyId, { file: string; name: string; exposure: number; /** Sun strength against the photo, whose sun is clipped */ sun: number; /** Sky fill light */ fill: number; fog: number; /** Brightness of the sky photo as seen, against the ground it lights */ back: number; /** White balance and saturation of the camera */ tint: [number, number, number]; sat: number; /** Colour laid over the sunlight */ warm: [number, number, number]; /** Night: how much darker than daylight the world is. Fires, tracers and headlights are not dimmed, so they stand out. */ dim?: number }> = {
   day: { file: 'kloofendal_48d_partly_cloudy_puresky', name: 'Midday, broken cloud', exposure: 1.7, sun: 2.2, fill: 0.75, fog: 0.00022, back: 0.84, tint: [1.03, 1, 0.95], sat: 1.22, warm: [1, 0.93, 0.8] },
   sunset: { file: 'qwantani_sunset_puresky', name: 'Low sun', exposure: 1.5, sun: 1.5, fill: 0.85, fog: 0.00032, back: 0.5, tint: [1.02, 1, 0.98], sat: 1.18, warm: [0.97, 1.06, 1.25] },
   overcast: { file: 'kloofendal_overcast_puresky', name: 'Overcast', exposure: 1, sun: 1, fill: 1, fog: 0.00055, back: 0.62, tint: [1.05, 1, 0.93], sat: 1.3, warm: [1, 1, 1] },
+  // The midday photo with nearly all its light taken away. Its sun stands in for a high moon, so shadows and cloud edges stay crisp.
+  night: { file: 'kloofendal_48d_partly_cloudy_puresky', name: 'Moonlit night', exposure: 1.7 * NIGHT, sun: 2.4 * NIGHT, fill: 0.7 * NIGHT, fog: 0.0004, back: 0.35 * NIGHT, tint: [0.82, 0.96, 1.2], sat: 0.72, warm: [0.72, 0.86, 1.1], dim: NIGHT },
 };
 
 export const MAPS: Record<string, MapDef> = {
@@ -76,7 +82,7 @@ export const MAPS: Record<string, MapDef> = {
     flats: [{ x: -60, z: 765, r: 16, gravel: true }, { x: 0, z: -60, r: 165, gravel: true }, { x: 270, z: -90, r: 70, gravel: true }, { x: -400, z: -440, r: 34 }],
     buildings: [
       { kind: 'warehouse', x: -62, z: -20, yaw: 0, w: 26, d: 58, h: 9 }, { kind: 'warehouse', x: -108, z: -26, yaw: 0, w: 24, d: 46, h: 8 },
-      { kind: 'warehouse', x: 58, z: -40, yaw: 0, w: 30, d: 64, h: 11 }, { kind: 'warehouse', x: -64, z: -112, yaw: 90 * D, w: 24, d: 50, h: 8 },
+      { kind: 'warehouse', x: 58, z: -40, yaw: 0, w: 30, d: 64, h: 11 }, { kind: 'warehouse', x: -64, z: -112, yaw: 90 * D, w: 24, d: 50, h: 8, tag: 'hq' },
       { kind: 'barn', x: 62, z: -118, yaw: 90 * D }, { kind: 'ruin', x: 104, z: 24, yaw: 90 * D }, { kind: 'bunker', x: -28, z: 40, yaw: 90 * D },
       { kind: 'bunker', x: 28, z: 44, yaw: -90 * D }, { kind: 'house', x: -118, z: 34, yaw: 0 }, { kind: 'tower', x: 118, z: -92, yaw: 0 },
       { kind: 'tank', x: 244, z: -112, yaw: 0, w: 8, h: 11 }, { kind: 'tank', x: 270, z: -112, yaw: 0, w: 8, h: 11 }, { kind: 'tank', x: 296, z: -112, yaw: 0, w: 8, h: 11 },
@@ -99,3 +105,8 @@ export const MAPS: Record<string, MapDef> = {
     buildings: FARM_BUILDINGS, craters: [], poles: [],
   },
 };
+/** The invented places as they were before any fighting, for the flying side: houses whole, no shell holes, trenches or bunkers. */
+const calm = (id: string, m: MapDef, name: string, blurb: string, mend: boolean): MapDef => ({ ...m, id, name, blurb, peace: true, trenches: [], craters: [], buildings: m.buildings.filter((b) => b.kind !== 'bunker' && b.kind !== 'tank').map((b) => (mend && b.kind === 'ruin' ? { ...b, kind: 'house' } : b)) });
+MAPS.fields = calm('fields', MAPS.lowlands, 'Borova', 'A farming village between long treelines.', true);
+MAPS.yard = calm('yard', MAPS.works, 'Kesten Works', 'An empty factory in the pine hills.', false);
+Object.assign(MAPS, CITY_MAPS);

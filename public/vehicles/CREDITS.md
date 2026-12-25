@@ -1,6 +1,6 @@
 # Vehicle model credits
 
-All four models are used under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The files were fetched from the [Objaverse](https://huggingface.co/datasets/allenai/objaverse) copy.
+The four models in this table are used under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The files were fetched from the [Objaverse](https://huggingface.co/datasets/allenai/objaverse) copy.
 
 | File | Original | Author |
 |---|---|---|
@@ -10,3 +10,5 @@ All four models are used under [Creative Commons Attribution 4.0](https://creati
 | `zis2.glb` | [ZiS-2 57mm anti-tank gun](https://sketchfab.com/3d-models/zis-2-57mm-anti-tank-gun-61e3cb4b62ad48b186596b0cd88fc156) | [Sergey Filin](https://sketchfab.com/sergey.s.filin) |
 
 Changes: rescaled and turned, polygon counts reduced, textures recompressed, parts separated, and dust, mud and burnt finishes added in the game. See `tools/prepare-vehicles.py`.
+
+`flak.glb`, `rockets.glb`, `mg.glb` and `carrier.glb` are our own models, built from scratch by `tools/build-vehicles.py`.
