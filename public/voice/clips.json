@@ -1,4 +1,45 @@
 {
+ "hq-f825a742": {
+  "id": "hq-f825a742",
+  "speaker": "hq",
+  "intensity": "tired",
+  "text": "All stations, this is Anvil. Kesten is ours. Go home.",
+  "fingerprint": "19ec71e0a0e8",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "All stations, this is Anvil. Kesten is ours. Go home.",
+    "take": 0,
+    "exaggeration": 0.4,
+    "cfg_weight": 0.4,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.4,
+   "cfg_weight": 0.4,
+   "temperature": 0.75,
+   "tempo": 0.92,
+   "semitones": -1,
+   "drive": 1.2
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 87,
+  "measured_dry": {
+   "seconds": 4.2,
+   "words_per_second": 2.38,
+   "pitch_hz": 145,
+   "pitch_range_semitones": 11.5,
+   "longest_gap": 0.23,
+   "lufs_as_recorded": -18.2
+  },
+  "heard_dry": "All stations, this is Anvil, Kestin is ours. Go home.",
+  "dry_word_errors": 0,
+  "heard_radio": "All stations, this is Anvil. Kestin is ours. Go home.",
+  "radio_word_errors": 0
+ },
  "borova-4b5d58f9": {
   "id": "borova-4b5d58f9",
   "speaker": "commander",
