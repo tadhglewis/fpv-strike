@@ -3859,6 +3859,45 @@
   "heard_radio": "That's it. Tiny moves and let it sit.",
   "radio_word_errors": 0
  },
+ "coach-7c834f2f": {
+  "id": "coach-7c834f2f",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're sinking. Tap W.",
+  "fingerprint": "b7a8e8ee2acc",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "You're sinking. Tap W.",
+    "take": 3,
+    "exaggeration": 0.85,
+    "cfg_weight": 0.55,
+    "temperature": 0.75,
+    "seed": 321
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 81,
+  "measured_dry": {
+   "seconds": 2.02,
+   "words_per_second": 1.98,
+   "pitch_hz": 210,
+   "pitch_range_semitones": 10.9,
+   "longest_gap": 0.31,
+   "lufs_as_recorded": -19.9
+  },
+  "heard_dry": "You're thinking. Tap W.",
+  "dry_word_errors": 1,
+  "heard_radio": "You're thinking tap W",
+  "radio_word_errors": 1
+ },
  "coach-dc140abc": {
   "id": "coach-dc140abc",
   "speaker": "coach",
