@@ -428,6 +428,45 @@
   "heard_radio": "Raise the throttle and climb to 6 meters.",
   "radio_word_errors": 1
  },
+ "coach-30a54c89": {
+  "id": "coach-30a54c89",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Hold W, and climb to twenty metres. Height is time.",
+  "fingerprint": "1ff00d5a41c5",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Hold W, and climb to twenty metres. Height is time.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 73,
+  "measured_dry": {
+   "seconds": 3.15,
+   "words_per_second": 3.17,
+   "pitch_hz": 164,
+   "pitch_range_semitones": 10.3,
+   "longest_gap": 0.25,
+   "lufs_as_recorded": -19.2
+  },
+  "heard_dry": "Hold W and climb to 20 meters. Height is time.",
+  "dry_word_errors": 1,
+  "heard_radio": "Hold W and climb to 20 meters. Height is time.",
+  "radio_word_errors": 1
+ },
  "coach-c29bdcf2": {
   "id": "coach-c29bdcf2",
   "speaker": "coach",
