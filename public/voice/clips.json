@@ -623,6 +623,45 @@
   "heard_radio": "Press M until you're in angle mode.",
   "radio_word_errors": 0
  },
+ "coach-a2388c54": {
+  "id": "coach-a2388c54",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Press the mode button until you're in angle mode.",
+  "fingerprint": "dfee147584ae",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Press the mode button until you're in angle mode.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 23,
+  "measured_dry": {
+   "seconds": 2.15,
+   "words_per_second": 4.19,
+   "pitch_hz": 147,
+   "pitch_range_semitones": 8.9,
+   "longest_gap": 0.05,
+   "lufs_as_recorded": -19.0
+  },
+  "heard_dry": "Press the mode button until you're in angle mode.",
+  "dry_word_errors": 0,
+  "heard_radio": "Press the mode button until you're in angle mode.",
+  "radio_word_errors": 0
+ },
  "hq-e029a035": {
   "id": "hq-e029a035",
   "speaker": "hq",
