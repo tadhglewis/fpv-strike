@@ -3780,5 +3780,44 @@
   "dry_word_errors": 0,
   "heard_radio": "It's just to your left, a touch of left stick.",
   "radio_word_errors": 0
+ },
+ "coach-ebbd9be3": {
+  "id": "coach-ebbd9be3",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "That's it. Hands off, and let it sit.",
+  "fingerprint": "a269f86214ca",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That's it. Hands off, and let it sit.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 19,
+  "measured_dry": {
+   "seconds": 1.92,
+   "words_per_second": 4.18,
+   "pitch_hz": 156,
+   "pitch_range_semitones": 7.6,
+   "longest_gap": 0.21,
+   "lufs_as_recorded": -19.7
+  },
+  "heard_dry": "That's it, hands off, and let it sit.",
+  "dry_word_errors": 0,
+  "heard_radio": "That's it hands off and let it sit",
+  "radio_word_errors": 0
  }
 }
