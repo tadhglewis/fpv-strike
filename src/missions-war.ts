@@ -40,7 +40,7 @@ export const WAR_MISSIONS: MissionDef[] = [
     squads: garrison(), lose: [{ tag: 'column', how: 'arrived', text: 'The column reached the crossroads. Borova is lost.' }, { tag: 'late', how: 'arrived', text: 'The last APC got into the village.' }],
     stages: [{ id: 'column', radio: ['Five vehicles out of Kesten, on the north road. Two are tanks.', lantern('Take the front one first. The rest will have to go round.')], goals: [{ kind: 'destroy', tag: 'column', text: 'Stop the column' }] },
       { id: 'late', spawn: ['late'], grant: { strike: 1 }, radio: [lantern('One more, from the east, and it is in a hurry!', 'urgent')], goals: [{ kind: 'destroy', tag: 'late', text: 'Stop the last APC' }] }] },
-  { id: 'escort', group: 'borova', map: 'lowlands', name: 'Relief convoy', sky: 'sunset', par: 230, drones: { strike: 6, dropper: 2 },
+  { id: 'escort', group: 'borova', map: 'lowlands', name: 'Relief convoy', sky: 'sunset', par: 190, drones: { strike: 6, dropper: 2 },
     brief: 'Borova held, but it is out of food and fuel. Two of our trucks have to get there, and the road is watched. Clear it ahead of them.', hint: 'The trucks will not stop. Anything lying in wait opens fire when they come within 60 metres.', won: 'The trucks are in. Borova can hold.',
     units: [on('truck', 'relief', 0, 0.13, 0.47, 4.5, { friend: true, name: 'Relief truck', hold: true }), on('truck', 'relief', 0, 0.115, 0.455, 4.5, { friend: true, name: 'Fuel truck', variant: 1, hold: true }),
       { kind: 'apc', x: -18, z: 322, yaw: 1.4, tag: 'first', ambush: { tag: 'relief', r: 60 } }, { kind: 'tank', x: -78, z: 178, yaw: -1.5, tag: 'second', wait: true, ambush: { tag: 'relief', r: 60 } }],
