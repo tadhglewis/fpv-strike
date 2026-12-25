@@ -31,6 +31,8 @@ type Thing = Unit | Soldier;
 type Spot = { p: Vec3; /** Part of a building: flown into, not blown up beside */ wall?: boolean };
 type Target = Thing | Spot;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v)), isMan = (t: Target): t is Soldier => t instanceof Soldier, isSpot = (t: Target): t is Spot => 'p' in t && !('hp' in t) && !isMan(t);
+/** Which way the turret points, as anybody can see */
+const barrels = (u: Unit) => u.yaw + (u as unknown as { bearing: number }).bearing;
 const flat = (a: ArrayLike<number>, b: ArrayLike<number>) => Math.hypot(a[0] - b[0], a[2] - b[2]), dist = (a: ArrayLike<number>, b: ArrayLike<number>) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const centre = (t: Target): Vec3 => isSpot(t) ? t.p : t.centre, gone = (t: Target) => !isSpot(t) && t.out;
 const velocity = (t: Target): Vec3 => isSpot(t) || isMan(t) ? [0, 0, 0] : [-Math.sin(t.yaw) * t.speed, 0, -Math.cos(t.yaw) * t.speed];
@@ -145,13 +147,12 @@ export class Pilot {
     const S = this.S!, d = this.g.drone, c0 = centre(t), v = velocity(t), eta = Math.min(12, flat(d.p, c0) / S.cruise), c: Vec3 = [c0[0] + v[0] * eta, c0[1], c0[2] + v[2] * eta], G = this.guns(), near = G.filter((q) => flat(q.u.pos, c0) < q.r); if (!near.length || S.jink < 0.5) return null;
     const far = Math.max(...near.map((q) => q.r + flat(q.u.pos, c0) * 0.5)) + 25, w = this.w, fast = S.cruise * 1.15, n = this.id === 'expert' ? 24 : 12, a0 = Math.atan2(d.p[0] - c[0], d.p[2] - c[2]); let best: { p: Vec3; hurt: number } | null = null, top = 1e9;
     for (let i = 0; i < n; i++) {
-      const a = Pilot.from !== null ? near[0].u.yaw + near[0].u.bearing + Math.PI + Pilot.from : a0 + i / n * Math.PI * 2, s = Math.sin(a), k = Math.cos(a), at = (L: number): Vec3 => { const x = c[0] + s * L, z = c[2] + k * L; return [x, L < 45 ? c[1] + L * 0.16 : w.ground(x, z) + 9, z]; }, seen = G.map(() => 0), lag = G.map(() => -1); let hurt = 0;
+      const a = a0 + i / n * Math.PI * 2, s = Math.sin(a), k = Math.cos(a), at = (L: number): Vec3 => { const x = c[0] + s * L, z = c[2] + k * L; return [x, L < 45 ? c[1] + L * 0.16 : w.ground(x, z) + 9, z]; }, seen = G.map(() => 0), lag = G.map(() => -1); let hurt = 0;
       if (!w.inBounds(at(far)[0], at(far)[2])) continue;
-      for (let L = far; L > 8; L -= 10) { const p = at(L); G.forEach((q, j) => { const m: Vec3 = [q.u.pos[0] + (q.u === t ? v[0] * eta : 0), q.u.pos[1] + 2.6, q.u.pos[2] + (q.u === t ? v[2] * eta : 0)], D = dist(m, p); if (D > q.r || !w.sees(m, p)) return; if (lag[j] < 0) lag[j] = Math.abs(Math.atan2(Math.sin(Math.atan2(m[0] - p[0], m[2] - p[2]) - q.u.yaw - q.u.bearing), Math.cos(Math.atan2(m[0] - p[0], m[2] - p[2]) - q.u.yaw - q.u.bearing))) / q.turn + 1.4; seen[j] += 10 / fast; if (seen[j] > lag[j]) hurt += 10 / fast * Math.min(3, (120 / D) ** 2); }); }
+      for (let L = far; L > 8; L -= 10) { const p = at(L); G.forEach((q, j) => { const m: Vec3 = [q.u.pos[0] + (q.u === t ? v[0] * eta : 0), q.u.pos[1] + 2.6, q.u.pos[2] + (q.u === t ? v[2] * eta : 0)], D = dist(m, p); if (D > q.r || !w.sees(m, p)) return; if (lag[j] < 0) lag[j] = Math.abs(Math.atan2(Math.sin(Math.atan2(m[0] - p[0], m[2] - p[2]) - barrels(q.u)), Math.cos(Math.atan2(m[0] - p[0], m[2] - p[2]) - barrels(q.u)))) / q.turn + 1.4; seen[j] += 10 / fast; if (seen[j] > lag[j]) hurt += 10 / fast * Math.min(3, (120 / D) ** 2); }); }
       hurt += (this.open(at(60), at(2), 0.45, t) >= 6 ? 6 : 0) + Math.abs(Math.atan2(Math.sin(a - a0), Math.cos(a - a0))) * far / S.cruise * 0.03 + this.r() * S.sway * 0.2; hurt += this.guns().some((q) => flat(q.u.pos, at(far)) < q.r) ? 4 : 0; if (hurt < top) { top = hurt; best = { p: at(far), hurt }; }
     } return best;
   }
-  /** Experiments only: come in from this many radians off the barrels */ static from: number | null = null;
   private side = 0;
   /** On towards `to`, round whatever can shoot on the way */
   private round(to: Vec3, S: Skill) {
