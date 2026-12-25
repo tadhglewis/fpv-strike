@@ -428,6 +428,84 @@
   "heard_radio": "You're over the pad. Lower the throttle slowly.",
   "radio_word_errors": 0
  },
+ "coach-fcca05ca": {
+  "id": "coach-fcca05ca",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Too fast. Let go of S for a moment.",
+  "fingerprint": "b92534aab97b",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Too fast. Let go of S for a moment.",
+    "take": 1,
+    "exaggeration": 0.78,
+    "cfg_weight": 0.65,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 1,
+  "record_seconds": 43,
+  "measured_dry": {
+   "seconds": 1.7,
+   "words_per_second": 5.29,
+   "pitch_hz": 192,
+   "pitch_range_semitones": 13.1,
+   "longest_gap": 0.31,
+   "lufs_as_recorded": -18.2
+  },
+  "heard_dry": "Too fast. Let go of S for a moment.",
+  "dry_word_errors": 0,
+  "heard_radio": "Too fast. Let go of S for a moment.",
+  "radio_word_errors": 0
+ },
+ "coach-36157ef8": {
+  "id": "coach-36157ef8",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Too fast. Give it a touch more throttle.",
+  "fingerprint": "457421554da3",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Too fast. Give it a touch more throttle.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 25,
+  "measured_dry": {
+   "seconds": 2.05,
+   "words_per_second": 3.89,
+   "pitch_hz": 216,
+   "pitch_range_semitones": 8.4,
+   "longest_gap": 0.42,
+   "lufs_as_recorded": -19.5
+  },
+  "heard_dry": "too fast. Give it a touch more throttle.",
+  "dry_word_errors": 0,
+  "heard_radio": "Too fast give it a touch more throttle",
+  "radio_word_errors": 0
+ },
  "hq-e029a035": {
   "id": "hq-e029a035",
   "speaker": "hq",
