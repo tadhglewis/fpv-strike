@@ -389,6 +389,45 @@
   "heard_radio": "You're over the pad. Tap S a little at a time.",
   "radio_word_errors": 0
  },
+ "coach-8123ea4e": {
+  "id": "coach-8123ea4e",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're over the pad. Lower the throttle slowly.",
+  "fingerprint": "c509bfdfa734",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're over the pad. Lower the throttle slowly.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 23,
+  "measured_dry": {
+   "seconds": 2.14,
+   "words_per_second": 3.74,
+   "pitch_hz": 142,
+   "pitch_range_semitones": 12.2,
+   "longest_gap": 0.23,
+   "lufs_as_recorded": -19.5
+  },
+  "heard_dry": "You're over the pad, lower the throttle slowly.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're over the pad. Lower the throttle slowly.",
+  "radio_word_errors": 0
+ },
  "hq-e029a035": {
   "id": "hq-e029a035",
   "speaker": "hq",
