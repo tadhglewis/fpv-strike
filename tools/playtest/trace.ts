@@ -4,7 +4,7 @@ import { play } from './play.ts';
 import type { PilotId } from './pilots.ts';
 
 const [id, pilot, seed, every = '10'] = process.argv.slice(2), m = WAR_MISSIONS.find((x) => x.id === id)!; let next = 0, stage = '', phase = ''; const said = new Set<unknown>();
-const r = await play(m, pilot as PilotId, +seed, 900, (g, P) => {
+const r = await play(m, pilot as PilotId, +seed, 1200, (g, P) => {
   const t = g.time.toFixed(1).padStart(6), D = g.director, d = g.drone;
   if (D && D.stage.id !== stage) { stage = D.stage.id; console.log(`${t} == ${stage}: ${D.stage.goals.map((_, i) => D.goalText(i)).join(' | ')}`); }
   if (g.phase !== phase) { phase = g.phase; console.log(`${t} -- ${phase}${phase === 'fly' ? ` ${g.type}` : phase === 'review' ? `: ${g.reviewText} (going for ${P.aim})` : ''}  stock ${g.stock.strike}/${g.stock.dropper}/${g.stock.reaper}`); }

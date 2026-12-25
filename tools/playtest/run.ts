@@ -1,5 +1,5 @@
 // Plays every war mission with every pilot over many seeds, on all cores.
-//   node --import tsx tools/playtest/run.ts [--missions a,b] [--pilots idle,novice,decent,expert] [--seeds 20] [--from 1] [--out results.json] [--limit 900]
+//   node --import tsx tools/playtest/run.ts [--missions a,b] [--pilots idle,novice,decent,expert] [--seeds 20] [--from 1] [--out results.json] [--limit 1200]
 import { fork } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { writeFileSync } from 'node:fs';
@@ -16,7 +16,7 @@ if (process.send) {
   process.send('ready');
 } else {
   const arg = (n: string, d: string) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
-  const ids = arg('missions', WAR_MISSIONS.filter((m) => !m.practice).map((m) => m.id).join(',')).split(','), pilots = arg('pilots', 'idle,novice,decent,expert').split(',') as PilotId[], n = +arg('seeds', '20'), from = +arg('from', '1'), limit = +arg('limit', '900');
+  const ids = arg('missions', WAR_MISSIONS.filter((m) => !m.practice).map((m) => m.id).join(',')).split(','), pilots = arg('pilots', 'idle,novice,decent,expert').split(',') as PilotId[], n = +arg('seeds', '20'), from = +arg('from', '1'), limit = +arg('limit', '1200');
   // One map after another, so that a worker seldom has to build a second one
   const jobs: Job[] = [...ids].sort((a, b) => WAR_MISSIONS.find((m) => m.id === a)!.map.localeCompare(WAR_MISSIONS.find((m) => m.id === b)!.map)).flatMap((mission) => pilots.flatMap((pilot) => Array.from({ length: n }, (_, i) => ({ mission, pilot, seed: from + i, limit })))), out: Run[] = [], all = jobs.length, t0 = Date.now();
   await Promise.all(Array.from({ length: Math.min(availableParallelism(), all) }, () => new Promise<void>((ok, bad) => {

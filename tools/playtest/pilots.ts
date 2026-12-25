@@ -1,5 +1,6 @@
 // Four players. They see what the screen shows (goal markers, warnings, the predicted drop point) and act only through the
-// sticks and buttons: src/game.ts decides everything else. Each works in assist mode, the one the keyboard starts in.
+// sticks and buttons: src/game.ts decides everything else. The novice flies in assist mode, the one the keyboard starts in. The other two fly strike
+// drones in acro mode through a steady hand of their own, and the dropper in assist.
 import { sphereBox } from '../../src/kit.ts';
 import { STORES } from '../../src/reaper.ts';
 import { Soldier } from '../../src/soldier.ts';

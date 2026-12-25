@@ -18,7 +18,7 @@ const flat = (a: ArrayLike<number>, b: ArrayLike<number>) => Math.hypot(a[0] - b
 function overlap(a: Unit['body'], b: Unit['body']) {
   let best = 1e9; const dx = b.x - a.x, dz = b.z - a.z; for (const y of [a.yaw, a.yaw + Math.PI / 2, b.yaw, b.yaw + Math.PI / 2]) { const ux = Math.sin(y), uz = Math.cos(y), half = (q: Unit['body']) => Math.abs(Math.sin(q.yaw) * ux + Math.cos(q.yaw) * uz) * q.shape.hl + Math.abs(Math.cos(q.yaw) * ux - Math.sin(q.yaw) * uz) * q.shape.hw; best = Math.min(best, half(a) + half(b) - Math.abs(dx * ux + dz * uz)); if (best <= 0) return 0; } return best;
 }
-export async function play(m: MissionDef, pilot: PilotId, seed: number, limit = 900, each?: (g: Game, p: Pilot) => void): Promise<Run> {
+export async function play(m: MissionDef, pilot: PilotId, seed: number, limit = 1200, each?: (g: Game, p: Pilot) => void): Promise<Run> {
   const began = performance.now(), run: Run = { mission: m.id, pilot, seed, end: 'none', why: '', clock: 0, real: 0, used: 0, left: 0, kills: 0, lostUnits: 0, lostMen: 0, stages: [], quiet: 0, quietAt: 0, sorties: [], shots: 0, odd: [], ms: 0, homes: 0 };
   const { g, w, step, close } = await open(m, seed), P = new Pilot(pilot, g, seed), D = g.director, told = new Set<string>();
   const odd = (kind: Odd['kind'], what: string, key = what) => { if (told.has(kind + key)) return; told.add(kind + key); run.odd.push({ kind, t: Math.round(g.time), what }); };
