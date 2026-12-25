@@ -272,6 +272,45 @@
   "heard_radio": "Straight ahead, hold the up arrow.",
   "radio_word_errors": 0
  },
+ "coach-bc5c66b2": {
+  "id": "coach-bc5c66b2",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Straight ahead. Push the stick forward.",
+  "fingerprint": "98a38cb69beb",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Straight ahead. Push the stick forward.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 24,
+  "measured_dry": {
+   "seconds": 1.89,
+   "words_per_second": 3.17,
+   "pitch_hz": 139,
+   "pitch_range_semitones": 11.9,
+   "longest_gap": 0.42,
+   "lufs_as_recorded": -21.7
+  },
+  "heard_dry": "Straight ahead, push the stick forward.",
+  "dry_word_errors": 0,
+  "heard_radio": "Straight ahead, push the stick forward.",
+  "radio_word_errors": 0
+ },
  "hq-e029a035": {
   "id": "hq-e029a035",
   "speaker": "hq",
