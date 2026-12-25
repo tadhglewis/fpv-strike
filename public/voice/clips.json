@@ -884,6 +884,56 @@
   "heard_radio": "Last block I can see the crossroads from here",
   "radio_word_errors": 0
  },
+ "borova-b01d0e73": {
+  "id": "borova-b01d0e73",
+  "speaker": "commander",
+  "intensity": "scared",
+  "text": "They want it back! Tank, coming down the main road!",
+  "fingerprint": "c4cd812cceb1",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "They want it back!",
+    "take": 0,
+    "exaggeration": 0.96,
+    "cfg_weight": 0.4,
+    "temperature": 0.9,
+    "seed": 300
+   },
+   {
+    "text": "Tank, coming down the main road!",
+    "take": 0,
+    "exaggeration": 1.6,
+    "cfg_weight": 0.4,
+    "temperature": 0.9,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "heat": 0.8,
+   "act": 0.75,
+   "lift": -1,
+   "gasp": 0.9,
+   "cfg_weight": 0.4,
+   "temperature": 0.9,
+   "drive": 2.2
+  },
+  "takes": 6,
+  "takes_passed": 3,
+  "record_seconds": 147,
+  "measured_dry": {
+   "seconds": 2.52,
+   "words_per_second": 3.97,
+   "pitch_hz": 306,
+   "pitch_range_semitones": 17.3,
+   "longest_gap": 0.14,
+   "lufs_as_recorded": -12.3
+  },
+  "heard_dry": "They want it back. Snake, coming down the main road!",
+  "dry_word_errors": 1,
+  "heard_radio": "They want it back! Snake, coming down the main road!",
+  "radio_word_errors": 1
+ },
  "borova-cbabc14a": {
   "id": "borova-cbabc14a",
   "speaker": "commander",
@@ -965,6 +1015,114 @@
   "dry_word_errors": 0,
   "heard_radio": "I grew up two streets from here. Please be careful with it.",
   "radio_word_errors": 0
+ },
+ "borova-72f802fa": {
+  "id": "borova-72f802fa",
+  "speaker": "commander",
+  "intensity": "panicked",
+  "text": "They've left some behind! In the gardens! They're coming at us!",
+  "fingerprint": "da64300e2ee1",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "They've left some behind!",
+    "take": 2,
+    "exaggeration": 0.96,
+    "cfg_weight": 0.3,
+    "temperature": 0.95,
+    "seed": 314
+   },
+   {
+    "text": "In the gardens!",
+    "take": 2,
+    "exaggeration": 1.28,
+    "cfg_weight": 0.3,
+    "temperature": 0.95,
+    "seed": 314
+   },
+   {
+    "text": "They're coming at us!",
+    "take": 2,
+    "exaggeration": 1.6,
+    "cfg_weight": 0.3,
+    "temperature": 0.95,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "heat": 1.0,
+   "act": 1.0,
+   "lift": 0,
+   "gasp": 1.0,
+   "cfg_weight": 0.35,
+   "temperature": 0.95,
+   "drive": 2.6
+  },
+  "takes": 11,
+  "takes_passed": 3,
+  "record_seconds": 256,
+  "measured_dry": {
+   "seconds": 3.62,
+   "words_per_second": 3.04,
+   "pitch_hz": 190,
+   "pitch_range_semitones": 23.1,
+   "longest_gap": 0.14,
+   "lufs_as_recorded": -12.9
+  },
+  "heard_dry": "They've left some behind! Tuh! In the gardens! They're coming at us!",
+  "dry_word_errors": 1,
+  "heard_radio": "They've left some behind, but in the garden, they're coming at us!",
+  "radio_word_errors": 1
+ },
+ "borova-c5c75a8c": {
+  "id": "borova-c5c75a8c",
+  "speaker": "commander",
+  "intensity": "panicked",
+  "text": "Not with the big one! We're thirty metres away!",
+  "fingerprint": "4a147aca8785",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Not with the big one!",
+    "take": 1,
+    "exaggeration": 1.44,
+    "cfg_weight": 0.5,
+    "temperature": 0.95,
+    "seed": 307
+   },
+   {
+    "text": "We're thirty metres away!",
+    "take": 1,
+    "exaggeration": 2.4,
+    "cfg_weight": 0.5,
+    "temperature": 0.95,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "heat": 1.0,
+   "act": 1.0,
+   "lift": 0,
+   "gasp": 1.0,
+   "cfg_weight": 0.35,
+   "temperature": 0.95,
+   "drive": 2.6
+  },
+  "takes": 8,
+  "takes_passed": 2,
+  "record_seconds": 151,
+  "measured_dry": {
+   "seconds": 2.52,
+   "words_per_second": 3.58,
+   "pitch_hz": 362,
+   "pitch_range_semitones": 6.4,
+   "longest_gap": 0.14,
+   "lufs_as_recorded": -13.3
+  },
+  "heard_dry": "Not with the big one! We're 30 meters away!",
+  "dry_word_errors": 2,
+  "heard_radio": "Not with the big one! We're 30 meters away!",
+  "radio_word_errors": 2
  },
  "borova-57737eef": {
   "id": "borova-57737eef",
@@ -1087,6 +1245,56 @@
   "heard_dry": "Here they come, down the main road and along the river.",
   "dry_word_errors": 0,
   "heard_radio": "Here they come down the main road and along the river",
+  "radio_word_errors": 0
+ },
+ "borova-c4ad0295": {
+  "id": "borova-c4ad0295",
+  "speaker": "commander",
+  "intensity": "scared",
+  "text": "And there's the east side! Don't let them near the bridge!",
+  "fingerprint": "82ab8b22e8ef",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "And there's the east side!",
+    "take": 0,
+    "exaggeration": 0.96,
+    "cfg_weight": 0.4,
+    "temperature": 0.9,
+    "seed": 300
+   },
+   {
+    "text": "Don't let them near the bridge!",
+    "take": 2,
+    "exaggeration": 1.28,
+    "cfg_weight": 0.35,
+    "temperature": 0.9,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "heat": 0.8,
+   "act": 0.75,
+   "lift": -1,
+   "gasp": 0.9,
+   "cfg_weight": 0.4,
+   "temperature": 0.9,
+   "drive": 2.2
+  },
+  "takes": 6,
+  "takes_passed": 4,
+  "record_seconds": 115,
+  "measured_dry": {
+   "seconds": 2.88,
+   "words_per_second": 3.83,
+   "pitch_hz": 223,
+   "pitch_range_semitones": 15.8,
+   "longest_gap": 0.17,
+   "lufs_as_recorded": -13.4
+  },
+  "heard_dry": "And there's the east side. Don't let them near the bridge!",
+  "dry_word_errors": 0,
+  "heard_radio": "And there's the east side. Don't let them near the bridge!",
   "radio_word_errors": 0
  },
  "borova-3b088612": {
@@ -1332,6 +1540,64 @@
   "heard_dry": "We're going to get him, keep them off us and don't you dare shoot him.",
   "dry_word_errors": 0,
   "heard_radio": "We're going to get him keep them off us and don't you dare shoot him",
+  "radio_word_errors": 0
+ },
+ "borova-aa1de485": {
+  "id": "borova-aa1de485",
+  "speaker": "commander",
+  "intensity": "scared",
+  "text": "We can't get to him! Do it your way! Finish it!",
+  "fingerprint": "636c0870352a",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "We can't get to him!",
+    "take": 0,
+    "exaggeration": 0.96,
+    "cfg_weight": 0.4,
+    "temperature": 0.9,
+    "seed": 300
+   },
+   {
+    "text": "Do it your way!",
+    "take": 0,
+    "exaggeration": 1.28,
+    "cfg_weight": 0.4,
+    "temperature": 0.9,
+    "seed": 300
+   },
+   {
+    "text": "Finish it!",
+    "take": 2,
+    "exaggeration": 1.28,
+    "cfg_weight": 0.35,
+    "temperature": 0.9,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "heat": 0.8,
+   "act": 0.75,
+   "lift": -1,
+   "gasp": 0.9,
+   "cfg_weight": 0.4,
+   "temperature": 0.9,
+   "drive": 2.2
+  },
+  "takes": 7,
+  "takes_passed": 6,
+  "record_seconds": 112,
+  "measured_dry": {
+   "seconds": 2.56,
+   "words_per_second": 4.3,
+   "pitch_hz": 218,
+   "pitch_range_semitones": 13.8,
+   "longest_gap": 0.2,
+   "lufs_as_recorded": -14.9
+  },
+  "heard_dry": "We can't get you on it! No, it's your way! Finish it!",
+  "dry_word_errors": 5,
+  "heard_radio": "We can't get to him. Do it your way. Finish it.",
   "radio_word_errors": 0
  },
  "borova-aaa52839": {
