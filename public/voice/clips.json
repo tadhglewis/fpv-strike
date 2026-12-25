@@ -2342,6 +2342,47 @@
   "heard_radio": "Column is moving. See you at the crossroads.",
   "radio_word_errors": 0
  },
+ "driver-35059a9c": {
+  "id": "driver-35059a9c",
+  "speaker": "driver",
+  "intensity": "low",
+  "text": "We're coming up behind you. Try to leave us a road.",
+  "fingerprint": "8d6a0ab86a16",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "We're coming up behind you. Try to leave us a road.",
+    "take": 1,
+    "exaggeration": 0.66,
+    "cfg_weight": 0.6,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.55,
+   "cfg_weight": 0.45,
+   "temperature": 0.75,
+   "tempo": 1.0,
+   "semitones": -1,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 71,
+  "measured_dry": {
+   "seconds": 2.32,
+   "words_per_second": 4.74,
+   "pitch_hz": 135,
+   "pitch_range_semitones": 13.6,
+   "longest_gap": 0.2,
+   "lufs_as_recorded": -19.3
+  },
+  "heard_dry": "We're coming up behind you. Try to leave us a road.",
+  "dry_word_errors": 0,
+  "heard_radio": "We're coming up behind you. Try to leave us a road.",
+  "radio_word_errors": 0
+ },
  "driver-f0940688": {
   "id": "driver-f0940688",
   "speaker": "driver",
@@ -2382,6 +2423,47 @@
   "dry_word_errors": 2,
   "heard_radio": "I've got one tank that'll make it over. Where do you want it?",
   "radio_word_errors": 2
+ },
+ "driver-648512c3": {
+  "id": "driver-648512c3",
+  "speaker": "driver",
+  "intensity": "low",
+  "text": "West it is. Tank's going along the river.",
+  "fingerprint": "dde32ef4b08b",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "West it is. Tank's going along the river.",
+    "take": 1,
+    "exaggeration": 0.66,
+    "cfg_weight": 0.6,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.55,
+   "cfg_weight": 0.45,
+   "temperature": 0.75,
+   "tempo": 1.0,
+   "semitones": -1,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 42,
+  "measured_dry": {
+   "seconds": 2.16,
+   "words_per_second": 3.7,
+   "pitch_hz": 86,
+   "pitch_range_semitones": 9.0,
+   "longest_gap": 0.33,
+   "lufs_as_recorded": -20.5
+  },
+  "heard_dry": "West it is, tanks going along the river.",
+  "dry_word_errors": 0,
+  "heard_radio": "West it is. Tank's going along the river.",
+  "radio_word_errors": 0
  },
  "driver-c8d05197": {
   "id": "driver-c8d05197",
@@ -2424,6 +2506,47 @@
   "heard_radio": "Straight up the middle then. Tank's moving.",
   "radio_word_errors": 0
  },
+ "driver-28ead84b": {
+  "id": "driver-28ead84b",
+  "speaker": "driver",
+  "intensity": "low",
+  "text": "Going right. We'll shut the east side for you.",
+  "fingerprint": "6b33aa22032a",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Going right. We'll shut the east side for you.",
+    "take": 1,
+    "exaggeration": 0.66,
+    "cfg_weight": 0.6,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.55,
+   "cfg_weight": 0.45,
+   "temperature": 0.75,
+   "tempo": 1.0,
+   "semitones": -1,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 42,
+  "measured_dry": {
+   "seconds": 2.29,
+   "words_per_second": 3.93,
+   "pitch_hz": 120,
+   "pitch_range_semitones": 15.3,
+   "longest_gap": 0.22,
+   "lufs_as_recorded": -21.5
+  },
+  "heard_dry": "going right. We'll shut the east side for you.",
+  "dry_word_errors": 0,
+  "heard_radio": "Going right. We'll shut the east side for you.",
+  "radio_word_errors": 0
+ },
  "driver-23bfd916": {
   "id": "driver-23bfd916",
   "speaker": "driver",
@@ -2463,6 +2586,103 @@
   "heard_dry": "We're crossing now, nowhere to turn round on this thing.",
   "dry_word_errors": 0,
   "heard_radio": "We're crossing now. Nowhere to turn around on this thing.",
+  "radio_word_errors": 1
+ },
+ "driver-9129c2a5": {
+  "id": "driver-9129c2a5",
+  "speaker": "driver",
+  "intensity": "scared",
+  "text": "We're over the bridge! Two minutes! Just hold on!",
+  "fingerprint": "ab11d61597d1",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "We're over the bridge!",
+    "take": 0,
+    "exaggeration": 0.96,
+    "cfg_weight": 0.4,
+    "temperature": 0.9,
+    "seed": 300
+   },
+   {
+    "text": "Two minutes!",
+    "take": 0,
+    "exaggeration": 1.28,
+    "cfg_weight": 0.4,
+    "temperature": 0.9,
+    "seed": 300
+   },
+   {
+    "text": "Just hold on!",
+    "take": 2,
+    "exaggeration": 1.28,
+    "cfg_weight": 0.35,
+    "temperature": 0.9,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "heat": 0.8,
+   "act": 0.75,
+   "lift": -1,
+   "gasp": 0.9,
+   "cfg_weight": 0.4,
+   "temperature": 0.9,
+   "drive": 2.2
+  },
+  "takes": 8,
+  "takes_passed": 6,
+  "record_seconds": 110,
+  "measured_dry": {
+   "seconds": 2.99,
+   "words_per_second": 3.01,
+   "pitch_hz": 572,
+   "pitch_range_semitones": 5.4,
+   "longest_gap": 0.12,
+   "lufs_as_recorded": -13.7
+  },
+  "heard_dry": "We're over the bridge! It's two minutes! Just hold on!",
+  "dry_word_errors": 1,
+  "heard_radio": "We're over the bridge! Two minutes! Just hold on!",
+  "radio_word_errors": 0
+ },
+ "hq-94f9bb3c": {
+  "id": "hq-94f9bb3c",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Borova heard engines in the north last night. Go and have a look.",
+  "fingerprint": "56e1797b53e6",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Borova heard engines in the north last night. Go and have a look.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 4,
+  "takes_passed": 1,
+  "record_seconds": 121,
+  "measured_dry": {
+   "seconds": 3.13,
+   "words_per_second": 4.15,
+   "pitch_hz": 151,
+   "pitch_range_semitones": 17.4,
+   "longest_gap": 0.17,
+   "lufs_as_recorded": -16.9
+  },
+  "heard_dry": "Borova heard engines in the north last night. Go and have a look.",
+  "dry_word_errors": 0,
+  "heard_radio": "Forova heard engines in the north last night. Go and have a look.",
   "radio_word_errors": 1
  }
 }
