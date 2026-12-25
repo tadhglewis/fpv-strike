@@ -233,27 +233,27 @@
   "phrases": [
    {
     "text": "Contact! Contact!",
-    "take": 0,
-    "exaggeration": 1.2,
-    "cfg_weight": 0.35,
+    "take": 5,
+    "exaggeration": 1.44,
+    "cfg_weight": 0.5,
     "temperature": 0.95,
-    "seed": 300
+    "seed": 335
    },
    {
     "text": "Tank! Right beside the road!",
-    "take": 0,
-    "exaggeration": 1.6,
-    "cfg_weight": 0.35,
+    "take": 6,
+    "exaggeration": 1.28,
+    "cfg_weight": 0.3,
     "temperature": 0.95,
-    "seed": 300
+    "seed": 342
    },
    {
     "text": "Back up! Back up!",
-    "take": 1,
-    "exaggeration": 2.4,
-    "cfg_weight": 0.5,
+    "take": 7,
+    "exaggeration": 2.6,
+    "cfg_weight": 0.4,
     "temperature": 0.95,
-    "seed": 307
+    "seed": 349
    }
   ],
   "preset": {
@@ -265,20 +265,20 @@
    "temperature": 0.95,
    "drive": 2.6
   },
-  "takes": 9,
-  "takes_passed": 5,
-  "record_seconds": 199,
+  "takes": 24,
+  "takes_passed": 17,
+  "record_seconds": 519,
   "measured_dry": {
-   "seconds": 3.98,
-   "words_per_second": 2.76,
-   "pitch_hz": 376,
-   "pitch_range_semitones": 9.0,
-   "longest_gap": 0.2,
-   "lufs_as_recorded": -14.0
+   "seconds": 4.08,
+   "words_per_second": 2.7,
+   "pitch_hz": 486,
+   "pitch_range_semitones": 6.0,
+   "longest_gap": 0.21,
+   "lufs_as_recorded": -15.8
   },
-  "heard_dry": "Contact, contact, right beside the road, back up, back up!",
-  "dry_word_errors": 1,
-  "heard_radio": "Contact! Contact! Check! Right beside the road! Back up! Back up!",
+  "heard_dry": "Contact! Contact! Tank! Right beside the road! Back up! Back up!",
+  "dry_word_errors": 0,
+  "heard_radio": "Contact! Contact! Tank, right beside the roof! Back up! Back up!",
   "radio_word_errors": 1
  },
  "driver-accb672d": {
@@ -2316,6 +2316,123 @@
   "heard_dry": "Kill it quickly and nobody can call for help.",
   "dry_word_errors": 0,
   "heard_radio": "Kill it quickly and nobody can call for help.",
+  "radio_word_errors": 0
+ },
+ "hq-4a220be5": {
+  "id": "hq-4a220be5",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Radio is dead. Nobody is coming.",
+  "fingerprint": "774f6be2cc8e",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Radio is dead. Nobody is coming.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 43,
+  "measured_dry": {
+   "seconds": 2.02,
+   "words_per_second": 2.97,
+   "pitch_hz": 141,
+   "pitch_range_semitones": 10.5,
+   "longest_gap": 0.12,
+   "lufs_as_recorded": -17.0
+  },
+  "heard_dry": "Radio is dead. Nobody is coming.",
+  "dry_word_errors": 0,
+  "heard_radio": "Radio is dead. Nobody is coming.",
+  "radio_word_errors": 0
+ },
+ "hq-ff44a6a3": {
+  "id": "hq-ff44a6a3",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "They got a call out. Look for headlights on the east road.",
+  "fingerprint": "05664a28bac5",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "They got a call out. Look for headlights on the east road.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 61,
+  "measured_dry": {
+   "seconds": 2.62,
+   "words_per_second": 4.58,
+   "pitch_hz": 160,
+   "pitch_range_semitones": 17.9,
+   "longest_gap": 0.12,
+   "lufs_as_recorded": -17.9
+  },
+  "heard_dry": "They got a call out. Look for headlights on the east road.",
+  "dry_word_errors": 0,
+  "heard_radio": "They got a call out. Look for headlights on the east road.",
+  "radio_word_errors": 0
+ },
+ "hq-663ef409": {
+  "id": "hq-663ef409",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Now the yard. Hit the fuel first and it will do some work for you.",
+  "fingerprint": "82fc2cdb85f3",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Now the yard. Hit the fuel first and it will do some work for you.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 62,
+  "measured_dry": {
+   "seconds": 2.77,
+   "words_per_second": 5.42,
+   "pitch_hz": 124,
+   "pitch_range_semitones": 18.3,
+   "longest_gap": 0.12,
+   "lufs_as_recorded": -19.0
+  },
+  "heard_dry": "Now the yard. Hit the fuel first and it will do some work for you.",
+  "dry_word_errors": 0,
+  "heard_radio": "Now the yard. Hit the fuel first and it will do some work for you.",
   "radio_word_errors": 0
  },
  "coach-55a99282": {
