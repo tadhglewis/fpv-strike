@@ -15,11 +15,13 @@ CACHE = Path(os.environ.get('VOICE_CACHE', Path.home() / '.cache' / 'fpv-strike-
 REF = Path(__file__).resolve().parent / 'ref'  # the synthetic clips the voices are copied from; in the repo, so that the voices never drift
 
 # shift: size of the voice, 1 = the default voice; moves the formants and, unless 'pitch' says otherwise, the pitch with them.
-# (A small voice at full pitch turns cartoonish when it panics, so the driver keeps a normal pitch.) scene: what the microphone hears behind the voice.
+# (A small voice at full pitch turns cartoonish when it panics, so the driver keeps a normal pitch.) scene: what the microphone
+# hears behind the voice when it is at least scared; below that there is only radio noise. 'calm' changes that preset for the speaker.
 SPEAKERS = {
     'hq':        {'shift': 1.00, 'scene': 'desk'},
     'commander': {'shift': 0.84, 'scene': 'firefight'},
     'driver':    {'shift': 1.18, 'pitch': 0.93, 'scene': 'truck'},
+    'sensor':    {'shift': 1.16, 'pitch': 1.50, 'scene': 'desk', 'calm': {'exaggeration': 0.25, 'temperature': 0.60}},
 }
 # How a frightened line builds from its first phrase to its last; lines with more or fewer than four phrases are fitted to it.
 ARC = {
@@ -131,12 +133,15 @@ def transcribe(wav):
     return ' '.join(s.text.strip() for s in segs), float(np.mean([s.avg_logprob for s in segs])) if segs else -9.0
 
 NUMBERS = dict(zip('0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20'.split(),
-    'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split()))
+    'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split()), **{'40': 'forty', '90': 'ninety'})
+SPELLINGS = {'flack': 'flak', 'armored': 'armoured', 'neighbors': 'neighbours', 'medivac': 'medevac', 'keston': 'kesten', 'kestin': 'kesten', 'kestan': 'kesten', 'farther': 'further'}  # what the check writes for words it heard right
 def words(text):
     text = re.sub(r'([a-z])(\d)', r'\1 \2', re.sub(r"['’]", '', text.lower())); text = re.sub(r'\b(\d+)(s?)\b', lambda m: NUMBERS.get(m[1], m[1]) + m[2], text)
-    return re.sub(r'\bh q\b', 'hq', ' '.join(re.findall(r'[a-z0-9]+', text))).split()
+    return re.sub(r'\bh q\b', 'hq', ' '.join(SPELLINGS.get(w, w) for w in re.findall(r'[a-z0-9]+', text))).split()
 def word_errors(want, got):
-    a, b = words(want), words(got); d = list(range(len(b) + 1))
+    a, b = words(want), words(got)
+    if ''.join(a) == ''.join(b): return 0  # wool shed, woolshed
+    d = list(range(len(b) + 1))
     for i, x in enumerate(a, 1):
         prev, d[0] = d[0], i
         for j, y in enumerate(b, 1): prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (x != y))
@@ -184,7 +189,7 @@ def act(x, lift, swing, shake, climb, breath):
     crack = v & (new > np.percentile(new[v], 92)) & (np.sin(np.arange(n) * 0.9 + rng.uniform(0, 6)) > 0.3)
     f = np.where(v, np.clip(2 ** ((new + 3.5 * crack) / 12), 70, 780), 0)
     return pw.synthesize(f.copy(order='C'), spectrum, np.clip(noise + breath * (1 - noise), 0, 1).copy(order='C'), SR)
-def arc(name, i, n): return float(np.interp(i / max(1, n - 1) if n > 1 else 1, np.linspace(0, 1, 4), ARC[name]))
+def arc(name, i, n): return float(np.interp(i / max(1, n - 1), np.linspace(0, 1, 4), ARC[name]))
 def perform(line, x, i, n):
     """Phrase i of n as the speaker acts it."""
     r = recipe(line); k = r['act']; a = {name: arc(name, i, n) for name in ARC}
@@ -201,7 +206,7 @@ def join(line, waves):
     return np.concatenate(out)
 def slurred(line, wav, i, n):
     """Wrong words in the phrase once it is acted and on the radio."""
-    x = level(radio(perform(line, wav, i, n), SPEAKERS[line['speaker']]['scene'], recipe(line)['drive'], 1))
+    x = level(radio(perform(line, wav, i, n), scene(line), recipe(line)['drive'], 1))
     return word_errors(phrases(line)[i], transcribe(x.astype('float32'))[0])
 
 # ---------- radio ----------
@@ -284,8 +289,9 @@ def decode(path):
     return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-'], capture_output=True, check=True).stdout, 'float32')
 
 # ---------- lines ----------
-def recipe(line):  # a line may override any preset value
-    p = INTENSITY[line['intensity']]; return {k: line.get(k, v) for k, v in p.items()}
+def recipe(line):  # a speaker or a line may override any preset value
+    p = {**INTENSITY[line['intensity']], **SPEAKERS[line['speaker']].get(line['intensity'], {})}; return {k: line.get(k, v) for k, v in p.items()}
+def scene(line): return SPEAKERS[line['speaker']]['scene'] if INTENSITY[line['intensity']].get('heat', 0) >= INTENSITY['scared']['heat'] else 'desk'
 def phrases(line): return [x.strip() for x in line['text'].split('|')]
 def fingerprint(line):
     r = recipe(line); own = [line['text'], line['speaker'], SPEAKERS[line['speaker']], r, line.get('seed'), line.get('radio_seed'), line.get('pick'), ARC if 'act' in r else 0]
@@ -305,7 +311,7 @@ def take(line, p, i):
     rec = {'take': i, 'key': key, 'settings': s, 'heard': heard, 'confidence': round(sure, 2), 'measured': m, 'faults': faults(m, e), 'errors': e, 'record_seconds': round(time.time() - t, 1)}
     info.write_text(json.dumps(rec)); return rec
 
-def record(line, out, takes):
+def record(line, out, takes, radio_only=False):
     import itertools, perth
     r = recipe(line); ps = phrases(line); said = ' '.join(ps); pools = []; made = []
     def rank(x):  # right words first, also once acted; then a moving, hurried voice for the frightened, the clearest one for the calm
@@ -323,14 +329,15 @@ def record(line, out, takes):
     best = None; combos = sorted(itertools.product(*[range(len(x)) for x in pools]), key=sum)[:12]
     for combo in combos:  # best takes first; a slurred one shows once it is on the radio
         picked = [pool[k] for pool, k in zip(pools, combo)]; voice = join(line, [trim(load(CACHE / 'takes' / f"{x['key']}.wav")) for x in picked])
-        wet = level(radio(voice, SPEAKERS[line['speaker']]['scene'], r['drive'], line.get('radio_seed', int(fingerprint(line), 16) % 2 ** 32)))
+        wet = level(radio(voice, scene(line), r['drive'], line.get('radio_seed', int(fingerprint(line), 16) % 2 ** 32)))
         heard = transcribe(wet.astype('float32'))[0]; wrong = word_errors(said, heard)
         if best is None or wrong < best[0]: best = wrong, picked, voice, wet, heard
         if not wrong: break
     wrong, picked, voice, wet, heard = best; loud = measure((voice / voiced_rms(voice) * 0.1).astype('float32'), said); del loud['lufs']
     stamp = perth.PerthImplicitWatermarker().apply_watermark  # the acting and the radio wear the model's watermark down, so it goes on again
     dry = np.asarray(stamp(level(voice).astype('float32'), sample_rate=SR)); wet = np.asarray(stamp(wet.astype('float32'), sample_rate=SR))
-    encode(out / f"{line['id']}-dry.m4a", dry, '64k'); encode(out / f"{line['id']}.m4a", wet, '56k')
+    if not radio_only: encode(out / f"{line['id']}-dry.m4a", dry, '64k')
+    encode(out / f"{line['id']}.m4a", wet, f'{min(56, int(56 * 8 / (len(wet) / SR)))}k')  # at most about 60 KB
     raw = [x['measured']['lufs'] for x in picked]; dry_heard = transcribe(dry.astype('float32'))[0]
     return {'id': line['id'], 'speaker': line['speaker'], 'intensity': line['intensity'], 'text': said, 'fingerprint': fingerprint(line), 'passed': wrong == 0,
             'phrases': [{'text': t, 'take': x['take'], **x['settings']} for t, x in zip(ps, picked)], 'preset': r,
@@ -349,7 +356,7 @@ def reel(lines, out):
 
 def main():
     a = argparse.ArgumentParser(); a.add_argument('lines', type=Path); a.add_argument('out', type=Path); a.add_argument('--only', default=''); a.add_argument('--takes', type=int, default=4)
-    a.add_argument('--threads', type=int, default=0); a.add_argument('--force', action='store_true', help='make the clips again; good takes in the cache are reused'); a.add_argument('--reel', action='store_true', help='also join all clips into reel.m4a')
+    a.add_argument('--radio-only', action='store_true', help='no dry versions'); a.add_argument('--threads', type=int, default=0); a.add_argument('--force', action='store_true', help='make the clips again; good takes in the cache are reused'); a.add_argument('--reel', action='store_true', help='also join all clips into reel.m4a')
     a = a.parse_args(); a.out.mkdir(parents=True, exist_ok=True); lines = json.loads(a.lines.read_text())
     if a.threads:
         import torch; torch.set_num_threads(a.threads)
@@ -357,8 +364,8 @@ def main():
     for l in lines:
         if a.only and l['id'] not in a.only.split(','): continue
         old = read_clips(a.out).get(l['id'], {})
-        if not a.force and old.get('passed') and old.get('fingerprint') == fingerprint(l) and all((a.out / f"{l['id']}{s}.m4a").exists() for s in ('', '-dry')): print(l['id'], 'already recorded'); continue
-        print(l['id'], flush=True); rec = record(l, a.out, a.takes)
+        if not a.force and old.get('passed') and old.get('fingerprint') == fingerprint(l) and all((a.out / f"{l['id']}{s}.m4a").exists() for s in ([''] if a.radio_only else ['', '-dry'])): print(l['id'], 'already recorded'); continue
+        print(l['id'], flush=True); rec = record(l, a.out, a.takes, a.radio_only)
         if not rec['passed']: failed.append(l['id'])
         with lock(CACHE / 'clips.lock'):
             clips = read_clips(a.out); clips[l['id']] = rec; order = [x['id'] for x in lines]
