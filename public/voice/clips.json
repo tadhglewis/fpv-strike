@@ -3195,5 +3195,44 @@
   "dry_word_errors": 0,
   "heard_radio": "You're sliding forward, tap the down arrow.",
   "radio_word_errors": 0
+ },
+ "coach-e3709645": {
+  "id": "coach-e3709645",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're sliding forward. Bring the stick back a touch.",
+  "fingerprint": "7ddb20f9ab82",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "You're sliding forward. Bring the stick back a touch.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 38,
+  "measured_dry": {
+   "seconds": 2.29,
+   "words_per_second": 3.93,
+   "pitch_hz": 184,
+   "pitch_range_semitones": 12.7,
+   "longest_gap": 0.3,
+   "lufs_as_recorded": -18.1
+  },
+  "heard_dry": "You're sliding forward. Bring the stick back a touch.",
+  "dry_word_errors": 0,
+  "heard_radio": "If you're sliding forward, bring the stick back a touch.",
+  "radio_word_errors": 1
  }
 }
