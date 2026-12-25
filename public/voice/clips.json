@@ -3468,5 +3468,44 @@
   "dry_word_errors": 0,
   "heard_radio": "You're sliding to the left. Attach a right stick.",
   "radio_word_errors": 3
+ },
+ "coach-d5d1aef3": {
+  "id": "coach-d5d1aef3",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "It's just ahead of you. Tap the Up arrow.",
+  "fingerprint": "25eab6a95170",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "It's just ahead of you. Tap the Up arrow.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 22,
+  "measured_dry": {
+   "seconds": 2.5,
+   "words_per_second": 3.6,
+   "pitch_hz": 188,
+   "pitch_range_semitones": 12.1,
+   "longest_gap": 0.6,
+   "lufs_as_recorded": -20.1
+  },
+  "heard_dry": "It's just ahead of you. Tap the up arrow.",
+  "dry_word_errors": 0,
+  "heard_radio": "It's just ahead of you. Tap the up arrow.",
+  "radio_word_errors": 0
  }
 }
