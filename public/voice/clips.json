@@ -272,6 +272,45 @@
   "heard_radio": "Push the throttle up to lift off",
   "radio_word_errors": 0
  },
+ "coach-42c078e0": {
+  "id": "coach-42c078e0",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Hold W, and climb to three metres.",
+  "fingerprint": "2eced4606761",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Hold W, and climb to three metres.",
+    "take": 3,
+    "exaggeration": 0.85,
+    "cfg_weight": 0.55,
+    "temperature": 0.75,
+    "seed": 321
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 69,
+  "measured_dry": {
+   "seconds": 2.57,
+   "words_per_second": 2.73,
+   "pitch_hz": 169,
+   "pitch_range_semitones": 24.6,
+   "longest_gap": 0.22,
+   "lufs_as_recorded": -18.5
+  },
+  "heard_dry": "Hold W and climb to 3 meters.",
+  "dry_word_errors": 1,
+  "heard_radio": "Hold W and climb to 3 meters.",
+  "radio_word_errors": 1
+ },
  "coach-70db5a95": {
   "id": "coach-70db5a95",
   "speaker": "coach",
