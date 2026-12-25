@@ -1777,6 +1777,48 @@
   "heard_radio": "First wave east road the front one is a carrier with eight men inside",
   "radio_word_errors": 0
  },
+ "borova-750f08c1": {
+  "id": "borova-750f08c1",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "Two sides this time. One in the west, two in the north.",
+  "fingerprint": "d62a6766b675",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Two sides this time. One in the west, two in the north.",
+    "take": 1,
+    "exaggeration": 0.86,
+    "cfg_weight": 0.6,
+    "temperature": 0.85,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 30,
+  "measured_dry": {
+   "seconds": 2.41,
+   "words_per_second": 4.98,
+   "pitch_hz": 119,
+   "pitch_range_semitones": 18.3,
+   "longest_gap": 0.1,
+   "lufs_as_recorded": -13.8
+  },
+  "heard_dry": "Two sides this time, one in the west, two in the north.",
+  "dry_word_errors": 0,
+  "heard_radio": "Two sides this time. One in the west, two in the north.",
+  "radio_word_errors": 0
+ },
  "borova-9be1a92a": {
   "id": "borova-9be1a92a",
   "speaker": "commander",
@@ -1867,6 +1909,90 @@
   "heard_dry": "Their recovery team is on the east road. Stop them!",
   "dry_word_errors": 0,
   "heard_radio": "Their recovery team is on the east road stop them",
+  "radio_word_errors": 0
+ },
+ "borova-1ef7318c": {
+  "id": "borova-1ef7318c",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "We have the crossroads. They want it back, from the east.",
+  "fingerprint": "e62469f01cd6",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "We have the crossroads. They want it back, from the east.",
+    "take": 0,
+    "exaggeration": 0.72,
+    "cfg_weight": 0.45,
+    "temperature": 0.85,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 35,
+  "measured_dry": {
+   "seconds": 3.02,
+   "words_per_second": 3.64,
+   "pitch_hz": 169,
+   "pitch_range_semitones": 18.0,
+   "longest_gap": 0.14,
+   "lufs_as_recorded": -14.8
+  },
+  "heard_dry": "We have the crossroads. They want it back from the east.",
+  "dry_word_errors": 0,
+  "heard_radio": "We have the crossroads. They want it back from the east.",
+  "radio_word_errors": 0
+ },
+ "borova-c960db1b": {
+  "id": "borova-c960db1b",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "And from the west. Of course from the west.",
+  "fingerprint": "0dc5d54a5b8e",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "And from the west. Of course from the west.",
+    "take": 1,
+    "exaggeration": 0.86,
+    "cfg_weight": 0.6,
+    "temperature": 0.85,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 29,
+  "measured_dry": {
+   "seconds": 2.15,
+   "words_per_second": 4.18,
+   "pitch_hz": 198,
+   "pitch_range_semitones": 18.4,
+   "longest_gap": 0.13,
+   "lufs_as_recorded": -13.9
+  },
+  "heard_dry": "and from the west, of course from the west.",
+  "dry_word_errors": 0,
+  "heard_radio": "And from the west, of course from the west.",
   "radio_word_errors": 0
  },
  "sensor-ef8b5f22": {
