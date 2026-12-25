@@ -702,6 +702,56 @@
   "heard_radio": "Gardens. Okay, stay off the fences. They can hear us.",
   "radio_word_errors": 0
  },
+ "borova-53b2ccc5": {
+  "id": "borova-53b2ccc5",
+  "speaker": "commander",
+  "intensity": "panicked",
+  "text": "They're in the next garden! Right there! Right there!",
+  "fingerprint": "831e1ed6aa96",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "They're in the next garden!",
+    "take": 0,
+    "exaggeration": 1.2,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 300
+   },
+   {
+    "text": "Right there! Right there!",
+    "take": 0,
+    "exaggeration": 2.0,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "heat": 1.0,
+   "act": 1.0,
+   "lift": 0,
+   "gasp": 1.0,
+   "cfg_weight": 0.35,
+   "temperature": 0.95,
+   "drive": 2.6
+  },
+  "takes": 7,
+  "takes_passed": 4,
+  "record_seconds": 161,
+  "measured_dry": {
+   "seconds": 2.84,
+   "words_per_second": 3.17,
+   "pitch_hz": 511,
+   "pitch_range_semitones": 28.9,
+   "longest_gap": 0.14,
+   "lufs_as_recorded": -12.7
+  },
+  "heard_dry": "They're in the next garden! Right there, right there!",
+  "dry_word_errors": 0,
+  "heard_radio": "They're in the next cart right there",
+  "radio_word_errors": 1
+ },
  "borova-2cdf1c09": {
   "id": "borova-2cdf1c09",
   "speaker": "commander",
@@ -742,6 +792,56 @@
   "dry_word_errors": 0,
   "heard_radio": "The park. Long grass and no walls. Lovely.",
   "radio_word_errors": 0
+ },
+ "borova-f29ac6ed": {
+  "id": "borova-f29ac6ed",
+  "speaker": "commander",
+  "intensity": "panicked",
+  "text": "Tank! Tank in the trees! Everybody down!",
+  "fingerprint": "647b4437e364",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Tank! Tank in the trees!",
+    "take": 3,
+    "exaggeration": 1.56,
+    "cfg_weight": 0.4,
+    "temperature": 0.95,
+    "seed": 321
+   },
+   {
+    "text": "Everybody down!",
+    "take": 3,
+    "exaggeration": 2.6,
+    "cfg_weight": 0.4,
+    "temperature": 0.95,
+    "seed": 321
+   }
+  ],
+  "preset": {
+   "heat": 1.0,
+   "act": 1.0,
+   "lift": 0,
+   "gasp": 1.0,
+   "cfg_weight": 0.35,
+   "temperature": 0.95,
+   "drive": 2.6
+  },
+  "takes": 8,
+  "takes_passed": 2,
+  "record_seconds": 208,
+  "measured_dry": {
+   "seconds": 3.22,
+   "words_per_second": 2.17,
+   "pitch_hz": 309,
+   "pitch_range_semitones": 10.1,
+   "longest_gap": 0.31,
+   "lufs_as_recorded": -13.4
+  },
+  "heard_dry": "Tank! Tank in the trees! Everybody tell!",
+  "dry_word_errors": 1,
+  "heard_radio": "Tank! Tank in the trees! Everybody, to hell!",
+  "radio_word_errors": 2
  },
  "borova-ad3c7b71": {
   "id": "borova-ad3c7b71",
