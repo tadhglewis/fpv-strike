@@ -107,7 +107,9 @@ def reference(speaker, mood):
     """The clip a speaker's voice is copied from. None = the voice built into the model."""
     v = SPEAKERS[speaker]; pitch = v.get('pitch', v['shift'])
     if mood == 'calm' and v['shift'] == pitch == 1: return None
-    return shifted(base_clip(mood), CACHE / 'ref' / f"{mood}-{v['shift']:.2f}-{pitch:.2f}.wav", v['shift'], pitch)
+    name = f"{mood}-{v['shift']:.2f}-{pitch:.2f}.wav"
+    if (REF / name).exists(): return REF / name  # an approved voice, kept as it is
+    return shifted(base_clip(mood), CACHE / 'ref' / name, v['shift'], pitch)
 
 def gasp(speaker):
     """A sharp breath: Chatterbox Turbo says a line with [gasp] in it, and the breath is cut out."""
