@@ -662,6 +662,45 @@
   "heard_radio": "Press the mode button until you're in angle mode.",
   "radio_word_errors": 0
  },
+ "coach-b7fc0112": {
+  "id": "coach-b7fc0112",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Flip the mode switch to angle.",
+  "fingerprint": "e6cac2a42fef",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Flip the mode switch to angle.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 20,
+  "measured_dry": {
+   "seconds": 1.2,
+   "words_per_second": 5.0,
+   "pitch_hz": 175,
+   "pitch_range_semitones": 12.7,
+   "longest_gap": 0.06,
+   "lufs_as_recorded": -17.1
+  },
+  "heard_dry": "Flip the mode switch to angle.",
+  "dry_word_errors": 0,
+  "heard_radio": "Flip the mode switch to angle",
+  "radio_word_errors": 0
+ },
  "hq-e029a035": {
   "id": "hq-e029a035",
   "speaker": "hq",
