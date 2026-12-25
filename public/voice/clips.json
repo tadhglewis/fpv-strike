@@ -3390,5 +3390,44 @@
   "dry_word_errors": 0,
   "heard_radio": "You're sliding to the right, a touch of elastic.",
   "radio_word_errors": 2
+ },
+ "coach-25c7a4bc": {
+  "id": "coach-25c7a4bc",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're sliding to the left. Tap the Right arrow.",
+  "fingerprint": "65dbed8e5c30",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're sliding to the left. Tap the Right arrow.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 23,
+  "measured_dry": {
+   "seconds": 2.47,
+   "words_per_second": 3.64,
+   "pitch_hz": 180,
+   "pitch_range_semitones": 9.6,
+   "longest_gap": 0.47,
+   "lufs_as_recorded": -19.0
+  },
+  "heard_dry": "You're sliding to the left, tap the right arrow.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're sliding to the left. Tap the right arrow.",
+  "radio_word_errors": 0
  }
 }
