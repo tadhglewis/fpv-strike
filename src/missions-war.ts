@@ -34,9 +34,9 @@ const E = -Math.PI / 2, W = Math.PI / 2, S = Math.PI;
 
 export const WAR_MISSIONS: MissionDef[] = [
   // ---- 1. Borova: strike drones, then the dropper
-  { id: 'convoy', group: 'borova', map: 'lowlands', name: 'Break the convoy', sky: 'day', par: 170, drones: { strike: 6, dropper: 2 },
+  { id: 'convoy', group: 'borova', map: 'lowlands', name: 'Break the convoy', sky: 'day', par: 320, drones: { strike: 10, dropper: 2 },
     brief: 'An armoured column has come down from Kesten, the city in the north, to take Borova. Eight of ours are in the village. Stop it before the crossroads.', hint: 'Stop the lead vehicle and everything behind it stalls. The lead tank wears a roof cage, so hit it square in the side or from behind.', won: 'The column is scrap and Borova is still ours.',
-    units: [...column('column', 0, 0.8, 0.44, 3.2, 'TasfA', { primary: true }), on('apc', 'late', 1, 0.92, 0.53, 8, { wait: true, troops: 4 })],
+    units: [...column('column', 0, 0.8, 0.44, 1.5, 'TasfA', { primary: true }), on('apc', 'late', 1, 0.92, 0.53, 5.5, { wait: true, troops: 4 })],
     squads: garrison(), lose: [{ tag: 'column', how: 'arrived', text: 'The column reached the crossroads. Borova is lost.' }, { tag: 'late', how: 'arrived', text: 'The last APC got into the village.' }],
     stages: [{ id: 'column', radio: ['Five vehicles out of Kesten, on the north road. Two are tanks.', lantern('Take the front one first. The rest will have to go round.')], goals: [{ kind: 'destroy', tag: 'column', text: 'Stop the column' }] },
       { id: 'late', spawn: ['late'], grant: { strike: 1 }, radio: [lantern('One more, from the east, and it is in a hurry!', 'urgent')], goals: [{ kind: 'destroy', tag: 'late', text: 'Stop the last APC' }] }] },
