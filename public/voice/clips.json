@@ -2006,6 +2006,48 @@
   "heard_radio": "We roll in 40 seconds. Have a look down the road for us.",
   "radio_word_errors": 0
  },
+ "driver-c76847ef": {
+  "id": "driver-c76847ef",
+  "speaker": "driver",
+  "intensity": "tense",
+  "text": "Trucks are moving. We're trusting you up there.",
+  "fingerprint": "e2d31a7b0da6",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Trucks are moving. We're trusting you up there.",
+    "take": 1,
+    "exaggeration": 0.86,
+    "cfg_weight": 0.6,
+    "temperature": 0.85,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 60,
+  "measured_dry": {
+   "seconds": 1.88,
+   "words_per_second": 4.26,
+   "pitch_hz": 155,
+   "pitch_range_semitones": 16.1,
+   "longest_gap": 0.09,
+   "lufs_as_recorded": -15.9
+  },
+  "heard_dry": "Trucks are moving. We're trusting you up there.",
+  "dry_word_errors": 0,
+  "heard_radio": "Trucks are moving. We're trusting you up there.",
+  "radio_word_errors": 0
+ },
  "driver-b536113a": {
   "id": "driver-b536113a",
   "speaker": "driver",
@@ -2047,6 +2089,48 @@
   "dry_word_errors": 2,
   "heard_radio": "The road looks clear. Watch us in!",
   "radio_word_errors": 1
+ },
+ "driver-985341d5": {
+  "id": "driver-985341d5",
+  "speaker": "driver",
+  "intensity": "tense",
+  "text": "Coming through the village to pick them up.",
+  "fingerprint": "0f4b9cf34cda",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Coming through the village to pick them up.",
+    "take": 1,
+    "exaggeration": 0.86,
+    "cfg_weight": 0.6,
+    "temperature": 0.85,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 34,
+  "measured_dry": {
+   "seconds": 1.43,
+   "words_per_second": 5.61,
+   "pitch_hz": 496,
+   "pitch_range_semitones": 1.2,
+   "longest_gap": 0.06,
+   "lufs_as_recorded": -14.1
+  },
+  "heard_dry": "coming through the village to pick them up.",
+  "dry_word_errors": 0,
+  "heard_radio": "Coming through the village to pick them up.",
+  "radio_word_errors": 0
  },
  "driver-cf6434e8": {
   "id": "driver-cf6434e8",
@@ -2173,5 +2257,128 @@
   "dry_word_errors": 0,
   "heard_radio": "Column is moving. See you at the crossroads.",
   "radio_word_errors": 0
+ },
+ "driver-f0940688": {
+  "id": "driver-f0940688",
+  "speaker": "driver",
+  "intensity": "low",
+  "text": "I've got one tank that'll make it over. Where d'you want it?",
+  "fingerprint": "72adf2cee82e",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "I've got one tank that'll make it over. Where d'you want it?",
+    "take": 0,
+    "exaggeration": 0.55,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.55,
+   "cfg_weight": 0.45,
+   "temperature": 0.75,
+   "tempo": 1.0,
+   "semitones": -1,
+   "drive": 1.3
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 96,
+  "measured_dry": {
+   "seconds": 2.79,
+   "words_per_second": 4.3,
+   "pitch_hz": 126,
+   "pitch_range_semitones": 12.0,
+   "longest_gap": 0.38,
+   "lufs_as_recorded": -18.9
+  },
+  "heard_dry": "I've got one tank that'll make it over. Where do you want it?",
+  "dry_word_errors": 2,
+  "heard_radio": "I've got one tank that'll make it over. Where do you want it?",
+  "radio_word_errors": 2
+ },
+ "driver-c8d05197": {
+  "id": "driver-c8d05197",
+  "speaker": "driver",
+  "intensity": "low",
+  "text": "Straight up the middle, then. Tank's moving.",
+  "fingerprint": "00fd329ce86a",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Straight up the middle, then. Tank's moving.",
+    "take": 1,
+    "exaggeration": 0.66,
+    "cfg_weight": 0.6,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.55,
+   "cfg_weight": 0.45,
+   "temperature": 0.75,
+   "tempo": 1.0,
+   "semitones": -1,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 39,
+  "measured_dry": {
+   "seconds": 2.02,
+   "words_per_second": 3.46,
+   "pitch_hz": 141,
+   "pitch_range_semitones": 17.5,
+   "longest_gap": 0.21,
+   "lufs_as_recorded": -18.7
+  },
+  "heard_dry": "Straight up the middle then, tanks moving.",
+  "dry_word_errors": 0,
+  "heard_radio": "Straight up the middle then. Tank's moving.",
+  "radio_word_errors": 0
+ },
+ "driver-23bfd916": {
+  "id": "driver-23bfd916",
+  "speaker": "driver",
+  "intensity": "low",
+  "text": "We're crossing now. Nowhere to turn round on this thing.",
+  "fingerprint": "7d77a6ca646c",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "We're crossing now. Nowhere to turn round on this thing.",
+    "take": 2,
+    "exaggeration": 0.44,
+    "cfg_weight": 0.4,
+    "temperature": 0.75,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.55,
+   "cfg_weight": 0.45,
+   "temperature": 0.75,
+   "tempo": 1.0,
+   "semitones": -1,
+   "drive": 1.3
+  },
+  "takes": 4,
+  "takes_passed": 1,
+  "record_seconds": 97,
+  "measured_dry": {
+   "seconds": 2.88,
+   "words_per_second": 3.48,
+   "pitch_hz": 113,
+   "pitch_range_semitones": 10.7,
+   "longest_gap": 0.21,
+   "lufs_as_recorded": -19.0
+  },
+  "heard_dry": "We're crossing now, nowhere to turn round on this thing.",
+  "dry_word_errors": 0,
+  "heard_radio": "We're crossing now. Nowhere to turn around on this thing.",
+  "radio_word_errors": 1
  }
 }
