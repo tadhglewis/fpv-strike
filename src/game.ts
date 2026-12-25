@@ -15,6 +15,7 @@ import { clamp, lerp, rng, smooth } from './noise';
 import { Director, type Mark } from './objectives';
 import { Reaper, STORES, storeModel, type Store } from './reaper';
 import { Flying, type CourseResult } from './flying';
+import { Guide, PROLOGUE } from './prologue';
 
 
 export type Craft = 'strike' | 'dropper' | 'reaper' | 'freestyle';
@@ -37,15 +38,16 @@ export class Game {
     for (const u of mission.units) { const x = new Unit({ ...u, route: u.route && { ...u.route } }, w); if (mission.practice) x.crew = 0; /* derelicts */ x.onCrash = () => this.crashed(x); x.onLand = () => { if (u.fly?.drops) this.reveal(u.fly.drops); }; if (u.wait) { x.group.visible = false; this.reserve.push(x); } else this.units.push(x); }
     for (const s of mission.squads) for (let i = 0; i < s.n; i++) { const m = new Soldier(w, s, this.r); if (s.wait) { m.root.visible = false; this.reserveMen.push(m); } else this.squad.push(m); }
     if (mission.shuffle) { const c = [...this.units, ...this.reserve].filter((u) => u.def.tag === mission.shuffle); c[Math.floor(Math.random() * c.length)].real = true; }
-    w.dynamic = []; this.combat = new Combat(this); if (mission.stages) this.director = new Director(this, mission.stages); if (mission.drones.freestyle) this.flying = new Flying(this); this.syncBoxes();
+    w.dynamic = []; this.combat = new Combat(this); if (mission.stages) this.director = new Director(this, mission.stages); if (mission.drones.freestyle) this.flying = new Flying(this); if (mission === PROLOGUE) this.guide = new Guide(this); this.syncBoxes();
     const x = w.destruction; if (x) { x.onDust = (p, k) => fx.rubble(p, k); x.onFall = (at, volume, id) => this.collapsed(at, volume, id); }
   }
   /** Bring on everything a stage was keeping back under this tag. */
   reveal(tag: string) { this.reserve = this.reserve.filter((u) => { if (u.def.tag !== tag) return true; u.group.visible = true; this.units.push(u); return false; }); this.reserveMen = this.reserveMen.filter((s) => { if (s.squad.tag !== tag) return true; s.root.visible = true; this.squad.push(s); return false; }); this.syncBoxes(); }
   private crashed(u: Unit) { const p = u.centre; this.say('Helicopter is down'); this.blast([p[0], this.w.ground(p[0], p[2]) + 1, p[2]], 22, 13, u, this.combat.byOf(u)); this.fx.burn(p[0], p[1] + 0.4, p[2], 3, 0.9); this.w.terrain.addScorch(p[0], p[2], 13); this.syncBoxes(); }
   /** The flying side: set when the mission is flown with the freestyle quad */ flying: Flying | null = null;
+  /** The first flight: set when that is the mission */ guide: Guide | null = null;
   /** The race being flown, and the freestyle score, for the HUD */ get course() { return this.flying?.run ?? null; } get style() { return this.flying?.style ?? null; }
-  get marks(): Mark[] { if (this.flying) return this.flying.marks(); return this.director ? this.director.marks() : [...this.units.filter((u) => !u.out && u.def.primary).map((u) => ({ p: u.centre, n: u.name, r: u.model.radius })), ...this.squad.filter((x) => !x.out && x.squad.primary).map((x) => ({ p: x.chest, n: '', r: 0.8 }))]; }
+  get marks(): Mark[] { if (this.flying) return this.flying.marks(); if (this.guide) return this.guide.marks(); return this.director ? this.director.marks() : [...this.units.filter((u) => !u.out && u.def.primary).map((u) => ({ p: u.centre, n: u.name, r: u.model.radius })), ...this.squad.filter((x) => !x.out && x.squad.primary).map((x) => ({ p: x.chest, n: '', r: 0.8 }))]; }
   private syncBoxes() { this.w.dynamic = this.units.flatMap((u) => u.boxes); }
   say(text: string, bad = false) { this.notes.push({ text, t: this.time, bad }); if (this.notes.length > 5) this.notes.shift(); }
   private set(p: Phase) { this.phase = p; this.phaseT = 0; this.onPhase(p); }
@@ -175,7 +177,7 @@ export class Game {
       else if (im && im.speed > 1.5) { this.fx.spark(im.p, 5); this.snd.crash(im.p, im.what, im.speed); if (im.what === 'wire') { d.w[0] += (this.r() - 0.5) * 30; d.w[2] += (this.r() - 0.5) * 30; this.say('Hit a power line', true); } if (d.crashed) { this.pendingWhat = im.what; } }
       if (this.phase === 'fly') this.fly(dt);
       const agl = d.p[1] - this.w.ground(d.p[0], d.p[2]); if (d.armed && agl < 2.6 && d.om[0] > 500 && Math.random() < dt * 26 * (1 - agl / 2.6)) this.fx.dust(d.p[0], d.p[1] - agl, d.p[2], 0.8, (Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7);
-    } else if (this.phase === 'lost' && this.phaseT > 0.75) this.set('review');
+    } else if (this.guide) this.guide.after(dt); else if (this.phase === 'lost' && this.phaseT > 0.75) this.set('review');
     else if (this.phase === 'review' && this.phaseT > 5 && !this.bombs.length) this.next();
     for (const s of this.secondary) s.t -= dt; const due = this.secondary.filter((s) => s.t <= 0); this.secondary = this.secondary.filter((s) => s.t > 0); due.forEach((s) => s.f());
     for (const b of this.bombs) { const steps = Math.ceil(dt / 0.008); for (let i = 0; i < steps; i++) { const a: Vec3 = [...b.p]; Game.bombStep(b.p, b.v, this.w.wind, dt / steps); const h = this.trace(a, b.p); if (h && b.supply) { this.parcels.push(b.mesh); b.mesh.position.set(h.p[0], h.p[1] + 0.07, h.p[2]); b.mesh = null as unknown as THREE.Object3D; this.fx.dust(h.p[0], h.p[1], h.p[2], 0.7); this.director?.landed(h.p); break; } if (h) { this.w.scene.remove(b.mesh); b.mesh = null as unknown as THREE.Object3D; const k0 = this.kills; this.reviewText = ''; if (h.unit) this.strikeUnit(h.unit, b.v, h.part, false); this.blast(h.p, 1.5, 6, h.unit ?? null); if (this.kills > k0 && !this.reviewText) this.say(`${this.kills - k0} down`); break; } } if (b.mesh) { b.mesh.position.set(...b.p); b.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(...b.v).normalize()); } }
@@ -185,7 +187,7 @@ export class Game {
   }
 
   private fly(dt: number) {
-    if (this.flying) { this.flying.update(dt); return; }
+    if (this.flying) { this.flying.update(dt); return; } this.guide?.update(dt); if (this.phase !== 'fly') return;
     const d = this.drone, h = this.w.home, rl = this.mission.relay; this.jam = 0; for (const u of this.units) if (u.alive && u.def.kind === 'jammer') this.jam = Math.max(this.jam, 1 - smooth(40, 330, dist3(d.p, u.pos)));
     // Terrain between you and the antenna costs far more video than distance does.
     const signal = (ant: Vec3) => { const D = dist3(d.p, ant), los = this.w.terrain.clear(ant, d.p), walls = !this.w.sees(ant, d.p) ? 0.12 : 0; return 1.12 - (D / 2600) ** 1.5 - (los ? 0 : 0.16 + 0.55 * smooth(250, 1400, D)) - walls * smooth(80, 700, D); };
@@ -205,6 +207,7 @@ export class Game {
   private wonAt: number | null = null;
   private checkEnd(force = false): boolean {
     if (this.flying) { const o = this.phase === 'fly' ? this.flying.over : null; if (o) { const c = this.flying.result; this.end(true, '', { text: o.text, ...(c ? { course: c, time: c.time } : {}) }); } return this.phase === 'over'; }
+    if (this.guide) { if (this.guide.over && this.phase === 'lost') this.end(true, '', { time: this.guide.flown }); return this.phase === 'over'; }
     if (this.phase === 'over' || (this.mission.practice && !force)) return this.phase === 'over'; const D = this.director; if (D) { if ((this.phase === 'lost' || this.phase === 'review' || this.secondary.length > 0 || this.units.some((u) => u.falling)) && !force) return false; if (D.state === 'win' && !force && this.phase === 'fly') { this.wonAt ??= this.time; const t = this.time - this.wonAt; if (t < 8 || (t < 12 && this.w.destruction?.busy)) return false; } // time to watch it come down
       if (D.state) { this.end(D.state === 'win', D.why); return true; } if (this.phase !== 'fly' && this.spare <= 0 && !this.bombs.length) { this.end(D.safe, D.safe ? '' : 'You are out of drones.'); return true; } return false; }
     const p = this.primaries, busy = this.phase === 'lost' || this.phase === 'review' || this.secondary.length > 0; if (this.mission.practice) { if (p.left === 0) { this.end(true); return true; } return false; }

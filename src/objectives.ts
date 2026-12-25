@@ -36,7 +36,7 @@ export class Director {
   }
   /** What is being said right now, and by whom */
   get line() { return this.net.now?.text ?? ''; } get who(): Line['who'] | null { return this.net.now?.who ?? null; }
-  say(l: Say) { this.net.say(l); }
+  say(l: Say) { this.net.say(l); } hush(quiet = 0) { this.net.hush(quiet); }
   /** Something that was lying in wait has opened up on our people. */
   ambushed(k: VehicleKind) { this.say(ambushLine(k)); }
   /** A new drone is up: the clock starts with the first one, and a gate run begins again with each. */
@@ -95,7 +95,7 @@ export class Director {
       // Motors may be off by now: being down, still and in one piece is what counts
       case 'land': { const p = this.at(q), hold = q.hold ?? 1, on = g.phase === 'fly' && !g.reaper && !d.crashed && d.onGround && d.speed < 0.6 && g.flightT > 1 && flat(d.p, p) < (q.r ?? 3); this.prog[i] = on ? this.prog[i] + dt / hold : 0; return this.prog[i] >= 1; }
       case 'gates': { const n = q.gates![this.gate]; if (!fly || !n) return false; if (Math.hypot(d.p[0] - n[0], d.p[1] - (g.w.ground(n[0], n[1]) + n[2]), d.p[2] - n[1]) < (q.r ?? 7)) { this.gate++; this.prog[i] = this.gate / q.gates!.length; g.snd.beep(1300 + this.gate * 90, 0.07); } return this.gate >= q.gates!.length; }
-      case 'skill': return (this.prog[i] = g.flying?.skill(q, i, dt) ?? 0) >= 1;
+      case 'skill': return (this.prog[i] = g.flying?.skill(q, i, dt) ?? g.guide?.skill() ?? 0) >= 1;
       case 'demolish': { const up = g.w.standing(q.tag!), to = q.to ?? 0.3; this.prog[i] = Math.min(up > to ? 0.99 : 1, (1 - up) / (1 - to)); return up <= to; }
       default: return false;
     }

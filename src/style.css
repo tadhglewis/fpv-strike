@@ -77,3 +77,7 @@ kbd { display: inline-block; font: 600 13px/1 ui-monospace, Menlo, monospace; bo
 .who { display: flex; align-items: center; gap: 7px; line-height: 1; } .who::before { content: ""; width: 13px; height: 13px; border-radius: 2px; border: 1.5px solid var(--green); background: rgba(159, 196, 138, .25); } .who.theirs::before { border-color: #ff7a5c; background: repeating-linear-gradient(135deg, rgba(255, 122, 92, .5) 0 2px, rgba(128, 38, 24, .6) 2px 5px); }
 .zoom { position: absolute; right: 10px; top: 10px; min-height: 34px; padding: 5px 12px; font-size: 14px; background: rgba(18, 20, 15, .88); }
 .item small { font-size: 13px; }
+/* First visit */
+.home.first { gap: 30px; background: linear-gradient(180deg, rgba(12, 13, 10, 0) 45%, rgba(12, 13, 10, .7) 92%); } .first .go { font: 700 44px/1 var(--cond); padding: 20px 76px 14px; } .quiet { border-color: transparent; color: var(--dim); } .quiet:hover:not(:disabled) { color: var(--text); border-color: var(--line); }
+/* The fire stays in sight above the results */
+.debrief { top: auto; bottom: clamp(12px, 5vh, 56px); transform: translateX(-50%); } .debrief .row button { min-height: 48px; }

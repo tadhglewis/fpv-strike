@@ -48,18 +48,19 @@ export const coachLines = (): Line[] => [...new Set((Object.values(LINES) as Wor
 
 const AGAIN = 10, SURE = 0.7;
 /** Decides when to speak: only once a fault has lasted, never over the last line unless it is urgent, and never the same thing twice in ten seconds. */
-export class Coach {
-  /** On screen now, empty for nothing */ line = ''; private want: LineId | null = null; private held = 0; private busy = 0; private t = 0; private said = new Map<LineId, number>();
+export class Coach<K extends string = LineId> {
+  constructor(/** Where the words come from: LINES, unless whoever is teaching has more to say */ private words: (id: K, input: Input) => string = wording as (id: string, input: Input) => string) {}
+  /** On screen now, empty for nothing */ line = ''; private want: K | null = null; private held = 0; private busy = 0; private t = 0; private said = new Map<K, number>();
   /** What the pilot needs to hear this moment, or null. Returns a line when it is time to say it. */
-  step(want: LineId | null, now: boolean, input: Input, dt: number): Line | null {
+  step(want: K | null, now: boolean, input: Input, dt: number): Line | null {
     this.t += dt; this.busy -= dt; if (want !== this.want) { this.want = want; this.held = 0; } else this.held += dt;
-    if (this.busy <= 0 && this.line && (!want || this.line !== wording(want, input))) this.line = '';
+    if (this.busy <= 0 && this.line && (!want || this.line !== this.words(want, input))) this.line = '';
     if (!want || (!now && (this.busy > 0 || this.held < SURE)) || (now && this.held < 0.15) || this.t - (this.said.get(want) ?? -99) < AGAIN) return null;
-    this.line = wording(want, input); this.said.set(want, this.t); const l = told(this.line); this.busy = lasts(l); return l;
+    this.line = this.words(want, input); this.said.set(want, this.t); const l = told(this.line); this.busy = lasts(l); return l;
   }
   get talking() { return this.busy > 0; } wait(dt: number) { this.busy -= dt; }
   /** Praise for a step done, unless those words are still fresh. */
-  praise(id: LineId, input: Input): Line | null { if (this.t - (this.said.get(id) ?? -99) < AGAIN) return null; this.said.set(id, this.t); return this.tell(wording(id, input)); }
+  praise(id: K, input: Input): Line | null { if (this.t - (this.said.get(id) ?? -99) < AGAIN) return null; this.said.set(id, this.t); return this.tell(this.words(id, input)); }
   /** Straight out with it, for praise and endings. */
   tell(text: string): Line { const l = told(text); this.line = text; this.busy = lasts(l) + 0.6; return l; }
 }
@@ -69,12 +70,12 @@ export interface Lesson { done: number; say: LineId | null; now?: boolean }
 type Skill = (e: Eye, q: GoalDef, m: { t: number; n: number }, dt: number) => Lesson;
 
 /** Where a flat offset lies as seen from the drone: metres ahead and to the right */
-const seen = (e: Eye, x: number, z: number) => { const dx = x - e.p[0], dz = z - e.p[2]; return { ahead: dx * e.nose[0] + dz * e.nose[2], right: -dx * e.nose[2] + dz * e.nose[0], far: Math.hypot(dx, dz) }; };
+export const seen = (e: Eye, x: number, z: number) => { const dx = x - e.p[0], dz = z - e.p[2]; return { ahead: dx * e.nose[0] + dz * e.nose[2], right: -dx * e.nose[2] + dz * e.nose[0], far: Math.hypot(dx, dz) }; };
 const back = (ahead: number, right: number): LineId => (Math.abs(ahead) > Math.abs(right) ? (ahead > 0 ? 'backForward' : 'backBack') : right > 0 ? 'backRight' : 'backLeft');
 const slide = (e: Eye): LineId => { const f = e.v[0] * e.nose[0] + e.v[2] * e.nose[2], r = -e.v[0] * e.nose[2] + e.v[2] * e.nose[0]; return Math.abs(f) > Math.abs(r) ? (f > 0 ? 'slideForward' : 'slideBack') : r > 0 ? 'slideRight' : 'slideLeft'; };
-const ready = (e: Eye): Lesson | null => (!e.armed ? { done: 0, say: 'arm' } : e.grounded ? { done: 0, say: 'lift' } : null);
+export const ready = (e: Eye): Lesson | null => (!e.armed ? { done: 0, say: 'arm' } : e.grounded ? { done: 0, say: 'lift' } : null);
 /** The way to a spot, one thing at a time: turn, height, then go. */
-function lead(e: Eye, x: number, z: number, y?: number): Lesson {
+export function lead(e: Eye, x: number, z: number, y?: number): Lesson {
   const s = seen(e, x, z), a = Math.atan2(s.right, s.ahead) * 57.3, dy = y === undefined ? 0 : y - e.p[1], speed = Math.hypot(e.v[0], e.v[2]), r = ready(e); if (r) return r;
   if (e.agl < 1.2 && dy > -0.5) return { done: 0, say: 'nearGround', now: true }; if (s.far > 6 && Math.abs(a) > 25) return { done: 0, say: a > 0 ? 'turnRight' : 'turnLeft' };
   if (Math.abs(dy) > 2.5 && s.far < 40) return { done: 0, say: dy > 0 ? 'low' : 'high' }; if (s.far < 18 && speed > 9) return { done: 0, say: 'slow', now: true }; return { done: 0, say: speed > 3 ? null : 'onward' };

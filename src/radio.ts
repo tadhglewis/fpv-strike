@@ -9,7 +9,7 @@ export const CAST: Record<Who, { name: string; voice: string }> = {
   borova: { name: 'Lantern', voice: 'Ground commander. Close to the fighting, dry sense of humour, quick when it gets bad.' },
   driver: { name: 'Mule', voice: 'Convoy driver. Practical, plain, talks over engine noise.' },
   sensor: { name: 'Kestrel', voice: 'Sensor operator in the Reaper crew. Precise and quiet, almost bored.' },
-  coach: { name: 'Wren', voice: 'Flying instructor. Friendly, unhurried. Only on the flying side.' },
+  coach: { name: 'Wren', voice: 'Flying instructor. Friendly, unhurried. Only on the flying side and in the first flight.' },
 };
 /** urgent cuts in on whoever is talking; chatter is dropped if it cannot be said soon. */
 export type Rank = 'urgent' | 'chatter';
@@ -51,6 +51,8 @@ export class Net {
   }
   /** The story has moved on: what nobody has said yet is no longer true. */
   clear() { this.queue = this.queue.filter((q) => q.l.rank === 'urgent'); }
+  /** Cut short whoever is talking, and leave a moment of quiet before the next line. */
+  hush(quiet = 0) { if (this.now) voice.stop?.(); this.now = null; this.left = quiet; }
   update(dt: number) {
     this.left -= dt; for (const q of this.queue) q.age += dt; if (this.now && this.left <= 0) { this.now = null; this.left = this.queue.length ? 0.7 : 0; }
     if (this.now || this.left > 0) return; this.queue = this.queue.filter((q) => q.l.rank !== 'chatter' || q.age < 4); const q = this.queue.shift(); if (!q) return; this.now = q.l; this.left = lasts(q.l); this.start(q.l); voice.speak?.(q.l);

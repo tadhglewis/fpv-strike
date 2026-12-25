@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { decimate } from './decimate';
-import { loadVehicles } from './vehicles';
+import { loadLorry, loadVehicles } from './vehicles';
 import { loadSoldiers } from './soldier-kit';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
@@ -45,18 +45,23 @@ export class World {
   static async open(map: string, sky: SkyId, q: Quality) { if (MAPS[map].survey) await loadSurvey(map); return new World(map, sky, q); }
   constructor(public mapId: string, public skyId: SkyId, public quality: Quality) { this.terrain = new Terrain(MAPS[mapId]); this.mesh = new TerrainMesh(this.terrain); this.forest = new Forest(this.terrain, quality.aa); }
 
-  async load(renderer: THREE.WebGLRenderer, progress: (f: number, s: string) => void) {
+  async load(renderer: THREE.WebGLRenderer, progress: (f: number, s: string) => void, light = false) {
+    const ground = this.mesh.init(this.quality.albedo, 105); ground.catch(() => undefined); // the biggest download by far, so it runs beside the rest
     progress(0.1, 'Sky'); await this.sky(renderer);
     progress(0.25, 'Trees'); await this.forest.init(renderer);
     progress(0.45, 'Buildings'); const st = buildStatics(this.terrain, this.terrain.map), g = st.kit.build(this.mats); this.scene.add(g); st.kit.boxes.forEach((b) => this.grid.add(b)); this.tags = st.tags; this.destruction = new Destruction(st.kit, g, this.mats, this.grid, this.ground); this.scene.add(this.destruction.group);
     const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.BufferAttribute(st.wires, 3)); this.scene.add(new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: 0x14140f, transparent: true, opacity: 0.45 })));
     this.forest.bakeShadows(this.sunDir, st.shades); this.mesh.auxTex.needsUpdate = true;
     progress(0.6, 'Props'); await this.props(renderer);
-    progress(0.75, 'Ground'); await this.mesh.init(this.quality.albedo, 105); this.scene.add(this.mesh.group, this.forest.group);
+    progress(0.75, 'Ground'); await ground; this.scene.add(this.mesh.group, this.forest.group);
     this.cover = await makeGroundCover(this.terrain, { height: this.mesh.heightTex, splat: this.mesh.splatTex, aux: this.mesh.auxTex }, this.quality.grass, HEIGHT_GLSL, this.quality.aa); this.scene.add(this.cover.group);
-    progress(0.92, 'Troops'); await loadVehicles(); this.soldier = await loadSoldiers(); this.pad();
+    progress(0.92, 'Troops'); await (light ? loadLorry() : this.rest()); this.pad();
     windU.uWind.value.set(this.wind[0], this.wind[2]).multiplyScalar(0.35);
   }
+
+  private more: Promise<void> | null = null; /** Set once everything the campaign needs is here */ whole = false;
+  /** Everyone and everything the first flight does without. A `light` load leaves it for later. */
+  rest(): Promise<void> { return this.more ??= (async () => { await loadVehicles(); this.soldier = await loadSoldiers(); this.whole = true; })(); }
 
   private async sky(renderer: THREE.WebGLRenderer) {
     const s = SKIES[this.skyId], tex = await new HDRLoader().setDataType(THREE.FloatType).loadAsync(`/assets/hdri/${s.file}${this.quality.sky4k ? '_4k' : ''}.hdr`), { width: W, height: H } = tex.image, d = tex.image.data as unknown as Float32Array;

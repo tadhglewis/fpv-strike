@@ -29,10 +29,11 @@ export interface MissionDef { /** People's homes are in the line of fire. A meda
 
 import { FLY_GROUPS, FLY_MISSIONS, spokenFly } from './missions-fly';
 import { WAR_GROUPS, WAR_MISSIONS } from './missions-war';
+import { PROLOGUE, spokenPrologue } from './prologue';
 export const GROUPS: Group[] = [...WAR_GROUPS, ...FLY_GROUPS];
 export const MISSIONS: MissionDef[] = [...WAR_MISSIONS, ...FLY_MISSIONS];
 export const sideOf = (m: MissionDef): Side => GROUPS.find((g) => g.id === m.group)!.side;
 /** Every line a mission can put on the radio. */
 export const linesOf = (m: MissionDef): Line[] => [...(m.stages ?? []).flatMap((s) => [...s.radio ?? [], ...s.goals.flatMap((q) => [q.radio, q.decoy])]), ...Object.values(m.lines ?? {})].flatMap((s) => { const l = s && line(s); return l && l.text ? [l] : []; });
 /** Everything anyone says anywhere in the game, once each, for recording voices from. */
-export function spokenLines(): { who: string; text: string }[] { const all = new Map<string, { who: string; text: string }>(); for (const { who, text } of [...STOCK, ...WAR_MISSIONS.flatMap(linesOf), ...spokenFly()]) all.set(`${who}|${text}`, { who, text }); return [...all.values()]; }
+export function spokenLines(): { who: string; text: string }[] { const all = new Map<string, { who: string; text: string }>(); for (const { who, text } of [...STOCK, ...linesOf(PROLOGUE), ...WAR_MISSIONS.flatMap(linesOf), ...spokenFly(), ...spokenPrologue()]) all.set(`${who}|${text}`, { who, text }); return [...all.values()]; }

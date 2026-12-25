@@ -8,6 +8,7 @@ import { drawFront, drawMap, drawName, drawPad, drawPocket, drawTrack, frame, re
 import { BOUNDS, frontZ, held, levelOf, PLACES, placeOf, regionSpot, spotOf, toRegion } from './region';
 import { hasIcon, icon, type IconName } from './icons';
 import { CAST, line } from './radio';
+import { PROLOGUE } from './prologue';
 import { GAPS } from './missions-fly';
 import { World } from './world';
 import type { Craft, Game, Result } from './game';
@@ -76,6 +77,19 @@ export class Ui {
   private plug(again: () => void) { const id = this.h.input.pad()?.id; this.live = () => { if (this.h.input.pad()?.id !== id && document.activeElement?.tagName !== 'SELECT') again(); }; }
   menu() { if (this.side) this.browse(); else this.home(); }
 
+  /** The very first screen: one thing to press, over the live scene. */
+  welcome() {
+    const p = this.h.input.pad(), go = el('button', { className: 'go', 'data-first': '', onclick: () => this.h.start(PROLOGUE, 'day') }, 'Fly');
+    this.show('home', el('div', { className: 'home first' }, el('h1', {}, 'FPV Strike'), el('div', { className: 'row' }, go, el('button', { className: 'quiet', onclick: () => this.h.menu() }, 'Skip to menu'), p && !this.h.input.config(p)?.calibrated ? el('button', { className: 'quiet', onclick: () => this.radio(() => this.welcome()) }, 'Set up radio') : null))); go.focus(); this.plug(() => this.welcome());
+  }
+  /** After the first flight: how it went, and the two ways on. */
+  private debrief(g: Game) {
+    if (!this.counted.has(g)) { this.counted.add(g); record(this.progress, g.mission, this.outcome(g)); this.save(); }
+    const G = g.guide!, r = g.result!, stat = (v: string, name: string) => el('div', {}, el('b', {}, v), el('span', { className: 'dim' }, name)), to = (side: Side, id: string) => () => { this.side = this.progress.side = side; this.save(); this.sel = MISSIONS.find((m) => m.id === id) ?? this.upNext(side); this.sky = this.sel.sky; this.h.menu(); };
+    this.show('over', el('div', { className: 'sheet over win debrief' }, el('div', {}, el('h2', {}, 'Good hit'), el('p', {}, r.text)), el('div', { className: 'stats' }, stat(clock(r.time), 'In the air'), stat(String(r.used), r.used === 1 ? 'Drone used' : 'Drones used'), stat(`${Math.round(G.hitAt * 3.6)} km/h`, 'At impact')),
+      el('div', { className: 'row' }, el('button', { className: 'go grow', 'data-first': '', onclick: to('war', 'convoy') }, 'Continue the campaign'), el('button', { className: 'grow', onclick: to('fly', 'fly-hover') }, 'Learn to fly')))); this.first();
+  }
+
   /** Title screen: the name, and the two sides of the game. */
   home() {
     this.side = null; const last = this.progress.side ?? 'war', card = (side: Side, name: string, text: string) => {
@@ -83,7 +97,8 @@ export class Ui {
       const b = el('button', { className: 'side', ...(side === last ? { 'data-first': '' } : {}), onclick: () => this.open(side) }, cv, el('span', { className: 'txt' }, el('span', { className: 'big' }, name), el('span', { className: 'dim' }, text), el('span', { className: 'meter' }, el('i', { style: `width:${t.of ? t.done / t.of * 100 : 0}%` })), el('span', { className: 'foot' }, el('span', {}, `${started ? 'Next' : 'Start with'}: ${n.name}`), el('span', { className: 'dim' }, t.of ? `${t.done} of ${t.of}` : ''))));
       return { b, draw: () => { const r = b.getBoundingClientRect(), w = r.width - 2, h = r.height - 2; if (w < 10) return; if (side === 'fly') return this.art(cv, n, w, h); const l = levelOf(this.progress), k = Math.max(w / 3600, 0.13), x = placeAt(l), V = { x, z: frontZ(l, x) + h * 0.14 / k, k }, g = sheet(cv, w, h); g.drawImage(regionSheet(w, h, V), 0, 0, w, h); drawFront(g, w, h, V, l); names(g, w, h, V, h * 0.3); cv.style.width = `${w}px`; cv.style.height = `${h}px`; } };
     }, war = card('war', 'War', 'A campaign told in chapters, and side jobs'), fly = card('fly', 'Fly', 'Lessons, courses and free flight');
-    this.show('home', el('div', { className: 'home' }, el('h1', {}, 'FPV Strike'), el('div', { className: 'sides', 'data-nav': 'sides' }, war.b, fly.b), this.tools(() => this.home()))); this.sized(this.root, () => { war.draw(); fly.draw(); }); this.plug(() => this.home());
+    const again = this.tools(() => this.home()); again.append(el('button', { onclick: () => this.h.start(PROLOGUE, 'day') }, 'First flight'));
+    this.show('home', el('div', { className: 'home' }, el('h1', {}, 'FPV Strike'), el('div', { className: 'sides', 'data-nav': 'sides' }, war.b, fly.b), again)); this.sized(this.root, () => { war.draw(); fly.draw(); }); this.plug(() => this.home());
   }
   private sized(e: Element, f: () => void) { this.watch = new ResizeObserver(f); this.watch.observe(e); f(); }
   /** Small picture of where a mission is flown. */
@@ -212,6 +227,7 @@ export class Ui {
   private outcome(g: Game): Outcome { const r = g.result!, gone = (x: object) => !!(x as { out?: boolean }).out || !(x as { alive: boolean }).alive; return { win: r.win, score: r.score, time: r.time, used: r.used, lost: g.units.filter((u) => u.def.friend && gone(u)).length + g.squad.filter((s) => s.squad.friend && !s.alive).length, left: g.spare, homes: g.director?.homes.hit }; }
   private report: Report | null = null;
   over(g: Game) {
+    if (g.guide) return this.debrief(g);
     const r = g.result!, m = g.mission, side = sideOf(m); if (!this.counted.has(g)) { this.counted.add(g); this.report = record(this.progress, m, this.outcome(g)); this.save(); } const R = this.report!, S = savedOf(this.progress, m.id), n = r.win ? next(this.progress, side, MISSIONS, m.id) : null; this.side = side;
     const stat = (v: string, name: string, note: string, best = false) => el('div', {}, el('b', {}, v), el('span', { className: 'dim' }, name), el('span', { className: best ? 'new' : 'dim' }, note)), old = R.before.done > 0;
     this.show('over', el('div', { className: `sheet over ${r.win ? 'win' : 'lose'}` }, el('div', {}, el('p', { className: 'dim' }, m.name), el('h2', {}, r.win ? side === 'war' ? 'Mission complete' : 'Nicely flown' : side === 'war' ? 'Mission failed' : 'Not this time'), el('p', {}, r.text)),

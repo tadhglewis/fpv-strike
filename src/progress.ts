@@ -78,4 +78,6 @@ export function next(p: Progress, side: Side, missions: MissionDef[], from?: str
 
 const KEY = 'last-mile.progress.v1';
 export function loadProgress(): Progress { try { return parse(localStorage.getItem(KEY)); } catch { return blank(); } }
+/** False on a first visit. Browsers that keep nothing count as returning, or they would be welcomed every time. */
+export function hasProgress(): boolean { try { return localStorage.getItem(KEY) !== null; } catch { return true; } }
 export function saveProgress(p: Progress) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* storage unavailable */ } }

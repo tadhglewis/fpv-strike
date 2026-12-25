@@ -79,6 +79,15 @@ export class Effects {
   get burning() { return this.em.filter((e) => e.fire > 0.25 && e.t < e.until); }
   burn(x: number, y: number, z: number, size: number, fire: number, seconds = 1e9, follow?: THREE.Object3D) { const e: Emitter = { x, y, z, t: 0, until: seconds, size, fire, acc: 0, follow }; this.em.push(e); return e; }
 
+  private fed = 0;
+  /** A full load of fuel alight: tall flames you can see the wreck through, and a black column off the top of them. Call it every frame. `first` takes over the dust and smoke already hanging there. */
+  blaze(p: ArrayLike<number>, dt: number, k = 1, first = false) {
+    const r = this.r, u = (q: number) => (r() * 2 - 1) * q, W = this.wind; if (first) { this.em = this.em.filter((e) => Math.hypot(e.x - p[0], e.z - p[2]) > 8); for (const q of this.ps) if (q.heat < 0.5 && !q.stretch && q.life - q.age > 1.2 && Math.hypot(q.x - p[0], q.z - p[2]) < 30) { const left = 1 - q.age / q.life; q.life = 0.9 + r() * 0.9; q.age = q.life * (1 - left); q.r *= 0.3; q.g *= 0.28; q.b *= 0.26; } }
+    for (this.fed += dt * 70; this.fed > 1; this.fed--) {
+      const a = r() * 6.28, d = Math.sqrt(r()) * 2.9, c = 1 - d / 3.6; this.add({ x: p[0] + Math.sin(a) * d, y: p[1] - 0.8 + r() * (0.8 + 2.6 * c), z: p[2] + Math.cos(a) * d, vx: W[0] * 0.3 - Math.sin(a) * 0.8, vy: (3 + r() * 5.5 * c) * k, vz: W[2] * 0.3 - Math.cos(a) * 0.8, life: 0.6 + r() * 0.4, s0: (1.1 + 1.3 * c) * k, s1: 0.6, r: 0.02, g: 0.012, b: 0.01, a: 0.7, heat: 1.75, drag: 0.5 });
+      if (r() < 0.26) this.add({ x: p[0] + u(1.3) + W[0] * 0.3, y: p[1] + 1.4 + r() * 1.6, z: p[2] + u(1.3) + W[2] * 0.3, vx: W[0] * 0.6 + u(0.6), vy: 4.5 + r() * 3, vz: W[2] * 0.6 + u(0.6), life: 5 + r() * 3.5, s0: 1.9 * k, s1: 8 + r() * 4, r: 0.014, g: 0.013, b: 0.013, a: 0.85, heat: 0.95, drag: 0.16, grav: -0.1 });
+    }
+  }
   update(dt: number, cam: THREE.Vector3) {
     this.dusty = Math.max(0, this.dusty - dt * 45); const r = this.r, W = this.wind, thin = Math.min(1, 13 / Math.max(1, this.em.length));
     for (const e of this.em) {
