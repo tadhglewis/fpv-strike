@@ -77,6 +77,45 @@
   "heard_radio": "Turn right with the left stick.",
   "radio_word_errors": 0
  },
+ "coach-f33d6ff9": {
+  "id": "coach-f33d6ff9",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Turn left. Hold A.",
+  "fingerprint": "b6d2e98139a3",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Turn left. Hold A.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 20,
+  "measured_dry": {
+   "seconds": 1.57,
+   "words_per_second": 2.54,
+   "pitch_hz": 136,
+   "pitch_range_semitones": 9.4,
+   "longest_gap": 0.22,
+   "lufs_as_recorded": -18.2
+  },
+  "heard_dry": "Turn left. Hold A.",
+  "dry_word_errors": 0,
+  "heard_radio": "turn left, hold A",
+  "radio_word_errors": 0
+ },
  "hq-e029a035": {
   "id": "hq-e029a035",
   "speaker": "hq",
