@@ -2767,6 +2767,45 @@
   "heard_radio": "Forova heard engines in the north last night. Go and have a look.",
   "radio_word_errors": 1
  },
+ "hq-bfcee975": {
+  "id": "hq-bfcee975",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "Keep going north. Something's stopped on that road.",
+  "fingerprint": "d894280ff3ab",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Keep going north. Something's stopped on that road.",
+    "take": 1,
+    "exaggeration": 0.54,
+    "cfg_weight": 0.65,
+    "temperature": 0.7,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 84,
+  "measured_dry": {
+   "seconds": 2.25,
+   "words_per_second": 3.56,
+   "pitch_hz": 148,
+   "pitch_range_semitones": 13.3,
+   "longest_gap": 0.16,
+   "lufs_as_recorded": -17.4
+  },
+  "heard_dry": "Keep going north, something stopped on that road.",
+  "dry_word_errors": 1,
+  "heard_radio": "Keep going north something stopped on that road",
+  "radio_word_errors": 1
+ },
  "hq-b06be3ff": {
   "id": "hq-b06be3ff",
   "speaker": "hq",
@@ -2806,6 +2845,45 @@
   "heard_radio": "There it is, a fuel truck all alone, and it's one of theirs.",
   "radio_word_errors": 0
  },
+ "hq-4996784a": {
+  "id": "hq-4996784a",
+  "speaker": "hq",
+  "intensity": "calm",
+  "text": "That fuel was for tanks. The tanks will be right behind it.",
+  "fingerprint": "f312a8c7f9eb",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That fuel was for tanks. The tanks will be right behind it.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 45,
+  "measured_dry": {
+   "seconds": 2.73,
+   "words_per_second": 4.4,
+   "pitch_hz": 122,
+   "pitch_range_semitones": 7.4,
+   "longest_gap": 0.12,
+   "lufs_as_recorded": -18.0
+  },
+  "heard_dry": "That fuel was for tanks. The tanks will be right behind it.",
+  "dry_word_errors": 0,
+  "heard_radio": "That fuel was for tanks. The tanks will be right behind it",
+  "radio_word_errors": 0
+ },
  "borova-6a2ff6d8": {
   "id": "borova-6a2ff6d8",
   "speaker": "commander",
@@ -2843,6 +2921,45 @@
   "heard_dry": "We can hear you up there, eight of us down in the cellars.",
   "dry_word_errors": 0,
   "heard_radio": "We can hear you up there. Eight of us, down in the cellars.",
+  "radio_word_errors": 0
+ },
+ "borova-e25d85ff": {
+  "id": "borova-e25d85ff",
+  "speaker": "commander",
+  "intensity": "calm",
+  "text": "That was you, right over the roof. Good to have company.",
+  "fingerprint": "7ebbf99fcf8e",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That was you, right over the roof. Good to have company.",
+    "take": 0,
+    "exaggeration": 0.45,
+    "cfg_weight": 0.5,
+    "temperature": 0.7,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.45,
+   "cfg_weight": 0.5,
+   "temperature": 0.7,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 51,
+  "measured_dry": {
+   "seconds": 3.37,
+   "words_per_second": 3.27,
+   "pitch_hz": 135,
+   "pitch_range_semitones": 12.4,
+   "longest_gap": 0.15,
+   "lufs_as_recorded": -19.0
+  },
+  "heard_dry": "That was you, right over the roof, good to have company.",
+  "dry_word_errors": 0,
+  "heard_radio": "That was you right over the roof good to have company",
   "radio_word_errors": 0
  },
  "borova-eb0a0c52": {
