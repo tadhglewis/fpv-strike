@@ -155,6 +155,162 @@
   "heard_radio": "Pull the throttle all the way down then press enter",
   "radio_word_errors": 0
  },
+ "coach-e180b228": {
+  "id": "coach-e180b228",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Same again. Put the truck in the middle, and fly right into it.",
+  "fingerprint": "45d6791b3f30",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Same again. Put the truck in the middle, and fly right into it.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 80,
+  "measured_dry": {
+   "seconds": 2.8,
+   "words_per_second": 4.64,
+   "pitch_hz": 122,
+   "pitch_range_semitones": 9.6,
+   "longest_gap": 0.26,
+   "lufs_as_recorded": -19.1
+  },
+  "heard_dry": "Same again, put the truck in the middle, and fly right into it.",
+  "dry_word_errors": 0,
+  "heard_radio": "Same again, put the truck in the middle and fly right into it.",
+  "radio_word_errors": 0
+ },
+ "coach-380c729f": {
+  "id": "coach-380c729f",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Pull the throttle down, push forward, and dive at the marker.",
+  "fingerprint": "ea8900b743cf",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Pull the throttle down, push forward, and dive at the marker.",
+    "take": 2,
+    "exaggeration": 0.52,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 3,
+  "takes_passed": 2,
+  "record_seconds": 107,
+  "measured_dry": {
+   "seconds": 3.15,
+   "words_per_second": 3.49,
+   "pitch_hz": 135,
+   "pitch_range_semitones": 14.7,
+   "longest_gap": 0.28,
+   "lufs_as_recorded": -18.8
+  },
+  "heard_dry": "pull the throttle down, push forward, and dive at the marker.",
+  "dry_word_errors": 0,
+  "heard_radio": "Pull the throttle down, push forward, and dive at the marker.",
+  "radio_word_errors": 0
+ },
+ "coach-c86df60c": {
+  "id": "coach-c86df60c",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Hold S and the Up arrow, and dive at the marker.",
+  "fingerprint": "28f9334e96ea",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Hold S and the Up arrow, and dive at the marker.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 70,
+  "measured_dry": {
+   "seconds": 3.17,
+   "words_per_second": 3.47,
+   "pitch_hz": 165,
+   "pitch_range_semitones": 11.4,
+   "longest_gap": 0.3,
+   "lufs_as_recorded": -18.0
+  },
+  "heard_dry": "Hold S and the up arrow and dive at the marker.",
+  "dry_word_errors": 0,
+  "heard_radio": "Hold S and the up arrow and dive at the marker.",
+  "radio_word_errors": 0
+ },
+ "coach-90b26e0f": {
+  "id": "coach-90b26e0f",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Raise the throttle, and climb to forty metres. We dive from there.",
+  "fingerprint": "9dc1931fc85f",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Raise the throttle, and climb to forty metres. We dive from there.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 4,
+  "takes_passed": 0,
+  "record_seconds": 136,
+  "measured_dry": {
+   "seconds": 3.14,
+   "words_per_second": 3.82,
+   "pitch_hz": 152,
+   "pitch_range_semitones": 9.7,
+   "longest_gap": 0.31,
+   "lufs_as_recorded": -18.4
+  },
+  "heard_dry": "Raise the throttle and climb to 40 meters. We dive from there.",
+  "dry_word_errors": 1,
+  "heard_radio": "Raise the throttle and climb to 40 meters. We dive from there.",
+  "radio_word_errors": 1
+ },
  "coach-4f436090": {
   "id": "coach-4f436090",
   "speaker": "coach",
