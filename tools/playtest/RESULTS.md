@@ -21,11 +21,11 @@ PLAYTEST=all node --import tsx --test test/playtest.test.ts                  # e
 - The expert is below "nearly always" in `bog` and `reaper` (both 85 %).
 - Difficulty rises from chapter to chapter for the novice, but not smoothly: `medevac` is the easiest of the first five, and the decent pilot finds `last` easier than `bog`.
 - Medal times now lie near the expert's usual time, except `medevac`, `push` and `trench`, where a novice who wins is sometimes inside it as well. In the first two the helicopter and the armour set the pace, so time cannot tell the pilots apart.
-- Runs are long. The decent pilot needs 10 to 15 minutes for `race`, `line`, `trench`, `guns`, `armour`, `night` and `bog`, and most of that is flying there again. Nearly every mission has a stretch of over 40 s in which nothing is hit, spawned or said.
+- Runs are long. The decent pilot needs 10 to 15 minutes for `race`, `line`, `trench`, `guns`, `armour`, `night` and `bog`, and most of that is flying there again. In 16 of the 22 missions even the expert usually has a stretch of over 40 s in which nothing happens.
 
 ## All missions and pilots
 
-"Won", "median win" show before → after. Everything else is after tuning. "Longest quiet" is the median over the runs of the longest stretch without an event.
+"Won", "median win" show before → after. Everything else is after tuning. "Longest quiet" is the median over the runs of the longest stretch without a shot, a blast, a message on screen or a goal done.
 
 | mission | par before → after | pilot | won before → after | median win, s | within par | drones used | drones left | vehicles / people lost | longest quiet, s | why it was lost (after) |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -121,7 +121,7 @@ PLAYTEST=all node --import tsx --test test/playtest.test.ts                  # e
 
 Only numbers in `src/missions-war.ts`, one commit for each mission with its figures. The larger ones:
 
-- `guns`, `last`: flak moved from open ground to beside buildings, which gives a way in. In a test of the truck at (-402, -438) alone, 48 of 50 expert drones failed to kill it; the other three went down to one drone in two to four.
+- `guns`, `last`: flak moved from open ground to beside buildings, which gives a way in. In a test of the truck at (-402, -438) alone, 48 of 50 expert drones failed to kill it; the other three each took two to four drones.
 - `race`: carriers drive at 2.6 m/s instead of 7, with 220 s between waves instead of 75. A flight there takes about 50 s. **This looks slow and somebody should watch it.** The same goes for the column in `convoy` (1.5 m/s) and the recovery vehicles in `bog` (1.4 m/s).
 - `bog`: help comes after 270 s, and there are 17 strike drones in all. It is still a long list of targets. Taking vehicles out would work better, but the radio says "six vehicles in the mud".
 - `patrol`: the attack is slower, so the radio's "two minutes out" is now nearer three.
@@ -138,17 +138,17 @@ Line numbers and causes are from reading the code. Nothing in `src/` other than 
 
 ### Medium
 
-4. **The medal clock stands still while the player chooses a drone, but the battle and the stage timers go on.** Waiting in the picker costs nothing towards `par`. In `ring` and other missions where our side also shoots, it can even help.
-5. **Missions that never end if nothing is done:** `patrol`, `trench`, `hunt`, `depot`, `armour`, `needle`, `guns`, `last`, `home` and `farm`. Idle was still in its first stage after 1200 s. That may be intended, but the fuel, the Colonel and the flak all wait for ever.
+4. **The medal clock stands still while the player chooses a drone, but the battle and the stage timers go on.** Waiting in the picker costs nothing towards `par`. In `ring` and other missions where our side also shoots, waiting may even help.
+5. **Missions that never end if nothing is done:** `patrol`, `trench`, `hunt`, `depot`, `armour`, `needle`, `guns`, `last`, `home` and `farm`. Idle was still in its first stage after 1200 s. That may be intended, but the fuel, the Colonel and the flak all wait for ever. In `line`, one idle run in 20 (seed 13) also held for the full 1200 s, still in the first wave.
 6. **`home` is over in 20 s** for every pilot. The Reaper is in stock from the start, and its first shots end both stages.
-7. **`ring` partly clears itself.** Whole groups die to our own ring without a hit by the player, in 16 cases with the idle pilot. The mission is still lost without help. Seed 1, idle, from 36 s.
+7. **`ring` partly clears itself.** Whole groups die to our own ring without a hit by the player, in 8 of the 20 idle runs. The mission is still lost without help. Seed 1, idle, from 36 s.
 
 ### Minor
 
 8. **Vehicles overlap** in 8 of 1760 runs. In `race` the next wave appears as soon as the last is destroyed, on top of carriers that have not left yet: `race expert 2` at 274 s, 1.8 m into each other at (-47, -635). The slower speeds make this more likely. In `hunt` the relief force drives into the fleeing command truck: `hunt decent 15` at 111 s, 3.0 m at (66, -747).
 9. **A truck drives through a warehouse wall:** `line expert 13` at 461 s, (-39, -100). It had been stuck for a while and used the game's own way out for vehicles that nobody is watching.
 10. **"Shot down by flak"** is also shown when the machine gun of a carrier did it (`flakHit`, src/game.ts).
-11. **In `last`, up to seven of our own men die in the first 90 s**, before the player can have done anything, in nearly every run: `last idle 1`, from 51 s.
+11. **In `last`, up to seven of our own men die in the first 90 s or so**, before the player can have done anything, in nearly every run: `last idle 1`, from 51 s.
 12. **Three tests failed before any of this:** `outfits use parts and slots that exist`, `triangle budgets` (test/soldier-kit.test.ts) and `takes of one sound differ` (test/sound.test.ts). They still do.
 
 No vehicle stood still for 45 s without a reason, and none jumped, in the runs after tuning.
