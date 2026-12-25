@@ -1,0 +1,566 @@
+{
+ "borova-4b5d58f9": {
+  "id": "borova-4b5d58f9",
+  "speaker": "commander",
+  "intensity": "panicked",
+  "text": "They're right on top of us! We need help! Now!",
+  "fingerprint": "9156df9c5f14",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "They're right on top of us!",
+    "take": 3,
+    "exaggeration": 1.56,
+    "cfg_weight": 0.4,
+    "temperature": 0.95,
+    "seed": 321
+   },
+   {
+    "text": "We need help! Now!",
+    "take": 4,
+    "exaggeration": 2.0,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 328
+   }
+  ],
+  "preset": {
+   "heat": 1.0,
+   "act": 1.0,
+   "lift": 0,
+   "gasp": 1.0,
+   "cfg_weight": 0.35,
+   "temperature": 0.95,
+   "drive": 2.6
+  },
+  "takes": 10,
+  "takes_passed": 8,
+  "record_seconds": 335,
+  "measured_dry": {
+   "seconds": 2.67,
+   "words_per_second": 3.75,
+   "pitch_hz": 374,
+   "pitch_range_semitones": 7.5,
+   "longest_gap": 0.16,
+   "lufs_as_recorded": -12.4
+  },
+  "heard_dry": "They're right on top of us! We need help now!",
+  "dry_word_errors": 0,
+  "heard_radio": "They're right on top of us! We need help, now!",
+  "radio_word_errors": 0
+ },
+ "borova-27a443bf": {
+  "id": "borova-27a443bf",
+  "speaker": "commander",
+  "intensity": "panicked",
+  "text": "Rockets! Rockets! Get down! Get down! Three trucks, behind the ridge!",
+  "fingerprint": "c8c77b1f416b",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Rockets! Rockets!",
+    "take": 0,
+    "exaggeration": 1.2,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 300
+   },
+   {
+    "text": "Get down! Get down!",
+    "take": 1,
+    "exaggeration": 1.92,
+    "cfg_weight": 0.5,
+    "temperature": 0.95,
+    "seed": 307
+   },
+   {
+    "text": "Three trucks, behind the ridge!",
+    "take": 4,
+    "exaggeration": 2.0,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 328
+   }
+  ],
+  "preset": {
+   "heat": 1.0,
+   "act": 1.0,
+   "lift": 0,
+   "gasp": 1.0,
+   "cfg_weight": 0.35,
+   "temperature": 0.95,
+   "drive": 2.6
+  },
+  "takes": 20,
+  "takes_passed": 9,
+  "record_seconds": 586,
+  "measured_dry": {
+   "seconds": 4.55,
+   "words_per_second": 2.42,
+   "pitch_hz": 335,
+   "pitch_range_semitones": 4.8,
+   "longest_gap": 0.17,
+   "lufs_as_recorded": -13.1
+  },
+  "heard_dry": "Rockets! Rockets! Get down! Get down! Three trucks behind the ridge! Rage!",
+  "dry_word_errors": 1,
+  "heard_radio": "Rockets! Rockets! Get down! Get down! Three trucks behind the ridge! Reach!",
+  "radio_word_errors": 1
+ },
+ "borova-bcc81aba": {
+  "id": "borova-bcc81aba",
+  "speaker": "commander",
+  "intensity": "panicked",
+  "text": "Tanks! Tanks on every road! Oh shit! This is the big one!",
+  "fingerprint": "101ed66a2b87",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Tanks! Tanks on every road!",
+    "take": 0,
+    "exaggeration": 1.2,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 300
+   },
+   {
+    "text": "Oh shit!",
+    "take": 0,
+    "exaggeration": 1.6,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 300
+   },
+   {
+    "text": "This is the big one!",
+    "take": 0,
+    "exaggeration": 2.0,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "heat": 1.0,
+   "act": 1.0,
+   "lift": 0,
+   "gasp": 1.0,
+   "cfg_weight": 0.35,
+   "temperature": 0.95,
+   "drive": 2.6
+  },
+  "takes": 15,
+  "takes_passed": 4,
+  "record_seconds": 272,
+  "measured_dry": {
+   "seconds": 3.88,
+   "words_per_second": 3.09,
+   "pitch_hz": 403,
+   "pitch_range_semitones": 9.8,
+   "longest_gap": 0.19,
+   "lufs_as_recorded": -13.6
+  },
+  "heard_dry": "Tanks! Tanks on every road! Oh shit! This is the big one!",
+  "dry_word_errors": 0,
+  "heard_radio": "Thanks! Tanks on every road! Oh, shit! This is the big one!",
+  "radio_word_errors": 1
+ },
+ "borova-b4694a5e": {
+  "id": "borova-b4694a5e",
+  "speaker": "commander",
+  "intensity": "panicked",
+  "text": "Oh shit! They're everywhere! We're the green ones! Don't hit the green ones!",
+  "fingerprint": "ebabde206137",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Oh shit! They're everywhere!",
+    "take": 1,
+    "exaggeration": 1.44,
+    "cfg_weight": 0.5,
+    "temperature": 0.95,
+    "seed": 307
+   },
+   {
+    "text": "We're the green ones!",
+    "take": 4,
+    "exaggeration": 1.6,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 328
+   },
+   {
+    "text": "Don't hit the green ones!",
+    "take": 2,
+    "exaggeration": 1.6,
+    "cfg_weight": 0.3,
+    "temperature": 0.95,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "heat": 1.0,
+   "act": 1.0,
+   "lift": 0,
+   "gasp": 1.0,
+   "cfg_weight": 0.35,
+   "temperature": 0.95,
+   "drive": 2.6
+  },
+  "takes": 15,
+  "takes_passed": 10,
+  "record_seconds": 329,
+  "measured_dry": {
+   "seconds": 3.87,
+   "words_per_second": 3.36,
+   "pitch_hz": 466,
+   "pitch_range_semitones": 15.1,
+   "longest_gap": 0.2,
+   "lufs_as_recorded": -14.5
+  },
+  "heard_dry": "Oh, shit! They're everywhere! We're the green ones! Go hit the green ones!",
+  "dry_word_errors": 1,
+  "heard_radio": "Aw, shit! They're everywhere! We're the green ones! Don't hit the green ones!",
+  "radio_word_errors": 1
+ },
+ "driver-2f9c6b4a": {
+  "id": "driver-2f9c6b4a",
+  "speaker": "driver",
+  "intensity": "panicked",
+  "text": "Contact! Contact! Tank! Right beside the road! Back up! Back up!",
+  "fingerprint": "344beb710cd9",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Contact! Contact!",
+    "take": 0,
+    "exaggeration": 1.2,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 300
+   },
+   {
+    "text": "Tank! Right beside the road!",
+    "take": 0,
+    "exaggeration": 1.6,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 300
+   },
+   {
+    "text": "Back up! Back up!",
+    "take": 1,
+    "exaggeration": 2.4,
+    "cfg_weight": 0.5,
+    "temperature": 0.95,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "heat": 1.0,
+   "act": 1.0,
+   "lift": 0,
+   "gasp": 1.0,
+   "cfg_weight": 0.35,
+   "temperature": 0.95,
+   "drive": 2.6
+  },
+  "takes": 15,
+  "takes_passed": 9,
+  "record_seconds": 313,
+  "measured_dry": {
+   "seconds": 3.98,
+   "words_per_second": 2.76,
+   "pitch_hz": 376,
+   "pitch_range_semitones": 9.0,
+   "longest_gap": 0.2,
+   "lufs_as_recorded": -14.0
+  },
+  "heard_dry": "Contact, contact, right beside the road, back up, back up!",
+  "dry_word_errors": 1,
+  "heard_radio": "Contact! Contact! Check! Right beside the road! Back up! Back up!",
+  "radio_word_errors": 1
+ },
+ "driver-accb672d": {
+  "id": "driver-accb672d",
+  "speaker": "driver",
+  "intensity": "panicked",
+  "text": "Contact! They've got a carrier here! Shit! Get us out of here!",
+  "fingerprint": "3088c1213660",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Contact!",
+    "take": 3,
+    "exaggeration": 1.56,
+    "cfg_weight": 0.4,
+    "temperature": 0.95,
+    "seed": 321
+   },
+   {
+    "text": "They've got a carrier here!",
+    "take": 2,
+    "exaggeration": 1.28,
+    "cfg_weight": 0.3,
+    "temperature": 0.95,
+    "seed": 314
+   },
+   {
+    "text": "Shit! Get us out of here!",
+    "take": 6,
+    "exaggeration": 1.6,
+    "cfg_weight": 0.3,
+    "temperature": 0.95,
+    "seed": 342
+   }
+  ],
+  "preset": {
+   "heat": 1.0,
+   "act": 1.0,
+   "lift": 0,
+   "gasp": 1.0,
+   "cfg_weight": 0.35,
+   "temperature": 0.95,
+   "drive": 2.6
+  },
+  "takes": 17,
+  "takes_passed": 4,
+  "record_seconds": 332,
+  "measured_dry": {
+   "seconds": 3.29,
+   "words_per_second": 3.65,
+   "pitch_hz": 319,
+   "pitch_range_semitones": 1.6,
+   "longest_gap": 0.33,
+   "lufs_as_recorded": -15.2
+  },
+  "heard_dry": "Contact! They got a carrier here! Shit! Get us out of here!",
+  "dry_word_errors": 1,
+  "heard_radio": "Contact! They've got a carrier here! Shit! Get us out of here!",
+  "radio_word_errors": 0
+ },
+ "driver-6f93477f": {
+  "id": "driver-6f93477f",
+  "speaker": "driver",
+  "intensity": "panicked",
+  "text": "Contact! Contact! We're taking fire! We're taking fire!",
+  "fingerprint": "7caf89b186b3",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Contact! Contact!",
+    "take": 0,
+    "exaggeration": 1.2,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 300
+   },
+   {
+    "text": "We're taking fire!",
+    "take": 2,
+    "exaggeration": 1.28,
+    "cfg_weight": 0.3,
+    "temperature": 0.95,
+    "seed": 314
+   },
+   {
+    "text": "We're taking fire!",
+    "take": 4,
+    "exaggeration": 2.0,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 328
+   }
+  ],
+  "preset": {
+   "heat": 1.0,
+   "act": 1.0,
+   "lift": 0,
+   "gasp": 1.0,
+   "cfg_weight": 0.35,
+   "temperature": 0.95,
+   "drive": 2.6
+  },
+  "takes": 15,
+  "takes_passed": 10,
+  "record_seconds": 300,
+  "measured_dry": {
+   "seconds": 3.79,
+   "words_per_second": 2.11,
+   "pitch_hz": 347,
+   "pitch_range_semitones": 13.9,
+   "longest_gap": 0.19,
+   "lufs_as_recorded": -14.6
+  },
+  "heard_dry": "Contact! Contact! We're taking fire! We're taking fire!",
+  "dry_word_errors": 0,
+  "heard_radio": "Contact! Contact! We're taking fire! We're taking fire!",
+  "radio_word_errors": 0
+ },
+ "driver-efc702d3": {
+  "id": "driver-efc702d3",
+  "speaker": "driver",
+  "intensity": "panicked",
+  "text": "Two carriers behind us! Full of men! Hit them before the doors open!",
+  "fingerprint": "45a78ed70b49",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Two carriers behind us!",
+    "take": 3,
+    "exaggeration": 1.56,
+    "cfg_weight": 0.4,
+    "temperature": 0.95,
+    "seed": 321
+   },
+   {
+    "text": "Full of men!",
+    "take": 2,
+    "exaggeration": 1.28,
+    "cfg_weight": 0.3,
+    "temperature": 0.95,
+    "seed": 314
+   },
+   {
+    "text": "Hit them before the doors open!",
+    "take": 2,
+    "exaggeration": 1.6,
+    "cfg_weight": 0.3,
+    "temperature": 0.95,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "heat": 1.0,
+   "act": 1.0,
+   "lift": 0,
+   "gasp": 1.0,
+   "cfg_weight": 0.35,
+   "temperature": 0.95,
+   "drive": 2.6
+  },
+  "takes": 20,
+  "takes_passed": 6,
+  "record_seconds": 377,
+  "measured_dry": {
+   "seconds": 4.09,
+   "words_per_second": 3.17,
+   "pitch_hz": 474,
+   "pitch_range_semitones": 17.6,
+   "longest_gap": 0.13,
+   "lufs_as_recorded": -13.4
+  },
+  "heard_dry": "Two carriers behind us, full of men! Hit them before the doors open!",
+  "dry_word_errors": 0,
+  "heard_radio": "Two carriers behind us! Throw a mat at them before the doors open!",
+  "radio_word_errors": 4
+ },
+ "driver-27ab2f7e": {
+  "id": "driver-27ab2f7e",
+  "speaker": "driver",
+  "intensity": "panicked",
+  "text": "Now the north! And the east! Fuck! We're out of sides!",
+  "fingerprint": "5817ae67fdc6",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Now the north!",
+    "take": 4,
+    "exaggeration": 1.2,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 328
+   },
+   {
+    "text": "And the east!",
+    "take": 2,
+    "exaggeration": 1.28,
+    "cfg_weight": 0.3,
+    "temperature": 0.95,
+    "seed": 314
+   },
+   {
+    "text": "Fuck! We're out of sides!",
+    "take": 1,
+    "exaggeration": 2.4,
+    "cfg_weight": 0.5,
+    "temperature": 0.95,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "heat": 1.0,
+   "act": 1.0,
+   "lift": 0,
+   "gasp": 1.0,
+   "cfg_weight": 0.35,
+   "temperature": 0.95,
+   "drive": 2.6
+  },
+  "takes": 15,
+  "takes_passed": 7,
+  "record_seconds": 292,
+  "measured_dry": {
+   "seconds": 3.29,
+   "words_per_second": 3.34,
+   "pitch_hz": 268,
+   "pitch_range_semitones": 20.3,
+   "longest_gap": 0.11,
+   "lufs_as_recorded": -15.4
+  },
+  "heard_dry": "Now the north and the east! Fuck! We're outside!",
+  "dry_word_errors": 3,
+  "heard_radio": "Now the North and the 80s, fuck! We're gonna die!",
+  "radio_word_errors": 4
+ },
+ "driver-70cc60ad": {
+  "id": "driver-70cc60ad",
+  "speaker": "driver",
+  "intensity": "panicked",
+  "text": "They're close! Fuck it! Fire anyway!",
+  "fingerprint": "b68b30609e32",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "They're close!",
+    "take": 4,
+    "exaggeration": 1.2,
+    "cfg_weight": 0.35,
+    "temperature": 0.95,
+    "seed": 328
+   },
+   {
+    "text": "Fuck it! Fire anyway!",
+    "take": 2,
+    "exaggeration": 1.6,
+    "cfg_weight": 0.3,
+    "temperature": 0.95,
+    "seed": 314
+   }
+  ],
+  "preset": {
+   "heat": 1.0,
+   "act": 1.0,
+   "lift": 0,
+   "gasp": 1.0,
+   "cfg_weight": 0.35,
+   "temperature": 0.95,
+   "drive": 2.6
+  },
+  "takes": 10,
+  "takes_passed": 7,
+  "record_seconds": 182,
+  "measured_dry": {
+   "seconds": 2.37,
+   "words_per_second": 2.53,
+   "pitch_hz": 397,
+   "pitch_range_semitones": 15.2,
+   "longest_gap": 0.19,
+   "lufs_as_recorded": -14.6
+  },
+  "heard_dry": "They're close! Fucking fire anyway!",
+  "dry_word_errors": 2,
+  "heard_radio": "They're close! Fuck it! Fire anyway!",
+  "radio_word_errors": 0
+ }
+}
