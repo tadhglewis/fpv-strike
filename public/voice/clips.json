@@ -779,6 +779,45 @@
   "heard_radio": "You're too high. Ease off the throttle.",
   "radio_word_errors": 0
  },
+ "coach-d377064d": {
+  "id": "coach-d377064d",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Watch the ground. More throttle.",
+  "fingerprint": "af3586b48e8f",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Watch the ground. More throttle.",
+    "take": 0,
+    "exaggeration": 0.8,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.8,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 15,
+  "measured_dry": {
+   "seconds": 1.92,
+   "words_per_second": 2.61,
+   "pitch_hz": 144,
+   "pitch_range_semitones": 7.4,
+   "longest_gap": 0.25,
+   "lufs_as_recorded": -18.0
+  },
+  "heard_dry": "Watch the ground. More throttle.",
+  "dry_word_errors": 0,
+  "heard_radio": "Watch the ground. More throttle.",
+  "radio_word_errors": 0
+ },
  "coach-825af26f": {
   "id": "coach-825af26f",
   "speaker": "coach",
