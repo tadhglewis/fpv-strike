@@ -194,6 +194,45 @@
   "heard_radio": "Slow down. Tap the down arrow.",
   "radio_word_errors": 0
  },
+ "coach-d94c9dea": {
+  "id": "coach-d94c9dea",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Slow down. Ease the stick back.",
+  "fingerprint": "2fc21c4051d2",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Slow down. Ease the stick back.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 20,
+  "measured_dry": {
+   "seconds": 1.82,
+   "words_per_second": 3.3,
+   "pitch_hz": 199,
+   "pitch_range_semitones": 11.7,
+   "longest_gap": 0.25,
+   "lufs_as_recorded": -21.1
+  },
+  "heard_dry": "Slow down. Ease the stick back.",
+  "dry_word_errors": 0,
+  "heard_radio": "Slow down. Ease the stick back.",
+  "radio_word_errors": 0
+ },
  "hq-e029a035": {
   "id": "hq-e029a035",
   "speaker": "hq",
