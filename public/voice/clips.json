@@ -3507,5 +3507,44 @@
   "dry_word_errors": 0,
   "heard_radio": "It's just ahead of you. Tap the up arrow.",
   "radio_word_errors": 0
+ },
+ "coach-51cd399d": {
+  "id": "coach-51cd399d",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "It's just ahead of you. A touch of forward stick.",
+  "fingerprint": "a937da943f71",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "It's just ahead of you. A touch of forward stick.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 22,
+  "measured_dry": {
+   "seconds": 2.26,
+   "words_per_second": 4.43,
+   "pitch_hz": 160,
+   "pitch_range_semitones": 13.6,
+   "longest_gap": 0.29,
+   "lufs_as_recorded": -21.6
+  },
+  "heard_dry": "It's just ahead of you, a touch of forward stick.",
+  "dry_word_errors": 0,
+  "heard_radio": "It's just ahead of you. A touch of forward stick?",
+  "radio_word_errors": 0
  }
 }
