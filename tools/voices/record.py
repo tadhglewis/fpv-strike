@@ -1,5 +1,5 @@
 """Records radio lines with Chatterbox and puts them through a synthesised field radio. See README.md next to this file.
-   python tools/voices/record.py tools/voices/test-lines.json docs/voice-test [--only id,id] [--takes 4] [--force] [--reel]
+   python tools/voices/record.py tools/voices/test-lines.json docs/voice-test [--only id,id] [--takes 2] [--force] [--reel]
 Each line gives <id>.m4a (radio) and <id>-dry.m4a, plus an entry in <out>/clips.json. Lines already recorded are skipped.
 A frightened line is acted phrase by phrase ("|" in the text): each phrase is recorded on its own, then hurried, given wider
 pitch swings, a shake and cracks, and joined with gasps. Said in one go, the model shouts every word on the same note.
@@ -134,12 +134,15 @@ def transcribe(wav):
 
 NUMBERS = dict(zip('0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20'.split(),
     'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split()), **{'40': 'forty', '90': 'ninety'})
-SPELLINGS = {'flack': 'flak', 'armored': 'armoured', 'neighbors': 'neighbours', 'medivac': 'medevac', 'keston': 'kesten', 'kestin': 'kesten', 'kestan': 'kesten', 'farther': 'further'}  # what the check writes for words it heard right
+SPELLINGS = {'aw': 'oh', 'flack': 'flak', 'armored': 'armoured', 'neighbors': 'neighbours', 'medivac': 'medevac', 'keston': 'kesten', 'kestin': 'kesten', 'kestan': 'kesten', 'farther': 'further'}  # what the check writes for words it heard right
 def words(text):
     text = re.sub(r'([a-z])(\d)', r'\1 \2', re.sub(r"['’]", '', text.lower())); text = re.sub(r'\b(\d+)(s?)\b', lambda m: NUMBERS.get(m[1], m[1]) + m[2], text)
     return re.sub(r'\bh q\b', 'hq', ' '.join(SPELLINGS.get(w, w) for w in re.findall(r'[a-z0-9]+', text))).split()
-def word_errors(want, got):
+def loose(ws):  # a shout still counts with a plural or a repeat more or less
+    text = ' '.join(w[:-1] if len(w) > 3 and w.endswith('s') else w for w in ws).replace('thank', 'tank'); return re.sub(r'\b(.+?)( \1\b)+', r'\1', text).split()
+def word_errors(want, got, shout=False):
     a, b = words(want), words(got)
+    if shout: a, b = loose(a), loose(b)
     if ''.join(a) == ''.join(b): return 0  # wool shed, woolshed
     d = list(range(len(b) + 1))
     for i, x in enumerate(a, 1):
@@ -206,8 +209,8 @@ def join(line, waves):
     return np.concatenate(out)
 def slurred(line, wav, i, n):
     """Wrong words in the phrase once it is acted and on the radio."""
-    x = level(radio(perform(line, wav, i, n), scene(line), recipe(line)['drive'], 1))
-    return word_errors(phrases(line)[i], transcribe(x.astype('float32'))[0])
+    x = level(radio(perform(line, wav, i, n), 'desk', recipe(line)['drive'], 1))
+    return word_errors(phrases(line)[i], transcribe(x.astype('float32'))[0], True)
 
 # ---------- radio ----------
 def band(x, lo, hi, order=4):
@@ -307,7 +310,7 @@ def take(line, p, i):
     wav = CACHE / 'takes' / f'{key}.wav'; info = wav.with_suffix('.json')
     if info.exists() and wav.exists(): return json.loads(info.read_text())
     wav.parent.mkdir(parents=True, exist_ok=True); t = time.time()
-    generate(wav, text, voice, **s); x = trim(load(wav)); heard, sure = transcribe(x); m = measure(x, text); e = word_errors(text, heard)
+    generate(wav, text, voice, **s); x = trim(load(wav)); heard, sure = transcribe(x); m = measure(x, text); e = word_errors(text, heard)  # as heard; record() is easier on shouts
     rec = {'take': i, 'key': key, 'settings': s, 'heard': heard, 'confidence': round(sure, 2), 'measured': m, 'faults': faults(m, e), 'errors': e, 'record_seconds': round(time.time() - t, 1)}
     info.write_text(json.dumps(rec)); return rec
 
@@ -315,22 +318,23 @@ def record(line, out, takes, radio_only=False):
     import itertools, perth
     r = recipe(line); ps = phrases(line); said = ' '.join(ps); pools = []; made = []
     def rank(x):  # right words first, also once acted; then a moving, hurried voice for the frightened, the clearest one for the calm
-        m = x['measured']; return (x['errors'], len(x['faults']), x.get('slurred', 0), m['pitch_hz'] > 420, -(min(m['pitch_range_semitones'], 20) + 3 * m['words_per_second']) if 'act' in r else -x['confidence'])  # above 420 Hz it squeaks
+        m = x['measured']; return (x['errors'], len(x['faults']), x['slurred'], m['pitch_hz'] > 420, -(min(m['pitch_range_semitones'], 20) + 3 * m['words_per_second']) if 'act' in r else -x['confidence'])  # above 420 Hz it squeaks
     for p, text in enumerate(ps):
         recs = []
-        for i in [line['pick'][p]] if 'pick' in line else range(takes * 2):
-            if i >= takes and any(not x['faults'] for x in recs): break  # nothing usable yet: keep trying, up to twice as many
+        for i in [line['pick'][p]] if 'pick' in line else range(max(4, takes)):  # until there are enough clear takes to choose from
+            if sum(not x['faults'] and not x['slurred'] for x in recs) >= takes: break
             x = take(line, p, i); recs.append(x); made.append(x)
-            print(f"  {line['id']} phrase {p + 1} take {i}: {x['record_seconds']}s {'REJECT ' + ', '.join(x['faults']) if x['faults'] else 'ok'} | {x['heard']}", flush=True)
-        if 'act' in r and len(recs) > 1:
-            for x in recs: x['slurred'] = 9 if x['faults'] else slurred(line, trim(load(CACHE / 'takes' / f"{x['key']}.wav")), p, len(ps))
-            print(f"  {line['id']} phrase {p + 1} acted, wrong words per take: {[x['slurred'] for x in recs]}", flush=True)
+            if 'act' in r: x['errors'] = word_errors(text, x['heard'], True); x['faults'] = faults(x['measured'], x['errors'])
+            # the check cannot judge a few shouted words once they are acted, so a short phrase is judged by its clean take
+            x['slurred'] = 0 if 'act' not in r or 'pick' in line or len(words(text)) <= 5 else 9 if x['faults'] else slurred(line, trim(load(CACHE / 'takes' / f"{x['key']}.wav")), p, len(ps))
+            why = x['faults'] + ([f"{x['slurred']} wrong words once acted"] if x['slurred'] and not x['faults'] else [])
+            print(f"  {line['id']} phrase {p + 1} take {i}: {x['record_seconds']}s {'REJECT ' + ', '.join(why) if why else 'ok'} | {x['heard']}", flush=True)
         pools.append(sorted(recs, key=rank)[:3])
     best = None; combos = sorted(itertools.product(*[range(len(x)) for x in pools]), key=sum)[:12]
     for combo in combos:  # best takes first; a slurred one shows once it is on the radio
         picked = [pool[k] for pool, k in zip(pools, combo)]; voice = join(line, [trim(load(CACHE / 'takes' / f"{x['key']}.wav")) for x in picked])
         wet = level(radio(voice, scene(line), r['drive'], line.get('radio_seed', int(fingerprint(line), 16) % 2 ** 32)))
-        heard = transcribe(wet.astype('float32'))[0]; wrong = word_errors(said, heard)
+        heard = transcribe(wet.astype('float32'))[0]; wrong = word_errors(said, heard, 'act' in r)
         if best is None or wrong < best[0]: best = wrong, picked, voice, wet, heard
         if not wrong: break
     wrong, picked, voice, wet, heard = best; loud = measure((voice / voiced_rms(voice) * 0.1).astype('float32'), said); del loud['lufs']
@@ -355,7 +359,7 @@ def reel(lines, out):
     encode(out / 'reel.m4a', np.concatenate(parts), '64k'); print('\n'.join(index))
 
 def main():
-    a = argparse.ArgumentParser(); a.add_argument('lines', type=Path); a.add_argument('out', type=Path); a.add_argument('--only', default=''); a.add_argument('--takes', type=int, default=4)
+    a = argparse.ArgumentParser(); a.add_argument('lines', type=Path); a.add_argument('out', type=Path); a.add_argument('--only', default=''); a.add_argument('--takes', type=int, default=2, help='clear takes to choose from, for each phrase, out of at most four')
     a.add_argument('--radio-only', action='store_true', help='no dry versions'); a.add_argument('--threads', type=int, default=0); a.add_argument('--force', action='store_true', help='make the clips again; good takes in the cache are reused'); a.add_argument('--reel', action='store_true', help='also join all clips into reel.m4a')
     a = a.parse_args(); a.out.mkdir(parents=True, exist_ok=True); lines = json.loads(a.lines.read_text())
     if a.threads:

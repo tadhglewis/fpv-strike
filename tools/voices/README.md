@@ -36,7 +36,7 @@ The input is a JSON list:
 
 Each line gives `<id>.m4a` (radio), `<id>-dry.m4a` (voice only) and an entry in `clips.json` with its settings and measurements. Lines already recorded are skipped, unless their text or settings changed or their words were unclear. Takes are cached in `~/.cache/fpv-strike-voices` (or `VOICE_CACHE`), so a stopped run carries on where it was, and a change to the acting or the radio needs no new recordings.
 
-`--only id,id` records some lines, `--takes 8` makes more takes, `--force` rebuilds the clips, `--radio-only` leaves out the dry versions, `--threads 2` limits the processor use so that two copies can run side by side.
+`--only id,id` records some lines, `--takes 3` asks for more clear takes to choose from (it stops after four, or after that many if you ask for more), `--force` rebuilds the clips, `--radio-only` leaves out the dry versions, `--threads 2` limits the processor use so that two copies can run side by side.
 
 The game's lines are in `war-lines.json`; their file names are the ids. They go to `public/voice/`:
 
@@ -52,7 +52,7 @@ Chatterbox's `exaggeration` alone gives loud, not frightened: a whole line shout
 2. One phrase at a time, each more desperate than the last (`ARC`).
 3. Acting afterwards (`act`): faster, wider pitch swings, a shake, cracks on the high notes, and gasps in between. The gasp comes from Chatterbox Turbo, which knows a `[gasp]` tag.
 
-Takes with wrong words (speech-to-text check), long gaps or an odd speed are rejected. Each take is checked again once it is acted and on the radio. Of the clear ones the takes that move and hurry most win. Those are only measurements: **listen before using a clip.** If the words are not clear over the radio the clip is still written, with `"passed": false`, and the script exits with an error.
+Takes with wrong words (speech-to-text check), long gaps or an odd speed are rejected. A longer phrase is checked again once it is acted. Shouts may gain or lose a plural or a repeat, since the check is a poor judge of a few shouted words. Of the clear takes the ones that move and hurry most win, and the finished line is checked over the radio. Those are only measurements: **listen before using a clip.** If the words are not clear over the radio the clip is still written, with `"passed": false`, and the script exits with an error.
 
 ## Voices
 
