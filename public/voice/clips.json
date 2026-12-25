@@ -471,6 +471,114 @@
   "heard_radio": "There's somebody in the first houses we can hear them talking",
   "radio_word_errors": 0
  },
+ "borova-11dec7e1": {
+  "id": "borova-11dec7e1",
+  "speaker": "commander",
+  "intensity": "scared",
+  "text": "Right, we're going! Everybody up! Go, go, go!",
+  "fingerprint": "8b8043fc6bca",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Right, we're going!",
+    "take": 1,
+    "exaggeration": 1.15,
+    "cfg_weight": 0.55,
+    "temperature": 0.9,
+    "seed": 307
+   },
+   {
+    "text": "Everybody up!",
+    "take": 2,
+    "exaggeration": 1.02,
+    "cfg_weight": 0.35,
+    "temperature": 0.9,
+    "seed": 314
+   },
+   {
+    "text": "Go, go, go!",
+    "take": 0,
+    "exaggeration": 1.6,
+    "cfg_weight": 0.4,
+    "temperature": 0.9,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "heat": 0.8,
+   "act": 0.75,
+   "lift": -1,
+   "gasp": 0.9,
+   "cfg_weight": 0.4,
+   "temperature": 0.9,
+   "drive": 2.2
+  },
+  "takes": 8,
+  "takes_passed": 5,
+  "record_seconds": 169,
+  "measured_dry": {
+   "seconds": 2.92,
+   "words_per_second": 2.74,
+   "pitch_hz": 362,
+   "pitch_range_semitones": 14.0,
+   "longest_gap": 0.13,
+   "lufs_as_recorded": -12.2
+  },
+  "heard_dry": "Right, we're going. Everybody up. Oh, go, go.",
+  "dry_word_errors": 1,
+  "heard_radio": "Right, we're going! Everybody up! Go, go, go!",
+  "radio_word_errors": 0
+ },
+ "borova-32009951": {
+  "id": "borova-32009951",
+  "speaker": "commander",
+  "intensity": "panicked",
+  "text": "Shit! There's more! On the left, behind the houses!",
+  "fingerprint": "9b1918a96d80",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Shit! There's more!",
+    "take": 3,
+    "exaggeration": 1.56,
+    "cfg_weight": 0.4,
+    "temperature": 0.95,
+    "seed": 321
+   },
+   {
+    "text": "On the left, behind the houses!",
+    "take": 1,
+    "exaggeration": 2.4,
+    "cfg_weight": 0.5,
+    "temperature": 0.95,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "heat": 1.0,
+   "act": 1.0,
+   "lift": 0,
+   "gasp": 1.0,
+   "cfg_weight": 0.35,
+   "temperature": 0.95,
+   "drive": 2.6
+  },
+  "takes": 8,
+  "takes_passed": 2,
+  "record_seconds": 196,
+  "measured_dry": {
+   "seconds": 3.45,
+   "words_per_second": 2.61,
+   "pitch_hz": 288,
+   "pitch_range_semitones": 17.8,
+   "longest_gap": 0.18,
+   "lufs_as_recorded": -12.8
+  },
+  "heard_dry": "Shit there's more on the left behind the houses",
+  "dry_word_errors": 0,
+  "heard_radio": "Shit, there's more! On the left, behind the houses! What?",
+  "radio_word_errors": 1
+ },
  "borova-eb75f9b8": {
   "id": "borova-eb75f9b8",
   "speaker": "commander",
@@ -1205,6 +1313,46 @@
   "heard_dry": "One drone left, take it up the big tower. Go and have a look.",
   "dry_word_errors": 0,
   "heard_radio": "One drone left take it up the big tower go and have a look",
+  "radio_word_errors": 0
+ },
+ "borova-c31a536c": {
+  "id": "borova-c31a536c",
+  "speaker": "commander",
+  "intensity": "warm",
+  "text": "You can see the whole river from up there, can't you?",
+  "fingerprint": "f1c1f86a14ab",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You can see the whole river from up there, can't you?",
+    "take": 0,
+    "exaggeration": 0.6,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.6,
+   "cfg_weight": 0.45,
+   "temperature": 0.75,
+   "tempo": 0.97,
+   "drive": 1.2
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 51,
+  "measured_dry": {
+   "seconds": 2.33,
+   "words_per_second": 4.73,
+   "pitch_hz": 105,
+   "pitch_range_semitones": 13.2,
+   "longest_gap": 0.07,
+   "lufs_as_recorded": -18.5
+  },
+  "heard_dry": "You can see the whole river from up there, can't you?",
+  "dry_word_errors": 0,
+  "heard_radio": "You can see the whole river from up there, can't you?",
   "radio_word_errors": 0
  },
  "borova-4b5d58f9": {
