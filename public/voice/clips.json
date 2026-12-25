@@ -662,6 +662,45 @@
   "heard_radio": "Gently, ease off the throttle.",
   "radio_word_errors": 0
  },
+ "coach-76456da2": {
+  "id": "coach-76456da2",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're too low. Hold W for a moment.",
+  "fingerprint": "276369c42e4b",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're too low. Hold W for a moment.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 13,
+  "measured_dry": {
+   "seconds": 1.62,
+   "words_per_second": 4.95,
+   "pitch_hz": 145,
+   "pitch_range_semitones": 14.5,
+   "longest_gap": 0.07,
+   "lufs_as_recorded": -21.5
+  },
+  "heard_dry": "You're too low. Hold W for a moment.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're too low. Hold W for a moment.",
+  "radio_word_errors": 0
+ },
  "coach-39e8644a": {
   "id": "coach-39e8644a",
   "speaker": "coach",
