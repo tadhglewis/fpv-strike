@@ -922,6 +922,47 @@
   "heard_radio": "No lights, no talking, we'll be right underneath you.",
   "radio_word_errors": 0
  },
+ "borova-2fb7aaa1": {
+  "id": "borova-2fb7aaa1",
+  "speaker": "commander",
+  "intensity": "low",
+  "text": "Hear that? Nothing. Okay. Five of us are going to the square.",
+  "fingerprint": "b0fe1ab383d0",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Hear that? Nothing. Okay. Five of us are going to the square.",
+    "take": 0,
+    "exaggeration": 0.55,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.55,
+   "cfg_weight": 0.45,
+   "temperature": 0.75,
+   "tempo": 1.0,
+   "semitones": -1,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 73,
+  "measured_dry": {
+   "seconds": 3.92,
+   "words_per_second": 3.06,
+   "pitch_hz": 125,
+   "pitch_range_semitones": 12.5,
+   "longest_gap": 0.39,
+   "lufs_as_recorded": -18.7
+  },
+  "heard_dry": "Hear that? Nothing. Okay, five of us are going to the square.",
+  "dry_word_errors": 0,
+  "heard_radio": "Hear that nothing. Okay, five of us are going to the square",
+  "radio_word_errors": 0
+ },
  "borova-18445d58": {
   "id": "borova-18445d58",
   "speaker": "commander",
@@ -1003,6 +1044,47 @@
   "heard_radio": "That's it. That's the whole city gone quiet.",
   "radio_word_errors": 0
  },
+ "borova-74e8b4f3": {
+  "id": "borova-74e8b4f3",
+  "speaker": "commander",
+  "intensity": "low",
+  "text": "We can take him alive. Or you end it now. Your call.",
+  "fingerprint": "bbe4cd21f9dd",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "We can take him alive. Or you end it now. Your call.",
+    "take": 0,
+    "exaggeration": 0.55,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.55,
+   "cfg_weight": 0.45,
+   "temperature": 0.75,
+   "tempo": 1.0,
+   "semitones": -1,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 57,
+  "measured_dry": {
+   "seconds": 3.77,
+   "words_per_second": 3.18,
+   "pitch_hz": 126,
+   "pitch_range_semitones": 14.6,
+   "longest_gap": 0.18,
+   "lufs_as_recorded": -17.8
+  },
+  "heard_dry": "We can take him alive or you end it now. Your call.",
+  "dry_word_errors": 0,
+  "heard_radio": "We can take him alive or you end it now your call",
+  "radio_word_errors": 0
+ },
  "borova-f61479c2": {
   "id": "borova-f61479c2",
   "speaker": "commander",
@@ -1042,6 +1124,87 @@
   "heard_dry": "We're going to get him, keep them off us and don't you dare shoot him.",
   "dry_word_errors": 0,
   "heard_radio": "We're going to get him keep them off us and don't you dare shoot him",
+  "radio_word_errors": 0
+ },
+ "borova-aaa52839": {
+  "id": "borova-aaa52839",
+  "speaker": "commander",
+  "intensity": "low",
+  "text": "And they're still fighting for him. They're coming at the square!",
+  "fingerprint": "9b92c6361f5a",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "And they're still fighting for him. They're coming at the square!",
+    "take": 0,
+    "exaggeration": 0.55,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.55,
+   "cfg_weight": 0.45,
+   "temperature": 0.75,
+   "tempo": 1.0,
+   "semitones": -1,
+   "drive": 1.3
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 49,
+  "measured_dry": {
+   "seconds": 2.88,
+   "words_per_second": 3.83,
+   "pitch_hz": 152,
+   "pitch_range_semitones": 16.2,
+   "longest_gap": 0.35,
+   "lufs_as_recorded": -17.4
+  },
+  "heard_dry": "and they're still fighting for him. They're coming at the square.",
+  "dry_word_errors": 0,
+  "heard_radio": "And they're still fighting for him. They're coming at the square.",
+  "radio_word_errors": 0
+ },
+ "borova-5f22cb4d": {
+  "id": "borova-5f22cb4d",
+  "speaker": "commander",
+  "intensity": "warm",
+  "text": "One drone left. Take it up the big tower. Go and have a look.",
+  "fingerprint": "bc8c6b27d02a",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "One drone left. Take it up the big tower. Go and have a look.",
+    "take": 1,
+    "exaggeration": 0.72,
+    "cfg_weight": 0.6,
+    "temperature": 0.75,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.6,
+   "cfg_weight": 0.45,
+   "temperature": 0.75,
+   "tempo": 0.97,
+   "drive": 1.2
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 76,
+  "measured_dry": {
+   "seconds": 3.05,
+   "words_per_second": 4.59,
+   "pitch_hz": 130,
+   "pitch_range_semitones": 16.2,
+   "longest_gap": 0.2,
+   "lufs_as_recorded": -19.1
+  },
+  "heard_dry": "One drone left, take it up the big tower. Go and have a look.",
+  "dry_word_errors": 0,
+  "heard_radio": "One drone left take it up the big tower go and have a look",
   "radio_word_errors": 0
  },
  "borova-4b5d58f9": {
