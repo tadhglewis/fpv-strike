@@ -29,8 +29,8 @@ The input is a JSON list:
 ```
 
 - `speaker`: `hq`, `commander`, `driver` or `sensor`. Add more in `SPEAKERS`.
-- `intensity`: `calm`, `tense`, `scared`, `panicked` or `screaming`. The presets are in `INTENSITY`; a line can override any value, for example `"act": 1.3`.
-- `|` splits a frightened line into phrases, each performed on its own. Two to four short phrases work best. A calm line is said in one go.
+- `intensity`: quiet ones, `calm`, `warm`, `low`, `tired`, `shaken` or `whisper`, and frightened ones, `tense`, `scared`, `panicked` or `screaming`. The presets are in `INTENSITY`; a line can override any value, for example `"act": 1.3`.
+- `|` splits a frightened line into phrases, each performed on its own. Two to four short phrases work best. The quiet ones are said in one go.
 - `pick`, optional: the take to use for each phrase, for example `[0, 2, 0]`, once you have listened and chosen. `seed` and `radio_seed` fix the takes and the noises behind them.
 - Spell things the way they are said: `H Q`, `Fourteen`.
 

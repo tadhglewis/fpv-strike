@@ -37,6 +37,12 @@ ARC = {
 # heat scales the exaggeration of the arc and act the rest of it; lift is added; drive is the microphone overdrive.
 INTENSITY = {
     'calm':      {'exaggeration': 0.45, 'cfg_weight': 0.50, 'temperature': 0.70, 'drive': 1.3},  # not acted, said in one go
+    # Said in one go like calm, and changed a little afterwards: tempo, semitones, and a whisper (no pitch, only breath).
+    'warm':      {'exaggeration': 0.60, 'cfg_weight': 0.45, 'temperature': 0.75, 'tempo': 0.97, 'drive': 1.2},
+    'low':       {'exaggeration': 0.55, 'cfg_weight': 0.45, 'temperature': 0.75, 'tempo': 1.00, 'semitones': -1, 'drive': 1.3},
+    'tired':     {'exaggeration': 0.40, 'cfg_weight': 0.40, 'temperature': 0.75, 'tempo': 0.92, 'semitones': -1, 'drive': 1.2},
+    'shaken':    {'exaggeration': 0.95, 'cfg_weight': 0.45, 'temperature': 0.80, 'tempo': 1.06, 'drive': 1.4},
+    'whisper':   {'exaggeration': 0.45, 'cfg_weight': 0.45, 'temperature': 0.70, 'tempo': 0.95, 'whisper': 1, 'drive': 1.2},
     'tense':     {'heat': 0.60, 'act': 0.40, 'lift': -3, 'gasp': 0.4, 'cfg_weight': 0.45, 'temperature': 0.85, 'drive': 1.8},
     'scared':    {'heat': 0.80, 'act': 0.75, 'lift': -1, 'gasp': 0.9, 'cfg_weight': 0.40, 'temperature': 0.90, 'drive': 2.2},
     'panicked':  {'heat': 1.00, 'act': 1.00, 'lift': 0,  'gasp': 1.0, 'cfg_weight': 0.35, 'temperature': 0.95, 'drive': 2.6},
@@ -177,8 +183,8 @@ def faults(m, errors):
     return out
 
 # ---------- acting ----------
-def hurry(x, tempo):
-    return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', f'rubberband=tempo={tempo}:formant=preserved', '-f', 'f32le', '-'],
+def hurry(x, tempo, semitones=0):
+    return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', f'rubberband=tempo={tempo}:pitch={2 ** (semitones / 12)}:formant=preserved', '-f', 'f32le', '-'],
         input=np.asarray(x, 'float32').tobytes(), capture_output=True, check=True).stdout, 'float32')
 def act(x, lift, swing, shake, climb, breath):
     """Sings the phrase again with a new pitch line: wider swings, a shake of about 7 Hz, a climb, and cracks on the highest notes."""
@@ -192,6 +198,12 @@ def act(x, lift, swing, shake, climb, breath):
     crack = v & (new > np.percentile(new[v], 92)) & (np.sin(np.arange(n) * 0.9 + rng.uniform(0, 6)) > 0.3)
     f = np.where(v, np.clip(2 ** ((new + 3.5 * crack) / 12), 70, 780), 0)
     return pw.synthesize(f.copy(order='C'), spectrum, np.clip(noise + breath * (1 - noise), 0, 1).copy(order='C'), SR)
+def whisper(x):
+    """The same mouth without the voice: breath noise shaped by the speech, tilted up as a whisper is."""
+    import pyworld as pw
+    x = x.astype('float64'); f, t = pw.harvest(x, SR, f0_floor=70, f0_ceil=400); f = pw.stonemask(x, f, t, SR); spectrum = pw.cheaptrick(x, f, t, SR)
+    hz = np.linspace(0, SR / 2, spectrum.shape[1]); y = pw.synthesize(np.zeros(len(f)), (spectrum * np.clip(hz / 1200, 0.03, 2)).copy(order='C'), np.ones_like(spectrum), SR)
+    return y / voiced_rms(y) * 0.1
 def arc(name, i, n): return float(np.interp(i / max(1, n - 1), np.linspace(0, 1, 4), ARC[name]))
 def perform(line, x, i, n):
     """Phrase i of n as the speaker acts it."""
@@ -200,7 +212,10 @@ def perform(line, x, i, n):
     return x / voiced_rms(x) * (1 + (a['gain'] - 1) * k)
 def join(line, waves):
     r = recipe(line); n = len(waves)
-    if 'act' not in r: return np.concatenate([w.astype('float64') for w in waves])
+    if 'act' not in r:
+        x = np.concatenate(waves); tempo, st = r.get('tempo', 1), r.get('semitones', 0)
+        if tempo != 1 or st: x = np.array(hurry(x, tempo, st))
+        return whisper(x) if r.get('whisper') else x.astype('float64')
     g = gasp(line['speaker']); out = []
     for i, x in enumerate(waves):
         if i and (i % 2 or n == 2): out += [np.zeros(int(0.02 * SR)), g * r['gasp'] * (1 if i == 1 else 0.8)]
