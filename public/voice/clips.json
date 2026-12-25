@@ -3351,5 +3351,44 @@
   "dry_word_errors": 0,
   "heard_radio": "If you're sliding to the right, tap the left arrow.",
   "radio_word_errors": 1
+ },
+ "coach-dfe09da2": {
+  "id": "coach-dfe09da2",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're sliding to the right. A touch of left stick.",
+  "fingerprint": "2351623eaa67",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "You're sliding to the right. A touch of left stick.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 22,
+  "measured_dry": {
+   "seconds": 2.38,
+   "words_per_second": 4.19,
+   "pitch_hz": 214,
+   "pitch_range_semitones": 23.3,
+   "longest_gap": 0.51,
+   "lufs_as_recorded": -20.7
+  },
+  "heard_dry": "You're sliding to the right, a touch of left stick.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're sliding to the right, a touch of elastic.",
+  "radio_word_errors": 2
  }
 }
