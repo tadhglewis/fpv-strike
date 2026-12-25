@@ -1,6 +1,8 @@
 """Records radio lines with Chatterbox and puts them through a synthesised field radio. See README.md next to this file.
-   python tools/voices/record.py tools/voices/test-lines.json docs/voice-test [--only id,id] [--takes 5] [--force] [--reel]
+   python tools/voices/record.py tools/voices/test-lines.json docs/voice-test [--only id,id] [--takes 4] [--force] [--reel]
 Each line gives <id>.m4a (radio) and <id>-dry.m4a, plus an entry in <out>/clips.json. Lines already recorded are skipped.
+A frightened line is acted phrase by phrase ("|" in the text): each phrase is recorded on its own, then hurried, given wider
+pitch swings, a shake and cracks, and joined with gasps. Said in one go, the model shouts every word on the same note.
 No recordings of people go in: every voice is the model's own default voice, or that voice shifted in pitch and formants."""
 import argparse, fcntl, hashlib, json, os, re, subprocess, sys, time, warnings
 from contextlib import contextmanager
@@ -18,23 +20,31 @@ SPEAKERS = {
     'commander': {'shift': 0.84, 'scene': 'firefight'},
     'driver':    {'shift': 1.18, 'pitch': 0.93, 'scene': 'truck'},
 }
-# mood: which reference the voice is copied from (the emotion of the reference
-# carries over, and does more than exaggeration: tense and scared sounded flat when copied from milder ones). lift: how far above the
-# speaker's calm pitch the line should sit, in semitones; of the good takes the closest one wins. drive: microphone overdrive.
+# How a frightened line builds from its first phrase to its last; lines with more or fewer than four phrases are fitted to it.
+ARC = {
+    'exaggeration': (1.20, 1.60, 1.60, 2.00),
+    'tempo':        (1.12, 1.25, 1.20, 1.20),
+    'lift':         (1.0, 3.0, 2.0, 3.0),    # semitones up
+    'swing':        (1.3, 1.8, 1.1, 1.4),    # pitch movement, 1 = as recorded
+    'shake':        (0.4, 0.9, 0.6, 0.8),    # semitones
+    'climb':        (3.0, 4.0, 4.0, 6.0),    # semitones from the start of the phrase to its end
+    'breath':       (0.0, 0.15, 0.0, 0.0),
+    'gain':         (0.9, 0.7, 1.05, 1.25),
+}
+# heat scales the exaggeration of the arc and act the rest of it; lift is added; drive is the microphone overdrive.
 INTENSITY = {
-    'calm':      {'exaggeration': 0.45, 'cfg_weight': 0.50, 'temperature': 0.70, 'mood': 'calm',     'lift': 0,  'drive': 1.3},
-    'tense':     {'exaggeration': 0.90, 'cfg_weight': 0.40, 'temperature': 0.85, 'mood': 'panicked', 'lift': 14, 'drive': 1.8},
-    'scared':    {'exaggeration': 1.25, 'cfg_weight': 0.35, 'temperature': 0.90, 'mood': 'panicked', 'lift': 18, 'drive': 2.4},
-    'panicked':  {'exaggeration': 1.50, 'cfg_weight': 0.30, 'temperature': 0.90, 'mood': 'panicked', 'lift': 20, 'drive': 3.2},
-    'screaming': {'exaggeration': 2.00, 'cfg_weight': 0.25, 'temperature': 1.00, 'mood': 'panicked', 'lift': 22, 'drive': 4.5},
+    'calm':      {'exaggeration': 0.45, 'cfg_weight': 0.50, 'temperature': 0.70, 'drive': 1.3},  # not acted, said in one go
+    'tense':     {'heat': 0.60, 'act': 0.40, 'lift': -3, 'gasp': 0.4, 'cfg_weight': 0.45, 'temperature': 0.85, 'drive': 1.8},
+    'scared':    {'heat': 0.80, 'act': 0.75, 'lift': -1, 'gasp': 0.9, 'cfg_weight': 0.40, 'temperature': 0.90, 'drive': 2.2},
+    'panicked':  {'heat': 1.00, 'act': 1.00, 'lift': 0,  'gasp': 1.0, 'cfg_weight': 0.35, 'temperature': 0.95, 'drive': 2.6},
+    'screaming': {'heat': 1.10, 'act': 1.20, 'lift': 3,  'gasp': 1.0, 'cfg_weight': 0.35, 'temperature': 0.95, 'drive': 3.2},
 }
-MOODS = {  # text, exaggeration, cfg_weight, temperature of the reference clips
-    'calm':     ('Copy that. We are holding at the crossroads and we can see the whole road from here. Send the next truck when you are ready.', 0.5, 0.5, 0.7),
-    'scared':   ("I can hear them! They're right behind the wall! Stay down, stay down! I don't know how many there are! Please, hurry up!", 1.1, 0.4, 0.8),
-    'panicked': ("Move! Move! Get down! They're right on top of us! Come on, come on, go! We have to get out of here right now!", 1.5, 0.3, 0.9),
+MOODS = {  # text, exaggeration, cfg_weight, temperature, first seed of the clips the voices are copied from; their emotion carries over
+    'rough': ("He's down! He's down! Oh my God, they're everywhere! Run! Run! What are you doing?! RUN! Get out of there!", 1.3, 0.4, 0.9, 21),
 }
-# Small steps around the preset, so the takes differ in more than the seed.
-STEPS = [(1.0, 0.0, 0.0), (1.15, -0.05, 0.05), (0.87, 0.05, -0.05), (1.0, -0.08, 0.1), (1.25, 0.0, 0.0), (0.8, 0.1, 0.0)]
+GASP = "[fear] Contact! Contact left! [gasp] Oh shit, shit! They're everywhere! Where the fuck is that Reaper?!"  # Chatterbox Turbo knows [gasp]
+# Steps around the preset (times exaggeration, plus cfg_weight), so the takes differ in more than the seed.
+STEPS = [(1.0, 0.0), (1.2, 0.15), (0.8, -0.05), (1.3, 0.05)]
 
 # ---------- speech ----------
 _tts = _stt = None
@@ -69,24 +79,42 @@ def generate(path, text, voice, seed, exaggeration, cfg_weight, temperature):
 
 def base_clip(mood):
     """The default voice in that mood. The other speakers are shifted copies of it."""
-    text, ex, cfg, temp = MOODS[mood]; base = CACHE / 'ref' / f'{mood}-base.wav'
+    text, ex, cfg, temp, first = MOODS[mood]; base = CACHE / 'ref' / f'{mood}-base.wav'
     with lock(CACHE / 'ref' / f'{mood}.lock'):
-        for seed in range(1, 7):
+        for seed in range(first, first + 6):
             if base.exists(): break
             tmp = CACHE / 'ref' / f'{mood}-try{seed}.wav'
             if not tmp.exists(): generate(tmp, text, None, seed, ex, cfg, temp)
             if word_errors(text, transcribe(load(tmp))[0]) <= 2: os.replace(tmp, base)
     if not base.exists(): sys.exit(f'no usable reference for {mood}')
     return base
-def reference(speaker, mood):
-    """The clip the voice is copied from. None = the voice built into the model."""
-    shift = SPEAKERS[speaker]['shift']
-    if shift == 1 and mood == 'calm': return None
-    pitch = SPEAKERS[speaker].get('pitch', shift); base = base_clip(mood); out = CACHE / 'ref' / f'{mood}-{shift:.2f}-{pitch:.2f}.wav'
+def shifted(src, out, shift, pitch):
     fx = f'rubberband=pitch={shift}:formant=shifted' + (f',rubberband=pitch={pitch / shift}:formant=preserved' if pitch != shift else '')
-    with lock(CACHE / 'ref' / f'{mood}.lock'):
-        if not out.exists(): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', base, '-af', fx, '-ar', str(SR), out], check=True)
+    with lock(out.with_suffix('.lock')):
+        if not out.exists(): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-af', fx, '-ar', str(SR), out], check=True)
     return out
+def reference(speaker):
+    """The frightened clip a speaker's voice is copied from."""
+    v = SPEAKERS[speaker]; pitch = v.get('pitch', v['shift'])
+    return shifted(base_clip('rough'), CACHE / 'ref' / f"rough-{v['shift']:.2f}-{pitch:.2f}.wav", v['shift'], pitch)
+
+def gasp(speaker):
+    """A sharp breath: Chatterbox Turbo says a line with [gasp] in it, and the breath is cut out."""
+    import librosa, soundfile as sf
+    cutout, said = CACHE / 'ref' / 'gasp.wav', CACHE / 'ref' / 'gasp-line.wav'
+    with lock(CACHE / 'ref' / 'gasp.lock'):
+        if not said.exists():
+            import torch; from chatterbox.tts_turbo import ChatterboxTurboTTS as Turbo
+            norm = Turbo.norm_loudness; Turbo.norm_loudness = lambda *a, **k: norm(*a, **k).astype('float32')  # it returns doubles with numpy 2, which the model refuses
+            m = Turbo.from_pretrained('cpu'); m.prepare_conditionals(str(reference('commander'))); torch.manual_seed(1)
+            sf.write(said, m.generate(GASP, temperature=0.9)[0].numpy(), SR); del m
+        if not cutout.exists():
+            x = trim(load(said)); segs, _ = stt().transcribe(librosa.resample(x, orig_sr=SR, target_sr=16000), word_timestamps=True, language='en')
+            ws = [w for q in segs for w in q.words]; i = next(k for k, w in enumerate(ws) if w.word.strip().lower().startswith('left'))
+            g = x[int(ws[i].end * SR):int(ws[i + 1].start * SR) + 600].copy(); g[:200] *= np.linspace(0, 1, 200); g[-200:] *= np.linspace(1, 0, 200)
+            sf.write(cutout, g / np.abs(g).max() * 0.8, SR)
+    v = SPEAKERS[speaker]; k = v['shift'] / SPEAKERS['commander']['shift']
+    return load(cutout if k == 1 else shifted(cutout, CACHE / 'ref' / f'gasp-{k:.2f}.wav', k, k)) * 2.0
 
 def load(path):
     import soundfile as sf
@@ -129,13 +157,42 @@ def measure(wav, text):
             'pitch_range_semitones': round(float(12 * np.log2(p[2] / p[0])), 1), 'lufs': round(float(pyloudnorm.Meter(SR).integrated_loudness(wav)), 1),
             'longest_gap': round(gap * 256 / SR, 2)}
 
-def faults(line, m, errors):
+def faults(m, errors):
     out = []
     if errors: out.append(f'{errors} wrong words')
     if m['longest_gap'] > 0.9: out.append('long gap')
-    if not 1.2 <= m['words_per_second'] <= 6: out.append('odd speed')
+    if not 1.0 <= m['words_per_second'] <= 6: out.append('odd speed')
     if m['lufs'] < -40: out.append('nearly silent')
     return out
+
+# ---------- acting ----------
+def hurry(x, tempo):
+    return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', f'rubberband=tempo={tempo}:formant=preserved', '-f', 'f32le', '-'],
+        input=np.asarray(x, 'float32').tobytes(), capture_output=True, check=True).stdout, 'float32')
+def act(x, lift, swing, shake, climb, breath):
+    """Sings the phrase again with a new pitch line: wider swings, a shake of about 7 Hz, a climb, and cracks on the highest notes."""
+    import pyworld as pw
+    x = x.astype('float64'); rng = np.random.default_rng(1); f, t = pw.harvest(x, SR, f0_floor=70, f0_ceil=750); f = pw.stonemask(x, f, t, SR)
+    spectrum, noise = pw.cheaptrick(x, f, t, SR), pw.d4c(x, f, t, SR); v = f > 0; n = len(f)
+    if v.sum() < 10: return x
+    st = 12 * np.log2(np.where(v, f, 1)); mid = np.median(st[v])
+    wobble = np.sin(2 * np.pi * np.cumsum(7.5 + 1.5 * rng.standard_normal(n)) * 0.005) * shake + smooth(rng.standard_normal(n), 0.6) * shake * 1.5
+    new = mid + (st - mid) * swing + lift + climb * (np.arange(n) / n - 0.5) + wobble
+    crack = v & (new > np.percentile(new[v], 92)) & (np.sin(np.arange(n) * 0.9 + rng.uniform(0, 6)) > 0.3)
+    f = np.where(v, np.clip(2 ** ((new + 3.5 * crack) / 12), 70, 780), 0)
+    return pw.synthesize(f.copy(order='C'), spectrum, np.clip(noise + breath * (1 - noise), 0, 1).copy(order='C'), SR)
+def arc(name, i, n): return float(np.interp(i / max(1, n - 1) if n > 1 else 1, np.linspace(0, 1, 4), ARC[name]))
+def join(line, waves):
+    r = recipe(line); n = len(waves)
+    if 'act' not in r: return np.concatenate([w.astype('float64') for w in waves])
+    k = r['act']; g = gasp(line['speaker']); out = []
+    for i, x in enumerate(waves):
+        a = {name: arc(name, i, n) for name in ARC}
+        x = act(hurry(x, 1 + (a['tempo'] - 1) * k), a['lift'] * k + r['lift'], 1 + (a['swing'] - 1) * k, a['shake'] * k, a['climb'] * k, a['breath'] * k)
+        if i and (i % 2 or n == 2): out += [np.zeros(int(0.02 * SR)), g * r['gasp'] * (1 if i == 1 else 0.8)]
+        out.append(x / voiced_rms(x) * (1 + (a['gain'] - 1) * k))
+        if i % 2 and i < n - 1: out.append(np.zeros(int(0.02 * SR)))
+    return np.concatenate(out)
 
 # ---------- radio ----------
 def band(x, lo, hi, order=4):
@@ -217,43 +274,55 @@ def decode(path):
     return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-'], capture_output=True, check=True).stdout, 'float32')
 
 # ---------- lines ----------
-def recipe(line):  # a line may override any preset value: exaggeration, cfg_weight, temperature, mood, lift, drive
+def recipe(line):  # a line may override any preset value
     p = INTENSITY[line['intensity']]; return {k: line.get(k, v) for k, v in p.items()}
-# 'lift' only picks between takes, so changing it does not make a recording out of date
-def fingerprint(line): return hashlib.sha1(json.dumps([line['text'], line['speaker'], SPEAKERS[line['speaker']], {k: v for k, v in recipe(line).items() if k != 'lift'}], sort_keys=True).encode()).hexdigest()[:12]
+def phrases(line): return [x.strip() for x in line['text'].split('|')]
+def fingerprint(line):
+    r = recipe(line); own = [line['text'], line['speaker'], SPEAKERS[line['speaker']], r, line.get('seed'), line.get('radio_seed'), line.get('pick'), ARC if 'act' in r else 0]
+    return hashlib.sha1(json.dumps(own, sort_keys=True).encode()).hexdigest()[:12]
 
-def calm_pitch(speaker): return measure(trim(load(base_clip('calm'))), '')['pitch_hz'] * SPEAKERS[speaker].get('pitch', SPEAKERS[speaker]['shift'])
-
-def take(line, i):
-    """Makes (or finds) take i of a line, checks it, and returns its record."""
-    r = recipe(line); ex, cfg, temp = STEPS[i % len(STEPS)]
-    s = {'exaggeration': round(r['exaggeration'] * ex, 2), 'cfg_weight': round(max(0.1, r['cfg_weight'] + cfg), 2), 'temperature': round(r['temperature'] + temp, 2), 'seed': 100 + i}
-    base = CACHE / 'takes' / f'{line["id"]}-{fingerprint(line)}-{i}'; wav, info = base.with_suffix('.wav'), base.with_suffix('.json')
+def take(line, p, i):
+    """Makes (or finds) take i of phrase p, checks it, and returns its record."""
+    r = recipe(line); text = phrases(line)[p]; ex, cfg = STEPS[i % len(STEPS)]; frightened = 'act' in r
+    base = arc('exaggeration', p, len(phrases(line))) * r['heat'] if frightened else r['exaggeration']
+    s = {'exaggeration': round(base * ex, 2), 'cfg_weight': round(r['cfg_weight'] + cfg, 2), 'temperature': r['temperature'], 'seed': line.get('seed', 300) + 7 * i}
+    voice = reference(line['speaker']) if frightened else None
+    key = hashlib.sha1(json.dumps([text, str(voice and voice.name), s], sort_keys=True).encode()).hexdigest()[:16]
+    wav = CACHE / 'takes' / f'{key}.wav'; info = wav.with_suffix('.json')
     if info.exists() and wav.exists(): return json.loads(info.read_text())
-    wav.parent.mkdir(parents=True, exist_ok=True); voice = reference(line['speaker'], r['mood']); t = time.time()
-    generate(wav, line['text'], voice, s['seed'], s['exaggeration'], s['cfg_weight'], s['temperature'])
-    x = trim(load(wav)); heard, sure = transcribe(x); m = measure(x, line['text'])
-    rec = {'take': i, 'wav': str(wav), 'settings': s, 'heard': heard, 'confidence': round(sure, 2), 'measured': m,
-           'faults': faults(line, m, word_errors(line['text'], heard)), 'errors': word_errors(line['text'], heard), 'record_seconds': round(time.time() - t, 1)}
+    wav.parent.mkdir(parents=True, exist_ok=True); t = time.time()
+    generate(wav, text, voice, **s); x = trim(load(wav)); heard, sure = transcribe(x); m = measure(x, text); e = word_errors(text, heard)
+    rec = {'take': i, 'key': key, 'settings': s, 'heard': heard, 'confidence': round(sure, 2), 'measured': m, 'faults': faults(m, e), 'errors': e, 'record_seconds': round(time.time() - t, 1)}
     info.write_text(json.dumps(rec)); return rec
 
 def record(line, out, takes):
-    r = recipe(line); recs = []; i = 0
-    while i < takes or (not any(not x['faults'] for x in recs) and i < takes * 2):  # nothing usable yet: keep trying, up to twice as many
-        recs.append(take(line, i)); x = recs[-1]; i += 1
-        print(f"  {line['id']} take {x['take']}: {x['record_seconds']}s {x['measured']['pitch_hz']}Hz {'REJECT ' + ', '.join(x['faults']) if x['faults'] else 'ok'} | {x['heard']}", flush=True)
-    target = calm_pitch(line['speaker']) * 2 ** (r['lift'] / 12)
-    off = lambda x: abs(12 * np.log2(x['measured']['pitch_hz'] / target))
-    good = [x for x in recs if not x['faults']]; seed = int(fingerprint(line), 16) % 2 ** 32; best = None
-    for x in sorted(good, key=off) or [min(recs, key=lambda x: (x['errors'], len(x['faults'])))]:  # closest first; a slurred take shows once it is on the radio
-        voice = trim(load(x['wav'])).astype('float64'); wet = level(radio(voice, SPEAKERS[line['speaker']]['scene'], r['drive'], seed))
-        heard = transcribe(wet.astype('float32'))[0]; wrong = word_errors(line['text'], heard)
-        if best is None or wrong < best_wrong: best, best_wrong, best_heard, best_voice, best_wet = x, wrong, heard, voice, wet
+    import itertools, perth
+    r = recipe(line); ps = phrases(line); said = ' '.join(ps); pools = []; made = []
+    def rank(x):  # right words first; then a moving, hurried voice for the frightened, the clearest one for the calm
+        m = x['measured']; return (x['errors'], len(x['faults']), -(min(m['pitch_range_semitones'], 20) + 3 * m['words_per_second']) if 'act' in r else -x['confidence'])
+    for p, text in enumerate(ps):
+        recs = []
+        for i in [line['pick'][p]] if 'pick' in line else range(takes * 2):
+            if i >= takes and any(not x['faults'] for x in recs): break  # nothing usable yet: keep trying, up to twice as many
+            x = take(line, p, i); recs.append(x); made.append(x)
+            print(f"  {line['id']} phrase {p + 1} take {i}: {x['record_seconds']}s {'REJECT ' + ', '.join(x['faults']) if x['faults'] else 'ok'} | {x['heard']}", flush=True)
+        pools.append(sorted(recs, key=rank)[:2])
+    best = None; combos = sorted(itertools.product(*[range(len(x)) for x in pools]), key=sum)[:6]
+    for combo in combos:  # best takes first; a slurred one shows once it is on the radio
+        picked = [pool[k] for pool, k in zip(pools, combo)]; voice = join(line, [trim(load(CACHE / 'takes' / f"{x['key']}.wav")) for x in picked])
+        wet = level(radio(voice, SPEAKERS[line['speaker']]['scene'], r['drive'], line.get('radio_seed', int(fingerprint(line), 16) % 2 ** 32)))
+        heard = transcribe(wet.astype('float32'))[0]; wrong = word_errors(said, heard)
+        if best is None or wrong < best[0]: best = wrong, picked, voice, wet, heard
         if not wrong: break
-    encode(out / f"{line['id']}-dry.m4a", level(best_voice), '64k'); encode(out / f"{line['id']}.m4a", best_wet, '56k')
-    return {'id': line['id'], 'speaker': line['speaker'], 'intensity': line['intensity'], 'text': line['text'], 'fingerprint': fingerprint(line), 'passed': bool(good),
-            **best['settings'], 'take': best['take'] + 1, 'takes': len(recs), 'takes_passed': len(good), 'record_seconds': round(sum(x['record_seconds'] for x in recs)),
-            'measured_before_levelling': best['measured'], 'heard_dry': best['heard'], 'heard_radio': best_heard, 'radio_word_errors': best_wrong}
+    wrong, picked, voice, wet, heard = best; loud = measure((voice / voiced_rms(voice) * 0.1).astype('float32'), said); del loud['lufs']
+    stamp = perth.PerthImplicitWatermarker().apply_watermark  # the acting and the radio wear the model's watermark down, so it goes on again
+    dry = np.asarray(stamp(level(voice).astype('float32'), sample_rate=SR)); wet = np.asarray(stamp(wet.astype('float32'), sample_rate=SR))
+    encode(out / f"{line['id']}-dry.m4a", dry, '64k'); encode(out / f"{line['id']}.m4a", wet, '56k')
+    raw = [x['measured']['lufs'] for x in picked]; dry_heard = transcribe(dry.astype('float32'))[0]
+    return {'id': line['id'], 'speaker': line['speaker'], 'intensity': line['intensity'], 'text': said, 'fingerprint': fingerprint(line), 'passed': wrong == 0,
+            'phrases': [{'text': t, 'take': x['take'], **x['settings']} for t, x in zip(ps, picked)], 'preset': r,
+            'takes': len(made), 'takes_passed': sum(not x['faults'] for x in made), 'record_seconds': round(sum(x['record_seconds'] for x in made)),
+            'measured_dry': {**loud, 'lufs_as_recorded': round(float(np.mean(raw)), 1)}, 'heard_dry': dry_heard, 'dry_word_errors': word_errors(said, dry_heard), 'heard_radio': heard, 'radio_word_errors': wrong}
 
 def read_clips(out):
     f = out / 'clips.json'; return json.loads(f.read_text()) if f.exists() else {}
@@ -266,7 +335,7 @@ def reel(lines, out):
     encode(out / 'reel.m4a', np.concatenate(parts), '64k'); print('\n'.join(index))
 
 def main():
-    a = argparse.ArgumentParser(); a.add_argument('lines', type=Path); a.add_argument('out', type=Path); a.add_argument('--only', default=''); a.add_argument('--takes', type=int, default=5)
+    a = argparse.ArgumentParser(); a.add_argument('lines', type=Path); a.add_argument('out', type=Path); a.add_argument('--only', default=''); a.add_argument('--takes', type=int, default=4)
     a.add_argument('--threads', type=int, default=0); a.add_argument('--force', action='store_true', help='make the clips again; good takes in the cache are reused'); a.add_argument('--reel', action='store_true', help='also join all clips into reel.m4a')
     a = a.parse_args(); a.out.mkdir(parents=True, exist_ok=True); lines = json.loads(a.lines.read_text())
     if a.threads:
@@ -283,5 +352,5 @@ def main():
             clips = dict(sorted(clips.items(), key=lambda kv: order.index(kv[0]) if kv[0] in order else 999))
             tmp = a.out / 'clips.json.part'; tmp.write_text(json.dumps(clips, indent=1) + '\n'); os.replace(tmp, a.out / 'clips.json')
     if a.reel: reel(lines, a.out)
-    if failed: sys.exit('no clean take, listen before using: ' + ', '.join(failed))
+    if failed: sys.exit('words unclear on the radio, listen before using: ' + ', '.join(failed))
 if __name__ == '__main__': main()

@@ -4,14 +4,14 @@
 
 ## Set up
 
-Keep the environment and the model outside the repo. It needs ffmpeg with `rubberband`, about 10 GB of disk, about 6 GB of memory per copy, and `huggingface.co` with its download hosts for the first run.
+Keep the environment and the model outside the repo. It needs ffmpeg with `rubberband`, about 15 GB of disk, about 8 GB of memory per copy, and `huggingface.co` with its download hosts (`*.hf.co`) for the first run.
 
 ```bash
 uv venv -p 3.13 ~/voices-env
 ```
 
 ```bash
-uv pip install -p ~/voices-env chatterbox-tts==0.1.7 faster-whisper "setuptools<81"
+uv pip install -p ~/voices-env chatterbox-tts==0.1.7 faster-whisper pyworld "setuptools<81"
 ```
 
 (`setuptools<81` is for the watermark package, which still imports `pkg_resources`.)
@@ -25,21 +25,29 @@ uv pip install -p ~/voices-env chatterbox-tts==0.1.7 faster-whisper "setuptools<
 The input is a JSON list:
 
 ```json
-[{ "id": "driver-panicked", "speaker": "driver", "intensity": "panicked", "text": "Truck two's hit! I'm stuck!" }]
+[{ "id": "driver-panicked", "speaker": "driver", "intensity": "panicked", "text": "Truck two's hit! | Shit! I'm stuck! I'm stuck! | Get them the fuck off me!" }]
 ```
 
 - `speaker`: `hq`, `commander` or `driver`. Add more in `SPEAKERS`.
-- `intensity`: `calm`, `tense`, `scared`, `panicked` or `screaming`. The presets are in `INTENSITY`; a line can override any of them, for example `"exaggeration": 1.8`.
+- `intensity`: `calm`, `tense`, `scared`, `panicked` or `screaming`. The presets are in `INTENSITY`; a line can override any value, for example `"act": 1.3`.
+- `|` splits a frightened line into phrases, each performed on its own. Two to four short phrases work best. A calm line is said in one go.
+- `pick`, optional: the take to use for each phrase, for example `[0, 2, 0]`, once you have listened and chosen. `seed` and `radio_seed` fix the takes and the noises behind them.
 - Spell things the way they are said: `H Q`, `Fourteen`.
 
-Each line gives `<id>.m4a` (radio), `<id>-dry.m4a` (voice only) and an entry in `clips.json` with its settings and measurements. Lines already recorded are skipped, unless their text or settings changed. Takes are cached in `~/.cache/fpv-strike-voices` (or `VOICE_CACHE`), so a stopped run carries on where it was.
+Each line gives `<id>.m4a` (radio), `<id>-dry.m4a` (voice only) and an entry in `clips.json` with its settings and measurements. Lines already recorded are skipped, unless their text or settings changed. Takes are cached in `~/.cache/fpv-strike-voices` (or `VOICE_CACHE`), so a stopped run carries on where it was, and a change to the acting or the radio needs no new recordings.
 
-`--only id,id` records some lines, `--takes 8` makes more takes, `--force` rebuilds the clips from cached takes, `--threads 2` limits the processor use so that two copies can run side by side.
+`--only id,id` records some lines, `--takes 8` makes more takes, `--force` rebuilds the clips, `--threads 2` limits the processor use so that two copies can run side by side.
 
-## How a take is chosen
+## Where the panic comes from
 
-Takes with wrong words (speech-to-text check), long gaps or an odd speed are rejected. Of the rest, the take whose pitch is closest to the target for its intensity wins. That is only a measurement: **listen before using a clip.** If no take passes, the best one is still written, with `"passed": false`, and the script exits with an error.
+Chatterbox's `exaggeration` alone gives loud, not frightened: a whole line shouted on one note. Three things help more:
+
+1. The clip the voice is copied from. Its emotion carries over, so the frightened voices copy a hoarse, desperate one.
+2. One phrase at a time, each more desperate than the last (`ARC`).
+3. Acting afterwards (`act`): faster, wider pitch swings, a shake, cracks on the high notes, and gasps in between. The gasp comes from Chatterbox Turbo, which knows a `[gasp]` tag.
+
+Takes with wrong words (speech-to-text check), long gaps or an odd speed are rejected. The takes that move and hurry most win, and the finished line is checked again over the radio. Those are only measurements: **listen before using a clip.** If the words are not clear over the radio the clip is still written, with `"passed": false`, and the script exits with an error.
 
 ## Voices
 
-No recording of a real person goes in. HQ is the voice built into the model. The commander and the driver are copied from clips the script makes itself: the built-in voice, shifted down or up in pitch and formants. Those clips live in the cache; deleting it, or using another machine, can change the voices slightly. The model's inaudible watermark is left on. Gunfire, explosions, engine and radio noise are generated in code.
+No recording of a real person goes in. HQ is the voice built into the model. The commander and the driver are copied from a clip the script makes itself: the built-in voice, shifted in pitch and formants. That clip lives in the cache; deleting it, or using another machine, can change the voices slightly. The model's inaudible watermark is left on, and put on again after the acting and the radio, which wear it down. Gunfire, explosions, engine and radio noise are generated in code.
