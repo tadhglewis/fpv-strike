@@ -584,6 +584,45 @@
   "heard_radio": "Raise the throttle and keep climbing until you're above the mast.",
   "radio_word_errors": 0
  },
+ "coach-6fa15599": {
+  "id": "coach-6fa15599",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Gently. Let go of W for a moment.",
+  "fingerprint": "c24c9b94e651",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Gently. Let go of W for a moment.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 15,
+  "measured_dry": {
+   "seconds": 2.2,
+   "words_per_second": 3.63,
+   "pitch_hz": 165,
+   "pitch_range_semitones": 15.9,
+   "longest_gap": 0.51,
+   "lufs_as_recorded": -19.0
+  },
+  "heard_dry": "gently. Let go of W for a moment.",
+  "dry_word_errors": 0,
+  "heard_radio": "Gently. Let go of W for a moment.",
+  "radio_word_errors": 0
+ },
  "coach-9cb657b6": {
   "id": "coach-9cb657b6",
   "speaker": "coach",
@@ -660,6 +699,45 @@
   "heard_dry": "You're too low, add a little throttle.",
   "dry_word_errors": 0,
   "heard_radio": "You're too low. Add a little throttle.",
+  "radio_word_errors": 0
+ },
+ "coach-cf194ca8": {
+  "id": "coach-cf194ca8",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "You're too high. Ease off the throttle.",
+  "fingerprint": "de1cd2c52b88",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "You're too high. Ease off the throttle.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 14,
+  "measured_dry": {
+   "seconds": 1.8,
+   "words_per_second": 3.89,
+   "pitch_hz": 157,
+   "pitch_range_semitones": 10.8,
+   "longest_gap": 0.23,
+   "lufs_as_recorded": -19.4
+  },
+  "heard_dry": "You're too high, ease off the throttle.",
+  "dry_word_errors": 0,
+  "heard_radio": "You're too high. Ease off the throttle.",
   "radio_word_errors": 0
  },
  "coach-825af26f": {
