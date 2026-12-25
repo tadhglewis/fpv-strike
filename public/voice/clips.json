@@ -701,6 +701,45 @@
   "heard_radio": "Flip the mode switch to angle",
   "radio_word_errors": 0
  },
+ "coach-9bd75b4b": {
+  "id": "coach-9bd75b4b",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Press M until you're in acro mode.",
+  "fingerprint": "232dc38532d9",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Press M until you're in acro mode.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 22,
+  "measured_dry": {
+   "seconds": 2.16,
+   "words_per_second": 3.24,
+   "pitch_hz": 142,
+   "pitch_range_semitones": 10.9,
+   "longest_gap": 0.31,
+   "lufs_as_recorded": -20.8
+  },
+  "heard_dry": "Press M until you're in Acro mode.",
+  "dry_word_errors": 0,
+  "heard_radio": "Press M until you're in Acro mode.",
+  "radio_word_errors": 0
+ },
  "hq-e029a035": {
   "id": "hq-e029a035",
   "speaker": "hq",
