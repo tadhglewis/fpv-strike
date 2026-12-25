@@ -2095,16 +2095,16 @@
   "speaker": "driver",
   "intensity": "tense",
   "text": "Coming through the village to pick them up.",
-  "fingerprint": "0f4b9cf34cda",
+  "fingerprint": "aeaabbdfa3b6",
   "passed": true,
   "phrases": [
    {
     "text": "Coming through the village to pick them up.",
-    "take": 1,
-    "exaggeration": 0.86,
-    "cfg_weight": 0.6,
+    "take": 0,
+    "exaggeration": 0.72,
+    "cfg_weight": 0.45,
     "temperature": 0.85,
-    "seed": 307
+    "seed": 300
    }
   ],
   "preset": {
@@ -2116,19 +2116,19 @@
    "temperature": 0.85,
    "drive": 1.8
   },
-  "takes": 2,
-  "takes_passed": 2,
-  "record_seconds": 34,
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 18,
   "measured_dry": {
-   "seconds": 1.43,
-   "words_per_second": 5.61,
-   "pitch_hz": 496,
-   "pitch_range_semitones": 1.2,
-   "longest_gap": 0.06,
-   "lufs_as_recorded": -14.1
+   "seconds": 1.63,
+   "words_per_second": 4.91,
+   "pitch_hz": 205,
+   "pitch_range_semitones": 5.9,
+   "longest_gap": 0.04,
+   "lufs_as_recorded": -15.5
   },
-  "heard_dry": "coming through the village to pick them up.",
-  "dry_word_errors": 0,
+  "heard_dry": "coming to the village to pick them up.",
+  "dry_word_errors": 1,
   "heard_radio": "Coming through the village to pick them up.",
   "radio_word_errors": 0
  },
