@@ -1995,6 +1995,56 @@
   "heard_radio": "And from the west, of course from the west.",
   "radio_word_errors": 0
  },
+ "borova-2707c197": {
+  "id": "borova-2707c197",
+  "speaker": "commander",
+  "intensity": "tense",
+  "text": "We want those maps! Don't let it leave!",
+  "fingerprint": "013b86368b8d",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "We want those maps!",
+    "take": 1,
+    "exaggeration": 0.86,
+    "cfg_weight": 0.6,
+    "temperature": 0.85,
+    "seed": 307
+   },
+   {
+    "text": "Don't let it leave!",
+    "take": 1,
+    "exaggeration": 1.44,
+    "cfg_weight": 0.6,
+    "temperature": 0.85,
+    "seed": 307
+   }
+  ],
+  "preset": {
+   "heat": 0.6,
+   "act": 0.4,
+   "lift": -3,
+   "gasp": 0.4,
+   "cfg_weight": 0.45,
+   "temperature": 0.85,
+   "drive": 1.8
+  },
+  "takes": 5,
+  "takes_passed": 4,
+  "record_seconds": 53,
+  "measured_dry": {
+   "seconds": 2.29,
+   "words_per_second": 3.49,
+   "pitch_hz": 257,
+   "pitch_range_semitones": 4.7,
+   "longest_gap": 0.13,
+   "lufs_as_recorded": -13.6
+  },
+  "heard_dry": "We want those maps, don't let it leave!",
+  "dry_word_errors": 0,
+  "heard_radio": "We want those maps! Don't let it leave!",
+  "radio_word_errors": 0
+ },
  "sensor-ef8b5f22": {
   "id": "sensor-ef8b5f22",
   "speaker": "sensor",
