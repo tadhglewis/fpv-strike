@@ -584,6 +584,45 @@
   "heard_radio": "You're down, but not on the pad. Hop back over to it.",
   "radio_word_errors": 0
  },
+ "coach-73b83845": {
+  "id": "coach-73b83845",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Press M until you're in angle mode.",
+  "fingerprint": "f79de216e13f",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Press M until you're in angle mode.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 24,
+  "measured_dry": {
+   "seconds": 2.42,
+   "words_per_second": 2.9,
+   "pitch_hz": 161,
+   "pitch_range_semitones": 17.8,
+   "longest_gap": 0.35,
+   "lufs_as_recorded": -19.2
+  },
+  "heard_dry": "Press M until you're in angle mode.",
+  "dry_word_errors": 0,
+  "heard_radio": "Press M until you're in angle mode.",
+  "radio_word_errors": 0
+ },
  "hq-e029a035": {
   "id": "hq-e029a035",
   "speaker": "hq",
