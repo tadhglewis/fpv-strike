@@ -155,6 +155,45 @@
   "heard_radio": "Turn left with the left stick.",
   "radio_word_errors": 0
  },
+ "coach-201285b7": {
+  "id": "coach-201285b7",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Slow down. Tap the Down arrow.",
+  "fingerprint": "f60c08534dc8",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "Slow down. Tap the Down arrow.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 22,
+  "measured_dry": {
+   "seconds": 1.97,
+   "words_per_second": 3.05,
+   "pitch_hz": 193,
+   "pitch_range_semitones": 9.2,
+   "longest_gap": 0.34,
+   "lufs_as_recorded": -19.3
+  },
+  "heard_dry": "Slow down. Tap the down arrow.",
+  "dry_word_errors": 0,
+  "heard_radio": "Slow down. Tap the down arrow.",
+  "radio_word_errors": 0
+ },
  "hq-e029a035": {
   "id": "hq-e029a035",
   "speaker": "hq",
