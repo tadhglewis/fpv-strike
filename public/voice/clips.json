@@ -3572,7 +3572,7 @@
   "intensity": "calm",
   "text": "Give it a burst of W, then hold the Down arrow all the way round.",
   "fingerprint": "674c6a9f5f67",
-  "passed": false,
+  "passed": true,
   "phrases": [
    {
     "text": "Give it a burst of W, then hold the Down arrow all the way round.",
@@ -3601,9 +3601,9 @@
    "lufs_as_recorded": -19.6
   },
   "heard_dry": "Give it a burst of W, then hold the down arrow all the way around.",
-  "dry_word_errors": 1,
+  "dry_word_errors": 0,
   "heard_radio": "Give it a burst of W, then hold the down arrow all the way around.",
-  "radio_word_errors": 1
+  "radio_word_errors": 0
  },
  "coach-871a9a77": {
   "id": "coach-871a9a77",
@@ -3611,7 +3611,7 @@
   "intensity": "calm",
   "text": "Punch the throttle, then pull the stick right back, all the way round.",
   "fingerprint": "f46edba51a9c",
-  "passed": false,
+  "passed": true,
   "phrases": [
    {
     "text": "Punch the throttle, then pull the stick right back, all the way round.",
@@ -3640,9 +3640,9 @@
    "lufs_as_recorded": -19.1
   },
   "heard_dry": "Punch the throttle, then pull the stick right back, all the way around.",
-  "dry_word_errors": 1,
+  "dry_word_errors": 0,
   "heard_radio": "Punch the throttle then pull the stick right back all the way around",
-  "radio_word_errors": 1
+  "radio_word_errors": 0
  },
  "coach-5d47c72e": {
   "id": "coach-5d47c72e",
@@ -4586,7 +4586,7 @@
   "intensity": "calm",
   "text": "Hold D, and have a look round to the right.",
   "fingerprint": "1ed711160eaf",
-  "passed": false,
+  "passed": true,
   "phrases": [
    {
     "text": "Hold D, and have a look round to the right.",
@@ -4615,9 +4615,9 @@
    "lufs_as_recorded": -19.7
   },
   "heard_dry": "Hold D and have a look around to the right.",
-  "dry_word_errors": 1,
+  "dry_word_errors": 0,
   "heard_radio": "Hold D and have a look around to the right.",
-  "radio_word_errors": 1
+  "radio_word_errors": 0
  },
  "coach-c017fe62": {
   "id": "coach-c017fe62",
@@ -4625,7 +4625,7 @@
   "intensity": "calm",
   "text": "Push the left stick to the right, and have a look round.",
   "fingerprint": "6f829ec9a57a",
-  "passed": false,
+  "passed": true,
   "phrases": [
    {
     "text": "Push the left stick to the right, and have a look round.",
@@ -4654,9 +4654,9 @@
    "lufs_as_recorded": -20.1
   },
   "heard_dry": "push the left stick to the right and have a look around.",
-  "dry_word_errors": 1,
+  "dry_word_errors": 0,
   "heard_radio": "Push the left stick to the right and have a look around.",
-  "radio_word_errors": 1
+  "radio_word_errors": 0
  },
  "coach-2375feeb": {
   "id": "coach-2375feeb",
@@ -4664,7 +4664,7 @@
   "intensity": "calm",
   "text": "Yaw to the right, and have a look round.",
   "fingerprint": "36473f9db24e",
-  "passed": false,
+  "passed": true,
   "phrases": [
    {
     "text": "Yaw to the right, and have a look round.",
@@ -4693,9 +4693,9 @@
    "lufs_as_recorded": -18.9
   },
   "heard_dry": "Yaw to the right and have a look around.",
-  "dry_word_errors": 1,
+  "dry_word_errors": 0,
   "heard_radio": "Yaw to the right and have a look around.",
-  "radio_word_errors": 1
+  "radio_word_errors": 0
  },
  "coach-6f1cdfba": {
   "id": "coach-6f1cdfba",
@@ -4954,9 +4954,9 @@
    "temperature": 0.75,
    "drive": 1.0
   },
-  "takes": 4,
+  "takes": 6,
   "takes_passed": 0,
-  "record_seconds": 124,
+  "record_seconds": 189,
   "measured_dry": {
    "seconds": 3.27,
    "words_per_second": 3.36,
@@ -4966,9 +4966,9 @@
    "lufs_as_recorded": -18.1
   },
   "heard_dry": "hold W, and climb to 40 meters. We dive from there.",
-  "dry_word_errors": 1,
+  "dry_word_errors": 0,
   "heard_radio": "Hold W and climb to 40 meters. We die from there.",
-  "radio_word_errors": 2
+  "radio_word_errors": 1
  },
  "coach-90b26e0f": {
   "id": "coach-90b26e0f",
@@ -4976,7 +4976,7 @@
   "intensity": "calm",
   "text": "Raise the throttle, and climb to forty metres. We dive from there.",
   "fingerprint": "9dc1931fc85f",
-  "passed": false,
+  "passed": true,
   "phrases": [
    {
     "text": "Raise the throttle, and climb to forty metres. We dive from there.",
@@ -5005,9 +5005,9 @@
    "lufs_as_recorded": -18.4
   },
   "heard_dry": "Raise the throttle and climb to 40 meters. We dive from there.",
-  "dry_word_errors": 1,
+  "dry_word_errors": 0,
   "heard_radio": "Raise the throttle and climb to 40 meters. We dive from there.",
-  "radio_word_errors": 1
+  "radio_word_errors": 0
  },
  "coach-c86df60c": {
   "id": "coach-c86df60c",
@@ -5171,7 +5171,7 @@
   "intensity": "calm",
   "text": "You flew past it. Turn round, there's time.",
   "fingerprint": "21bac2773bc4",
-  "passed": false,
+  "passed": true,
   "phrases": [
    {
     "text": "You flew past it. Turn round, there's time.",
@@ -5200,9 +5200,9 @@
    "lufs_as_recorded": -19.8
   },
   "heard_dry": "You flew past it. Turn around, there's time.",
-  "dry_word_errors": 1,
+  "dry_word_errors": 0,
   "heard_radio": "You flew past it. Turn around. There's time.",
-  "radio_word_errors": 1
+  "radio_word_errors": 0
  },
  "coach-f31f6a9b": {
   "id": "coach-f31f6a9b",

@@ -143,7 +143,7 @@ def transcribe(wav):
 
 NUMBERS = dict(zip('0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20'.split(),
     'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split()), **{'40': 'forty', '90': 'ninety'})
-SPELLINGS = {'aw': 'oh', 'flack': 'flak', 'armored': 'armoured', 'neighbors': 'neighbours', 'medivac': 'medevac', 'keston': 'kesten', 'kestin': 'kesten', 'kestan': 'kesten', 'farther': 'further'}  # what the check writes for words it heard right
+SPELLINGS = {'aw': 'oh', 'around': 'round', 'meters': 'metres', 'flack': 'flak', 'armored': 'armoured', 'neighbors': 'neighbours', 'medivac': 'medevac', 'keston': 'kesten', 'kestin': 'kesten', 'kestan': 'kesten', 'farther': 'further'}  # what the check writes for words it heard right
 def words(text):
     text = re.sub(r'([a-z])(\d)', r'\1 \2', re.sub(r"['’]", '', text.lower())); text = re.sub(r'\b(\d+)(s?)\b', lambda m: NUMBERS.get(m[1], m[1]) + m[2], text)
     return re.sub(r'\bh q\b', 'hq', ' '.join(SPELLINGS.get(w, w) for w in re.findall(r'[a-z0-9]+', text))).split()
