@@ -122,6 +122,46 @@
   "heard_radio": "No lights, no talking, we'll be right underneath you.",
   "radio_word_errors": 0
  },
+ "borova-acff01a3": {
+  "id": "borova-acff01a3",
+  "speaker": "commander",
+  "intensity": "warm",
+  "text": "That's it. That's the whole city gone quiet.",
+  "fingerprint": "70f6a25483b2",
+  "passed": true,
+  "phrases": [
+   {
+    "text": "That's it. That's the whole city gone quiet.",
+    "take": 0,
+    "exaggeration": 0.6,
+    "cfg_weight": 0.45,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.6,
+   "cfg_weight": 0.45,
+   "temperature": 0.75,
+   "tempo": 0.97,
+   "drive": 1.2
+  },
+  "takes": 2,
+  "takes_passed": 2,
+  "record_seconds": 46,
+  "measured_dry": {
+   "seconds": 2.37,
+   "words_per_second": 3.37,
+   "pitch_hz": 115,
+   "pitch_range_semitones": 10.5,
+   "longest_gap": 0.39,
+   "lufs_as_recorded": -18.0
+  },
+  "heard_dry": "That's it. That's the whole city gone quiet.",
+  "dry_word_errors": 0,
+  "heard_radio": "That's it. That's the whole city gone quiet.",
+  "radio_word_errors": 0
+ },
  "borova-4b5d58f9": {
   "id": "borova-4b5d58f9",
   "speaker": "commander",
