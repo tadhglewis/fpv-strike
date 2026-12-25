@@ -6,7 +6,7 @@
 
 ### [▶ Play it now](https://fpv-strike.tadhglewis.workers.dev)
 
-![Flying through a warehouse, ramming a helicopter, a house blown apart and a fuel depot exploding](docs/media/hero.webp)
+![A strike drone hitting a truck, a dropper bombing a farmhouse, a fast run through a warehouse and a Reaper blowing up a fuel depot](docs/media/hero.webp)
 
 3 aircraft · 14 missions · 4 maps · keyboard or a real RC radio
 
