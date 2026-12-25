@@ -311,6 +311,45 @@
   "heard_radio": "Straight ahead, push the stick forward.",
   "radio_word_errors": 0
  },
+ "coach-c45cc64a": {
+  "id": "coach-c45cc64a",
+  "speaker": "coach",
+  "intensity": "calm",
+  "text": "Turn round until the marker for home is dead ahead.",
+  "fingerprint": "86326e89b4db",
+  "passed": false,
+  "phrases": [
+   {
+    "text": "Turn round until the marker for home is dead ahead.",
+    "take": 0,
+    "exaggeration": 0.65,
+    "cfg_weight": 0.5,
+    "temperature": 0.75,
+    "seed": 300
+   }
+  ],
+  "preset": {
+   "exaggeration": 0.65,
+   "cfg_weight": 0.5,
+   "temperature": 0.75,
+   "drive": 1.0
+  },
+  "takes": 1,
+  "takes_passed": 1,
+  "record_seconds": 25,
+  "measured_dry": {
+   "seconds": 2.47,
+   "words_per_second": 4.05,
+   "pitch_hz": 142,
+   "pitch_range_semitones": 12.0,
+   "longest_gap": 0.13,
+   "lufs_as_recorded": -18.3
+  },
+  "heard_dry": "Turn around until the marker for home is dead ahead.",
+  "dry_word_errors": 1,
+  "heard_radio": "Turn around until the mark of her home is dead ahead.",
+  "radio_word_errors": 4
+ },
  "hq-e029a035": {
   "id": "hq-e029a035",
   "speaker": "hq",
