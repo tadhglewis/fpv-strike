@@ -19,12 +19,12 @@ import { clamp, rng } from './noise';
 
 /** Chance of noticing somebody in one look. `off` is the angle from where the watcher faces. */
 export function notice(o: { dist: number; off: number; vehicle?: boolean; firing?: boolean; moving?: boolean; low?: boolean; alert?: boolean }): number {
-  let far = o.vehicle ? 260 : 125; if (o.firing) far *= 1.7; if (o.moving) far *= 1.25; if (o.low) far *= 0.55; if (o.alert) far *= 1.35; far *= o.off < 1 ? 1 : o.off < 1.9 ? 0.6 : o.firing ? 0.45 : 0.14;
+  if (o.dist < 7) return 1; /* footsteps */ let far = o.vehicle ? 260 : 125; if (o.firing) far *= 1.7; if (o.moving) far *= 1.25; if (o.low) far *= 0.55; if (o.alert) far *= 1.35; far *= o.off < 1 ? 1 : o.off < 1.9 ? 0.6 : o.firing ? 0.45 : 0.14;
   return o.dist > far ? 0 : clamp(1.25 * (1 - o.dist / far) + 0.12, 0, 1);
 }
 /** Chance that one rifle round finds a man. `guard` is how much of him shows: 1 in the open, less behind cover. */
 export function rifleHit(o: { dist: number; guard: number; running?: boolean; prone?: boolean; supp?: number; moving?: boolean; marksman?: boolean }): number {
-  return (o.marksman ? 0.16 : 0.05) / (1 + (o.dist / (o.marksman ? 120 : 45)) ** 2) * o.guard * (o.running ? 0.55 : 1) * (o.prone ? 0.5 : 1) * (1 - 0.75 * clamp(o.supp ?? 0, 0, 1)) * (o.moving ? 0.25 : 1);
+  return ((o.marksman ? 0.16 : 0.05) / (1 + (o.dist / (o.marksman ? 120 : 45)) ** 2) + 0.3 * Math.exp(-o.dist / 7)) * o.guard * (o.running ? 0.55 : 1) * (o.prone ? 0.5 : 1) * (1 - 0.75 * clamp(o.supp ?? 0, 0, 1)) * (o.moving ? 0.25 : 1);
 }
 /** Chance that a rocket aimed by eye, or a tank shell, hits a vehicle. */
 export function shellHit(kind: 'shell' | 'rocket', dist: number, moving = false) { return clamp((kind === 'shell' ? 0.86 - dist / 620 : 0.8 - dist / 260) * (moving ? 0.7 : 1), 0.06, 0.9); }
@@ -32,7 +32,7 @@ export type Fire = 'shell' | 'rocket' | 'cannon' | 'heavy' | 'mg' | 'rifle';
 /** What a hit does to a vehicle, 1 being all of it. `along`: 1 from straight behind, -1 from straight ahead. The numbers are smaller than for the player's weapons, who is meant to decide the battle. */
 export function vehicleHit(fire: Fire, kind: VehicleKind, along: number): number {
   const tank = kind === 'tank'; if (kind === 'ammo' || kind === 'fueltank') return 0;
-  if (fire === 'shell') return tank ? (along < -0.55 ? 0.17 : along > 0.55 ? 0.6 : 0.42) : kind === 'carrier' ? 0.9 : 0.55;
+  if (fire === 'shell') return tank ? (along < -0.55 ? 0.24 : along > 0.55 ? 0.65 : 0.48) : kind === 'carrier' ? 0.9 : 0.55;
   if (fire === 'rocket') return tank ? (along < -0.55 ? 0.12 : along > 0.55 ? 0.5 : 0.34) : kind === 'carrier' ? 0.9 : kind === 'apc' ? 0.45 : 0.5;
   if (tank || kind === 'howitzer') return 0; if (kind === 'apc' || kind === 'carrier') return fire === 'cannon' ? 0.014 : fire === 'heavy' ? 0.004 : 0;
   return { cannon: 0.035, heavy: 0.045, mg: 0.004, rifle: 0.0015 }[fire];
@@ -58,6 +58,12 @@ export function pickRescuer(at: P2, mates: Mate[], fighting: boolean): number {
 }
 /** Whether a man is in the cover he was sent to, or at the corner of it he fires from. */
 export const atSpot = (p: ArrayLike<number>, s: { at: P2; out: P2 }) => [s.at, s.out].some((q) => Math.hypot(p[0] - q[0], p[2] - q[1]) < 1.2);
+/** Metres within which a man drops what he is doing and fights whoever is in front of him, and within which he goes for him with a knife */
+export const CLOSE = 20, KNIFE = 6;
+/** Chance in a second that he draws a knife instead of shooting: only right up close, and gladly with an empty magazine. */
+export const drawsKnife = (dist: number, empty: boolean) => (dist > KNIFE ? 0 : dist < 2.2 ? 3 : empty ? 2.5 : 0.35);
+/** Chance that a stab gets through. From behind there is hardly a defence, and a man already on the ground has little. */
+export const stabHit = (behind: boolean, low: boolean) => (behind ? 0.92 : low ? 0.8 : 0.58);
 /** Half a squad runs while the other half shoots, then they swap. */
 export const bounding = (i: number, phase: number) => (i + phase) % 2 === 0;
 /** Whose doing a hit was */
@@ -100,12 +106,15 @@ export class Team {
 }
 /** What a vehicle's gunner is up to. big: seconds to the next main gun shot. gap: seconds to the next round. since: when the target was last in sight. */
 interface Gun { t: number; burst: number; big: number; gap: number; next: number; target: Thing | 'drone' | 'reaper' | null; since: number; sprung: number; at: Vec3 | null; off: number; hitT: number; from: Vec3 | null; /** Flak: how nearly it has found the drone, 0 to 1, when it last looked, and when it found it and lost it */ heed: number; looked: number; found: number; lost: number; /** Squads made of those who climbed out, and how many did */ fight?: SquadDef; crew?: SquadDef; freed: number }
-interface Shell { fire: 'shell' | 'rocket' | 'arty'; p: Vec3; a: Vec3; b: Vec3; t: number; T: number; to: Unit | null; by: By; from: Vec3; high: number; smoke: number; mesh: THREE.Object3D | null }
+interface Shell { fire: 'shell' | 'rocket' | 'arty'; p: Vec3; a: Vec3; b: Vec3; t: number; T: number; to: Unit | null; by: By; from: Vec3; high: number; smoke: number; mesh: THREE.Object3D | null; /** It flies on past what it was aimed at, and out of sight if nothing stops it */ past?: boolean }
 interface Puff { t: number; at: Vec3; kind: 'drone' | 'round' | 'show' | 'hit' }
 /** Machine-gun and cannon habits: rounds a second, rounds in a burst, seconds between bursts, reach, spread in radians */
 const AUTO: Partial<Record<VehicleKind, { rate: number; burst: number; rest: number; reach: number; spread: number; fire: 'mg' | 'heavy' | 'cannon' }>> = { carrier: { rate: 8, burst: 10, rest: 1.7, reach: 300, spread: 0.01, fire: 'heavy' }, tank: { rate: 11, burst: 9, rest: 2.8, reach: 240, spread: 0.013, fire: 'mg' }, apc: { rate: 9, burst: 9, rest: 1.9, reach: 280, spread: 0.011, fire: 'heavy' }, flak: { rate: 15, burst: 24, rest: 1.7, reach: 420, spread: 0.012, fire: 'cannon' } };
 const MAIN: Partial<Record<VehicleKind, { reload: number; reach: number }>> = { tank: { reload: 8, reach: 430 }, howitzer: { reload: 11, reach: 520 } };
 const SALVO = 24;
+
+/** Two men with knives. t: seconds since they came together, or since the last thrust */
+interface Duel { a: Soldier; b: Soldier; t: number; met: boolean; done: boolean; since: number; behind: boolean }
 
 export class Combat {
   teams: Team[] = []; private guns = new Map<Unit, Gun>(); private shells: Shell[] = []; private puffs: Puff[] = []; private r = rng(777); private turnS = 0; private looks = 0; private hunts = 0; private counted = new Set<Unit>(); private blame = new Map<Unit, By>(); private warned = -99; private warnT = -99; private flakT = -9; /** How hard the drone has been turning lately, and its speed a moment ago */ private jink = 0; private lastV: Vec3 = [0, 0, 0]; private rocket: THREE.Mesh | null = null; private ours: Thing[] = []; private theirs: Thing[] = []; private boxes: Box[] = [];
@@ -119,7 +128,7 @@ export class Combat {
   /** The same for vehicles. Our guns wear theirs down slowly: finishing them is the player's work. */
   private toll(ours: boolean) { return (this.g.mission.heat ?? 1) * (ours ? 0.72 : 0.3); }
   /** Whether this soldier has something to do; if not he strolls about. */
-  busy(s: Soldier) { return !!s.team && (s.fled > this.now || !!s.patient || this.now - s.team.last < 14 || !!s.squad.attack || s.team.quiet || s.team.mode === 'break'); }
+  busy(s: Soldier) { return !!s.team && (!!s.duel || !!s.post || s.fled > this.now || !!s.patient || this.now - s.team.last < 14 || !!s.squad.attack || s.team.quiet || s.team.mode === 'break'); }
 
   // ------------------------------------------------------------ joining up
   private enrol(s: Soldier) { let t = this.teams.find((x) => x.men.length > 0 && x.men[0].squad === s.squad); if (!t) { t = new Team(s.ours, s.squad.x, s.squad.z); this.teams.push(t); } t.men.push(s); t.start++; s.team = t; s.born = this.now; if (s.kit.type === 'at') s.arm(s.kit.load === 'heavy' ? 4 : 3); s.mag = this.clip(s); s.next = this.now + this.r() * 0.3; }
@@ -186,7 +195,7 @@ export class Combat {
     for (const t of this.teams) if (this.now > t.next) { t.next = this.now + 0.5 + this.r() * 0.2; this.command(t); }
     this.lead(); // Thinking is shared out: a handful of sight checks a frame, starting where the last frame left off
     const S = g.squad, n = S.length; let i = 0; for (; i < n && this.looks < 6 && this.hunts < 2; i++) { const s = S[(this.turnS + i) % n]; if (this.now < s.next || !s.alive) continue; if (s.ride) { this.dismount(s); continue; } s.next = this.now + 0.22 + this.r() * 0.12; this.think(s); } this.turnS = n ? (this.turnS + i) % n : 0;
-    for (const s of S) if (!s.out && !s.ride) this.act(s, dt); for (let k = 0; k < g.units.length; k++) this.unit(g.units[k], dt);
+    this.fence(dt); for (const s of S) if (!s.out && !s.ride && !s.duel) this.act(s, dt); for (let k = 0; k < g.units.length; k++) this.unit(g.units[k], dt);
   }
 
   private trails = new Map<Soldier, { at: P2; rest: P2[] }>(); private asked = new WeakMap<Soldier, number>(); private nearing = new WeakMap<Soldier, { goal: P2; l: number; t: number }>();
@@ -218,7 +227,7 @@ export class Combat {
 
   /** Look around and decide, a few times a second. */
   private think(s: Soldier) {
-    const t = s.team, w = this.g.w; if (s.down) { if (s.downT > 1 && s.downT < 9 && !s.goal && !s.helper && !s.safe) { const th = t.threat(this.now), a = th ? Math.atan2(s.pos[0] - th[0], s.pos[2] - th[2]) : this.r() * 6.28; s.goal = [s.pos[0] + Math.sin(a) * 4, s.pos[2] + Math.cos(a) * 4]; } return; }
+    const t = s.team, w = this.g.w; if (s.duel) return; if (s.down) { if (s.downT > 1 && s.downT < 9 && !s.goal && !s.helper && !s.safe) { const th = t.threat(this.now), a = th ? Math.atan2(s.pos[0] - th[0], s.pos[2] - th[2]) : this.r() * 6.28; s.goal = [s.pos[0] + Math.sin(a) * 4, s.pos[2] + Math.cos(a) * 4]; } return; }
     if (s.patient) { this.rescue(s); return; } if (s.alert > 1.5 && !s.ours && s.supp < 0.9) return;
     if (s.fled > this.now) { if (!s.goal && !s.spot) { s.spot = this.cover(s, t.threat(this.now) ?? [t.home[0], 0, t.home[1]], 12); s.stance = 'duck'; if (s.spot) { s.goal = [...s.spot.at]; s.pace = 'run'; } } return; } if (s.fled) { s.fled = 0; this.join(s); return; }
     // Look for enemies, the likeliest first
@@ -235,8 +244,10 @@ export class Combat {
     const look = (from: Vec3, near = 1e9) => { for (const f of [best, second]) { if (!f || Math.hypot(f.pos[0] - s.pos[0], f.pos[2] - s.pos[2]) > near) continue; const p = isMan(f) ? f.chest : f.centre; if (isMan(f) && !f.moving && f.spot && f.exposed) p[1] = f.pos[1] + EYES[f.spot.fire]; if (this.clear(from, p, f)) return f; } return null; };
     let see = look(from); // Somebody has come round behind his cover: up, turn, and fight him in the open
     if (!see && s.spot && !s.goal && (see = look([s.pos[0], s.pos[1] + EYES.aim, s.pos[2]], 30))) { s.spot = null; s.exposed = false; s.searched = this.now; }
-    if (see) { t.contacts.set(see, { t: this.now, p: [...see.pos] }); t.last = this.now; s.target = see; s.seen = this.now; } else if (s.target && (this.now - s.seen > 6 || (s.target as Thing).out)) s.target = null;
+    if (see) { t.contacts.set(see, { t: this.now, p: [...see.pos] }); t.last = this.now; s.target = see; s.seen = this.now; s.post = null; } else if (s.target && (this.now - s.seen > 6 || (s.target as Thing).out)) s.target = null;
     if (t.quiet) { s.goal = null; s.stance = 'duck'; return; } const th = t.threat(this.now), goal = this.goalOf(t, s);
+    // Face to face: no running past each other to the next bit of cover
+    if (see && isMan(see) && s.armed && t.mode !== 'break' && flat(see.pos, s.pos) < CLOSE) return;
     if (t.mode === 'break') { if (!s.goal && !s.spot) { s.spot = th && this.cover(s, th, 12); if (s.spot) { s.goal = [...s.spot.at]; s.pace = 'run'; } else s.stance = 'flat'; } return; }
     const far = goal ? Math.hypot(goal[0] - s.pos[0], goal[1] - s.pos[2]) : 0, contact = th && this.now - t.last < 15 ? Math.hypot(th[0] - s.pos[0], th[2] - s.pos[2]) : 1e9;
     // Moving up. Nobody about: jog there spread out. Under fire: by turns, from cover to cover
@@ -263,28 +274,64 @@ export class Combat {
   /** Aim, fire, reload and keep down, every frame. */
   private act(s: Soldier, dt: number) {
     if (s.patient || s.fled > this.now || (s.alert > 1.5 && !s.ours && s.supp < 0.9)) return; const T = s.target as Thing | null, fight = this.now - s.team.last < 14; s.cool -= dt; if (s.reload > 0 && (s.reload -= dt) <= 0) s.mag = this.clip(s);
+    if (!fight && this.now - s.team.last < 80 && !s.team.quiet && s.armed && !s.goal && !s.squad.attack && !s.fled) { this.watch(s); return; } if (fight) s.post = null; else if (s.post && this.now - s.team.last >= 80) s.post = null;
     if (!fight || s.team.quiet || !s.armed) { s.exposed = false; s.tubeT = 0; if (s.team.quiet || fight) s.stance = s.team.quiet ? 'duck' : 'flat'; s.aimAt = null; return; }
+    if (T && isMan(T) && !T.out && this.now - s.seen < 0.9 && s.team.mode !== 'break') { const D = flat(T.pos, s.pos); if (D < CLOSE) { this.closeIn(s, T, D, dt); return; } }
     // Up to fire, down to breathe
     const pinned = s.supp > 0.75, back = (pace: Soldier['pace']) => { if (s.spot && s.spot.out[0] !== s.spot.at[0]) { s.goal = [...(s.exposed ? s.spot.out : s.spot.at)]; s.pace = pace; } };
     if (s.exposed || !s.goal) { if (pinned && s.exposed) { s.exposed = false; s.phaseT = this.now + 2 + this.r() * 2; back('stoop'); } else if (this.now > s.phaseT) { const was = s.exposed; s.exposed = !was && !pinned && s.reload <= 0 && !!T; s.phaseT = this.now + (s.exposed ? 3.2 + this.r() * 3 : 1.6 + this.r() * 2.6); if (s.exposed !== was) back('walk'); } }
     if (s.tubeT > 0 || (T && !isMan(T) && s.rockets && s.exposed && !s.goal)) { this.tube(s, T, dt); if (s.tubeT > 0) return; }
-    s.stance = s.exposed ? s.spot?.fire ?? 'prone' : s.spot?.hide ?? 'flat'; s.aimAt = T ? (isMan(T) ? T.chest : T.centre) : s.team.threat(this.now); if (!s.exposed || !T || s.goal || s.cool > 0 || s.reload > 0) return;
+    s.stance = s.exposed ? s.spot?.fire ?? 'prone' : s.spot?.hide ?? (T || [...s.team.contacts.keys()].some((c) => !c.out) ? 'flat' : 'kneel' /* nobody left to hide from */); s.aimAt = T ? (isMan(T) ? T.chest : T.centre) : s.team.threat(this.now); if (!s.exposed || !T || s.goal || s.cool > 0 || s.reload > 0) return;
     if (!isMan(T) && (T.def.kind === 'tank' || T.def.kind === 'howitzer')) return; /* rifles do nothing to it */ const job = s.kit.type, mg = job === 'gunner', far = job === 'marksman';
     // A machine gunner keeps firing at where they were, a marksman takes one careful shot at a time
     if (s.burst <= 0) { if (this.now - s.seen > (mg ? 7 : 2.5)) return; s.burst = mg ? 8 + Math.floor(this.r() * 10) : far ? 1 : 2 + Math.floor(this.r() * 4); } s.burst--; s.mag--; s.cool = s.burst > 0 ? (mg ? 0.085 : 0.11) : mg ? 1.2 + this.r() * 1.4 : far ? 2.4 + this.r() * 1.8 : 0.8 + this.r() * 1.7;
     if (s.mag <= 0) { s.reload = mg ? 6 : 3.2; s.burst = 0; s.exposed = false; s.phaseT = this.now + s.reload; back('walk'); } s.fired = this.now; s.body.kick = mg ? 0.7 : 1; const a = s.muzzle(), D = dist3(a, T.pos);
     const hit = this.r() < (isMan(T) ? rifleHit({ dist: D, guard: this.guard(T), running: T.moving, prone: T.body.lie > 0.6, supp: s.supp, marksman: far }) * (mg ? 0.45 : 1) * this.heat(T.ours) / 0.7 : 0.5); this.round(a, T, D, hit, mg ? 0.012 : far ? 0.004 : 0.009, mg ? 'mg' : 'rifle', s.ours, s.pos);
   }
+  /** Somebody right in front of him: stop, shoulder the weapon and shoot, or go for him with the knife. */
+  private closeIn(s: Soldier, T: Soldier, D: number, dt: number) {
+    if (D < KNIFE && !T.duel && !T.ride && !s.tubeT && Math.abs(T.pos[1] - s.pos[1]) < 1 && this.r() < drawsKnife(D, s.reload > 0) * dt) { this.engage(s, T); return; }
+    if (s.goal) { s.goal = null; s.cool = Math.max(s.cool, 0.25 + this.r() * 0.3); } if (s.spot && !atSpot(s.pos, s.spot)) s.spot = null; s.tubeT = 0; s.exposed = true; s.phaseT = this.now + 1; s.stance = D < 9 ? 'aim' : s.reload > 0 ? 'duck' : s.spot?.fire ?? 'kneel'; s.aimAt = T.chest; if (s.cool > 0 || s.reload > 0) return;
+    const mg = s.kit.type === 'gunner'; if (s.burst <= 0) s.burst = mg ? 6 + Math.floor(this.r() * 6) : 3 + Math.floor(this.r() * 3); s.burst--; s.mag--; s.cool = s.burst > 0 ? (mg ? 0.085 : 0.12) : 0.45 + this.r() * 0.7; if (s.mag <= 0) { s.reload = mg ? 6 : 3.2; s.burst = 0; } s.fired = this.now; s.body.kick = mg ? 0.7 : 1; const a = s.muzzle();
+    this.round(a, T, D, this.r() < rifleHit({ dist: D, guard: this.guard(T), running: T.moving, prone: T.body.lie > 0.6, supp: s.supp * 0.5 }) * (mg ? 0.45 : 1) * this.heat(T.ours) / 0.7, mg ? 0.012 : 0.009, mg ? 'mg' : 'rifle', s.ours, s.pos);
+  }
+
+  // ------------------------------------------------------------ hand to hand
+  private duels: Duel[] = [];
+  private engage(a: Soldier, b: Soldier) {
+    const behind = (b.pos[0] - a.pos[0]) * -Math.sin(b.yaw) + (b.pos[2] - a.pos[2]) * -Math.cos(b.yaw) > 0; for (const s of [a, b]) { if (s.patient) { s.patient.helper = null; s.patient = null; } s.spot = null; s.exposed = false; s.tubeT = 0; s.burst = 0; s.goal = null; s.post = null; s.body.tube = false; s.body.round.visible = false; }
+    a.duel = b; b.duel = a; this.duels.push({ a, b, t: 0, met: false, done: false, since: this.now, behind });
+  }
+  /** Run in, thrust, and either it lands or the other man throws him off and strikes back. */
+  private fence(dt: number) {
+    for (let i = this.duels.length - 1; i >= 0; i--) {
+      const q = this.duels[i], { a, b } = q, d = flat(a.pos, b.pos), over = () => { this.duels.splice(i, 1); for (const s of [a, b]) { s.duel = null; if (!s.out) { s.goal = null; s.aimAt = null; s.stance = 'aim'; s.cool = 0.7; s.searched = this.now; } } };
+      if (a.out || b.out) { if (!q.done || (q.t += dt) > 0.45) over(); continue; } if ((!q.met && this.now - q.since > 3.5) || d > KNIFE + 3) { over(); continue; } a.team.last = b.team.last = this.now;
+      if (!q.met) { if (d > 0.98) { a.goal = [b.pos[0], b.pos[2]]; a.pace = 'run'; a.stance = 'knife'; if (!q.behind || d < 1.6) { b.stance = d < 2.1 ? 'ward' : 'aim'; b.aimAt = a.chest; } else b.stance = 'ready'; continue; } q.met = true; q.t = 0; a.goal = null; }
+      // They stand a blade's reach apart, circling a little
+      q.t += dt; const mx = (a.pos[0] + b.pos[0]) / 2, mz = (a.pos[2] + b.pos[2]) / 2, w = Math.atan2(a.pos[0] - mx, a.pos[2] - mz) + dt * (q.t < 0.35 ? 0.5 : 0), r = d / 2 + (0.45 - d / 2) * Math.min(1, dt * 9); for (const [s, k] of [[a, 1], [b, -1]] as const) { const x = mx + Math.sin(w) * r * k, z = mz + Math.cos(w) * r * k; s.pos[0] = x; s.pos[2] = z; s.pos[1] = this.g.w.ground(x, z); s.goal = null; }
+      a.aimAt = b.chest; b.aimAt = a.chest; a.stance = q.t < 0.3 || (q.done && q.t > 0.7) ? 'knife' : 'stab'; b.stance = 'ward';
+      if (q.t > 0.56 && !q.done) { if (this.r() < stabHit(q.behind, b.body.lie > 0.4)) { q.done = true; q.t = 0; this.g.snd.impact(b.chest, 'dirt', 0.8); this.fall(b, a.pos, a.ours ? 'ours' : 'theirs', 0.7); } else { q.done = true; q.t = 0.56; this.g.snd.impact(b.chest, 'metal', 0.5); } }
+      else if (q.done && q.t > 0.95) { q.a = b; q.b = a; q.t = 0; q.done = false; q.behind = false; } // thrown off: now it is his turn
+    }
+  }
+  /** The shooting has stopped: spread out round the others, kneel and watch outwards, instead of wandering about among the fallen. */
+  private watch(s: Soldier) {
+    if (!s.post) { const up = s.team.men.filter((m) => !m.out), i = up.indexOf(s), a = i / Math.max(1, up.length) * 6.283 + s.team.phase, r = 5 + (i % 2) * 3, w = this.g.w; let at: P2 = [s.pos[0], s.pos[2]]; for (const k of [r, r + 2, r - 2]) { const x = s.team.at[0] + Math.sin(a) * k, z = s.team.at[1] + Math.cos(a) * k, y = w.ground(x, z); if (Math.abs(y - s.pos[1]) < 2 && !this.g.squad.some((m) => m !== s && Math.hypot(m.pos[0] - x, m.pos[2] - z) < 1.8) && w.sees([s.pos[0], s.pos[1] + 1, s.pos[2]], [x, y + 1, z])) { at = [x, z]; break; } } s.post = { at, yaw: a }; s.spot = null; s.exposed = false; s.goal = [...at]; s.pace = 'stoop'; return; }
+    const p = s.post, q = p.yaw + Math.sin(this.now * 0.23 + p.yaw * 5) * 0.7; s.stance = 'kneel'; s.aimAt = [s.pos[0] + Math.sin(q) * 30, s.pos[1] + 1.1, s.pos[2] + Math.cos(q) * 30];
+  }
   /** Share of a man that shows */
   private guard(s: Soldier) { return s.moving ? 1 : s.spot ? (s.exposed ? s.spot.guard : 0.12) : s.stance === 'flat' ? 0.45 : 0.8; }
   /** One round on its way: the streak, what it strikes, and who flinches. */
   private round(a: Vec3, T: Thing, D: number, hit: boolean, spread: number, fire: 'rifle' | 'mg' | 'heavy' | 'cannon', ours: boolean, from: ArrayLike<number>, more = 1) {
-    const g = this.g, w = g.w, q = isMan(T) ? T.chest : T.centre, ang = this.r() * 6.283, off = hit ? 0 : (spread * D + 0.35) * (0.5 + this.r()), b: Vec3 = [q[0] + Math.cos(ang) * off, q[1] + Math.sin(ang) * off * 0.55 - (hit ? 0 : 0.15), q[2] + Math.sin(ang * 1.7 + 1) * off], L = dist3(a, b) || 1, d: Vec3 = [(b[0] - a[0]) / L, (b[1] - a[1]) / L, (b[2] - a[2]) / L]; let end = L, struck = false;
+    const g = this.g, w = g.w, q = isMan(T) ? T.chest : T.centre, ang = this.r() * 6.283, off = hit ? 0 : (spread * D + 0.35) * (0.5 + this.r()), b: Vec3 = [q[0] + Math.cos(ang) * off, q[1] + Math.sin(ang) * off * 0.55 - (hit ? 0 : 0.15), q[2] + Math.sin(ang * 1.7 + 1) * off], L = dist3(a, b) || 1, d: Vec3 = [(b[0] - a[0]) / L, (b[1] - a[1]) / L, (b[2] - a[2]) / L]; let end = L, struck = false, wall = false;
     // A miss flies on until the ground stops it
-    if (!hit) { const far = Math.min(L + 60, L * 1.6); end = far; for (let x = Math.max(4, L - 10); x < far; x += 3) if (a[1] + d[1] * x < w.ground(a[0] + d[0] * x, a[2] + d[2] * x)) { end = x; struck = true; break; } }
+    if (!hit) { const far = Math.min(L + 60, L * 1.6); end = far; for (let x = Math.max(4, L - 10); x < far; x += 3) if (a[1] + d[1] * x < w.ground(a[0] + d[0] * x, a[2] + d[2] * x)) { end = x; struck = true; break; }
+      if (fire !== 'rifle') { const q = [3, end].map((x) => [0, 1, 2].map((j) => a[j] + d[j] * x)), h = w.grid.first(q[0], q[1]); if (h) { end = 3 + (end - 3) * h.t; struck = false; wall = true; } } }
     const big = { rifle: 1, mg: 1.1, heavy: 1.6, cannon: 2.2 }[fire]; g.fx.flash(a, d, 0.7 * big); if (fire !== 'rifle' || this.r() < 0.6) g.fx.tracer(a, d, end, ours, big); g.snd.gunfire(a, fire === 'cannon' ? 'flak' : fire);
     if (g.phase === 'fly' && !g.reaper) { const p = g.drone.p, k = clamp((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1] + (p[2] - a[2]) * d[2], 0, end), m = Math.hypot(a[0] + d[0] * k - p[0], a[1] + d[1] * k - p[1], a[2] + d[2] * k - p[2]); if (m < 5 && k > 8) g.snd.nearMiss(p, m, a); }
-    if (struck) { const x = a[0] + d[0] * end, z = a[2] + d[2] * end; g.fx.kick(x, w.ground(x, z), z, 0.35 + big * 0.35); g.snd.impact([x, a[1], z], 'dirt', big); } else if (hit && !isMan(T)) { g.fx.spark(q, fire === 'rifle' ? 2 : 4); g.snd.impact(q, 'metal', big); }
+    if (wall) { const x = a[0] + d[0] * end, y = a[1] + d[1] * end, z = a[2] + d[2] * end; g.fx.dust(x, y, z, 0.2 + big * 0.2); g.snd.impact([x, y, z], 'wall', big); }
+    else if (struck) { const x = a[0] + d[0] * end, z = a[2] + d[2] * end; g.fx.kick(x, w.ground(x, z), z, 0.35 + big * 0.35); g.snd.impact([x, a[1], z], 'dirt', big); } else if (hit && !isMan(T)) { g.fx.spark(q, fire === 'rifle' ? 2 : 4); g.snd.impact(q, 'metal', big); }
     // Everyone near the strike keeps his head down
     const fear = { rifle: 0.085, mg: 0.08, heavy: 0.13, cannon: 0.22 }[fire]; for (const m of this.foes(ours)) if (isMan(m) && Math.abs(m.pos[0] - q[0]) < 4 && Math.abs(m.pos[2] - q[2]) < 4) { m.supp = Math.min(1.5, m.supp + fear * (m === T ? 1 : 0.6) * (m.spot && !m.exposed ? 0.4 : 1) * (1 - m.supp / 1.7)); if (this.now - m.team.last > 6) m.team.heard = [from[0], from[1], from[2]]; m.team.last = this.now; }
     this.noise(a, fire === 'rifle' || fire === 'mg' ? 150 : 230, ours); const by: By = ours ? 'ours' : 'theirs'; if (isMan(T)) { if (hit) this.fall(T, from, by); return; }
@@ -303,16 +350,28 @@ export class Combat {
   // ------------------------------------------------------------ shells and rockets
   private shoot(fire: 'shell' | 'rocket', a: Vec3, u: Thing, ours: boolean, from: ArrayLike<number>) {
     const man = isMan(u), D = dist3(a, u.pos), T = D / (fire === 'shell' ? 620 : 105), hit = !man && this.r() < shellHit(fire, D, u.speed > 1.5), v: Vec3 = man ? [0, 0, 0] : [-Math.sin(u.yaw) * u.speed, 0, -Math.cos(u.yaw) * u.speed], b = lead(man ? u.pos : u.centre, v, T);
-    if (!hit) { const e = man ? 3 + this.r() * 6 : u.model.radius + 1.2 + this.r() * 5, k = this.r() * 6.283; b[0] += Math.cos(k) * e; b[2] += Math.sin(k) * e; b[1] = this.g.w.ground(b[0], b[2]); }
-    this.shells.push({ fire, p: [...a], a, b, t: 0, T: Math.max(0.05, T), to: hit ? (u as Unit) : null, by: ours ? 'ours' : 'theirs', from: [from[0], from[1], from[2]], high: 0, smoke: 0, mesh: fire === 'rocket' ? this.missile() : null }); if (fire === 'shell') this.g.fx.tracer(a, [(b[0] - a[0]) / D, (b[1] - a[1]) / D, (b[2] - a[2]) / D], D, ours, 4);
+    // A miss falls short, or goes past and flies on into whatever is behind
+    const past = !hit && this.r() < (man ? 0.35 : 0.6); if (past) { const e = (this.r() < 0.5 ? -1 : 1) * (man ? 1 + this.r() * 2 : u.model.radius * 0.6 + 0.8 + this.r() * 2.5), x = (b[0] - a[0]) / D, z = (b[2] - a[2]) / D; b[0] += z * e; b[2] -= x * e; b[1] += 0.3 + this.r() * 1.8; this.onward(a, b); }
+    else if (!hit) { const e = man ? 3 + this.r() * 6 : u.model.radius + 1.2 + this.r() * 5, k = this.r() * 6.283; b[0] += Math.cos(k) * e; b[2] += Math.sin(k) * e; b[1] = this.g.w.ground(b[0], b[2]); }
+    this.shells.push({ fire, p: [...a], a, b, t: 0, T: Math.max(0.05, past ? dist3(a, b) / (fire === 'shell' ? 620 : 105) : T), past, to: hit ? (u as Unit) : null, by: ours ? 'ours' : 'theirs', from: [from[0], from[1], from[2]], high: 0, smoke: 0, mesh: fire === 'rocket' ? this.missile() : null }); if (fire === 'shell') this.g.fx.tracer(a, [(b[0] - a[0]) / D, (b[1] - a[1]) / D, (b[2] - a[2]) / D], D, ours, 4);
+  }
+  /** Carry a line on past its end, until it meets the ground or is too far off to matter */
+  private onward(a: Vec3, b: Vec3) { const L = dist3(a, b) || 1, d = [0, 1, 2].map((j) => (b[j] - a[j]) / L); let x = L; for (; x < L + 260; x += 4) if (a[1] + d[1] * x < this.g.w.ground(a[0] + d[0] * x, a[2] + d[2] * x)) break; for (let j = 0; j < 3; j++) b[j] = a[j] + d[j] * x; }
+  /** What a shell ran into on this bit of its way: a wall, or a vehicle of the other side or a wreck that it was not meant for. Nothing counts right in front of the barrel, or right beside its target. */
+  private struck(s: Shell, from: Vec3): { p: Vec3; unit: Unit | null } | null {
+    if (s.fire === 'arty' ? s.t < 1.2 : dist3(s.a, s.p) < 5) return null; if (s.to && dist3(s.p, s.to.centre) < s.to.model.radius + 1.5) return null; const h = this.g.w.grid.first(from, s.p); let t = h ? h.t : 2, unit: Unit | null = null;
+    for (const u of this.g.units) { if (u === s.to || u.held || (u.alive && u.ours === (s.by === 'ours')) || flat(u.pos, s.p) > u.model.radius + 14 || flat(u.pos, s.from) < 1) continue; for (const x of u.boxes) { const q = rayBox(x, from, s.p); if (q !== null && q < t) { t = q; unit = u; } } }
+    return t > 1 ? null : { p: [0, 1, 2].map((j) => from[j] + (s.p[j] - from[j]) * t) as Vec3, unit };
   }
   private missile() { if (!this.rocket) { const g = new THREE.CylinderGeometry(0.05, 0.05, 0.9, 8); g.rotateX(1.571); this.rocket = new THREE.Mesh(g, this.g.w.mats.olive); } const m = this.rocket.clone(); this.g.w.scene.add(m); return m; }
   private fly(dt: number) {
     const g = this.g; for (let i = this.shells.length - 1; i >= 0; i--) {
       const s = this.shells[i], k = Math.min(1, (s.t += dt) / s.T), px = s.p[0], py = s.p[1], pz = s.p[2]; if (s.to && !s.to.out) { const c = s.to.centre; for (let j = 0; j < 3; j++) s.b[j] += (c[j] - s.b[j]) * Math.min(1, dt * 6); } for (let j = 0; j < 3; j++) s.p[j] = s.a[j] + (s.b[j] - s.a[j]) * k; s.p[1] += s.high * 4 * k * (1 - k); g.snd.flyer?.(s, s.p, s.fire === 'rocket' || (s.fire === 'arty' && s.t < 1.6) ? 'rocket' : 'shell');
       if (s.fire !== 'shell') { const L = Math.hypot(s.p[0] - px, s.p[1] - py, s.p[2] - pz), gap = s.fire === 'rocket' ? 1.6 : s.t < 1.6 ? 3.2 : 14; s.smoke += L; const n = Math.min(5, Math.floor(s.smoke / gap)); for (let q = 0; q < n; q++) { const f = q / n; g.fx.trail([px + (s.p[0] - px) * f, py + (s.p[1] - py) * f, pz + (s.p[2] - pz) * f], s.fire === 'rocket' ? 0.55 : 0.9); } if (n) s.smoke = 0; if (s.mesh) { s.mesh.position.set(s.p[0], s.p[1], s.p[2]); if (L > 1e-4) s.mesh.quaternion.setFromUnitVectors(AHEAD, M.set(s.p[0] - px, s.p[1] - py, s.p[2] - pz).divideScalar(L)); } }
-      if (k < 1) continue; this.shells.splice(i, 1); if (s.mesh) g.w.scene.remove(s.mesh); const u = s.to;
-      if (u && u.alive && s.fire !== 'arty') { const al = this.along(u, s.from); this.hurt(u, s.by, s.from); g.fx.explode(s.p, 0.9, false); g.snd.explosion(s.p, 1.2); if (al < -0.55 && u.def.kind === 'tank') g.fx.spark(s.p, 14); g.damage(u, vehicleHit(s.fire, u.def.kind, al) * this.toll(u.ours), '', s.by, s.from); this.shake(s.p, 9, 0.5, s.by); }
+      const met = this.struck(s, [px, py, pz]); if (k < 1 && !met) continue; this.shells.splice(i, 1); if (s.mesh) g.w.scene.remove(s.mesh); if (met) s.p = met.p; const u = met ? met.unit : s.to;
+      if (met && !u) { const [size, lethal] = s.fire === 'arty' ? [3, 5] : s.fire === 'shell' ? [3.4, 3.6] : [2, 2.4]; g.blast(s.p, size, lethal, null, s.by); this.shake(s.p, 14, 0.6, s.by); continue; }
+      if (s.past && !met && s.p[1] > g.w.ground(s.p[0], s.p[2]) + 1) continue;
+      if (u && u.alive && s.fire !== 'arty') { const al = this.along(u, s.from); this.hurt(u, s.by, s.from); g.fx.explode(s.p, s.fire === 'shell' ? 1.6 : 1.2, false); g.snd.explosion(s.p, 1.6); if (al < -0.55 && u.def.kind === 'tank') g.fx.spark(s.p, 14); g.damage(u, vehicleHit(s.fire, u.def.kind, al) * this.toll(u.ours), '', s.by, s.from); this.shake(s.p, 9, 0.5, s.by); }
       else { g.blast(s.p, s.fire === 'arty' ? 2.6 : s.fire === 'shell' ? 1.8 : 1, s.fire === 'arty' ? 5 : s.fire === 'shell' ? 3.6 : 2.4, null, s.by); this.shake(s.p, 14, 0.6, s.by); }
     }
   }
@@ -327,7 +386,8 @@ export class Combat {
     if (this.now > G.next && this.looks < 9) { G.next = this.now + 0.45 + this.r() * 0.25; this.pick(u, G, Math.max(auto?.reach ?? 0, main?.reach ?? 0)); }
     const T = G.target; G.big -= dt; if (!T || (typeof T === 'object' && T.out)) { G.target = null; G.big = Math.max(1.2, G.big); u.aim(null, dt); return; }
     const m = u.muzzle(); let p: Vec3, D: number; if (T === 'drone') { D = dist3(m, g.drone.p); p = lead(g.drone.p, g.drone.v, D / 850); } else if (T === 'reaper') { if (!g.reaper) { G.target = null; return; } D = dist3(m, g.reaper.p); p = lead(g.reaper.p, g.reaper.v, D / 850); } else { p = isMan(T) ? T.chest : T.centre; D = dist3(m, p); if (!isMan(T) && T.speed > 1) p = lead(p, [-Math.sin(T.yaw) * T.speed, 0, -Math.cos(T.yaw) * T.speed], D / 700); }
-    G.off = u.aim(p, dt); if (this.now - G.since > 1.6 && G.burst <= 0) return; const man = typeof T === 'object' && isMan(T), hard = typeof T === 'object' && !isMan(T) && (T.def.kind === 'tank' || T.def.kind === 'howitzer');
+    G.off = u.aim(p, dt); if (k === 'tank' && this.now - G.since > 1.6 && G.big <= 0 && typeof T === 'object' && G.off < 0.03 && D < 260 && D > 25 && this.r() < dt * 0.5 && g.w.grid.first(m, p)) { G.big = main!.reload * 1.5; G.t = this.now; this.shoot('shell', m, T, u.ours, u.pos); g.fx.gun(m, u.muzzleDir()); g.snd.gunfire(m, 'tank'); this.noise(m, 420, u.ours); /* what it lost sight of went behind a wall, so the wall goes */ }
+    if (this.now - G.since > 1.6 && G.burst <= 0) return; const man = typeof T === 'object' && isMan(T), hard = typeof T === 'object' && !isMan(T) && (T.def.kind === 'tank' || T.def.kind === 'howitzer');
     if (main && typeof T === 'object' && G.big <= 0 && G.off < 0.03 && D < main.reach && D > 12 && (!man || !auto || this.r() < dt * 0.25)) { G.big = main.reload * (0.9 + this.r() * 0.3) * (man ? 1.6 : 1); G.t = this.now; this.shoot('shell', m, T, u.ours, u.pos); g.fx.gun(m, u.muzzleDir()); g.snd.gunfire(m, k === 'howitzer' ? 'howitzer' : 'tank'); this.noise(m, 420, u.ours); }
     if (!auto || hard || (typeof T === 'object' && D > auto.reach) || G.off > (G.burst > 0 ? 0.2 : 0.06)) return; G.gap -= dt; if (G.gap > 0) return; if (G.burst <= 0) { G.burst = Math.round(auto.burst * (0.7 + this.r() * 0.6)); if (T === 'reaper') this.atReaper(D); } G.burst--; G.t = this.now; G.gap = G.burst > 0 ? 1 / auto.rate : auto.rest * (0.8 + this.r() * 0.6);
     if (typeof T === 'string') { const e = T === 'drone' ? k === 'flak' ? flakStray(D, this.now - G.found, this.night) : gunStray(D, this.now - G.found) : auto.spread * D * 1.5, at: Vec3 = [p[0] + (this.r() - 0.5) * e, p[1] + (this.r() - 0.5) * e, p[2] + (this.r() - 0.5) * e], L = dist3(m, at), d: Vec3 = [(at[0] - m[0]) / L, (at[1] - m[1]) / L, (at[2] - m[2]) / L]; g.fx.flash(m, d, 1.6); g.fx.tracer(m, d, L, u.ours, 2.2); g.snd.gunfire(m, auto.fire === 'heavy' ? 'heavy' : k === 'flak' ? 'flak' : 'autocannon'); if (T === 'drone') this.puffs.push({ t: L / 850, at, kind: auto.fire === 'heavy' ? 'round' : 'drone' }); return; }

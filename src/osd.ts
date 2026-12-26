@@ -39,6 +39,7 @@ export class Osd {
       if (!q || q[0] < 0 || q[0] > W || q[1] < 0 || q[1] > H) { // the way to turn for it: camera space, where -z is ahead
         if (u.n && (!u.friend || u.spot)) { const c = this.v.set(...u.p).applyMatrix4(cam.matrixWorldInverse), l = Math.hypot(c.x, c.y) || 1; off.push({ x: c.x / l, y: -c.y / l, D, n: u.n, hue }); } continue; }
       if (D / mag > 1100 || (!u.n && !u.spot && D / mag > 260)) continue; const r = Math.max((g.guide ? 20 : 9) * k, Math.min(120, u.r / D * H * 0.62 * mag)), e = r * 0.35, [x, y] = q;
+      if (u.hurt) { const c = 8 * k, h = y - r * 0.6; this.line([[x - c, h], [x + c, h]], RED, 4 * k); this.line([[x, h - c], [x, h + c]], RED, 4 * k); continue; } // a cross instead of brackets: he is out of the fight, waiting for help
       for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) this.line([[x + sx * r, y + sy * (r - e)], [x + sx * r, y + sy * r], [x + sx * (r - e), y + sy * r]], hue, 1.6); if (u.n) named.push({ t: `${u.n} ${Math.round(D)}m`, x, y: y - r - 13 * k, D, hue });
     }
     // Vehicles nose to tail would write over each other: the nearest gets its name, the rest keep their brackets

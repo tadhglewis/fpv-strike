@@ -7,7 +7,7 @@ import { ambushLine, DECOY, line, MOMENTS, Net, type Line, type Moment, type Say
 import type { VehicleKind } from './vehicles';
 import type { Vec3 } from './physics';
 
-export interface Mark { p: Vec3; n: string; r: number; friend?: boolean; spot?: boolean }
+export interface Mark { p: Vec3; n: string; r: number; friend?: boolean; spot?: boolean; /** One of ours, lying wounded */ hurt?: boolean }
 /** Out of the fight: a man who is dead or lying wounded. */
 const gone = (s: Soldier) => !s.alive || s.down;
 const flat = (a: ArrayLike<number>, b: ArrayLike<number>) => Math.hypot(a[0] - b[0], a[2] - b[2]);
@@ -154,6 +154,6 @@ export class Director {
       else if (q.kind === 'demolish') { const { map } = this.g.w.terrain; for (const b of map.buildings) if (b.tag === q.tag) { const h = (b.h ?? 5) / 2; o.push({ p: [b.x, this.g.w.ground(b.x, b.z) + h, b.z], n: q.mark ?? '', r: Math.max(b.w ?? 8, b.d ?? 8) / 2, spot: true }); } }
       else if (q.kind === 'arrive' && q.at) o.push({ p: this.at({ ...q, tag: undefined }), n: q.mark ?? '', r: 8, spot: true, friend: true });
       else if (q.kind === 'scan' || q.kind === 'deliver' || q.kind === 'reach' || q.kind === 'land') o.push({ p: this.at(q), n: q.mark ?? '', r: q.kind === 'scan' ? 8 : q.r ?? (q.kind === 'land' ? 3 : 10), spot: true, friend: q.kind === 'deliver' }); });
-    for (const u of this.g.units) if (u.def.friend && !u.out) add(u); for (const s of this.g.squad) if (s.squad.friend && s.alive) o.push({ p: s.chest, n: '', r: 0.8, friend: true }); return o;
+    for (const u of this.g.units) if (u.def.friend && !u.out) add(u); for (const s of this.g.squad) if (s.squad.friend && s.alive) o.push({ p: s.chest, n: '', r: 0.8, friend: true, hurt: s.down }); return o;
   }
 }

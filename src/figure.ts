@@ -36,6 +36,15 @@ export const POSES = {
   /** On the edge of a roof, legs hanging */
   sit: { hip: [0, 0.13, 0.1], hipR: [0.05, 0, 0], chest: [-0.16, 0, 0], head: [0, 0, 0], left: [-0.13, -0.28, -0.42, -0.25, 0.1], right: [0.12, -0.3, -0.38, -0.3, -0.1], gun: [0.08, -0.26, -0.3, 0.75, 0.75, 0], ...ON, legs: 0, drop: 0, lie: 0 },
   treat: { hip: [0, 0.48, 0.16], hipR: [-0.25, 0, 0], chest: [-0.75, 0, 0], head: [-0.75, 0, 0], left: [-0.17, 0.12, 0.42, -1.05, 0.1], right: [0.17, 0.12, 0.44, -1.05, -0.1], gun: [0.02, -0.02, 0.34, 1.2, 1.2, 1.5], hold: 0, handL: [-0.13, 0.3, -0.42], handR: [0.13, 0.3, -0.4], legs: 0, drop: 0, lie: 0.35 },
+  // New ones go at the end: replays keep a pose by its number
+  /** Knife drawn back at the hip, left arm out in front to grab or to ward off */
+  knife: { ...STAND, hip: [0, 0.88, 0.02], hipR: [0, -0.35, 0], chest: [-0.3, -0.55, 0], head: [-0.12, 0.05, 0], left: [-0.16, 0.13, -0.36, 0, 0.1], right: [0.16, 0.13, 0.3, -0.35, -0.5], gun: [0.02, -0.02, 0.34, 1.2, 1.2, 1.5], hold: 0, handL: [-0.1, 1.28, -0.56], handR: [0.3, 1.0, 0.02], legs: 0, drop: 0, lie: 0 },
+  /** Thrown forward behind the blade */
+  stab: { ...STAND, hip: [0, 0.86, -0.16], hipR: [0, 0.3, 0], chest: [-0.42, 0.55, 0], head: [-0.1, -0.1, 0], left: [-0.16, 0.13, -0.5, 0, 0.1], right: [0.16, 0.13, 0.36, -0.6, -0.3], gun: [0.02, -0.02, 0.34, 1.2, 1.2, 1.5], hold: 0, handL: [-0.2, 1.36, -0.62], handR: [0.04, 1.08, -0.74], legs: 0, drop: 0, lie: 0 },
+  /** Running at somebody, knife in hand */
+  dash: { ...STAND, chest: [-0.4, -0.25, 0], head: [-0.05, 0, 0], gun: [0.02, -0.02, 0.34, 1.2, 1.2, 1.5], hold: 0, handL: [-0.22, 1.2, -0.42], handR: [0.34, 1.05, -0.12], legs: 1, drop: 0.06, lie: 0 },
+  /** Both arms up against somebody else's knife */
+  ward: { ...STAND, hip: [0, 0.94, 0.08], hipR: [0, -0.35, 0], chest: [0.06, -0.4, 0], head: [-0.1, 0, 0], left: [-0.17, 0.13, -0.12, 0, 0.1], right: [0.16, 0.13, 0.36, -0.4, -0.4], gun: [0.02, -0.02, 0.34, 1.2, 1.2, 1.5], hold: 0, handL: [-0.08, 1.3, -0.36], handR: [0.2, 1.12, -0.3], legs: 0, drop: 0, lie: 0 },
 } satisfies Record<string, Pose>;
 export type PoseId = keyof typeof POSES;
 
@@ -44,6 +53,8 @@ const flat = (p: Pose) => new Float32Array([...KEYS.flatMap((k) => p[k]), ...ONE
 const FLAT = Object.fromEntries(Object.entries(POSES).map(([k, p]) => [k, flat(p)])) as Record<PoseId, Float32Array>;
 const HIP = 0, HIPR = 3, CHEST = 6, HEAD = 9, LEFT = 12, RIGHT = 17, GUN = 22, HANDL = 28, HANDR = 31, HOLD = 34, LEGS = 35, DROP = 36, LIE = 37;
 
+/** A fighting knife, blade towards -z, shared by everybody who draws one */
+let blade: THREE.Group | null = null; const knife = () => { if (!blade) { blade = new THREE.Group(); const steel = new THREE.MeshStandardMaterial({ color: 0x8d9296, roughness: 0.38, metalness: 0.9 }), grip = new THREE.MeshStandardMaterial({ color: 0x17181a, roughness: 0.85 }), b = new THREE.CylinderGeometry(0.003, 0.016, 0.17, 4); b.rotateX(-Math.PI / 2); b.scale(0.28, 1, 1); b.translate(0, 0, -0.135); const h = new THREE.CylinderGeometry(0.013, 0.014, 0.11, 8); h.rotateX(Math.PI / 2); const g = new THREE.BoxGeometry(0.016, 0.055, 0.008); g.translate(0, 0, -0.052); for (const [q, m] of [[b, steel], [h, grip], [g, grip]] as const) { const o = new THREE.Mesh(q, m); o.castShadow = true; blade.add(o); } } return blade.clone(); };
 const UP = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head'] as const, LEG = ['UpLeg', 'Leg', 'Foot'] as const, ARM = ['Shoulder', 'Arm', 'ForeArm', 'Hand'] as const;
 const NAMES = [...UP, ...(['Left', 'Right'] as const).flatMap((s) => [...LEG, ...ARM].map((n) => s + n))];
 interface Rest { p: Map<string, THREE.Vector3>; q: Map<string, THREE.Quaternion>; clips: Map<string, THREE.AnimationClip>; curl: Map<string, THREE.Quaternion> }
@@ -84,6 +95,7 @@ export class Figure {
     const ghosts = new THREE.Object3D(); for (const n of ['Hips', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase', 'RightUpLeg', 'RightLeg', 'RightFoot', 'RightToeBase']) { const g = new THREE.Object3D(); g.name = 'mixamorig' + n; g.quaternion.copy(this.bones.get(n)?.quaternion ?? g.quaternion); ghosts.add(g); this.ghost.set(n, g); } for (const s of ['Left', 'Right']) { const o = this.root.getObjectByName(`mixamorig${s}ToeBase`)!; this.toes.push(o); this.toe0.push(o.quaternion.clone()); }
     this.mixer = new THREE.AnimationMixer(ghosts); for (const n of ['Idle', 'Walk', 'Run']) this.acts.set(n, this.mixer.clipAction(this.rest.clips.get(n)!)); this.acts.get('Idle')!.play(); this.mixer.update(this.t); this.cur.set(FLAT.ready);
   }
+  private knife: THREE.Object3D | null = null;
   /** Legs play this clip at this pace; a negative one walks backwards. */
   legs(name: 'Idle' | 'Walk' | 'Run', pace = 1) { const a = this.acts.get(name)!; a.timeScale = pace; if (name === this.clip) return; const old = this.acts.get(this.clip)!; if (!a.isRunning() || a.getEffectiveWeight() < 0.05) a.reset(); a.timeScale = pace; a.enabled = true; a.fadeIn(0.22).play(); old.fadeOut(0.22); this.clip = name; }
   get lie() { return this.cur[LIE]; }
@@ -131,6 +143,8 @@ export class Figure {
       p.pole.set(sx * (l ? 0.35 : 0.75), -1, 0.25); if (c[LIE] > 0.6) p.pole.set(sx * 0.9, -0.7, 0); this.reach(p.sh, p.t, 0.231, 0.241, p.pole, dir, BACK); this.set(S + 'Arm', q.up, S + 'Shoulder'); this.set(S + 'ForeArm', q.low, S + 'Arm');
       if (hold > 0.02) { orient(q.want, dir, DOWN, p.tmp.copy(l ? LF : RF).applyQuaternion(q.gun), p.palm.copy(l ? LP : RP).applyQuaternion(q.gun)); q.low.slerp(q.want, hold); } this.set(S + 'Hand', q.low, S + 'ForeArm');
     }
+    // The knife in his right fist: q.low and p.t are still those of the right arm
+    const cut = this.pose === 'dash' || this.pose === 'knife' || this.pose === 'stab'; if (cut && !this.knife) { this.knife = knife(); this.rifle.parent!.add(this.knife); } if (this.knife) { this.knife.visible = cut && hold < 0.4; if (this.knife.visible) { p.a.set(1, 0, 0).applyQuaternion(q.low); this.knife.position.copy(p.t).addScaledVector(p.a, 0.085); p.a.lerp(FWD, 0.55).normalize(); this.knife.quaternion.setFromUnitVectors(FWD, p.a); } }
     // Legs
     p.pole.copy(FWD).applyQuaternion(q.hip); for (let s = 0; s < 2; s++) { const S: Side = s ? 'Right' : 'Left'; p.a.copy(RP0(S + 'UpLeg')).sub(RP0('Hips')).applyQuaternion(q.hip).add(p.hip); p.d.copy(p.pole); p.d.x += SIDE[S].sx * 0.28 * (1 - L * 0.6); if (this.busy === 'crawl') foot[s].z -= Math.max(0, Math.sin(t * 2.6 + (s ? 0 : Math.PI))) * 0.14; this.reach(p.a, foot[s], 0.434, 0.445, p.d, DOWN, FWD); this.set(S + 'UpLeg', q.up, 'Hips'); this.set(S + 'Leg', q.low, S + 'UpLeg'); this.set(S + 'Foot', turn[s], S + 'Leg'); this.toes[s].quaternion.copy(this.toe0[s]); if (L > 0.01) this.toes[s].quaternion.slerp(B.get(S + 'ToeBase')!.quaternion, L); }
   }

@@ -14,11 +14,11 @@ import { clamp } from './noise';
 const dist3 = (a: ArrayLike<number>, b: ArrayLike<number>) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const turn = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 export type Pace = 'walk' | 'jog' | 'run' | 'stoop' | 'drag' | 'crawl';
-export type Stance = 'ready' | 'aim' | 'kneel' | 'duck' | 'prone' | 'flat' | 'launch' | 'treat';
+export type Stance = 'ready' | 'aim' | 'kneel' | 'duck' | 'prone' | 'flat' | 'launch' | 'treat' | 'knife' | 'stab' | 'ward';
 /** Metres a second, and the clip that goes with it at the pace where its feet do not slide */
 const PACE: Record<Pace, { v: number; clip: 'Walk' | 'Run'; rate: number; pose: PoseId }> = { walk: { v: 1.45, clip: 'Walk', rate: 1.45 / 1.68, pose: 'ready' }, jog: { v: 2.9, clip: 'Run', rate: 2.9 / 4.26, pose: 'run' }, run: { v: 4.6, clip: 'Run', rate: 4.6 / 4.27, pose: 'run' }, stoop: { v: 3.3, clip: 'Run', rate: 3.3 / 4.18, pose: 'stoop' }, drag: { v: 0.95, clip: 'Walk', rate: -0.95 / 1.61, pose: 'drag' }, crawl: { v: 0.22, clip: 'Walk', rate: 0, pose: 'crawl' } };
 /** Height of the eyes above the ground, by stance */
-export const EYES: Record<Stance, number> = { ready: 1.6, aim: 1.5, kneel: 1.08, launch: 1.1, duck: 0.72, treat: 0.8, prone: 0.42, flat: 0.25 };
+export const EYES: Record<Stance, number> = { ready: 1.6, aim: 1.5, kneel: 1.08, launch: 1.1, duck: 0.72, treat: 0.8, prone: 0.42, flat: 0.25, knife: 1.4, stab: 1.3, ward: 1.4 };
 /** How far in front of a man on his back his helper stands, facing him */
 export const REACH = 1.16;
 
@@ -26,6 +26,7 @@ export const REACH = 1.16;
 export class Soldier {
   root: THREE.Object3D; body: Figure; /** His job, his load and what he carries */ kit: Kitted; pos: Vec3; yaw: number; alive = true; /** Wounded: out of the fight, but not dead */ down = false; downT = 0; /** Pulled into cover and bandaged */ safe = false; /** Being dragged by */ helper: Soldier | null = null; /** On his way to, or busy with */ patient: Soldier | null = null; aid = 0;
   /** Worked up about the player's drone, 0..8 */ alert = 0; /** Rounds landing close by, 0..1.6 */ supp = 0;
+  /** Hand to hand with this man */ duel: Soldier | null = null; /** Where he keeps watch once the shooting has stopped */ post: { at: P2; yaw: number } | null = null;
   goal: P2 | null = null; pace: Pace = 'walk'; stance: Stance = 'ready'; aimAt: Vec3 | null = null; stuck = 0; team!: Team; spot: Spot | null = null;
   // Kept by combat.ts
   target: object | null = null; seen = -99; cool = 1 + Math.random() * 2; burst = 0; mag = 30; reload = 0; rockets = 0; tubeT = 0; exposed = false; phaseT = 0; next = 0; searched = -99; bound = -99; /** Found no cover near by, so he looks further next time */ dry = false; /** Ran from a wreck */ fled = 0; armed = true; fired = -99; /** When he got here; whoever has just climbed out of a wreck survives the next second */ born = -99; /** Riding on the roof of this vehicle, at this seat */ ride: { u: Unit; i: number } | null = null;
@@ -52,7 +53,7 @@ export class Soldier {
   /** Hit hard enough to fall: for good, or only wounded. `power` throws him. */
   hit(from: ArrayLike<number>, power: number, dead = true) {
     if (!this.alive) return; const was = this.down; if (this.down && !dead) return; if (dead) this.alive = false; else { this.down = true; this.downT = 0; this.safe = false; }
-    if (this.helper) { this.helper.patient = null; this.helper = null; } if (this.patient) { this.patient.helper = null; this.patient = null; } this.goal = this.aimAt = null; this.body.busy = ''; this.speed = 0; this.ride = null;
+    if (this.helper) { this.helper.patient = null; this.helper = null; } if (this.patient) { this.patient.helper = null; this.patient = null; } this.goal = this.aimAt = this.duel = this.post = null; this.body.busy = ''; this.speed = 0; this.ride = null;
     const dx = this.pos[0] - from[0], dz = this.pos[2] - from[2], l = Math.hypot(dx, dz) || 1; this.v.set(dx / l * power, power * 0.75, dz / l * power); this.drop();
     // Thrown away from the hit: onto his back when it came from the front
     const front = (dx * Math.sin(this.yaw) + dz * Math.cos(this.yaw)) / l > 0; this.body.pose = was ? 'limp' : front ? 'limp' : 'limpFront'; this.fallen = 0;
@@ -78,7 +79,7 @@ export class Soldier {
     if (this.v.lengthSq() > 0.001) { this.v.y -= 9.8 * dt; const nx = this.pos[0] + this.v.x * dt, nz = this.pos[2] + this.v.z * dt; this.near = [...this.w.grid.near(nx, nz, 1)]; let hit = false; for (const b of this.near) if (b.what !== 'wire' && sphereBox(b, nx, this.pos[1] + 0.8, nz, 0.25)) hit = true; if (hit) this.v.x = this.v.z = 0; else { this.pos[0] = nx; this.pos[2] = nz; } this.pos[1] += this.v.y * dt; const y = this.w.ground(this.pos[0], this.pos[2]); if (this.pos[1] <= y) { this.pos[1] = y; this.v.set(this.v.x * 0.35, 0, this.v.z * 0.35); if (this.v.lengthSq() < 0.3) this.v.set(0, 0, 0); } }
     if (!this.alive) { if ((this.fallen += dt) < 2.5) { B.legs('Idle'); B.update(dt); this.place(dt); } return; }
     if (this.ride) { this.seated(dt, far); return; }
-    if (this.down) this.wounded(dt); else if (!this.drone(dt, g)) this.act(dt, g);
+    if (this.down) this.wounded(dt); else if (this.duel || !this.drone(dt, g)) this.act(dt, g);
     B.detail(far / (this.w.focus?.m ?? 1)); if (this.root.visible) { if (far < 60 && !this.moving && B.lie < 0.5) { const s = Math.sin(this.yaw), c = Math.cos(this.yaw); for (const i of [0, 1]) { const k = i ? 1 : -1, x = this.pos[0] + c * 0.12 * k + s * 0.2 * k, z = this.pos[2] - s * 0.12 * k + c * 0.2 * k; B.feet[i] = this.w.ground(x, z) - this.pos[1]; } } else B.feet[0] = B.feet[1] = 0; B.update(dt, far > 420); } else B.snap(); this.place(dt);
   }
   /** On the roof, legs over the side, going where the vehicle goes. */
@@ -96,7 +97,7 @@ export class Soldier {
   face(yaw: number, dt: number, k: number) { this.yaw += turn(yaw - this.yaw) * Math.min(1, dt * k); this.dir = this.yaw + Math.PI; }
   private walk(dt: number, pace: Pace) {
     const P = PACE[pace], B = this.body; B.tube = false; B.pitch *= Math.exp(-dt * 6); if (this.go(dt, P.v * (pace === 'run' || pace === 'jog' ? this.kit.pace : 1))) { this.goal = null; this.stuck = 0; this.speed = 0; return; }
-    this.yaw += turn(this.dir + (pace === 'drag' ? 0 : Math.PI) - this.yaw) * Math.min(1, dt * 9); B.pose = P.pose; const k = this.speed / P.v; B.legs(k > 0.1 ? P.clip : 'Idle', (P.rate * Math.max(0.2, k)) / this.root.scale.x); }
+    this.yaw += turn(this.dir + (pace === 'drag' ? 0 : Math.PI) - this.yaw) * Math.min(1, dt * 9); B.pose = this.duel ? 'dash' : P.pose; const k = this.speed / P.v; B.legs(k > 0.1 ? P.clip : 'Idle', (P.rate * Math.max(0.2, k)) / this.root.scale.x); }
   private act(dt: number, g: Game) {
     const B = this.body; if (!g.combat.busy(this)) this.stroll(dt);
     if (this.goal) { this.walk(dt, this.pace); if (this.goal) return; } B.legs('Idle'); B.pose = this.armed || this.stance === 'treat' ? this.stance : this.stance === 'ready' ? 'ready' : 'duck'; B.tube = this.stance === 'launch'; B.busy = this.stance === 'treat' ? 'work' : '';

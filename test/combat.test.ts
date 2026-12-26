@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { atSpot, bounding, chooseTarget, credited, flakMiss, flakReach, flakSight, flakSpot, flakStray, gunStray, lead, morale, notice, pickRescuer, reaperHit, rifleHit, shellHit, vehicleHit, type Candidate, type Mate } from '../src/combat.ts';
+import { atSpot, bounding, chooseTarget, credited, drawsKnife, flakMiss, flakReach, flakSight, flakSpot, flakStray, gunStray, lead, morale, notice, pickRescuer, reaperHit, rifleHit, shellHit, stabHit, vehicleHit, type Candidate, type Mate } from '../src/combat.ts';
 import { battle } from './battle.ts';
 
 const X = 200, Z = 150; // open farmland
@@ -114,4 +114,20 @@ test('our people do not halt or get out where nobody can pass', async () => {
   const { g, run } = await battle('lowlands', [{ kind: 'carrier', x: X, z: Z, friend: true, troops: 4, track: { pts: [[X, Z], [X, Z - 160]], speed: 5 } }], []); run(1);
   const u = g.units[0] as unknown as { pick(l: boolean): string; troops: number }, d = g.units[0].driver!, look = (d as unknown as { look: { tight: number } }).look, moods = () => new Set(Array.from({ length: 80 }, () => u.pick(false)));
   look.tight = 3; assert.ok(d.narrow); assert.deepEqual([...moods()], ['push']); look.tight = 9; assert.ok(!d.narrow); assert.ok(moods().has('halt'), 'has room to pull over');
+});
+
+test('point blank is deadly, and knives are for when there is no room to shoot', () => {
+  assert.ok(rifleHit({ dist: 4, guard: 1 }) > 3 * rifleHit({ dist: 30, guard: 1 })); assert.equal(notice({ dist: 4, off: 3 }), 1);
+  assert.equal(drawsKnife(10, true), 0); assert.ok(drawsKnife(4, true) > drawsKnife(4, false)); assert.ok(stabHit(true, false) > stabHit(false, false));
+});
+test('squads that run into each other fight it out, and whoever is left keeps watch', async () => {
+  let knives = 0; for (const n of [0, 1, 2]) {
+    const x = X + n * 30, { g, run } = await battle('lowlands', [], [{ x, z: Z, r: 3, n: 5, friend: true }, { x, z: Z + 4, r: 3, n: 5 }]), up = (ours: boolean) => g.squad.filter((s) => !s.out && s.ours === ours); run(25, () => { if (g.squad.some((s) => s.duel)) knives++; for (const s of g.squad) if (s.duel && !s.duel.out) assert.ok(s.duel.duel === s, 'fights somebody who is not fighting him'); });
+    assert.ok(!up(true).length || !up(false).length, `${up(true).length} against ${up(false).length} after 25 seconds`); const left = [...up(true), ...up(false)]; for (const s of left) assert.ok(!s.duel && (s.post || s.patient), 'strolls about among the fallen');
+  } assert.ok(knives > 0, 'nobody ever drew a knife');
+});
+test('a shell bursts on the wall in its way, and one that misses flies on into what is behind', async () => {
+  const { g, run } = await battle('lowlands', [], []), w = g.w, C = g.combat as unknown as { shells: object[] }, wall = { c: [X, w.ground(X, Z) + 2, Z] as [number, number, number], h: [4, 2, 0.2] as [number, number, number], m: [1, 0, 0, 0, 1, 0, 0, 0, 1], r: 5, what: 'wall' }; w.grid.add(wall); run(0.1);
+  const hits: number[][] = [], was = g.blast.bind(g); g.blast = (p, size, l, d, by) => { hits.push([...p]); was(p, size, l, d, by); }; const a = [X, w.ground(X, Z) + 2, Z - 60], b = [X, w.ground(X, Z) + 2, Z + 60];
+  C.shells.push({ fire: 'shell', p: [...a], a, b, t: 0, T: 0.2, to: null, by: 'theirs', from: [...a], high: 0, smoke: 0, mesh: null }); run(1); w.grid.remove(wall); assert.equal(hits.length, 1); assert.ok(Math.abs(hits[0][2] - (Z - 0.2)) < 0.1, `burst at ${hits[0][2] - Z}`);
 });

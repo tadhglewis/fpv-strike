@@ -119,6 +119,13 @@ export class ColliderGrid {
     const S = this.S; for (let i = Math.floor((x - r) / S); i <= Math.floor((x + r) / S); i++) for (let j = Math.floor((z - r) / S); j <= Math.floor((z + r) / S); j++) this.g.get(this.k(i, j))?.forEach((b) => out.add(b));
     return out;
   }
+  /** The first thing something flying from a to b runs into, and how far along, 0 to 1. Wires and thin posts do not stop a shell. */
+  first(a: ArrayLike<number>, b: ArrayLike<number>): { t: number; box: Box } | null {
+    const L = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(1, Math.ceil(L / 12)), s = new Set<Box>(); let best: { t: number; box: Box } | null = null;
+    for (let i = 0; i <= n; i++) this.near(a[0] + (b[0] - a[0]) * i / n, a[2] + (b[2] - a[2]) * i / n, 6, s);
+    for (const q of s) { if (q.what === 'wire' || [...q.h].sort((x, y) => x - y)[1] < 0.2) continue; const t = rayBox(q, a, b); if (t !== null && (!best || t < best.t)) best = { t, box: q }; }
+    return best;
+  }
   blocked(a: ArrayLike<number>, b: ArrayLike<number>): boolean {
     const L = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(1, Math.ceil(L / 12)), s = new Set<Box>();
     for (let i = 0; i <= n; i++) this.near(a[0] + (b[0] - a[0]) * i / n, a[2] + (b[2] - a[2]) * i / n, 6, s);
