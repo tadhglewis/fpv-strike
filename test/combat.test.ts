@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bounding, chooseTarget, credited, flakMiss, flakReach, lead, morale, notice, pickRescuer, reaperHit, rifleHit, shellHit, vehicleHit, type Candidate, type Mate } from '../src/combat.ts';
+import { atSpot, bounding, chooseTarget, credited, flakMiss, flakReach, flakSight, flakSpot, flakStray, gunStray, lead, morale, notice, pickRescuer, reaperHit, rifleHit, shellHit, vehicleHit, type Candidate, type Mate } from '../src/combat.ts';
 import { battle } from './battle.ts';
 
 const X = 200, Z = 150; // open farmland
@@ -46,6 +46,13 @@ test('turning dodges flak and flying straight does not', () => {
   assert.ok(flakReach(true, 25) < flakReach(true, 0) / 3);
   assert.ok(reaperHit(600, 0.9) < reaperHit(600, 0)); assert.ok(reaperHit(1400, 0) < reaperHit(500, 0));
 });
+test('the machine gun on a carrier is wild at first and worst close up', () => {
+  assert.ok(gunStray(60, 0) > gunStray(60, 5) * 2); assert.ok(gunStray(130, 5) > gunStray(30, 5) * 1.5);
+});
+test('one hit never brings a drone down, and the next screen says what did', async () => {
+  const { g } = await battle('lowlands', [{ kind: 'truck', x: X, z: Z }], []); for (let i = 0; i < 20; i++) { g.stock.strike = 1; g.phase = 'pick'; g.launch('strike'); g.flakHit(0, true); assert.ok(!g.drone.crashed, 'first hit'); }
+  g.flakHit(0, true); assert.ok(g.drone.crashed); assert.equal(g.down, 'Shot down by a machine gun'); g.dispose();
+});
 test('a loss counts once, and only when the player caused it', () => {
   assert.equal(credited('you', true, false), true); assert.equal(credited('you', true, true), false); assert.equal(credited('ours', true, false), false); assert.equal(credited(null, true, false), false); assert.equal(credited('you', false, false), false);
 });
@@ -70,4 +77,41 @@ test('in the field: scoring, rescue, troops and a firefight', async (t) => {
     const { g, run } = await battle('lowlands', [], [{ x: X, z: Z - 45, r: 9, n: 7, attack: [X, Z + 45] }, { x: X, z: Z + 45, r: 9, n: 7, friend: true }]);
     run(12); assert.ok(g.squad.filter((s) => !s.out).length >= 9, 'over too soon'); run(90); assert.ok(g.squad.some((s) => s.out), 'nobody was hit'); assert.equal(g.kills, 0); assert.equal(g.score, 0); g.dispose();
   });
+});
+test('a flak crew needs time to find a drone, more in the dark and behind its back', () => {
+  assert.ok(flakSight(true) < flakSight(false)); assert.ok(flakSpot(250, false, false, false) > 2.5 && flakSpot(50, false, false, false) < 1.2);
+  for (const d of [30, 120, 220]) { const t = flakSpot(d, false, false, false); assert.ok(flakSpot(d, true, false, false) > t); assert.ok(flakSpot(d, false, true, false) > t * 1.5); assert.ok(flakSpot(d, false, false, true) < t / 2, 'it remembers where to look'); }
+  assert.ok(flakSpot(120, true, true, false) > 4, 'from behind at night there is time to get there'); assert.ok(flakStray(150, 0, false) > flakStray(150, 5, false) * 1.8, 'the first shells go wide'); assert.ok(flakStray(200, 5, false) > flakStray(60, 5, false));
+});
+/** One of ours, moved to face an enemy 25 m off who shoots nobody and stays put, with a squad that knows about him. */
+const duel = async () => {
+  const { g, run } = await battle('lowlands', [], [{ x: X, z: Z, r: 1, n: 1, friend: true, mix: ['rifle'] }, { x: X, z: Z - 25, r: 1, n: 1, mix: ['rifle'] }]); run(0.1); const [a, b] = ['ours', 'theirs'].map((k) => g.squad.find((s) => s.ours === (k === 'ours'))!); b.armed = false;
+  const stand = (s: typeof a, x: number, z: number) => { s.pos[0] = x; s.pos[2] = z; s.pos[1] = g.w.ground(x, z); }; stand(a, X, Z); stand(b, X, Z - 25); a.team.contacts.set(b, { t: g.combat.now, p: [...b.pos] }); a.team.last = g.combat.now; a.target = null; a.fired = -99; return { g, run, a, b };
+};
+test('a man who stopped short of his cover still sees and shoots', async () => {
+  assert.ok(atSpot([10, 0, 5], { at: [10, 5], out: [11, 5] }) && atSpot([11, 0, 5], { at: [10, 5], out: [11, 5] }) && !atSpot([10, 0, 9], { at: [10, 5], out: [11, 5] }));
+  // Cover he never got to, on the far side of a hill
+  const { g, run, a, b } = await duel(); a.spot = { at: [X, Z + 700], out: [X, Z + 701], hide: 'duck', fire: 'kneel', guard: 0.4 }; a.goal = null; a.searched = g.combat.now; let saw = false; const was = g.w.sees.bind(g.w); g.w.sees = (p, q) => p[2] < Z + 300 && was(p, q); run(12, () => { saw ||= a.target === b; }); g.w.sees = was; assert.ok(saw, 'never saw him'); assert.ok(a.fired > 0, 'never fired'); g.dispose();
+});
+test('a man in cover sees an enemy who has come round behind it', async () => {
+  const { g, run, a, b } = await duel(), was = g.w.sees.bind(g.w); // from down behind his wall there is nothing to see; standing up there is
+  g.w.sees = (p, q) => p[1] - g.w.ground(p[0], p[2]) > 1.4 && was(p, q); a.spot = { at: [a.pos[0], a.pos[2]], out: [a.pos[0], a.pos[2]], hide: 'duck', fire: 'kneel', guard: 0.4 }; a.goal = null; a.searched = g.combat.now; let saw = false; run(3, () => { saw ||= a.target === b; }); g.w.sees = was; assert.ok(saw); g.dispose();
+});
+test('a man who cannot quite reach a place stops going round it', async () => {
+  const { g, run } = await battle('lowlands', [], [{ x: X, z: Z, r: 1, n: 1, friend: true }]); run(0.5); const s = g.squad[0], goal: [number, number] = [s.pos[0] + 1, s.pos[2]], at = [...s.pos]; s.goal = goal; s.pace = 'walk'; let still = 0; run(8, () => { if (s.goal === goal) { [s.pos[0], s.pos[2]] = [at[0], at[2]]; } else still++; }); assert.ok(still > 0, 'he never gave up'); g.dispose();
+});
+test('the battle clock runs while another drone is chosen, but not before the first', async () => {
+  const { g, run } = await battle('lowlands', [{ kind: 'truck', x: X, z: Z, tag: 't' }], [], { stages: [{ id: 'a', radio: [], goals: [{ kind: 'destroy', tag: 't', text: 'x' }] }] }); g.phase = 'pick'; run(3); const was = g.clock; assert.equal(was, 0); g.launch('strike'); run(1); assert.ok(g.clock > 0.9); g.phase = 'pick'; const c = g.clock; run(5); assert.ok(Math.abs(g.clock - c - 5) < 0.1, `${g.clock - c}`); g.dispose();
+});
+test('the end of a garden fence does not hold a man for good', async () => {
+  const { boxAt } = await import('../src/city-mesh.ts'), stopped: number[] = [];
+  const { g, run } = await battle('lowlands', [], [{ x: X, z: Z, r: 1, n: 1, friend: true }]); run(0.5); const s = g.squad[0], [x, z] = [s.pos[0], s.pos[2]], y = g.w.ground(x, z);
+  const fence = [[0.44, -1.25], [1.95, -3.27]].map(([a, b]) => boxAt({ x: x + a, y, z: z + b, yaw: 4.07 }, 0, 0.775, 0, 2.52, 1.55, 0.1)); for (const b of fence) g.w.grid.add(b);
+  for (let k = 0; k < 24; k++) { s.pos[0] = x + (k % 4) * 0.02; s.pos[2] = z - Math.floor(k / 4) * 0.02; s.stuck = 0; const from = s.pos[0]; for (let i = 0; i < 30 * 8 && from - s.pos[0] < 4; i++) { s.goal = [x - 20, z - 1]; s.pace = 'jog'; run(1 / 30); } if (from - s.pos[0] < 4) stopped.push(k); }
+  for (const b of fence) g.w.grid.remove(b); assert.deepEqual(stopped, []);
+});
+test('our people do not halt or get out where nobody can pass', async () => {
+  const { g, run } = await battle('lowlands', [{ kind: 'carrier', x: X, z: Z, friend: true, troops: 4, track: { pts: [[X, Z], [X, Z - 160]], speed: 5 } }], []); run(1);
+  const u = g.units[0] as unknown as { pick(l: boolean): string; troops: number }, d = g.units[0].driver!, look = (d as unknown as { look: { tight: number } }).look, moods = () => new Set(Array.from({ length: 80 }, () => u.pick(false)));
+  look.tight = 3; assert.ok(d.narrow); assert.deepEqual([...moods()], ['push']); look.tight = 9; assert.ok(!d.narrow); assert.ok(moods().has('halt'), 'has room to pull over');
 });

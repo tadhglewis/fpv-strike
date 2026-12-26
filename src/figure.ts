@@ -52,8 +52,9 @@ const rests = new WeakMap<THREE.Object3D, Rest>();
 function restOf(gltf: GLTF): Rest {
   let r = rests.get(gltf.scene); if (r) return r; r = { p: new Map(), q: new Map(), clips: new Map(), curl: new Map() }; const parent = gltf.scene.parent; parent?.remove(gltf.scene); gltf.scene.updateMatrixWorld(true); const s = new THREE.Vector3();
   gltf.scene.traverse((o) => { if (!o.name.startsWith('mixamorig')) return; const n = o.name.replace(/^mixamorig:?/, ''), p = new THREE.Vector3(), q = new THREE.Quaternion(); o.matrixWorld.decompose(p, q, s); r.p.set(n, p); r.q.set(n, q);
-    // Fingers close around whatever is held
-    const f = /^(Left|Right)Hand(Thumb|Index|Middle|Ring|Pinky)[123]$/.exec(n); if (f) { const a = new THREE.Vector3(0, f[2] === 'Thumb' ? (f[1] === 'Left' ? -1 : 1) : 0, f[2] === 'Thumb' ? 0 : f[1] === 'Left' ? 1 : -1).applyQuaternion(q.clone().invert()); r.curl.set(n, o.quaternion.clone().multiply(new THREE.Quaternion().setFromAxisAngle(a, f[2] === 'Thumb' ? 0.35 : f[2] === 'Index' ? 0.75 : 0.95))); } });
+    // Fingers close around whatever is held. The right hand has a grip in its fist, with the forefinger along the trigger; the left lies open under the barrel, fingers up one side and thumb up the other
+    const f = /^(Left|Right)Hand(Thumb|Index|Middle|Ring|Pinky)([123])$/.exec(n); if (f) { const a = q.clone().invert(), l = f[1] === 'Left' ? 1 : -1, thumb = f[2] === 'Thumb', by = (x: number, y: number, z: number, t: number) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(x, y, z).applyQuaternion(a), t);
+      const k = +f[3] - 1, turn = l > 0 ? (!thumb ? by(0, 0, l, [0.8, 0.75, 0.45][k]) : k === 0 ? by(-1, 0, 0, 0.55) : by(0, l, 0, 0.15)) : !thumb ? by(0, 0, l, f[2] !== 'Index' ? 0.95 : k === 0 ? 0.4 : 0.6) : k === 0 ? by(-1, 0, 0, 1.15).multiply(by(0, l, 0, 0.15)) : by(0, l, 0, 0.5); r.curl.set(n, o.quaternion.clone().multiply(turn)); } });
   for (const c of gltf.animations) r.clips.set(c.name, new THREE.AnimationClip(c.name, c.duration, c.tracks.filter((t) => /Hips\.(position|quaternion)$|(UpLeg|Leg|Foot|ToeBase)\.quaternion$/.test(t.name))));
   parent?.add(gltf.scene); rests.set(gltf.scene, r); return r;
 }
@@ -71,7 +72,7 @@ const DOWN = new THREE.Vector3(0, -1, 0), FWD = new THREE.Vector3(0, 0, -1), BAC
 const SIDE = { Left: { sx: -1, dir: new THREE.Vector3(-1, 0, 0) }, Right: { sx: 1, dir: new THREE.Vector3(1, 0, 0) } };
 const p = { hip: V(), chest: V(), neck: V(), sh: V(), a: V(), t: V(), mid: V(), u: V(), v: V(), pole: V(), gun: V(), tmp: V(), d: V(), palm: V() }, q = { hip: Q(), chest: Q(), head: Q(), gun: Q(), clip: Q(), foot: Q(), up: Q(), low: Q(), tmp: Q(), tmp2: Q(), want: Q() };
 /** Which way fingers and palm point on the weapon: right hand, left hand. */
-const RF = new THREE.Vector3(-0.25, -0.12, -1).normalize(), RP = new THREE.Vector3(-1, 0.1, 0.2).normalize(), LF = new THREE.Vector3(0.45, 0.1, -1).normalize(), LP = new THREE.Vector3(0.35, 1, 0.1).normalize();
+const RF = new THREE.Vector3(-0.25, -0.12, -1).normalize(), RP = new THREE.Vector3(-1, 0.1, 0.2).normalize(), LF = new THREE.Vector3(0.82, 0.1, -0.56).normalize(), LP = new THREE.Vector3(-0.1, 1, 0.05).normalize();
 
 export class Figure {
   root: THREE.Object3D; private bones = new Map<string, THREE.Object3D>(); /** The clips play on stand-ins, since the real bones are overwritten every frame */ private ghost = new Map<string, THREE.Object3D>(); private rest: Rest; mixer: THREE.AnimationMixer; private acts = new Map<string, THREE.AnimationAction>(); private clip = 'Idle'; private cur = new Float32Array(38); private world = new Map<string, THREE.Quaternion>(); rifle: THREE.Object3D; launcher: THREE.Object3D; round: THREE.Object3D; private toes: THREE.Object3D[] = []; private toe0: THREE.Quaternion[] = [];
@@ -121,7 +122,7 @@ export class Figure {
     this.set('Neck', q.tmp2.copy(q.chest).slerp(q.head, 0.45), 'Spine2'); this.set('Head', q.head, 'Neck');
     // Weapon
     const o = GUN, w = this.tube ? this.launcher : this.rifle, G = holdOf(w); euler(q.gun, c[o + 3] + (this.tube || aiming ? this.pitch : 0) + this.kick * 0.035, c[o + 4], c[o + 5]); p.gun.set(p.chest.x + c[o], Math.max(p.chest.y + c[o + 1], 0.03), p.chest.z + c[o + 2] + this.kick * 0.03); if (aiming && this.pitch) { p.gun.y += Math.sin(this.pitch) * 0.3; p.gun.z += (1 - Math.cos(this.pitch)) * 0.25; }
-    w.position.copy(p.gun); w.quaternion.copy(q.gun); const b = this.tube ? this.rifle : this.launcher; if (b.visible) { b.position.set(this.tube ? -0.1 : 0.12, 0.02, this.tube ? 0.42 : 0.44).applyQuaternion(q.chest).add(p.chest); b.quaternion.copy(q.chest).multiply(this.tube ? SLUNG : SLUNG2); }
+    w.position.copy(p.gun); w.quaternion.copy(q.gun); const b = this.tube ? this.rifle : this.launcher; if (b.visible) { b.position.set(this.tube ? 0.27 : 0.19, this.tube ? -0.12 : 0.02, this.tube ? 0.16 : 0.31).applyQuaternion(q.chest).add(p.chest); b.quaternion.copy(q.chest).multiply(this.tube ? SLUNG : SLUNG2); }
     // Arms
     const hold = c[HOLD]; for (const S of ['Left', 'Right'] as const) {
       const l = S === 'Left', { sx, dir } = SIDE[S], h = l ? HANDL : HANDR; q.tmp2.copy(q.chest); this.set(S + 'Shoulder', q.tmp2, 'Spine2'); p.sh.copy(RP0(S + 'Arm')).sub(RP0('Spine2')).applyQuaternion(q.chest).add(p.chest); p.t.set(c[h], c[h + 1], c[h + 2]);
@@ -137,4 +138,4 @@ export class Figure {
   muzzle(out: THREE.Vector3) { const g = this.tube ? this.launcher : this.rifle; return out.copy(holdOf(g).muzzle).applyQuaternion(g.quaternion).add(g.position).applyQuaternion(this.root.quaternion).add(this.root.position); }
   dispose() { this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.mixer.getRoot() as THREE.Object3D); this.kit.dispose(); }
 }
-const FEET = [V(), V()], TURNS = [Q(), Q()], SLUNG = euler(Q(), 1.35, 0, 0.35), SLUNG2 = euler(Q(), 1.2, 0, -0.55);
+const FEET = [V(), V()], TURNS = [Q(), Q()], SLUNG = euler(Q(), 1.45, 0, -0.12), SLUNG2 = euler(Q(), 1.2, 0, -0.55);

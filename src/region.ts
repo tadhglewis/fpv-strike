@@ -1,6 +1,7 @@
 import { MAPS, type MapDef, type P2 } from './maps';
 import { GROUPS, MISSIONS, type Group, type MissionDef, type UnitDef } from './missions';
 import { isDone, type Progress } from './progress';
+import { riverOf } from './settlement';
 
 // How the game's maps lie next to each other: one country, south to north, tied together by the main road. Numbers only, so tests need no browser.
 /** One map in the region. `x`, `z` is where its middle lies; `south` and `north` are the lines, in region metres, where it hands over to its neighbours. */
@@ -37,9 +38,9 @@ export function layOut(maps: Record<string, MapDef>): Place[] {
 }
 export const PLACES = layOut(MAPS);
 /** Everything worth showing, corner to corner */
-export const BOUNDS: [P2, P2] = [[-1250, 980], [1750, -4000]];
-/** From the east through the city, then south, well west of any ground that is flown over, so the map never promises water the game does not have. */
-export const RIVER: P2[] = (() => { const { x, z } = PLACES[2]; return [[x + 9000, z - 900], [x + 3000, z - 260], [x + 1500, z + 40], [x + 1000, z + 56], [x, z + 56], [x - 1000, z + 56], [x - 1500, z + 190], [x - 1760, z + 620], [-1080, z + 1050], [-1300, -1400], [-1200, -900], [-1420, -500], [-1330, 40], [-1540, 560], [-1450, 1200], [-1700, 2200]]; })();
+export const BOUNDS: [P2, P2] = [[-1250, 980], [1750, -4260]];
+/** From the east through the city, along the bed it has there, then south, well west of any ground that is flown over, so the map never promises water the game does not have. */
+export const RIVER: P2[] = (() => { const { x, z, map } = PLACES[2], c = (riverOf(map)?.pts ?? [[-1100, 56], [1100, 56]] as P2[]).map((p): P2 => [p[0] + x, p[1] + z]), w = c[0], e = c[c.length - 1], f = c[Math.max(0, c.length - 4)], L = Math.hypot(e[0] - f[0], e[1] - f[1]) || 1, on = (d: number): P2 => [e[0] + (e[0] - f[0]) / L * d, e[1] + (e[1] - f[1]) / L * d]; return [[e[0] + 8000, e[1] - 900], [e[0] + 5000, e[1] - 200], [e[0] + 2900, e[1] - 560], [e[0] + 1500, e[1] - 150], [e[0] + 800, e[1] - 60], on(300), ...[...c].reverse(), [w[0] - 330, w[1] + 130], [w[0] - 540, w[1] + 520], [w[0] - 420, w[1] + 980], [-1300, -1400], [-1200, -900], [-1420, -500], [-1330, 40], [-1540, 560], [-1450, 1200], [-1700, 2200]]; })();
 /** The place a map belongs to. Peacetime copies share their roads with the original. Places from the real world have none. */
 export const placeOf = (map: string) => PLACES.find((p) => p.map && (p.id === map || p.map.roads === MAPS[map]?.roads));
 export const toRegion = (p: Place, at: P2): P2 => [at[0] + p.x, at[1] + p.z];
@@ -47,7 +48,7 @@ export const toRegion = (p: Place, at: P2): P2 => [at[0] + p.x, at[1] + p.z];
 export function regionSpot(m: MissionDef): P2 | null { const p = placeOf(m.map); return p ? toRegion(p, spotOf(m)) : null; }
 
 // The front, west to east, before the first chapter and after each one
-const XS = [-2600, -1200, -500, -180, 20, 220, 480, 1100, 3200];
+const XS = [-6000, -1200, -500, -180, 20, 220, 480, 1100, 6000];
 const LINES = [
   [420, 330, 240, 60, -90, 20, 190, 330, 420],
   [-40, -80, -150, -185, -312, -190, -90, -60, -40],
@@ -60,7 +61,9 @@ const LINES = [
 export function levelOf(p: Progress, groups: Group[] = GROUPS, missions: MissionDef[] = MISSIONS): number {
   return groups.filter((g) => g.chapter).reduce((n, g) => { const l = missions.filter((m) => m.group === g.id && !m.practice); return n + (l.length ? l.filter((m) => isDone(p, m.id)).length / l.length : 0); }, 0);
 }
-export function frontAt(level: number): P2[] { const l = Math.max(0, Math.min(LINES.length - 1, level)), i = Math.min(LINES.length - 2, Math.floor(l)), t = l - i; return XS.map((x, j) => [x, LINES[i][j] + (LINES[i + 1][j] - LINES[i][j]) * t]); }
+export function frontAt(level: number): P2[] { const l = Math.max(0, Math.min(LINES.length - 1, level)), i = Math.min(LINES.length - 2, Math.floor(l)), t = l - i, p = XS.map((x, j): P2 => [x, LINES[i][j] + (LINES[i + 1][j] - LINES[i][j]) * t]), n = p.length, a = p[0], b = p[n - 1];
+  // Even steps out to the far ends, or the smoothed line folds back on itself
+  const out = (from: P2, to: P2, x: number): P2 => [x, from[1] + (to[1] - from[1]) * (x - from[0]) / (to[0] - from[0])]; return [a, out(p[1], a, -2600), out(p[1], a, -1900), ...p.slice(1, -1), out(p[n - 2], b, 1800), out(p[n - 2], b, 2500), b]; }
 /** How far north the front is at one spot */
 export function frontZ(level: number, x: number): number { const f = frontAt(level); for (let i = 1; i < f.length; i++) if (x <= f[i][0]) { const a = f[i - 1], b = f[i], t = Math.max(0, (x - a[0]) / (b[0] - a[0])); return a[1] + (b[1] - a[1]) * t; } return f[f.length - 1][1]; }
 export const held = (level: number, p: P2) => p[1] > frontZ(level, p[0]);

@@ -4,8 +4,11 @@ import { World } from './world';
 import { Effects } from './effects';
 import { Post } from './post';
 import { Sound } from './audio';
+import { connectVoices } from './voices';
 import { Game, type Phase } from './game';
 import { Osd } from './osd';
+import { PROLOGUE } from './prologue';
+import { steady } from './flying';
 import { Ui } from './ui';
 import { loadGear } from './gates';
 import { DroneModel, loadQuad, makeNose } from './drone-model';
@@ -14,51 +17,77 @@ import { heat, ReaperModel } from './reaper';
 import { loadSettings, QUALITY } from './settings';
 import { MISSIONS, sideOf, type MissionDef } from './missions';
 import type { AirframeId, FlightMode } from './physics';
-import { foundGap, freestyle, saveProgress } from './progress';
+import { foundGap, freestyle, hasProgress, saveProgress } from './progress';
 import type { SkyId } from './maps';
+import { Replays } from './replay-ui';
+import { squeeze } from './squeeze';
+import { LookAround, type Sight } from './look';
+import { HALF } from './terrain';
 
-const settings = loadSettings(), input = new Input(), snd = new Sound(), osd = new Osd(document.getElementById('osd') as HTMLCanvasElement);
+const settings = loadSettings(), input = new Input(), snd = new Sound(), preloadVoices = connectVoices(snd), osd = new Osd(document.getElementById('osd') as HTMLCanvasElement);
 const cam = new THREE.PerspectiveCamera(settings.fov, 1, 0.05, 9000);
 let renderer!: THREE.WebGLRenderer, post: Post, world: World | null = null, fx: Effects, game: Game | null = null, paused = false, mode: FlightMode = 'assist', modeSet = false, scale = 1, busy = false, rig: THREE.Group, craft: Record<AirframeId, DroneModel>, plane: ReaperModel, warm = false, lens = 0.16, last = performance.now(), clock = 0, slow = 0, worldQ = '';
 
 const ui = new Ui({
-  settings, input, start: (m, sky) => void start(m, sky), launch: (t) => { if (!game || game.phase !== 'pick') return; snd.start(); modeSet = false; game.launch(t); },
-  menu: () => { game?.dispose(); game = null; paused = false; snd.scene(null); ui.menu(); }, resume: () => { paused = false; ui.hide(); if (game) phase(game.phase); }, retry: () => { if (game) void start(game.mission, world!.skyId as SkyId); }, changed: apply,
+  replay: (g) => replays.results(g),
+  settings, input, start: (m, sky) => void start(m, sky), look: (s, sky) => void lookRound(s, sky), launch: (t) => { if (!game || game.phase !== 'pick') return; snd.start(); modeSet = false; game.launch(t); },
+  menu: () => { if (first || game?.guide) saveProgress(ui.progress); first = false; void rest(); game?.dispose(); game = null; tour = null; paused = false; snd.scene(null); ui.menu(); }, leave: () => { paused = false; ui.hide(); game?.leave(); }, resume: () => { paused = false; ui.hide(); if (game) phase(game.phase); }, retry: () => { if (game) void start(game.mission, world!.skyId as SkyId); }, changed: apply,
 });
+/** Sees the best moments again from outside. The game stands still meanwhile. */
+const replays = new Replays({ settings, input, canvas: () => renderer.domElement, hold: (on) => { paused = on; if (on) ui.hide(); else if (game) phase(game.phase); } });
 
 function apply() { snd.setVolume(settings.volume); snd.setVoice(settings.voice); post?.setStyle(settings.feed); if (game) { game.tune = settings.tune; game.drone.tune = settings.tune; game.infinite = settings.infinite; } }
 function fit() { if (!post) return; const d = Math.min(devicePixelRatio, QUALITY[settings.quality].dpr) * scale; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; post.resize(innerWidth, innerHeight, d); osd.resize(); }
 
-async function loadWorld(map: string, sky: SkyId, name: string) {
-  const key = map + sky + settings.quality; if (world && worldQ === key) return; const prog = ui.loading(name); await new Promise((r) => setTimeout(r, 40));
-  world?.dispose(); world = null; const w = await World.open(map, sky, QUALITY[settings.quality].world); await w.load(renderer, prog);
+/** Nothing saved yet: a new player, who is offered the first flight instead of the menu */
+let first = !hasProgress();
+/** What a light load left out. Downloading it does not disturb a flight, unpacking it would, so that waits for the end. */
+const rest = async () => { if (world && !world.whole) await Promise.all([world.rest(), loadGear()]); };
+const fetchRest = () => { if (world && !world.whole) for (const f of ['vehicles/t10m', 'vehicles/mtlb', 'vehicles/zis2', 'vehicles/flak', 'vehicles/rockets', 'vehicles/carrier', 'vehicles/mg', 'soldier/soldiers', 'assets/models/Soldier', 'fly/gear', 'soldier/camo.webp', 'soldier/normal.webp', 'soldier/shade.webp', 'soldier/gun-normal.webp', 'soldier/gun-shade.webp']) void fetch(`/${f.includes('.') ? f : `${f}.glb`}`, { priority: 'low' }).then((r) => r.arrayBuffer()).catch(() => undefined); };
+/** One map at a time. A second load that cut in would throw away what the first is still preparing, and the picture would stay black. */
+let queue: Promise<unknown> = Promise.resolve();
+function loadWorld(map: string, sky: SkyId, name: string, light = false): Promise<void> { const next = queue.then(() => openMap(map, sky, name, light)); queue = next.catch(() => undefined); return next; }
+async function openMap(map: string, sky: SkyId, name: string, light: boolean) {
+  const key = map + sky + settings.quality; if (world && worldQ === key) { if (!light && !world.whole) { ui.loading(name)(0.92, 'Troops'); await rest(); } return; } const prog = ui.loading(name); await new Promise((r) => setTimeout(r, 40));
+  world?.dispose(); world = null; const w = await World.open(map, sky, QUALITY[settings.quality].world); await w.load(renderer, prog, light);
   fx = new Effects(w.sunDir, w.sun.color.clone().multiplyScalar(w.sun.intensity), w.amb, w.ground, w.wind, w.scene.fog as THREE.FogExp2); w.scene.add(fx.group, cam);
   // The load that stays in frame, and the full airframes: seen on the pad, casting a shadow in flight
-  await Promise.all([loadQuad(), loadGear()]); cam.clear(); rig = makeNose(w.mats); cam.add(rig); const mk = (t: AirframeId) => { const a = AIRFRAMES[t], m = new DroneModel(w.mats, t, a.wheelbase, a.propD); w.scene.add(m.group); return m; }; craft = { strike: mk('strike'), dropper: mk('dropper'), freestyle: mk('freestyle') }; plane = new ReaperModel(w.mats); plane.group.visible = false; w.scene.add(plane.group);
+  await Promise.all([loadQuad(), light || loadGear()]); cam.clear(); rig = makeNose(w.mats); cam.add(rig); const mk = (t: AirframeId) => { const a = AIRFRAMES[t], m = new DroneModel(w.mats, t, a.wheelbase, a.propD); w.scene.add(m.group); return m; }; craft = { strike: mk('strike'), dropper: mk('dropper'), freestyle: mk('freestyle') }; plane = new ReaperModel(w.mats); plane.group.visible = false; w.scene.add(plane.group);
+  replays.open(w, fx, craft, plane);
   world = w; worldQ = key;
   if (!post) post = new Post(renderer, w.scene, cam, QUALITY[settings.quality].samples); else { post.setScene(w.scene); post.setSamples(QUALITY[settings.quality].samples); }
-  post.u.exposure.value = w.exposure; post.u.tint.value = w.tint; post.u.sat.value = w.sat; post.u.gain.value = w.gain; apply(); fit(); prog(0.97, 'Compiling shaders'); await renderer.compileAsync(w.scene, cam).catch(() => undefined); prog(1, 'Ready');
+  post.u.exposure.value = w.exposure; post.u.tint.value = w.tint; post.u.sat.value = w.sat; post.u.gain.value = w.gain; apply(); fit(); prog(0.94, 'Textures'); await squeeze(renderer, [w.scene, ...Object.values(w.mats)]); prog(0.97, 'Compiling shaders'); await Promise.race([renderer.compileAsync(w.scene, cam).catch(() => undefined), new Promise((ok) => setTimeout(ok, 15000))]); /* it never answers if a material goes away meanwhile, and what is left compiles as it is seen */ prog(1, 'Ready');
 }
 async function start(m: MissionDef, sky: SkyId) {
-  if (busy) return; busy = true; snd.start(); paused = false;
-  try { game?.dispose(); game = null; await loadWorld(m.map, sky, m.name); game = new Game(world!, fx, snd, m, settings.tune); const T = world!.terrain; snd.scene({ map: m.map, sky, war: sideOf(m) === 'war', mud: (x, z) => (Math.max(Math.abs(x), Math.abs(z)) > 1020 ? 0 : T.splat[((Math.round(z) + 1024) * 2048 + Math.round(x) + 1024) * 4 + 1] / 255) }); game.infinite = settings.infinite; game.onPhase = phase; if (game.flying) takeOff(game); else phase('pick'); } catch (e) { console.error(e); ui.error(e instanceof Error ? e.message : String(e)); } finally { busy = false; last = performance.now(); }
+  if (busy) return; busy = true; snd.start(); preloadVoices(m); paused = false;
+  try { game?.dispose(); game = null; tour = null; await loadWorld(m.map, sky, m.name, m === PROLOGUE); game = new Game(world!, fx, snd, m, settings.tune); await squeeze(renderer, [world!.scene, ...game.models()]); const T = world!.terrain; snd.scene({ map: m.map, sky, war: sideOf(m) === 'war', mud: (x, z) => (Math.max(Math.abs(x), Math.abs(z)) > 1020 ? 0 : T.splat[((Math.round(z) + 1024) * 2048 + Math.round(x) + 1024) * 4 + 1] / 255) }); game.infinite = settings.infinite; game.onPhase = phase; if (game.flying) takeOff(game); else if (game.guide) { void renderer.compileAsync(world!.scene, cam).catch(() => undefined); /* the truck's shaders now, not when it turns up */ game.launch('strike'); } else phase('pick'); } catch (e) { console.error(e); ui.error(e instanceof Error ? e.message : String(e)); } finally { busy = false; last = performance.now(); }
 }
+/** Flying round a map with nobody on it and nothing to do: only a camera. */
+let tour: LookAround | null = null;
+async function lookRound(s: Sight, sky: SkyId) {
+  if (busy) return; busy = true; snd.start(); paused = false;
+  try { game?.dispose(); game = null; tour = null; await loadWorld(s.map, sky, s.name, true); tour = new LookAround(s, world!.ground.bind(world), HALF + 200); snd.scene({ map: s.map, sky, war: false }); ui.hide(); } catch (e) { console.error(e); ui.error(e instanceof Error ? e.message : String(e)); } finally { busy = false; last = performance.now(); }
+}
+addEventListener('pointermove', (e) => { if (tour && !paused && e.buttons & 1) tour.drag(e.movementX, e.movementY); });
 /** The flying side has nothing to choose: straight to the pad, motors off. */
 function takeOff(g: Game) {
   const F = g.flying!, P = ui.progress, map = g.mission.map; F.remember(P.gaps[map] ?? [], P.tricks[map]?.run ?? 0); F.onGap = (n) => { foundGap(P, map, n); saveProgress(P); }; F.onBank = (run, combo) => { if (freestyle(P, map, run, combo)) saveProgress(P); };
   modeSet = false; g.launch('freestyle');
 }
-function phase(p: Phase) { if (!game) return; if (p === 'pick') ui.pick(game); else if (p === 'fly') { ui.hide(); (document.activeElement as HTMLElement | null)?.blur(); } else if (p === 'review') ui.review(game); else if (p === 'over') ui.over(game); else ui.hide(); }
+function phase(p: Phase) { if (!game) return; if (game.guide) { modeSet = false; if (p === 'over') void rest(); } if (p === 'pick') ui.pick(game); else if (p === 'fly') { ui.hide(); (document.activeElement as HTMLElement | null)?.blur(); } else if (p === 'review') ui.review(game); else if (p === 'over') ui.over(game); else ui.hide(); }
 
 const toggleArm = (c: Controls) => game?.tryArm(c, !game.drone.armed);
 let ctl: Controls = input.read(0);
 input.on('key', (k) => {
-  if (k === 'Escape' && game && game.phase !== 'over') { if (paused) { if (ui.screen === 'pause') { paused = false; ui.hide(); phase(game.phase); } } else { paused = true; ui.pause(); } return; }
+  if (replays.key(k)) return;
+  if (k === 'Escape' && game && game.phase !== 'over') { if (paused) { if (ui.screen === 'pause') { paused = false; ui.hide(); phase(game.phase); } } else { paused = true; ui.pause(!!game.mission.free && !!game.reaper); } return; }
+  if (k === 'Escape' && tour && !replays.on) { if (paused && ui.screen === 'pause') { paused = false; ui.hide(); } else if (!paused) { paused = true; ui.pauseLook(() => { paused = false; ui.hide(); }); } return; }
   if (!game || paused) return;
   if (game.phase === 'pick') { if (['Digit1', 'Digit2', 'Digit3'].includes(k)) { ui.pickSel = k === 'Digit1' ? 'strike' : k === 'Digit2' ? 'dropper' : 'reaper'; ui.pick(game); } if (k === 'Enter' && !(document.activeElement instanceof HTMLButtonElement)) { snd.start(); modeSet = false; game.launch(ui.pickSel); } return; }
   if (game.phase === 'review' && k === 'Enter' && game.phaseT > 0.4 && !(document.activeElement instanceof HTMLButtonElement)) { game.next(); return; }
   if (game.phase === 'over' && game.flying && k === 'KeyR') { void start(game.mission, world!.skyId as SkyId); return; }
   if (game.phase !== 'fly') return;
+  if (game.guide) { if (k === 'Enter') game.tryArm(ctl, true); return; }
   if (game.reaper) { const R = game.reaper; if (k === 'Space') game.fire(); if (k === 'KeyB') game.fire(true); if (k === 'KeyM') R.thermal = !R.thermal; if (k === 'KeyC') R.chase = !R.chase; if (k === 'KeyR') game.leave(); return; }
   if (k === 'Enter' && game.phaseT > 0.25) toggleArm(ctl); if (k === 'Space') game.fire(); if (k === 'KeyC') game.camMode = game.camMode === 'nose' ? 'belly' : 'nose';
   if (k === 'KeyM') { mode = mode === 'assist' ? 'angle' : mode === 'angle' ? 'acro' : 'assist'; modeSet = true; } if (game.flying) { if (k === 'KeyR') game.flying.again(); if (k === 'KeyT') game.flying.reset('start'); return; } if (k === 'KeyR') { if (game.type === 'strike') game.drone.crashed = true; else { game.drone.crashed = true; game.drone.armed = false; } }
@@ -67,12 +96,13 @@ input.on('key', (k) => {
 function drive(c: Controls) {
   if (!game || game.phase !== 'fly') return;
   if (game.reaper) { const R = game.reaper; for (const e of c.events) { if (e.name === 'fire' && e.on) game.fire(); if (e.name === 'arm' && e.on) game.fire(true); if (e.name === 'mode' && (e.on || !e.momentary)) R.thermal = !R.thermal; if (e.name === 'camera' && (e.on || !e.momentary)) R.chase = !R.chase; } return; }
+  if (game.guide) { mode = 'assist'; game.guide.drive(c, input.hasSwitch('arm')); return; }
   for (const e of c.events) { if (e.name === 'arm') { if (e.momentary) { if (e.on) toggleArm(c); } else game.tryArm(c, e.on); } if (e.name === 'fire' && e.on) game.fire(); if (e.name === 'camera' && (e.on || !e.momentary)) game.camMode = game.camMode === 'nose' ? 'belly' : 'nose'; if (e.name === 'mode') { if (e.momentary) { if (e.on) { mode = mode === 'assist' ? 'angle' : mode === 'angle' ? 'acro' : 'assist'; modeSet = true; } } else { mode = e.on ? 'angle' : 'acro'; modeSet = true; } } }
   // Self-centring throttles need altitude hold; a real radio defaults to acro or its mode switch.
   if (!modeSet) { const want = game.mission.mode; mode = c.centering ? want ?? 'assist' : want === 'assist' ? 'assist' : c.switches.mode || want === 'angle' ? 'angle' : 'acro'; } game.drone.mode = mode;
   if (!game.flying) return; const d = game.drone; game.flying.input = c.source === 'keyboard' ? 'keys' : c.centering ? 'pad' : 'radio';
   // Assist on this side brakes and holds its place against the wind once the sticks are let go, and climbs gently in lessons
-  if (mode === 'assist' && !d.onGround) { const R = d.matrix(), n = Math.hypot(R[2], R[8]) || 1, x = -R[2] / n, z = -R[8] / n, f = d.v[0] * x + d.v[2] * z, s = d.v[2] * x - d.v[0] * z, k = (v: number) => Math.max(-0.45, Math.min(0.45, -v * 0.085)); if (Math.abs(c.pitch) < 0.05) c.pitch = k(f); if (Math.abs(c.roll) < 0.05) c.roll = k(s); if (game.mission.group === 'lessons') c.throttle = 0.5 + (c.throttle - 0.5) * 0.42; }
+  if (mode === 'assist' && !d.onGround) { steady(d, c); if (game.mission.group === 'lessons') c.throttle = 0.5 + (c.throttle - 0.5) * 0.42; }
   // Let go of W and S and the quad hangs where it is, rather than at half power. Keys are all or nothing, so acro turns more gently from them
   if (c.centering && mode !== 'assist') { const h = d.hoverThrottle, t = c.throttle; c.throttle = t < 0.5 ? t * 2 * h : h + (t - 0.5) * 2 * (1 - h) * 0.5; if (mode === 'acro' && c.source === 'keyboard') for (const k of ['roll', 'pitch', 'yaw'] as const) c[k] *= 0.68; }
 }
@@ -95,10 +125,13 @@ function camera(dt: number) {
     if (game && game.phase === 'review') { t = game.reviewAt; r = 24 + game.phaseT * 1.5; y = 10; a = game.reviewAt[0] + game.phaseT * 0.12; } else if (big) { t = [h[0], h[1] + 1.6, h[2] - 4]; r = 13.5; y = 2.4; a = 2.7 + Math.sin(clock * 0.1) * 0.35; } else if (game) { t = [h[0], h[1], h[2]]; r = 1.75; y = 0.72; a = 0.5 + Math.sin(clock * 0.1) * 0.35; } else { t = [0, w.ground(0, 0) + 6, 0]; r = 190; y = 42; a = clock * 0.018 + 0.7; }
     cam.position.set(t[0] + Math.sin(a) * r, 0, t[2] + Math.cos(a) * r); cam.position.y = Math.max(t[1] + y, w.ground(cam.position.x, cam.position.z) + (game?.phase === 'pick' ? 0.5 : 2)); cam.lookAt(t[0], t[1] + (game && game.phase !== 'review' ? -0.34 : 0), t[2]); 
   }
+  if (tour) { fov = 70; near = 0.1; lens = 0; cam.position.set(...tour.p); cam.rotation.set(tour.pitch, tour.yaw, 0, 'YXZ'); }
+  if (replays.on) { fov = replays.stage.shoot(cam, dt).fov; near = 0.05; lens = 0; sig = 1; dead = 0; jello = 0; rig.visible = false; w.focus = null; }
   // A camera put anywhere by hand, for looking at things while building them
-  const L = api.look; if (L) { const at = typeof L.at === 'function' ? L.at() : L.at, h = L.height ?? 3, r = L.dist ?? 10, k = L.angle ?? 0; cam.position.set(at[0] + Math.sin(k) * r, at[1] + h, at[2] + Math.cos(k) * r); if (!L.free) cam.position.y = Math.max(cam.position.y, w.ground(cam.position.x, cam.position.z) + 0.15); cam.lookAt(...at); fov = L.fov ?? 45; near = 0.05; lens = 0; sig = 1; dead = 0; jello = 0; rig.visible = false; w.focus = null; if (game && game.type !== 'reaper' && game.phase === 'fly') craft[game.type as AirframeId].ghost(false); }
+  const L: Look | null = api.look ?? game?.guide?.look ?? null; if (L) { const at = typeof L.at === 'function' ? L.at() : L.at, h = L.height ?? 3, r = L.dist ?? 10, k = L.angle ?? 0; cam.position.set(at[0] + Math.sin(k) * r, at[1] + h, at[2] + Math.cos(k) * r); if (!L.free) cam.position.y = Math.max(cam.position.y, w.ground(cam.position.x, cam.position.z) + 0.15); cam.lookAt(...at); fov = L.fov ?? 45; near = 0.05; lens = 0; sig = 1; dead = 0; jello = 0; rig.visible = false; w.focus = null; if (game && game.type !== 'reaper' && game.phase === 'fly') craft[game.type as AirframeId].ghost(false); }
   if (game && cam.view?.enabled) cam.clearViewOffset(); if (fx.shake > 0.01 && !R) { cam.rotateX((Math.random() - 0.5) * fx.shake * 0.06); cam.rotateZ((Math.random() - 0.5) * fx.shake * 0.06); }
   cam.fov = fov; cam.near = near; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cam.getWorldDirection(look); u.lens.value = lens; u.sig.value = sig; u.dead.value = dead; u.jello.value = jello; post.setStyle(game && !R && !L && (game.phase === 'fly' || game.phase === 'lost') ? settings.feed : 'clean'); void dt;
+  if (replays.on) post.setStyle('clean');
 }
 
 /** Third person: behind and a little above, easing round as it turns, and never under the ground. */
@@ -118,21 +151,24 @@ function park([x, y, z]: readonly number[]) {
 
 let frames = 0, acc = 0;
 function frame(now: number) {
-  requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; if (busy || !world || !post) return; const dt = Math.min(0.05, Math.max(0, raw)); clock += paused ? 0 : dt;
-  if (game && !paused && game.phase === 'fly') { ctl = input.read(dt); drive(ctl); } ui.tick();
+  requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; if (busy || !world || !post) return; const dt = Math.min(0.05, Math.max(0, raw)) * (game?.guide?.pace ?? 1); clock += paused ? 0 : dt;
+  clock += replays.frame(game, paused, dt);
+  if (game && !paused && game.phase === 'fly') { ctl = input.read(dt); drive(ctl); } if (tour && !paused) { ctl = input.read(dt); tour.step(dt, ctl, input.keys.has('ShiftLeft') || input.keys.has('ShiftRight') || !!ctl.switches.arm); } ui.tick();
   if (game && !paused) game.update(dt, ctl, cam.position); else if (!game) fx.update(dt, cam.position);
   const g = game; if (world) { const p = cam.position, up = !!g && (g.phase === 'fly' || g.phase === 'lost'); snd.hear({ cam: cam.matrixWorld.elements, view: !up ? 'ground' : g.reaper ? (g.reaper.chase ? 'chase' : 'station') : g.flying && g.camMode === 'belly' ? 'chase' : 'onboard', paused, agl: p.y - world.ground(p.x, p.z), leaves: 0.25 + 0.75 * world.foliage(p.x, p.y, p.z) }); } snd.update(g && !paused && g.phase === 'fly' ? g.drone : null, g && !paused && g.phase === 'fly' ? 1 - g.video : g?.phase === 'lost' ? 1 : 0, !!g?.reaper); if (g && !paused && g.phase === 'fly' && g.drone.armed && (g.drone.vbat / g.drone.air.cells < 3.4 || g.link < 0.4)) snd.warn(now / 1000, 0.7);
   camera(dt); world.update(clock, cam, look); post.render(clock, dt);
-  if (g) osd.draw(g, cam, lens, settings, mode, [], now / 1000, ctl.source === 'radio' && input.hasSwitch('arm')); else osd.clear();
+  if (g) osd.draw(g, cam, lens, settings, mode, [], now / 1000, ctl.source === 'radio' && input.hasSwitch('arm')); else { osd.clear(); if (tour && !paused && tour.t < 9) osd.subtitle('', 'Arrows move, A D turn, W S up and down. Drag to look. Shift is fast. Esc for the menu.', osd.H * 0.9); } if (!replays.on) g?.guide?.draw(osd, clock, settings.subtitles && !paused);
+  if (replays.on) osd.clear();
   // Hold frame rate by trading a little resolution, checked every couple of seconds. It never drops far: a soft picture is worse than a few lost frames
   if (raw < 0.25) { acc += raw; frames++; } if (acc > 2) { const ms = acc / frames * 1000; api.fps = Math.round(1000 / ms); acc = frames = 0; const s = ms > 30 && scale > 0.8 ? scale - 0.1 : ms < 19 && scale < 1 ? scale + 0.1 : scale; if (s !== scale && ++slow > 1) { slow = 0; scale = Math.min(1, s); fit(); } else if (s === scale) slow = 0; }
 }
 /** Handles for automated playtests and console tinkering. */
 type Look = { at: [number, number, number] | (() => [number, number, number]); dist?: number; height?: number; angle?: number; fov?: number; free?: boolean };
-const api = { fps: 0, look: null as Look | null, get game() { return game; }, get world() { return world; }, get cam() { return cam; }, snd, get mode() { return mode; }, get scale() { return scale; }, get gpu() { return { ...renderer.info.memory, programs: renderer.info.programs?.length }; }, input, settings, start: (id: string, sky?: SkyId) => { const m = MISSIONS.find((x) => x.id === id)!; return start(m, sky ?? m.sky); }, step: (s: number) => { for (let i = 0; i < s * 60; i++) { ctl = input.read(1 / 60); drive(ctl); game?.update(1 / 60, ctl, cam.position); } } };
+const api = { fps: 0, get tour() { return tour; }, lookRound, look: null as Look | null, get game() { return game; }, get world() { return world; }, get cam() { return cam; }, get post() { return post; }, snd, get mode() { return mode; }, get scale() { return scale; }, get gpu() { return { ...renderer.info.memory, programs: renderer.info.programs?.length }; }, input, settings, start: (id: string, sky?: SkyId) => { const m = MISSIONS.find((x) => x.id === id)!; return start(m, sky ?? m.sky); }, step: (s: number) => { for (let i = 0; i < s * 60; i++) { ctl = input.read(1 / 60); drive(ctl); game?.update(1 / 60, ctl, cam.position); } } };
 (window as unknown as { lastMile: typeof api }).lastMile = api;
+Object.assign(api, { replays });
 
 try {
   renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping; document.getElementById('view')!.append(renderer.domElement);
-  addEventListener('resize', fit); await loadWorld('lowlands', 'day', 'FPV Strike'); ui.menu(); requestAnimationFrame(frame);
+  addEventListener('resize', fit); await loadWorld('lowlands', 'day', 'FPV Strike', first); if (first) ui.welcome(); else ui.menu(); fetchRest(); requestAnimationFrame(frame);
 } catch (e) { console.error(e); ui.error(e instanceof Error ? e.message : 'This browser could not start WebGL 2. Try a recent version of Chrome, Edge or Safari.'); }

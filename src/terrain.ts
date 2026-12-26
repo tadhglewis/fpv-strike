@@ -4,6 +4,9 @@ import { clamp, fbm, hash2, lerp, rng, smooth, vnoise } from './noise';
 import type { MapDef, P2 } from './maps';
 import { REGION, regionHeight, surveyOf, type Survey } from './survey';
 import { NOISE_GLSL } from './atmosphere';
+import { kerb, openGround } from './maps-city';
+import { CITY_GROUND, CITY_GROUND_PARS, deckHeight, layCity, level, type Lay } from './city-ground';
+import { skylineDip } from './skyline';
 
 export const SIZE = 2048, HALF = 1024, N = SIZE + 1;
 const ROT = 0.31, CR = Math.cos(ROT), SR = Math.sin(ROT), FW = 250, FH = 190;
@@ -19,7 +22,7 @@ export class Terrain {
   aux = new Uint8Array(SIZE * SIZE * 4);
   roads: { pts: P2[]; width: number; paved: boolean; hs: number[] }[] = [];
   scorch: THREE.Vector4[] = Array.from({ length: 24 }, () => new THREE.Vector4(0, 0, 0, 0));
-  private scorchI = 0;
+  private scorchI = 0; /** Streets and paving, in a city */ lay: Lay | null = null;
 
   /** The real place this map is, if it is one */ survey: Survey | undefined;
   constructor(public map: MapDef) { this.survey = map.survey ? surveyOf(map.id) : undefined; if (map.survey && !this.survey) throw new Error('Load the survey before the map'); this.build(); }
@@ -29,7 +32,8 @@ export class Terrain {
     if (this.survey) return regionHeight(this.survey, x, z);
     let y = fbm(x / 620 + 7, z / 620, 3, s) * this.map.hills + fbm(x / 130, z / 130 + 3, 2, s + 9) * this.map.hills * 0.11;
     y += smooth(900, 3200, r) * this.map.rim * (0.75 + 0.9 * vnoise(x / 700, z / 700, s + 20)) + smooth(700, 1300, r) * fbm(x / 340, z / 340, 3, s + 30) * this.map.hills * 0.6;
-    return y;
+    if (this.map.city) y *= 1 - level(x, z);
+    return y * skylineDip(this.map, x, z);
   }
   /** Farm field lookup: rotated staggered grid with warped borders. */
   field(x: number, z: number): FieldInfo {
@@ -40,7 +44,7 @@ export class Terrain {
     return { kind: Math.floor(id * 5), edge: Math.min(fa, FW - fa, fb, FH - fb), u: a, v: b, id };
   }
   forestAt(x: number, z: number): number {
-    const m = this.map, r = Math.hypot(x, z);
+    const m = this.map, r = Math.hypot(x, z); if (m.city) return 0;
     const n = vnoise(x / 210, z / 210, m.seed + 50) * 0.7 + vnoise(x / 70, z / 70, m.seed + 51) * 0.3;
     const want = m.forest * 0.75 + smooth(450, 1300, r) * 0.32;
     return smooth(1 - want + 0.02, 1 - want + 0.1, n);
@@ -123,7 +127,7 @@ export class Terrain {
       const pts = Terrain.catmull(r.pts, 2);
       let hs = pts.map((p) => this.height(p[0], p[1]));
       for (let k = 0; k < 30; k++) hs = hs.map((v, i) => (hs[Math.max(0, i - 1)] + v * 2 + hs[Math.min(hs.length - 1, i + 1)]) / 4);
-      this.roads.push({ pts, width: r.width, paved: r.paved, hs });
+      this.roads.push({ pts, width: r.width, paved: r.paved, hs }); if (r.laid) continue;
       const W = r.width / 2, R = W + (this.survey ? 4 : 7), best = new Map<number, [number, number]>();
       pts.forEach((p, k) => this.stamp(p[0], p[1], R, (i, d) => { const b = best.get(i); if (!b || d < b[0]) best.set(i, [d, hs[k]]); }));
       for (const [i, [d, y]] of best) {
@@ -137,12 +141,13 @@ export class Terrain {
         splat[o + 3] *= 1 - k; aux[o + 2] *= 1 - (1 - smooth(W - 0.3, W + 1.8, e)) * 0.98; aux[o + 1] *= 1 - k;
       }, S));
     }
+    if (map.city) { this.lay = layCity(h, splat, aux); for (const r of this.roads) r.hs = r.pts.map((p) => this.height(p[0], p[1])); }
     if (map.lawn) this.stamp(map.lawn.x, map.lawn.z, map.lawn.r, (i, d) => { const k = 1 - smooth(map.lawn!.r - 5, map.lawn!.r, d), o = i * 4; if (k < 0.5) return; aux[o + 1] *= 1 - k; if (aux[o + 3] < 38) { aux[o + 2] = 255; aux[o + 3] = 38; /* marks a lawn, see LAWN */ splat[o] *= 1 - k * 0.9; splat[o + 1] *= 1 - k * 0.9; } splat[o + 2] *= 1 - k; }, S);
     // Shell craters with raised rims
     const rand = rng(map.seed + 5);
     for (const c of map.craters) for (let k = 0; k < c.n; k++) {
       const a = rand() * 6.283, q = Math.sqrt(rand()) * c.r, x = c.x + Math.cos(a) * q, z = c.z + Math.sin(a) * q;
-      if (map.buildings.some((b) => Math.hypot(b.x - x, b.z - z) < 13) || this.roadDist(x, z) < 6) continue;
+      if (map.buildings.some((b) => Math.hypot(b.x - x, b.z - z) < 13) || this.roadDist(x, z) < 6 || (map.city && !openGround(map, x, z))) continue;
       this.crater(x, z, 1.4 + rand() ** 2 * 3.6);
     }
     for (const t of map.trenches) {
@@ -159,8 +164,11 @@ export class Terrain {
   }
   addScorch(x: number, z: number, r: number) { this.scorch[this.scorchI++ % this.scorch.length].set(x, z, r, hash2(x * 10, z * 10) * 6.28); }
 
+  /** Ground under a bridge as well as beside it */
+  bed(x: number, z: number): number { const l = this.lay; this.lay = null; const y = this.height(x, z); this.lay = l; return y; }
   height(x: number, z: number): number {
     const fx = x + HALF, fz = z + HALF;
+    if (this.lay) { const d = deckHeight(x, z); if (d !== null) return d; }
     if (fx < 0 || fz < 0 || fx >= SIZE || fz >= SIZE) return this.base(x, z);
     const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, o = j * N + i, h = this.h;
     return (h[o] * (1 - u) + h[o + 1] * u) * (1 - v) + (h[o + N] * (1 - u) + h[o + N + 1] * u) * v;
@@ -170,8 +178,8 @@ export class Terrain {
     return [nx / l, 2 * e / l, nz / l];
   }
   roadDist(x: number, z: number): number {
-    let b = 1e9;
-    for (const r of this.roads) for (let i = 0; i < r.pts.length; i += 2) { const d = Math.hypot(r.pts[i][0] - x, r.pts[i][1] - z) - r.width / 2; if (d < b) b = d; }
+    let b = this.lay ? kerb(x, z).d : 1e9;
+    for (const [n, r] of this.roads.entries()) if (!this.map.roads[n].laid) for (let i = 0; i < r.pts.length; i += 2) { const d = Math.hypot(r.pts[i][0] - x, r.pts[i][1] - z) - r.width / 2; if (d < b) b = d; }
     return b;
   }
   /** True when nothing but terrain blocks the line between two points. */
@@ -185,7 +193,7 @@ export class Terrain {
 const LAYERS = ['leafy_grass', 'withered_grass', 'brown_mud_leaves_01', 'muddy_tracks', 'brown_mud_03', 'asphalt_02', 'gravel_road'];
 
 // Scans arrive with very different exposure. Each layer is rebalanced to a measured-looking linear albedo so they sit together.
-const ALBEDO: [number, number, number][] = [[0.074, 0.083, 0.033], [0.165, 0.130, 0.062], [0.092, 0.074, 0.044], [0.135, 0.106, 0.072], [0.078, 0.057, 0.039], [0.075, 0.074, 0.072], [0.170, 0.152, 0.125]];
+const ALBEDO: [number, number, number][] = [[0.074, 0.083, 0.033], [0.146, 0.126, 0.080], [0.092, 0.074, 0.044], [0.135, 0.106, 0.072], [0.078, 0.057, 0.039], [0.075, 0.074, 0.072], [0.170, 0.152, 0.125]];
 
 const loadImage = (url: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Could not load ' + url)); i.src = url; });
 
@@ -236,7 +244,7 @@ interface Chunk { x: number; z: number; lods: (THREE.BufferGeometry | null)[]; m
 export class TerrainMesh {
   group = new THREE.Group();
   heightTex: THREE.DataTexture; splatTex: THREE.DataTexture; auxTex: THREE.DataTexture;
-  uniforms!: GroundUniforms;
+  uniforms!: GroundUniforms; /** Extra maps of a city's ground; city.ts fills in the light map */ cityU: GroundUniforms | null = null;
   private chunks: Chunk[] = [];
   private index = new Map<number, THREE.BufferAttribute>();
   private mat!: THREE.MeshStandardMaterial;
@@ -246,6 +254,7 @@ export class TerrainMesh {
     this.heightTex = new THREE.DataTexture(t.h, N, N, THREE.RedFormat, THREE.FloatType); this.heightTex.needsUpdate = true;
     const mk = (d: Uint8Array) => { const x = new THREE.DataTexture(d, SIZE, SIZE, THREE.RGBAFormat); x.minFilter = THREE.LinearMipmapLinearFilter; x.magFilter = THREE.LinearFilter; x.generateMipmaps = true; x.anisotropy = 8; x.needsUpdate = true; return x; };
     this.splatTex = mk(t.splat); this.auxTex = mk(t.aux);
+    if (t.lay) { const flat = (d: Uint8Array) => { const x = new THREE.DataTexture(d, SIZE, SIZE, THREE.RGBAFormat); x.minFilter = x.magFilter = THREE.LinearFilter; x.needsUpdate = true; return x; }; this.cityU = { tLay: { value: flat(t.lay.lay) }, tCov: { value: flat(t.lay.cov) }, tCity: { value: null }, uLamp: { value: new THREE.Color(0, 0, 0) } }; }
   }
 
   async init(albedoRes: number, shadowFar: number) {
@@ -253,7 +262,7 @@ export class TerrainMesh {
     this.uniforms = { tAlb: { value: albedo }, tDet: { value: detail }, uGain: { value: gain }, tSplat: { value: this.splatTex }, tAux: { value: this.auxTex }, uScorch: { value: this.t.scorch }, uShadowFar: { value: shadowFar }, uReal: { value: this.t.survey ? 1 : 0 }, tPhoto: { value: this.t.survey?.photo ?? null }, tWide: { value: this.t.survey?.wide ?? null } };
     const m = this.mat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, this.uniforms, { uEye: windU.uEye });
+      const city = this.cityU; Object.assign(s.uniforms, this.uniforms, { uEye: windU.uEye }, city);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec3 vWN;')
         .replace('#include <fog_vertex>', '#include <fog_vertex>\nvW = (modelMatrix * vec4(position,1.)).xyz; vWN = normal;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
@@ -263,6 +272,7 @@ ${EYE_GLSL}
         float gRough; float gAO; vec3 gN; float gBaked;
         ${NOISE_GLSL}
         ${GROUND_TINT_GLSL}
+        ${city ? CITY_GROUND_PARS : ''}
         // Two rotated, differently scaled reads blended by noise hide the tiling.
         void layer(float id, float w, float scale, float blend, inout vec3 c, inout vec4 d, inout float tw, vec2 dx, vec2 dy){
           if (w < .012) return;
@@ -317,14 +327,15 @@ ${EYE_GLSL}
         { float ln = abs(fract(dot(vW.xz, fd)/21.)-.5)*21.; col *= 1. - .16*ax.g*(1.-smoothstep(.25,.7,abs(ln-.9))); col *= 1.+.07*ax.g*(step(.5,fract(dot(vW.xz,fd)/42.))-.5); }
         for (int i=0;i<24;i++){ vec4 s = uScorch[i]; if (s.z<=0.) continue; vec2 e = vW.xz-s.xy; float r = length(e)/s.z; if (r>1.6) continue;
           float an = atan(e.y,e.x); float k = 1.-smoothstep(.25,1.+.5*vn(vec2(an*5.+s.w, r*2.)), r); col = mix(col, vec3(.018,.015,.012), k*.9); det.z = mix(det.z,1.,k); }
-        gBaked = ax.r; gRough = det.z; gAO = det.w * (1.-.25*sp.a); 
+        ${city ? CITY_GROUND : ''}
+        gBaked = ax.r; gRough = det.z; gAO = det.w * (1.-.25*sp.a)${city ? '*cityOpen' : ''}; 
         float ns = 1.15*(1.-smoothstep(60.,260.,dist)*.75)*(1.-.55*wTrack);
         vec2 tn = (det.xy*2.-1.)*ns; vec3 WN = normalize(vWN);
         gN = normalize(WN + vec3(tn.x,0.,-tn.y) + vec3(fd.x,0.,fd.y)*fr*.5);
         diffuseColor.rgb = col;`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(mix(gRough, 1., .55*(1.-smoothstep(.25,.75,wPave))), .4, 1.);')
         .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix*vec4(gN,0.)).xyz);')
-        .replace('#include <aomap_fragment>', `reflectedLight.indirectDiffuse *= gAO; reflectedLight.indirectSpecular *= gAO*.5;
+        .replace('#include <aomap_fragment>', `reflectedLight.indirectDiffuse *= gAO; reflectedLight.indirectSpecular *= gAO*.5; ${city ? 'reflectedLight.indirectDiffuse += diffuseColor.rgb*uLamp*gGlow;' : ''}
         { float far = smoothstep(uShadowFar*.62, uShadowFar*.85, dist); float bk = mix(1., gBaked, far); reflectedLight.directDiffuse *= bk; reflectedLight.directSpecular *= bk; }`);
     };
     const CH = TerrainMesh.CH;
@@ -386,7 +397,7 @@ ${EYE_GLSL}
     return g;
   }
 
-  dispose() { for (const t of [this.heightTex, this.splatTex, this.auxTex, this.uniforms?.tAlb.value, this.uniforms?.tDet.value] as (THREE.Texture | undefined)[]) t?.dispose(); for (const c of this.chunks) c.lods.forEach((g) => g?.dispose()); }
+  dispose() { for (const t of [this.heightTex, this.splatTex, this.auxTex, this.uniforms?.tAlb.value, this.uniforms?.tDet.value, this.cityU?.tLay.value, this.cityU?.tCov.value] as (THREE.Texture | undefined)[]) t?.dispose(); for (const c of this.chunks) c.lods.forEach((g) => g?.dispose()); }
 
   update(cam: THREE.Vector3, budget = 1) {
     const CH = TerrainMesh.CH, want: { d: number; c: Chunk }[] = [];

@@ -8,14 +8,18 @@ import { drawFront, drawMap, drawName, drawPad, drawPocket, drawTrack, frame, re
 import { BOUNDS, frontZ, held, levelOf, PLACES, placeOf, regionSpot, spotOf, toRegion } from './region';
 import { hasIcon, icon, type IconName } from './icons';
 import { CAST, line } from './radio';
+import { PROLOGUE } from './prologue';
 import { GAPS } from './missions-fly';
 import { World } from './world';
+import { SIGHTS, type Sight } from './look';
 import type { Craft, Game, Result } from './game';
 
 type Kids = (Node | string | null | false)[];
 export function el<K extends keyof HTMLElementTagNameMap>(t: K, a: Record<string, unknown> = {}, ...kids: Kids): HTMLElementTagNameMap[K] { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) if (k.startsWith('on')) (e as unknown as Record<string, unknown>)[k] = v; else if (k in e && k !== 'list') (e as unknown as Record<string, unknown>)[k] = v; else e.setAttribute(k, String(v)); for (const c of kids) if (c) e.append(c); return e; }
 
-export interface UiHost { settings: Settings; input: Input; start(m: MissionDef, sky: SkyId): void; launch(t: Craft): void; menu(): void; resume(): void; retry(): void; changed(): void; /** Says a mission's briefing aloud, and whether there is a recording of it */ speak?(id: string): void; spoken?(id: string): boolean }
+export interface UiHost { settings: Settings; input: Input; start(m: MissionDef, sky: SkyId): void; /** Fly round a map with nobody on it */ look(s: Sight, sky: SkyId): void; launch(t: Craft): void; menu(): void; resume(): void; retry(): void; /** Go home early from a mission where that counts as finishing it */ leave(): void; changed(): void; /** Says a mission's briefing aloud, and whether there is a recording of it */ speak?(id: string): void; spoken?(id: string): boolean }
+
+export interface UiHost { /** Buttons for watching the best moment again, for the results screen */ replay?(g: Game): Node | null }
 
 /** Sources to name under each mapped place, as their licences ask */
 const CREDITS: Record<string, { osm?: boolean; text: string }> = {
@@ -38,7 +42,7 @@ export class Ui {
   root = document.getElementById('ui')!; side: Side | null = null; sel: MissionDef; sky: SkyId; pickSel: Craft = 'strike'; progress = loadProgress(); screen = '';
   private flick = false; private live: (() => void) | null = null; private back: () => void = () => {}; private hold = 0; private shown = 0; private keys = false; private watch: ResizeObserver | null = null; private counted = new WeakSet<Game>();
   /** What the region map shows now, so the next screen can move on from there. `front` is how far it was last seen to have got. */
-  private seen: { view: View | null; front: number } = { view: null, front: 0 }; private wide = false; private raf = 0;
+  private seen: { view: View | null; /** Size of the sheet it was seen on */ on: string; front: number } = { view: null, on: '', front: 0 }; private wide = false; private raf = 0;
   constructor(public h: UiHost) {
     tracks.homes = 'homes' in World.prototype; this.sel = this.upNext(this.progress.side ?? 'war'); this.sky = this.sel.sky; this.seen.front = levelOf(this.progress);
     // Menus take the arrow and Tab keys before the flight controls see them
@@ -70,11 +74,24 @@ export class Ui {
     return el('p', {}, el('b', {}, p.id.replace(/\s*\(.*\)$/, '')), ' ', el('span', { className: c?.calibrated ? 'ok' : 'bad' }, c?.preset ? `ready, ${c.preset} preset` : c?.calibrated ? 'calibrated' : 'needs calibrating'));
   }
   private tools(back: () => void) {
-    const p = this.h.input.pad(), c = this.h.input.config(p), b = el('div', { className: 'tools', 'data-nav': 'tools' }, el('button', { onclick: () => this.radio(back) }, el('i', { className: `dot ${p ? c?.calibrated ? 'on' : 'warn' : ''}` }), p ? c?.calibrated ? 'Radio ready' : 'Set up radio' : 'Radio'), el('button', { onclick: () => this.settings(back) }, 'Settings'), el('button', { onclick: () => this.controls(back) }, 'Controls')); return b;
+    const p = this.h.input.pad(), c = this.h.input.config(p), b = el('div', { className: 'tools', 'data-nav': 'tools' }, el('button', { onclick: () => this.radio(back) }, el('i', { className: `dot ${p ? c?.calibrated ? 'on' : 'warn' : ''}` }), p ? c?.calibrated ? 'Radio ready' : 'Set up radio' : 'Radio'), el('button', { onclick: () => this.settings(back) }, 'Settings'), el('button', { onclick: () => this.controls(back) }, 'Controls'), el('button', { onclick: () => this.sights(back) }, 'Look around')); return b;
   }
   /** Redraw when a radio is plugged in or out. */
   private plug(again: () => void) { const id = this.h.input.pad()?.id; this.live = () => { if (this.h.input.pad()?.id !== id && document.activeElement?.tagName !== 'SELECT') again(); }; }
   menu() { if (this.side) this.browse(); else this.home(); }
+
+  /** The very first screen: one thing to press, over the live scene. */
+  welcome() {
+    const p = this.h.input.pad(), go = el('button', { className: 'go', 'data-first': '', onclick: () => this.h.start(PROLOGUE, 'day') }, 'Fly');
+    this.show('home', el('div', { className: 'home first' }, el('h1', {}, 'FPV Strike'), el('div', { className: 'row' }, go, el('button', { className: 'quiet', onclick: () => this.h.menu() }, 'Skip to menu'), p && !this.h.input.config(p)?.calibrated ? el('button', { className: 'quiet', onclick: () => this.radio(() => this.welcome()) }, 'Set up radio') : null))); go.focus(); this.plug(() => this.welcome());
+  }
+  /** After the first flight: how it went, and the two ways on. */
+  private debrief(g: Game) {
+    if (!this.counted.has(g)) { this.counted.add(g); record(this.progress, g.mission, this.outcome(g)); this.save(); }
+    const G = g.guide!, r = g.result!, stat = (v: string, name: string) => el('div', {}, el('b', {}, v), el('span', { className: 'dim' }, name)), to = (side: Side, id: string) => () => { this.side = this.progress.side = side; this.save(); this.sel = MISSIONS.find((m) => m.id === id) ?? this.upNext(side); this.sky = this.sel.sky; this.h.menu(); };
+    this.show('over', el('div', { className: 'sheet over win debrief' }, el('div', {}, el('h2', {}, 'Good hit'), el('p', {}, r.text)), el('div', { className: 'stats' }, stat(clock(r.time), 'In the air'), stat(String(r.used), r.used === 1 ? 'Drone used' : 'Drones used'), stat(`${Math.round(G.hitAt * 3.6)} km/h`, 'At impact')),
+      el('div', { className: 'row' }, el('button', { className: 'go grow', 'data-first': '', onclick: to('war', 'convoy') }, 'Continue the campaign'), el('button', { className: 'grow', onclick: to('fly', 'fly-hover') }, 'Learn to fly')))); this.first();
+  }
 
   /** Title screen: the name, and the two sides of the game. */
   home() {
@@ -83,7 +100,8 @@ export class Ui {
       const b = el('button', { className: 'side', ...(side === last ? { 'data-first': '' } : {}), onclick: () => this.open(side) }, cv, el('span', { className: 'txt' }, el('span', { className: 'big' }, name), el('span', { className: 'dim' }, text), el('span', { className: 'meter' }, el('i', { style: `width:${t.of ? t.done / t.of * 100 : 0}%` })), el('span', { className: 'foot' }, el('span', {}, `${started ? 'Next' : 'Start with'}: ${n.name}`), el('span', { className: 'dim' }, t.of ? `${t.done} of ${t.of}` : ''))));
       return { b, draw: () => { const r = b.getBoundingClientRect(), w = r.width - 2, h = r.height - 2; if (w < 10) return; if (side === 'fly') return this.art(cv, n, w, h); const l = levelOf(this.progress), k = Math.max(w / 3600, 0.13), x = placeAt(l), V = { x, z: frontZ(l, x) + h * 0.14 / k, k }, g = sheet(cv, w, h); g.drawImage(regionSheet(w, h, V), 0, 0, w, h); drawFront(g, w, h, V, l); names(g, w, h, V, h * 0.3); cv.style.width = `${w}px`; cv.style.height = `${h}px`; } };
     }, war = card('war', 'War', 'A campaign told in chapters, and side jobs'), fly = card('fly', 'Fly', 'Lessons, courses and free flight');
-    this.show('home', el('div', { className: 'home' }, el('h1', {}, 'FPV Strike'), el('div', { className: 'sides', 'data-nav': 'sides' }, war.b, fly.b), this.tools(() => this.home()))); this.sized(this.root, () => { war.draw(); fly.draw(); }); this.plug(() => this.home());
+    const again = this.tools(() => this.home()); again.append(el('button', { onclick: () => this.h.start(PROLOGUE, 'day') }, 'First flight'));
+    this.show('home', el('div', { className: 'home' }, el('h1', {}, 'FPV Strike'), el('div', { className: 'sides', 'data-nav': 'sides' }, war.b, fly.b), again)); this.sized(this.root, () => { war.draw(); fly.draw(); }); this.plug(() => this.home());
   }
   private sized(e: Element, f: () => void) { this.watch = new ResizeObserver(f); this.watch.observe(e); f(); }
   /** Small picture of where a mission is flown. */
@@ -135,7 +153,7 @@ export class Ui {
       const unit = V.k > 0.24 ? 200 : V.k > 0.15 ? 500 : 1000; cap.replaceChildren(...(region ? war ? [el('span', { className: 'who ours' }, 'Ours'), el('span', { className: 'who theirs' }, 'Theirs')] : [] : [el('b', {}, M.name)]), el('span', { className: 'scale', style: `width:${unit * V.k}px` }, unit > 500 ? '1 km' : `${unit} m`), ...this.credit(M.id));
       if (!region) { cancelAnimationFrame(this.raf); goal = ''; now = null; this.seen.view = null; drawMap(cv, M.id, w, h, V, plain); paint(w, h, V, false, false, on, []); return; }
       const g = `${w} ${h} ${V.x} ${V.z} ${V.k}`; if (goal === g) { if (!this.raf) paint(w, h, V, true, wide, on, [[regionSheet(w, h, V, plain), V, 1]]); return; }
-      const from = goal && !goal.startsWith(`${w} ${h} `) ? null : now ?? this.seen.view, calm = still(), advance = war && first && level > this.seen.front + 1e-6 && !calm, fresh = level; goal = g; first = false; cancelAnimationFrame(this.raf); this.raf = 0;
+      const from = goal && !goal.startsWith(`${w} ${h} `) ? null : now ?? (this.seen.on === `${w} ${h}` ? this.seen.view : null), calm = still(), advance = war && first && level > this.seen.front + 1e-6 && !calm, fresh = level; goal = g; this.seen.on = `${w} ${h}`; first = false; cancelAnimationFrame(this.raf); this.raf = 0;
       const rest = () => { this.raf = 0; now = this.seen.view = V; if (war) front = this.seen.front = fresh; glow = 0; paint(w, h, V, true, wide, on, [[regionSheet(w, h, V, plain), V, 1]]); }; if ((!from || calm) && !advance) return rest();
       // A win moves the front first, where it happened. Then the map goes to what is next.
       const A = from ?? V, far = Math.abs(Math.log(A.k / V.k)) + Math.hypot(A.x - V.x, A.z - V.z) * Math.min(A.k, V.k) / 300 > 0.02, hold = advance ? 1900 : 0, move = far ? 750 : 0, base = whole(w, h), under = regionSheet(w, h, base, plain), a = regionSheet(w, h, A, plain), b = regionSheet(w, h, V, plain), ease = (t: number) => t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2; let t0 = 0;
@@ -197,6 +215,7 @@ export class Ui {
     const row = (n: string, d: string, c: Node) => [el('div', {}, n, d ? el('small', {}, d) : null), c];
     this.show('settings', el('div', { className: 'sheet' }, el('h2', {}, 'Settings'), el('h3', {}, 'Rates'), el('p', { className: 'dim' }, 'Betaflight Actual rates, so you can copy the numbers from your own quad.'), el('table', {}, el('tr', {}, el('th', {}, ''), el('th', {}, 'Centre °/s'), el('th', {}, 'Max °/s'), el('th', {}, 'Expo')), ...axes.map((a) => el('tr', {}, el('td', { style: `color:${cols[a]}` }, a[0].toUpperCase() + a.slice(1)), rate(a, 0, 10, 500, 5, 'centre'), rate(a, 1, 100, 1800, 10, 'max'), rate(a, 2, 0, 1, 0.01, 'expo')))), cv,
       el('div', { className: 'set' }, ...row('Throttle expo', 'Softens throttle around the midpoint', range(s.tune.throttleExpo, 0, 0.9, 0.05, (n) => { s.tune.throttleExpo = n; }, 'Throttle expo')), ...row('Angle limit', 'Maximum lean in angle and assist modes', num(s.tune.angleLimit, 20, 80, 5, (n) => { s.tune.angleLimit = n; }, 'Angle limit')), ...row('Strike camera tilt', 'Degrees up from level', num(s.tilt.strike, 0, 60, 1, (n) => { s.tilt.strike = n; }, 'Strike camera tilt')), ...row('Dropper camera tilt', '', num(s.tilt.dropper, 0, 60, 1, (n) => { s.tilt.dropper = n; }, 'Dropper camera tilt')), ...row('Freestyle camera tilt', '', num(s.tilt.freestyle, 0, 60, 1, (n) => { s.tilt.freestyle = n; }, 'Freestyle camera tilt')), ...row('Field of view', '', range(s.fov, 70, 115, 1, (n) => { s.fov = n; }, 'Field of view')),
+        ...row('Replays', 'See your best moments again from outside', chk(s.replays !== false, (b) => { s.replays = b; }, 'Replays')),
         ...row('Video feed', '', sel(s.feed, [['digital', 'HD digital'], ['analog', 'Analog'], ['clean', 'Clean']], (v) => { s.feed = v; }, 'Video feed')), ...row('Graphics', 'Ground and shadow detail update on the next mission', sel(s.quality, [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']], (v) => { s.quality = v; }, 'Graphics')), ...row('Sound', '', range(s.volume, 0, 1, 0.05, (n) => { s.volume = n; }, 'Sound volume')), ...row('Radio voice', '', range(s.voice, 0, 1, 0.05, (n) => { s.voice = n; }, 'Radio voice volume')), ...row('Subtitles', 'Radio talk on screen. Always shown while the voice is off', chk(s.subtitles, (b) => { s.subtitles = b; }, 'Subtitles')), ...row('Mark objectives', 'Brackets around mission targets', chk(s.markers, (b) => { s.markers = b; }, 'Mark objectives')), ...row('Drop point marker', 'Shows where a munition would land', chk(s.dropAid, (b) => { s.dropAid = b; }, 'Drop point marker')), ...row('Endless battery', '', chk(s.infinite, (b) => { s.infinite = b; }, 'Endless battery'))),
       el('div', { className: 'row' }, el('button', { className: 'go', onclick: back }, 'Done')))); draw();
   }
@@ -209,16 +228,18 @@ export class Ui {
   }
   review(g: Game) { const h = el('h2', {}, g.reviewText || 'Impact'); this.show('review', el('div', { className: 'pick note' }, h, el('button', { className: 'go', onclick: () => g.next() }, 'Continue'))); this.live = () => { if (g.reviewText && g.reviewText !== h.textContent) h.textContent = g.reviewText; }; }
 
-  private outcome(g: Game): Outcome { const r = g.result!, gone = (x: object) => !!(x as { out?: boolean }).out || !(x as { alive: boolean }).alive; return { win: r.win, score: r.score, time: r.time, used: r.used, lost: g.units.filter((u) => u.def.friend && gone(u)).length + g.squad.filter((s) => s.squad.friend && !s.alive).length, left: g.spare, homes: g.director?.homes.hit }; }
+  private outcome(g: Game): Outcome { const r = g.result!, gone = (x: object) => !!(x as { out?: boolean }).out || !(x as { alive: boolean }).alive; return { win: r.win, score: r.score, time: r.time, used: r.used, lost: g.units.filter((u) => u.def.friend && gone(u)).length + g.squad.filter((s) => s.squad.friend && !s.alive).length, left: g.spare, homes: g.director?.homes.hit, ...(g.mission.free ? { early: g.director?.state !== 'win', burst: g.burst, fell: g.felled } : {}) }; }
   private report: Report | null = null;
   over(g: Game) {
+    if (g.guide) return this.debrief(g);
     const r = g.result!, m = g.mission, side = sideOf(m); if (!this.counted.has(g)) { this.counted.add(g); this.report = record(this.progress, m, this.outcome(g)); this.save(); } const R = this.report!, S = savedOf(this.progress, m.id), n = r.win ? next(this.progress, side, MISSIONS, m.id) : null; this.side = side;
     const stat = (v: string, name: string, note: string, best = false) => el('div', {}, el('b', {}, v), el('span', { className: 'dim' }, name), el('span', { className: best ? 'new' : 'dim' }, note)), old = R.before.done > 0;
     this.show('over', el('div', { className: `sheet over ${r.win ? 'win' : 'lose'}` }, el('div', {}, el('p', { className: 'dim' }, m.name), el('h2', {}, r.win ? side === 'war' ? 'Mission complete' : 'Nicely flown' : side === 'war' ? 'Mission failed' : 'Not this time'), el('p', {}, r.text)),
       R.medals.length ? el('ul', { className: 'awards' }, ...R.medals.map((x, i) => { const had = !x.got && S.medals.includes(x.medal.id); return el('li', { className: x.got ? 'got' : had ? 'had' : 'miss', style: `--d:${0.35 + i * 0.45}s` }, medal(x.medal, x.got || had), el('span', {}, x.medal.text), el('small', {}, x.fresh ? 'New' : x.got ? 'Again' : had ? 'Earned before' : 'Missed')); })) : null,
       r.course ? el('div', { className: 'stats' }, stat(lap(r.course.time), 'Time', r.course.best === null ? 'First finish' : r.course.record ? 'New best' : `${(r.course.time - r.course.best).toFixed(2)} s off your best`, r.course.record), r.course.best !== null ? stat(lap(r.course.best), r.course.record ? 'Old best' : 'Your best', '') : null) : side === 'fly' ? null
-        : el('div', { className: 'stats' }, stat(r.score.toLocaleString('en'), 'Score', R.bestScore ? old ? 'New best' : 'First finish' : S.done ? `Best ${S.score.toLocaleString('en')}` : '', R.bestScore), stat(clock(r.time), 'Time', R.bestTime ? old ? 'New best' : '' : S.time !== null ? `Best ${clock(S.time)}` : '', R.bestTime), stat(String(r.used), 'Drones used', `${r.kills} ${r.kills === 1 ? 'hit' : 'hits'}`), m.homes && tracks.homes && g.director ? stat(String(g.director.homes.hit), 'Homes damaged', g.director.homes.lost ? `${g.director.homes.lost} destroyed` : g.director.homes.hit ? '' : 'None') : null),
+        : el('div', { className: 'stats' }, stat(r.score.toLocaleString('en'), 'Score', R.bestScore ? old ? 'New best' : 'First finish' : S.done ? `Best ${S.score.toLocaleString('en')}` : '', R.bestScore), stat(clock(r.time), 'Time', R.bestTime ? old ? 'New best' : '' : S.time !== null ? `Best ${clock(S.time)}` : '', R.bestTime), stat(String(r.used), 'Drones used', `${r.kills} ${r.kills === 1 ? 'hit' : 'hits'}`), m.homes && tracks.homes && g.director ? stat(String(g.director.homes.hit), 'Homes damaged', g.director.cost ? `-${g.director.cost} points` : 'None') : null),
       r.course ? this.splits(r.course) : null,
+      this.h.replay?.(g) ?? null,
       el('div', { className: 'row' }, n ? el('button', { className: 'go grow', 'data-first': '', onclick: () => { this.sel = n; this.sky = n.sky; this.h.menu(); } }, `Next: ${n.name}`) : null, el('button', { className: n ? '' : 'go grow', onclick: () => this.h.retry() }, r.win ? 'Fly it again' : 'Try again'), el('button', { onclick: () => { this.sel = m; this.sky = m.sky; this.h.menu(); } }, side === 'war' ? 'Back to map' : 'Back'))));
   }
   /** Each stretch between gates against the same stretch of your best run. */
@@ -226,5 +247,11 @@ export class Ui {
     const leg = (a: number[], i: number) => a[i] - a[i - 1], old = c.bestSplits, d = c.splits.map((_, i) => i && old && old[i] !== undefined ? leg(c.splits, i) - leg(old, i) : null), most = Math.max(0.3, ...d.map((x) => Math.abs(x ?? 0))); if (c.splits.length < 3 || c.splits.length > 60) return null;
     return el('div', { className: 'splits' }, el('span', { className: 'dim' }, old ? 'Gate by gate, against your best' : 'Gate by gate'), el('div', { className: 'legs' }, ...c.splits.slice(1).map((_, k) => { const i = k + 1, x = d[i], t = leg(c.splits, i), h = x === null ? t / Math.max(...c.splits.slice(1).map((_, q) => leg(c.splits, q + 1))) : Math.abs(x) / most; return el('i', { className: x === null ? '' : x <= 0 ? 'up' : 'down', title: `Gate ${i + 1}: ${t.toFixed(2)} s${x === null ? '' : `, ${x > 0 ? '+' : ''}${x.toFixed(2)}`}`, style: `--h:${Math.max(0.06, h)}` }); })), old ? el('span', { className: 'dim key' }, el('b', { className: 'ok' }, 'Up'), ' faster, ', el('b', { className: 'bad' }, 'down'), ' slower') : null);
   }
-  pause() { const b = (t: string, f: () => void, cls = '') => el('button', { className: cls, onclick: f }, t); this.show('pause', el('div', { className: 'sheet slim', 'data-nav': 'pause' }, el('h2', {}, 'Paused'), b('Resume', () => this.h.resume(), 'go'), b('Restart', () => this.h.retry()), b('Controls', () => this.controls(() => this.pause())), b('Settings', () => this.settings(() => this.pause())), b('Radio setup', () => this.radio(() => this.pause())), b('Leave', () => this.h.menu()))); }
+  /** Any map, any weather, nobody on it. */
+  private sights(back: () => void) {
+    let sky: SkyId = 'day'; const name = el('span', { className: 'dim' }, SKIES[sky].name), skies = el('div', { className: 'skies', role: 'group', ariaLabel: 'Weather', 'data-nav': 'skies' }, ...(Object.keys(SKIES) as SkyId[]).map((k) => el('button', { 'aria-pressed': k === sky, title: SKIES[k].name, ariaLabel: SKIES[k].name, onclick: (e: Event) => { sky = k; name.textContent = SKIES[k].name; for (const b of skies.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); } }, icon(hasIcon(k) ? k : 'day'))));
+    this.show('sights', el('div', { className: 'sheet sights' }, el('h2', {}, 'Look around'), el('p', { className: 'dim' }, 'No mission, and nobody shoots. Fly anywhere.'), skies, name, el('div', { className: 'places', 'data-nav': 'places' }, ...SIGHTS.map((s, i) => el('button', { ...(i ? {} : { 'data-first': '' }), onclick: () => this.h.look(s, sky) }, el('b', {}, s.name), el('small', { className: 'dim' }, s.text)))), el('div', { className: 'row' }, el('button', { onclick: back }, 'Back'))));
+  }
+  pauseLook(resume: () => void) { const again = () => this.pauseLook(resume), b = (t: string, f: () => void, cls = '') => el('button', { className: cls, onclick: f }, t); this.show('pause', el('div', { className: 'sheet slim', 'data-nav': 'pause' }, el('h2', {}, 'Paused'), b('Resume', resume, 'go'), b('Somewhere else', () => this.sights(again)), b('Settings', () => this.settings(again)), b('Leave', () => this.h.menu()))); }
+  pause(free = false) { const again = () => this.pause(free), b = (t: string, f: () => void, cls = '') => el('button', { className: cls, onclick: f }, t); this.show('pause', el('div', { className: 'sheet slim', 'data-nav': 'pause' }, el('h2', {}, 'Paused'), b('Resume', () => this.h.resume(), 'go'), b('Restart', () => this.h.retry()), b('Controls', () => this.controls(again)), b('Settings', () => this.settings(again)), b('Radio setup', () => this.radio(again)), free ? b('Finish here', () => this.h.leave()) : b('Leave', () => this.h.menu()))); }
 }

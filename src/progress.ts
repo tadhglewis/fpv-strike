@@ -5,7 +5,7 @@ export type Tier = 'gold' | 'silver' | 'bronze';
 export interface Saved { /** Times finished */ done: number; tries: number; score: number; /** Best finish in seconds */ time: number | null; medals: string[] }
 export interface Progress { v: 1; side: Side | null; /** Last mission opened */ last: string | null; missions: Record<string, Saved>; /** Gap names flown, by map */ gaps: Record<string, string[]>; /** Best freestyle run and best single combo, by map */ tricks: Record<string, { run: number; combo: number }> }
 /** How a flight ended. `lost` counts friends, `left` the drones still in the box. */
-export interface Outcome { win: boolean; score: number; time: number; used: number; lost?: number; left?: number; /** Homes the player hit */ homes?: number }
+export interface Outcome { win: boolean; score: number; time: number; used: number; lost?: number; left?: number; /** Homes the player hit */ homes?: number; /** Went home before the end, where that is allowed */ early?: boolean; /** Most vehicles with one shot */ burst?: number; /** Buildings brought down */ fell?: number }
 export interface Medal { id: string; icon: 'done' | 'clock' | 'shield' | 'house' | 'drone' | Tier; text: string; won(o: Outcome): boolean }
 
 export const clock = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
@@ -23,6 +23,7 @@ export function medalsOf(m: MissionDef): Medal[] {
   if (m.practice) return [];
   const done: Medal = { id: 'done', icon: 'done', text: isWar(m) ? 'Finish the mission' : 'Finish it', won: (o) => o.win };
   if (!isWar(m)) return m.par ? (['bronze', 'silver', 'gold'] as const).map((id, i) => { const s = Math.round(m.par! * [1.6, 1.25, 1][i]); return { id, icon: id, text: `Under ${clock(s)}`, won: (o: Outcome) => o.win && o.time <= s }; }) : [done];
+  if (m.free) { const { burst, fell } = m.free; return [done, { id: 'burst', icon: 'drone', text: `${burst} vehicles with one shot`, won: (o) => (o.burst ?? 0) >= burst }, { id: 'fell', icon: 'house', text: `Bring down ${fell} buildings`, won: (o) => (o.fell ?? 0) >= fell }]; }
   const out = [done], spare = Math.max(1, Math.floor(stockOf(m) / 3));
   if (m.par) out.push({ id: 'time', icon: 'clock', text: `Finish in ${clock(m.par)}`, won: (o) => o.win && o.time <= m.par! });
   if (hasFriends(m)) out.push({ id: 'safe', icon: 'shield', text: 'Lose none of ours', won: (o) => o.win && !o.lost });
@@ -54,7 +55,7 @@ export interface Report { medals: { medal: Medal; /** Earned on this flight */ g
 /** Add a finished flight, and say what was new about it. */
 export function record(p: Progress, m: MissionDef, o: Outcome): Report {
   const before = savedOf(p, m.id), medals = medalsOf(m).map((medal) => { const got = medal.won(o); return { medal, got, fresh: got && !before.medals.includes(medal.id) }; });
-  const bestScore = o.win && o.score > before.score, bestTime = o.win && (before.time === null || o.time < before.time);
+  const bestScore = o.win && o.score > before.score, bestTime = o.win && !o.early && (before.time === null || o.time < before.time);
   p.missions[m.id] = { done: before.done + (o.win ? 1 : 0), tries: before.tries + 1, score: bestScore ? Math.round(o.score) : before.score, time: bestTime ? o.time : before.time, medals: [...before.medals, ...medals.filter((x) => x.fresh).map((x) => x.medal.id)] };
   return { medals, before, bestScore, bestTime, first: o.win && !before.done };
 }
@@ -78,4 +79,6 @@ export function next(p: Progress, side: Side, missions: MissionDef[], from?: str
 
 const KEY = 'last-mile.progress.v1';
 export function loadProgress(): Progress { try { return parse(localStorage.getItem(KEY)); } catch { return blank(); } }
+/** False on a first visit. Browsers that keep nothing count as returning, or they would be welcomed every time. */
+export function hasProgress(): boolean { try { return localStorage.getItem(KEY) !== null; } catch { return true; } }
 export function saveProgress(p: Progress) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* storage unavailable */ } }

@@ -25,10 +25,15 @@ type Mats = Record<MatId, THREE.Material>;
 
 // Artist-made and scanned models, prepared by tools/prepare-vehicles.py. Credits in public/vehicles/CREDITS.md
 type ScanId = 't10m' | 'mtlb' | 'ural' | 'zis2';
-const scans = new Map<ScanId, Map<string, THREE.Object3D>>(); let loading: Promise<void> | null = null;
+const scans = new Map<ScanId, Map<string, THREE.Object3D>>(), scanning = new Map<ScanId, Promise<void>>(); let loading: Promise<void> | null = null;
 /** Fetch the vehicle models once. If a file is missing the code-built vehicle stands in for it. */
 export function loadVehicles(): Promise<void> {
-  return loading ??= Promise.all([loadItems(), loadMade(), ...(['t10m', 'mtlb', 'ural', 'zis2'] as const).map(async (id) => {
+  return loading ??= Promise.all([loadItems(), loadMade(), ...(['t10m', 'mtlb', 'ural', 'zis2'] as const).map(loadScan)]).then(() => undefined);
+}
+/** Just the lorry with its cans, for a flight that needs no more than that. */
+export const loadLorry = () => Promise.all([loadScan('ural'), loadItems(['metal_jerrycan_green'])]);
+function loadScan(id: ScanId): Promise<void> {
+  let p = scanning.get(id); if (!p) scanning.set(id, p = (async () => {
     try {
       const g = await new GLTFLoader().loadAsync(`/vehicles/${id}.glb`), parts = new Map<string, THREE.Object3D>(), made = new Map<THREE.Material, [THREE.Material, THREE.Material]>();
       const finish = (src: THREE.MeshStandardMaterial) => {
@@ -40,14 +45,14 @@ export function loadVehicles(): Promise<void> {
       for (const o of [...g.scene.children]) parts.set(o.name.replace(/[_.].*$/, ''), o);
       scans.set(id, parts);
     } catch (e) { console.warn(`Vehicle model ${id} did not load, using the simple one`, e); }
-  })]).then(() => undefined);
+  })()); return p;
 }
 // Photo-scanned supplies stacked around and on the vehicles
 type Item = 'wooden_military_crate' | 'old_military_crate' | 'ammo_box' | 'portable_generator' | 'metal_jerrycan_green';
 const items = new Map<Item, { g: THREE.BufferGeometry; m: THREE.Material }>();
-async function loadItems() {
+async function loadItems(only?: Item[]) {
   const budget: Record<Item, number> = { wooden_military_crate: 1900, old_military_crate: 700, ammo_box: 500, portable_generator: 2600, metal_jerrycan_green: 500 };
-  await Promise.all((Object.keys(budget) as Item[]).map(async (id) => { try {
+  await Promise.all((only ?? Object.keys(budget) as Item[]).map(async (id) => { if (!items.has(id)) try {
     const s = (await new GLTFLoader().loadAsync(`/assets/models/${id}/${id}.gltf`)).scene, gs: THREE.BufferGeometry[] = []; let mat: THREE.MeshStandardMaterial | null = null; s.updateMatrixWorld(true);
     s.traverse((o) => { const m = o as THREE.Mesh, src = m.material as THREE.MeshStandardMaterial; if (!m.isMesh || /glass/i.test(src.name)) return; mat ??= src; const d = decimate(m.geometry, budget[id]).clone(), g = d.index ? d.toNonIndexed() : d; for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); g.applyMatrix4(m.matrixWorld); gs.push(g); });
     const base = (mat! as THREE.MeshStandardMaterial).clone(); if (id === 'wooden_military_crate') { base.onBeforeCompile = (q) => { q.fragmentShader = q.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(.5,.35,.15))*vec3(1.30,1.36,.72), .88); // the scan is painted red; army stores are olive'); }; base.customProgramCacheKey = () => 'olive-crate'; }
@@ -338,8 +343,14 @@ function scannedAmmo(mats: Mats): VehicleModel | null {
 }
 
 /** `friend` adds our side's white recognition marks. */
-export function makeVehicle(kind: VehicleKind, mats: Mats, variant = 0, { friend = false }: { friend?: boolean } = {}): VehicleModel {
-  const lorry = (load: Load) => scannedTruck(mats, load, friend) ?? truck(mats, load, friend);
+/** The gun, or the jammer's shelter and mast, craned onto a roof: middle over the spot, floor on the tiles, sandbags round it. */
+function onRoof(mats: Mats, kind: 'flak' | 'jammer', friend: boolean): VehicleModel {
+  const y = kind === 'flak' ? 1.42 : 1.12, z = 1.85, group = new THREE.Group(), body = new THREE.Group(), c = new Kit(), load = loadUp(body, c, mats, kind === 'flak' ? 'flak' : 'jam', friend, 1.49); body.position.set(0, -y, -z); group.add(body); for (const b of c.boxes) { b.c[1] -= y; b.c[2] -= z; }
+  group.add(once(mats, 'roofbags' + kind, () => { const k = new Kit(0.05), R = kind === 'flak' ? 2.5 : 2.9; for (let i = 0; i < 26; i++) for (let j = 0; j < 3 - (i % 13 === 0 ? 3 : 0); j++) { const a = (i + j * 0.5) / 26 * 6.283; k.box('canvas', 0.66, 0.2, 0.36, Math.sin(a) * R, 0.1 + j * 0.19, Math.cos(a) * R, { ry: a + Math.sin(i * 7.3) * 0.06 }); } return k.build(mats); }));
+  return { group, ...load, boxes: c.boxes, radius: 3, height: kind === 'flak' ? 2 : 2.4, wheels: 0 };
+}
+export function makeVehicle(kind: VehicleKind, mats: Mats, variant = 0, { friend = false, roof = false }: { friend?: boolean; /** Just what the lorry would carry, stood on a roof */ roof?: boolean } = {}): VehicleModel {
+  if (roof && (kind === 'flak' || kind === 'jammer')) return onRoof(mats, kind, friend); const lorry = (load: Load) => scannedTruck(mats, load, friend) ?? truck(mats, load, friend);
   switch (kind) {
     case 'heli': return helicopter(mats);
     case 'flak': case 'rockets': return lorry(kind); case 'truck': return lorry(variant % 2 ? 'fuel' : 'canvas'); case 'jammer': return lorry('jam');

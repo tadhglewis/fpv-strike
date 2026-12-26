@@ -35,10 +35,18 @@ export class Take {
   ring(t: number, gain: number, modes: [number, number, number][], spread = 0.03) { for (const [hz, fall, g] of modes) this.tone(t, { gain: gain * g, hz: hz * (1 + (this.r() - 0.5) * 2 * spread), fall, rise: 0.0006 }); return this; }
   /** Many small knocks, thinning out: dirt, bricks or glass coming down */
   bits(from: number, to: number, n: number, gain: number, lo: number, hi: number, fall = 0.012, q = 2) { for (let i = 0; i < n; i++) { const u = this.r(), t = from + (to - from) * u ** 1.6; this.hiss(t, 'band', { gain: gain * (0.25 + 0.75 * this.r()) * (1 - u * 0.6), hz: lo * (hi / lo) ** this.r(), fall: fall * (0.5 + this.r()), q }); } return this; }
+  /** One crack of noise in several fixed bands, each dying at its own pace, highs first. No corner moves, so nothing says "woof". [pass, hertz, loudness, seconds to fall, how narrow] */
+  bang(t: number, gain: number, bands: [Pass, number, number, number, number?][], rise = 0.0001) { for (const [type, hz, g, fall, q] of bands) this.hiss(t, type, { gain: gain * g, hz, fall, q: q ?? 0.55, rise }); return this; }
+  /** Separate returns off the ground, walls and trees: uneven in time, strength and colour */
+  slaps(from: number, to: number, n: number, gain: number, lo: number, hi: number, fall: number) { for (let i = 0; i < n; i++) { const u = (i + this.r()) / n, t = from + (to - from) * u ** 1.4; this.bang(t, gain * (0.35 + 0.65 * this.r()) * (1 - 0.6 * u), [['band', lo * (hi / lo) ** (this.r() * (1 - 0.4 * u)), 1, fall * (0.5 + this.r()), 0.45], ['low', 420, 0.35, fall * 1.6]], 0.0004 + 0.002 * u); } return this; }
+  /** Air rolling away: many overlapping swells of noise, so it never fades evenly */
+  roll(from: number, seconds: number, gain: number, hz: number, end: number) { const n = Math.round(5 + seconds * 9); for (let i = 0; i < n; i++) { const u = (i + this.r() * 1.4) / n, k = Math.exp(-3.4 * u); this.hiss(from + u * seconds, 'low', { gain: gain * k * (0.25 + 1.2 * this.r() ** 1.6), hz: end + (hz - end) * k * (0.6 + 0.8 * this.r()), fall: seconds * (0.04 + 0.07 * this.r()), rise: Math.min(0.05, 0.006 + seconds * 0.02 * this.r()), q: 0.5 }); } return this; }
+  /** Overdriven until the tops are flat, the way a shot flattens a microphone. Peak 1. */
+  clip(drive: number) { let m = 0; for (const x of this.d) m = Math.max(m, Math.abs(x)); if (m) for (let i = 0; i < this.d.length; i++) { const x = this.d[i] / m * drive, a = Math.abs(x); this.d[i] = Math.sign(x) * (a < 0.75 ? a : 0.75 + 0.25 * Math.tanh((a - 0.75) * 4)); } return this; }
   /** Loud things crush the air and the ear; this packs the peaks down the same way. */
   press(k: number) { const n = 1 / Math.tanh(k); let m = 0; for (const x of this.d) m = Math.max(m, Math.abs(x)); if (m) for (let i = 0; i < this.d.length; i++) this.d[i] = Math.tanh(this.d[i] / m * k) * n; return this; }
   /** No offset, no click at the end, the same peak for every take, and nothing kept that is too quiet to hear. */
-  done(peak = 0.9) { const { d } = this; let m = 0, n = d.length; for (const x of d) m = Math.max(m, Math.abs(x)); while (n > 64 && Math.abs(d[n - 1]) < m * 0.0025) n--; return finish(d.slice(0, Math.min(d.length, n + Math.round(this.sr * 0.02))), this.sr, peak, true); }
+  done(peak = 0.9) { const { d } = this; let m = 0, n = d.length; for (const x of d) m = Math.max(m, Math.abs(x)); while (n > 64 && Math.abs(d[n - 1]) < m * 0.004) n--; return finish(d.slice(0, Math.min(d.length, n + Math.round(this.sr * 0.02))), this.sr, peak, true); }
 }
 export function finish(d: Float32Array, sr: number, peak: number, fade: boolean) {
   let m = 0; if (fade) { const k = Math.exp(-TAU * 22 / sr); let x0 = 0, y = 0; for (let i = 0; i < d.length; i++) { const x = d[i]; y = k * (y + x - x0); x0 = x; d[i] = y; } const n = Math.floor(Math.min(d.length * 0.25, sr * 0.25)); for (let i = 0; i < n; i++) { const u = i / n; d[d.length - 1 - i] *= u * u; } }
@@ -69,6 +77,10 @@ export interface Facts { peak: number; rms: number; dc: number; /** Middle of th
 export function fft(re: Float64Array, im: Float64Array) {
   const n = re.length; for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
   for (let l = 2; l <= n; l <<= 1) { const a = -TAU / l, cr = Math.cos(a), ci = Math.sin(a); for (let i = 0; i < n; i += l) { let wr = 1, wi = 0; for (let k = 0; k < l / 2; k++) { const p = i + k, q = p + l / 2, xr = re[q] * wr - im[q] * wi, xi = re[q] * wi + im[q] * wr; re[q] = re[p] - xr; im[q] = im[p] - xi; re[p] += xr; im[p] += xi; const t = wr * cr - wi * ci; wi = wr * ci + wi * cr; wr = t; } } }
+}
+/** Everything in `x` as it sounds after the echo `ir` */
+export function convolve(x: Float32Array, ir: Float32Array) {
+  let n = 2; while (n < x.length + ir.length) n <<= 1; const a = new Float64Array(n), b = new Float64Array(n), c = new Float64Array(n), d = new Float64Array(n); a.set(x); c.set(ir); fft(a, b); fft(c, d); for (let i = 0; i < n; i++) { const re = a[i] * c[i] - b[i] * d[i], im = a[i] * d[i] + b[i] * c[i]; a[i] = re; b[i] = -im; } fft(a, b); const o = new Float32Array(x.length + ir.length); for (let i = 0; i < o.length; i++) o[i] = a[i] / n; return o;
 }
 export function spectrum(d: ArrayLike<number>, size = 2048) { const p = new Float64Array(size / 2), re = new Float64Array(size), im = new Float64Array(size); for (let a = 0; a < Math.max(1, d.length - size / 2); a += size / 2) { for (let i = 0; i < size; i++) { re[i] = (d[a + i] ?? 0) * (0.5 - 0.5 * Math.cos(i / size * TAU)); im[i] = 0; } fft(re, im); for (let i = 0; i < size / 2; i++) p[i] += re[i] ** 2 + im[i] ** 2; } return p; }
 export function measure(d: ArrayLike<number>, sr: number): Facts {

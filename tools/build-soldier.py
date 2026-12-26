@@ -1,6 +1,6 @@
 """Builds the soldiers from nothing: clothes are sewn over a body and draped with a cloth simulation, kit is modelled here too.
    blender -b --factory-startup -P tools/build-soldier.py -- <cache folder> [stage ...]
-Output, in public/soldier: soldiers.glb (every part at three levels of detail, on the bones of Soldier.glb), shade.webp, normal.webp, camo.webp.
+Output, in public/soldier: soldiers.glb (every part at three levels of detail, on the bones of Soldier.glb), shade.webp, normal.webp, the same two with gun- before the name for the weapons, camo.webp.
 Space: metres, feet at 0, facing +Y here, which is -Z in three.js. The arms hang half bent, since that is nearer to every pose than a T;
 soldier-kit.ts turns the skeleton the same way (ARM below) before it binds."""
 import bpy, bmesh, sys, os, math, time, copy
@@ -8,7 +8,7 @@ import numpy as np, openvdb
 from mathutils import Vector, Matrix, Quaternion
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
-argv = sys.argv[sys.argv.index('--') + 1:]; CACHE = argv[0]; STAGES = argv[1:] or ['cloth', 'kit', 'bake']; HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'public', 'soldier')
+argv = sys.argv[sys.argv.index('--') + 1:]; CACHE = argv[0]; STAGES = argv[1:] or ['cloth', 'kit', 'bake']; HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.environ.get('SOLDIER_OUT') or os.path.join(HERE, '..', 'public', 'soldier')
 os.makedirs(CACHE, exist_ok=True); os.makedirs(OUT, exist_ok=True); A = np.array; V = Vector
 
 # ---------------------------------------------------------------- skeleton: joints of Soldier.glb, right side
@@ -208,12 +208,12 @@ def relax(o, W, n):
     return W
 
 # ---------------------------------------------------------------- pieces and parts
-SLOTS = ['cloth', 'carrier', 'web', 'pack', 'boot', 'rubber', 'glove', 'skin', 'hair', 'black', 'metal', 'cover', 'band', 'lens', 'wood', 'white', 'green', 'paint', 'mat', 'scarf', 'mask', 'eye', 'tan', 'lips']
+SLOTS = ['cloth', 'carrier', 'web', 'pack', 'boot', 'rubber', 'glove', 'skin', 'hair', 'black', 'metal', 'cover', 'lens', 'wood', 'white', 'green', 'paint', 'mat', 'scarf', 'mask', 'eye', 'tan', 'lips', 'brass']
 PARTS = {}
 class Piece:
     """One moulded thing: a fine version to read detail from, a coarse one to draw, and where its copies go."""
-    def __init__(s, name, hi, slot, n, w='soft', at=None, lo=None, mirror=False, lod=(.36, .1), small=False, fuzz=.5):
-        s.name, s.hi, s.slot, s.n, s.w, s.lod, s.small, s.fuzz = name, hi, slot, n, w, lod, small, fuzz; s.lo = lo; s.at = at or [Matrix()]
+    def __init__(s, name, hi, slot, n, w='soft', at=None, lo=None, mirror=False, lod=(.36, .1), small=False, fuzz=.5, dense=None):
+        s.name, s.hi, s.slot, s.n, s.w, s.lod, s.small, s.fuzz = name, hi, slot, n, w, lod, small, fuzz; s.lo = lo; s.dense = dense; s.at = at or [Matrix()]
         if mirror: s.at = s.at + [Matrix.Diagonal((-1, 1, 1, 1)) @ m for m in s.at]
 def part(name, *pieces): PARTS[name] = [p for p in pieces if p]; return PARTS[name]
 _r = np.random.default_rng(5); WAVES = {}
@@ -251,17 +251,37 @@ def pouch(name, w, h, d, slot='web', n=90, flap=.45, at=None, vox=.0022, seed=1,
     if flap: f.add(slab((0, d / 2 + .003, h / 2 - h * flap / 2 + .003), (w / 2 + .002, d / 2 + .002, h * flap / 2), min(w, h * flap, d) * .3), .002)
     f.add(slab((0, d / 2 + .004, .0), (.0125, d / 2, h / 2 * .92), .002), .001); swell(f, crumple(22, seed), .0016); swell(f, folds(16, seed + 3), .0011); return Piece(name, f.mesh(name), slot, n, at=at, w='rigid', **kw)
 def prims(name, slot, items, w='rigid', at=None, hard=True, **kw):
-    """Machined things from boxes and tubes. items: ('box', centre, half size, turn) or ('tube', from, to, r0, r1, sides)."""
-    def build(seg, bev):
+    """Machined things. items: ('box', centre, half size, turn), ('tube', from, to, r0, r1, sides), ('poly', side outline as (y, z), half width, x)
+    or ('strap', points, width, thickness). A + before the word: only on the fine version, so it costs no triangles."""
+    def build(bev):
         bm = bmesh.new()
         for it in items:
-            if it[0] == 'box':
-                _, c, h, *r = it; M = Matrix.Translation(c) @ (Matrix.Rotation(r[0], 4, 'X') if r else Matrix()) @ Matrix.Diagonal((h[0] * 2, h[1] * 2, h[2] * 2, 1)); g = bmesh.ops.create_cube(bm, size=1, matrix=M)
-                if bev: bmesh.ops.bevel(bm, geom=list({e for v in g['verts'] for e in v.link_edges}), offset=min(.0022, min(h) * .5), segments=2, affect='EDGES', profile=.5)
+            kind = it[0]
+            if kind[0] == '+':
+                if not bev: continue
+                kind = kind[1:]
+            if kind == 'box':
+                _, c, h, *r = it; M = Matrix.Translation(c) @ (Matrix.Rotation(r[0], 4, 'X') if r else Matrix()) @ Matrix.Diagonal((h[0] * 2, h[1] * 2, h[2] * 2, 1)); g = bmesh.ops.create_cube(bm, size=1, matrix=M); vs = g['verts']; k = min(h)
+            elif kind == 'tube':
+                _, a, b, r0, *r = it; r1 = r[0] if r else r0; k = r[1] if len(r) > 1 else 8; a, b = V(a), V(b); u = b - a; M = Matrix.Translation((a + b) / 2) @ u.to_track_quat('Z', 'Y').to_matrix().to_4x4(); bmesh.ops.create_cone(bm, cap_ends=True, segments=k if not bev else 24, radius1=r0, radius2=r1, depth=u.length, matrix=M); continue
+            elif kind == 'poly':
+                _, pts, hw, *r = it; x = r[0] if r else 0; a = [bm.verts.new((x - hw, y, z)) for y, z in pts]; b = [bm.verts.new((x + hw, y, z)) for y, z in pts]; n = len(pts); fs = [bm.faces.new(a), bm.faces.new(b[::-1])] + [bm.faces.new((a[(i + 1) % n], a[i], b[i], b[(i + 1) % n])) for i in range(n)]; bmesh.ops.recalc_face_normals(bm, faces=fs); vs = a + b; k = min(hw, min((V(pts[i]) - V(pts[i - 1])).length for i in range(n)) * .45)
             else:
-                _, a, b, r0, *r = it; r1 = r[0] if r else r0; k = r[1] if len(r) > 1 else 8; a, b = V(a), V(b); u = b - a; M = Matrix.Translation((a + b) / 2) @ u.to_track_quat('Z', 'Y').to_matrix().to_4x4(); bmesh.ops.create_cone(bm, cap_ends=True, segments=k if not bev else 24, radius1=r0, radius2=r1, depth=u.length, matrix=M)
-        m = bpy.data.meshes.new(name); bm.to_mesh(m); bm.free(); o = bpy.data.objects.new(name, m); bpy.context.collection.objects.link(o); return o
-    return Piece(name, build(24, True), slot, 0, w=w, at=at, lo=build(8, False), **kw)
+                _, pts, wd, th = it; P = [V(q) for q in pts]; row = []
+                for i, q in enumerate(P): d = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized(); X = V((1, 0, 0)); up = d.cross(X).normalized(); row.append([bm.verts.new(q + X * sx * th / 2 + up * sz * wd / 2) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+                fs = [bm.faces.new((row[i][j], row[i][(j + 1) % 4], row[i + 1][(j + 1) % 4], row[i + 1][j])) for i in range(len(P) - 1) for j in range(4)] + [bm.faces.new(row[0][::-1]), bm.faces.new(row[-1])]; bmesh.ops.recalc_face_normals(bm, faces=fs); continue
+            if bev: bmesh.ops.bevel(bm, geom=list({e for v in vs for e in v.link_edges}), offset=min(.0022, k * .5), segments=2, affect='EDGES', profile=.5)
+        m = bpy.data.meshes.new(name); bm.to_mesh(m); bm.free(); o = bpy.data.objects.new(name, m); bpy.context.collection.objects.link(o)
+        # enough points on the fine version for wear along the edges to land in the right place
+        if bev and w == 'none':
+            bm = bmesh.new(); bm.from_mesh(m); bmesh.ops.triangulate(bm, faces=bm.faces[:])
+            for _ in range(6):
+                long = [e for e in bm.edges if e.calc_length() > .007]
+                if not long: break
+                bmesh.ops.subdivide_edges(bm, edges=long, cuts=1); bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+            bm.to_mesh(m); bm.free()
+        return o
+    return Piece(name, build(True), slot, 0, w=w, at=at, lo=build(False), **kw)
 
 # ---------------------------------------------------------------- the man himself
 def tee(f):
@@ -290,17 +310,40 @@ def hand(gloved):
         f.add(slab((.812, -.07, 1.4925), (.013, .046, .0045), .0045), .006); swell(f, crumple(60, 4), .0007); swell(f, folds(38, 6), .0008)
     else: swell(f, crumple(80, 4), .0004)
     return Piece('glove' if gloved else 'hand', tee(f.mesh('hand')), 'glove' if gloved else 'skin', 420, w='hand', mirror=True, lod=(.4, .13))
-def head_field(vox=.0021, grow=0.0, plain=False):
-    f = Field((-.115, -.165, 1.44), (.115, .125, 1.825), vox); g = grow
-    f.add(ball((0, -.032, 1.698), (.0765, .098, .0885))).add(cone((0, -.005, 1.625), (0, .036, 1.580), .060, .029), .035).add(cone((.03, -.02, 1.60), (.012, .04, 1.576), .030, .018), .02, True)
-    f.add(ball((.037, .031, 1.643), (.021, .022, .02)), .02, True).add(cone((.034, .024, 1.635), (.020, .038, 1.585), .021, .016), .03, True).add(cone((0, .052, 1.655), (0, .045, 1.60), .028, .026), .02).add(cone((0, -.05, 1.46), (0, -.032, 1.60), .062, .056), .025)
-    f.add(cone((-.030, .054, 1.688), (.030, .054, 1.688), .0125, .0125), .012).add(cone((0, .064, 1.676), (0, .083, 1.638), .0075, .0105), .010)
-    if plain: f.add(cone((0, .02, 1.70), (0, .035, 1.60), .06, .045), .05)
+# Three men who are nobody: wide = jaw and cheeks, full = flesh on the cheeks, nose and hump = its size and bridge, brow = ridge, chin = how far it comes forward, old = folds
+MEN = {'head': dict(wide=0., full=0., nose=1., hump=0., brow=0., chin=0., old=.4, beard=.16), 'head_b': dict(wide=.0045, full=.6, nose=1.22, hump=-.0012, brow=.0012, chin=-.002, old=.9, beard=.44), 'head_c': dict(wide=-.0040, full=-1., nose=.96, hump=.0030, brow=.0022, chin=.0045, old=.6, beard=.74)}
+EYE, OPEN = (.0318, .0452, 1.6695), (.0140, .0043)
+def head_field(vox=.0021, grow=0.0, plain=False, who='head'):
+    m = MEN[who]; f = Field((-.115, -.165, 1.44), (.115, .125, 1.825), vox); g = grow; w, fu, nz, old = m['wide'], m['full'], m['nose'], m['old']; X, Y, Z = EYE
+    f.add(ball((0, -.032, 1.698), (.0765, .098, .0885))).add(cone((0, -.005, 1.625), (0, .036, 1.585), .058 + w, .029 + w * .5), .035)
+    f.add(cone((.049 + w, -.020, 1.614), (.042 + w, .000, 1.593), .014, .013), .028, True).add(cone((.042 + w, .000, 1.593), (.012, .041 + m['chin'], 1.573), .013, .015), .020, True)  # jaw: down from the ear, forward to the chin
+    f.add(cone((0, .049, 1.655), (0, .042, 1.600), .028, .027), .02).add(cone((0, -.05, 1.46), (0, -.032, 1.60), .060, .055), .025)
+    f.add(cone((-.030, .0525, 1.6885), (.030, .0525, 1.6885), .0125 + m['brow'], .0125 + m['brow']), .012)
+    if plain: f.add(cone((0, .02, 1.70), (0, .035, 1.60), .06, .045), .05).add(cone((0, .060, 1.680), (0, .081, 1.637), .0075, .0110), .010)
     else:
-        f.add(ball((.0105, .072, 1.6335), .0085), .005, True).cut(ball((.0325, .076, 1.6695), (.0165, .013, .0095)), .010, True)
-        f.add(cone((.017, .0565, 1.6765), (.047, .043, 1.6745), .0058, .005), .004, True).add(cone((.019, .0565, 1.6630), (.045, .0445, 1.6635), .0050, .0045), .004, True)
-        f.add(ball((0, .0665, 1.605), (.021, .0085, .0055)), .006).add(ball((0, .0655, 1.5955), (.018, .0085, .0055)), .006).cut(cone((-.024, .074, 1.6003), (.024, .074, 1.6003), .0028, .0028), .003).add(ball((0, .052, 1.572), (.017, .015, .014)), .014)
-        f.add(ball((.0785, -.034, 1.655), (.0075, .017, .030)), .006, True).cut(ball((.087, -.030, 1.657), (.006, .009, .017)), .004, True)
+        f.add(cone((.040, .036, 1.6500), (.060 + w, .004, 1.6560), .0135, .009), .018, True)  # cheekbone
+        f.cut(ball((.063, .045 + .004 * fu, 1.614), (.014, .018, .024)), .034, True) if fu < .5 else f.add(ball((.040, .032, 1.617), (.020, .018, .020)), .022, True)
+        f.cut(ball((.078, .024, 1.702), (.010, .022, .022)), .020, True)  # temple
+        f.cut(ball((X + .001, .070, Z + .001), (.0175, .0120, .0115)), .011, True).cut(ball((.0150, .0690, 1.6740), (.0045, .008, .010)), .008, True)  # socket, deepest beside the nose
+        # nose: bridge, tip, wings, nostrils
+        f.add(cone((0, .0585 + m['hump'] * .5, 1.6835), (0, .0700 + m['hump'], 1.6600), .0052 * nz, .0058 * nz), .008).add(cone((0, .0700 + m['hump'], 1.6600), (0, .0795, 1.6400), .0058 * nz, .0080 * nz), .006).add(ball((0, .0808, 1.6365), (.0092 * nz, .0088, .0080)), .005)
+        f.add(ball((.0112 * nz, .0718, 1.6335), (.0062 * nz, .0098, .0070)), .0045, True).cut(ball((.0063 * nz, .0768, 1.6268), (.0034, .0058, .0034)), .0022, True).cut(ball((.0178 * nz, .0700, 1.6330), (.0022, .0075, .0065)), .004, True)
+        # muzzle, lips, the hollow under them, chin
+        f.add(ball((0, .0470, 1.6080), (.0290, .0205, .0200)), .014).cut(cone((0, .0775, 1.6245), (0, .0735, 1.6115), .0020, .0026), .004)
+        f.add(cone((.0045, .0650, 1.6072), (.0215, .0575, 1.6015), .0052, .0024), .0035, True).add(cone((.0, .0628, 1.5958), (.0180, .0570, 1.5990), .0066, .0032), .0035, True); swell(f, lambda x, y, z: -sm(.0030, .0002, np.abs(z - 1.6016 + 2.6 * x * x - .0009 * np.exp(-(x / .004) ** 2))) * sm(.0285, .0225, np.abs(x)) * (y > .035), .0034)
+        f.cut(ball((0, .0705, 1.5855), (.016, .006, .0040)), .008).add(ball((0, .0480 + m['chin'], 1.5715), (.0165, .0155, .0135)), .012)
+        # lids: a skin over the ball of the eye with an almond cut in it, a fold above and a bag below
+        f.add(ball(EYE, (.0140, .0140, .0140)), .0055, True); W, H = OPEN; R = (W * W + H * H) / (2 * H); alm = lambda x, y, z: np.maximum(np.maximum(np.sqrt((np.abs(x) - X) ** 2 + (z - Z - .0004 + (R - H)) ** 2) - R, np.sqrt((np.abs(x) - X) ** 2 + (z - Z - .0004 - (R - H)) ** 2) - R), Y + .003 - y); f.cut(alm, .0010)
+        arc = lambda h, dz: lambda x, y, z: np.sqrt((np.sqrt((np.abs(x) - X) ** 2 + (z - Z - dz + (R - H)) ** 2) - R - h) ** 2) if dz >= 0 else np.sqrt((np.sqrt((np.abs(x) - X) ** 2 + (z - Z + dz * 0 - (R - H)) ** 2) - R - h) ** 2)
+        near = lambda x, y, z: sm(.019, .013, np.abs(np.abs(x) - X)) * (y > .035); swell(f, lambda x, y, z: -sm(.0016, .0, arc(.0042, 0.)(x, y, z)) * near(x, y, z) * (z > Z), .0016); swell(f, lambda x, y, z: (-sm(.0020, .0, arc(.0062, -1.)(x, y, z))) * near(x, y, z) * (z < Z), .0010 + .0006 * old)
+        # folds from the nose to the mouth, forehead lines, crow's feet
+        fold = cone((.0180, .066, 1.6340), (.0300, .056, 1.6060), .0004, .0004); swell(f, lambda x, y, z: -sm(.0045, 0, fold(np.abs(x), y, z)), .0010 + .0012 * old); swell(f, lambda x, y, z: -sum(sm(.0018, 0, np.abs(z - 1.712 - i * .0105 - .0025 * np.cos(x * 60 + i))) for i in range(3)) * sm(.042, .030, np.abs(x)) * (y > .03), .0010 * old); swell(f, lambda x, y, z: -sum(sm(.0012, 0, np.abs(z - Z - i * .0045 - (np.abs(x) - .05) * i * .3)) for i in (-1, 0, 1)) * sm(.046, .050, np.abs(x)) * sm(.062, .055, np.abs(x)) * (y > .0), .0008 * old)
+        f.add(ball((.0690, -.0230, 1.6380), (.0100, .0150, .0240)), .012, True)  # where the ear grows out of the jaw
+        # ear: a dish with a rolled rim, a bump in front and a lobe
+        f.add(ball((.0765, -.0330, 1.6560), (.0085, .0165, .0280)), .005, True); a = np.linspace(-1.9, 2.5, 13); E = lambda t: (.0825 - .0020 * math.cos(t), -.0335 - .0165 * math.cos(t - .15) * (1 if math.cos(t) > 0 else .75), 1.6590 + .0265 * math.sin(t))
+        for i in range(12): f.add(cone(E(a[i]), E(a[i + 1]), .0026, .0026), .0016, True)
+        f.cut(ball((.0895, -.0300, 1.6555), (.0065, .0085, .0145)), .003, True).add(ball((.0800, -.0185, 1.6530), (.0030, .0035, .0050)), .003, True).add(ball((.0795, -.0270, 1.6300), (.0040, .0070, .0070)), .004, True)
+        f.add(cone((.058, -.050, 1.612), (.016, .000, 1.490), .012, .009), .014, True).add(ball((0, .0205, 1.541), (.008, .008, .011)), .010); swell(f, lambda x, y, z: crumple(16, 21)(x, y, z) * .0008 + crumple(210, 22)(x, y, z) * .00012, 1.)
     if grow: f.d -= grow
     return f
 def eye_hole(x, y, z): return slab((0, .09, 1.6715), (.058, .05, .0185), .016)(x, y, z)
@@ -340,17 +383,29 @@ def the_man():
     part('jacket', cloth_piece('jacket', 2300)); part('shirt', cloth_piece('shirt', 1900)); part('trousers', cloth_piece('trousers', 1900))
 def limbs():
     part('gloves', hand(True)); part('hands', hand(False))
-    f = Field((.40, -.13, 1.40), (.72, .02, 1.55), .0028); f.add(cone(P3(EL), (.51, -.058, 1.479), .043, .0445), 0).add(cone((.51, -.058, 1.479), P3(WR), .0445, .0275, ((0, 0, 1), .85)), .02); swell(f, crumple(26, 2), .0012); part('forearms', Piece('forearms', tee(f.mesh('fa')), 'skin', 150, mirror=True, lod=(.4, .2)))
+    f = Field((.40, -.13, 1.40), (.72, .02, 1.55), .0028); f.add(cone(P3(EL), (.51, -.058, 1.479), .043, .0445), 0).add(cone((.51, -.058, 1.479), P3(WR), .0445, .0275, ((0, 0, 1), .85)), .02); swell(f, crumple(26, 2), .0012); part('forearms', Piece('forearms', tee(f.mesh('fa')), 'skin', 230, mirror=True, lod=(.26, .13)))
     # boots
-    B = Field((.02, -.15, -.01), (.22, .24, .34), .0024); B.add(cone((.0978, -.026, .15), (.0978, -.022, .285), .050, .060)).add(ball((.099, -.055, .060), (.040, .045, .05)), .02).add(cone((.099, -.045, .075), (.121, .115, .046), .041, .040, ((0, 0, 1), .86)), .02).add(ball((.1235, .142, .044), (.043, .048, .032)), .015).add(cone((.0985, -.02, .15), (.113, .07, .075), .046, .040), .02); crop(B, lambda x, y, z: .024 - z)
-    swell(B, lambda x, y, z: sum(sm(.004, .001, np.abs(z - (.085 + i * .024) + (y - .05) * -.55)) for i in range(8)) * sm(.034, .028, np.abs(x - .1)) * (y > .0) - .5 * sm(.003, 0, np.abs(np.abs(x - .104) - .036)) * (y > -.02) * (z > .07) - sm(.0025, 0, np.abs(y - .115 + (z - .04) * .4)) * (z < .1), .0024); swell(B, folds(24, 5), .0014); swell(B, lambda x, y, z: sm(.012, .008, np.abs(z - .278)), .004)
-    foot = lambda x, y, z: np.minimum(cone((.0985, -.052, 0), (.111, .05, 0), .043, .040)(x, y, z * 0), cone((.111, .05, 0), (.1245, .142, 0), .042, .0485)(x, y, z * 0)); S = Field((.02, -.15, -.02), (.22, .24, .06), .0024); S.add(both(foot, lambda x, y, z: np.abs(z - .016) - .016)); swell(S, lambda x, y, z: ((np.sin(y * 420) > .2) * 1.) * (z < .014), .003)
-    part('boots', Piece('boot', B.mesh('boot'), 'boot', 330, mirror=True, lod=(.35, .12)), Piece('sole', S.mesh('sole'), 'rubber', 110, mirror=True, lod=(.45, .22)))
+    # Combat boots: tall shaft with a padded collar, two facings laced crosswise over a tongue, toe cap, heel counter, welt and a lugged sole with its own heel
+    B = Field((.02, -.15, -.01), (.22, .24, .34), .0015); B.add(cone((.0978, -.026, .15), (.0978, -.022, .285), .050, .060)).add(ball((.099, -.055, .060), (.040, .045, .05)), .02).add(cone((.099, -.045, .075), (.121, .115, .046), .041, .040, ((0, 0, 1), .86)), .02).add(ball((.1235, .142, .046), (.0445, .048, .036)), .012).add(cone((.0985, -.02, .15), (.113, .07, .075), .046, .040), .02); crop(B, lambda x, y, z: .024 - z)
+    def lacing(x, y, z):
+        """how far off the middle of the instep, how far up the lacing, the crossed cords, the hooks at their ends"""
+        dx = x - .0985 - .17 * np.clip(y, 0, .15); up = z - .55 * (y - .05); on = (y > -.005) * sm(.052, .060, up) * sm(.290, .280, up); q = up / .030; t = dx / .0205; tri = lambda v: np.abs((v % 1.) - .5) * 2
+        cord = np.maximum(sm(.80, .93, tri(q + t * .5)), sm(.80, .93, tri(q - t * .5))) * sm(1.12, 1.0, np.abs(t)) * on; hook = sm(.0052, .0036, np.hypot(np.abs(dx) - .0225, ((q + .5) % 1. - .5) * .030)) * on; return dx, on, cord, hook
+    def relief(x, y, z):
+        dx, on, cord, hook = lacing(x, y, z); ax = np.abs(dx); seam = lambda v: sm(.0016, 0, np.abs(v)); cap = y - .108 + (z - .04) * .35
+        return cord * 1.5 + hook * 1.1 + on * sm(.0165, .0190, ax) * sm(.0420, .0400, ax) * .8 - on * seam(ax - .0390) * .4 + sm(-.002, .002, cap) * (z < .1) * .7 - seam(cap + .004) * .5 + sm(-.052, -.056, y) * sm(.105, .101, z) * .7 - seam(np.maximum(y + .049, z - .109)) * .4 * (z < .13)
+    swell(B, folds(24, 5), .0012); swell(B, lambda x, y, z: -np.abs(np.sin((z - .115 + y * .25) * 105)) * sm(.05, .02, np.abs(z - .145)), .0022); swell(B, crumple(150, 6), .0003); swell(B, lambda x, y, z: sm(.017, .010, np.abs(z - .276)) - .5 * sm(.002, 0, np.abs(z - .257)), .0045); swell(B, relief, .0022)
+    foot = lambda x, y, z: np.minimum(cone((.0985, -.052, 0), (.111, .05, 0), .043, .040)(x, y, z * 0), cone((.111, .05, 0), (.1245, .142, 0), .042, .0485)(x, y, z * 0)); S = Field((.02, -.16, -.02), (.22, .25, .06), .0016); S.add(both(foot, lambda x, y, z: np.abs(z - .018) - .018)); S.cut(lambda x, y, z: np.maximum(np.abs(y - .016) - .020, z - .0105), .004)
+    swell(S, lambda x, y, z: (np.sin((y + np.abs(x - .108) * .6) * 380) > .1) * 1. * (z < .0135), .0032); swell(S, lambda x, y, z: sm(.0016, 0, np.abs(z - .0245)), -.0016); swell(S, lambda x, y, z: sm(.029, .031, z), .0014)
+    global LACING; LACING = lacing
+    part('boots', Piece('boot', B.mesh('boot'), 'boot', 340, mirror=True, lod=(.33, .095)), Piece('sole', S.mesh('sole'), 'rubber', 150, mirror=True, lod=(.33, .16)))
 
 def heads():
-    f = head_field(); f.d = np.maximum(f.d, 1.465 - f.pts()[2]).astype(np.float32); part('head', Piece('head', f.mesh('head', 0, 4), 'skin', 1150, w='head', lod=(.34, .09)))
-    f = Field((-.06, .02, 1.645), (.06, .08, 1.695), .0014); f.add(ball((.0325, .0462, 1.6695), .0125), 0, True); part('eyes', Piece('eyes', f.mesh('eyes'), 'eye', 90, w='head', small=True), prims('iris', 'black', [('tube', (s * .0325, .0556, 1.6695), (s * .0328, .0592, 1.6695), .0064, .0050, 8) for s in (1, -1)], w='head', small=True))
-    f = Field((-.06, .03, 1.67), (.06, .09, 1.71), .0014); f.add(cone((.012, .0680, 1.6860), (.030, .0675, 1.6895), .0046, .0046), .002, True).add(cone((.030, .0675, 1.6895), (.047, .0545, 1.6875), .0046, .0030), .002, True); swell(f, crumple(160, 3), .0012); part('brows', Piece('brows', f.mesh('brows'), 'hair', 40, w='head', small=True))
+    dense = lambda P: np.exp(-((np.abs(P[:, 0]) - .030) / .022) ** 2 - ((P[:, 2] - 1.6695) / .014) ** 2) * (P[:, 1] > .03) + .75 * np.exp(-(P[:, 0] / .032) ** 2 - ((P[:, 2] - 1.622) / .034) ** 2) * (P[:, 1] > .035) + .35 * (P[:, 1] > .0) * (P[:, 2] > 1.56) + .35 * (np.abs(P[:, 0]) > .073)
+    for n in MEN: f = head_field(.00135, 0, False, n); f.d = np.maximum(f.d, 1.465 - f.pts()[2]).astype(np.float32); part(n, Piece(n, f.mesh(n, 0, 2), 'skin', 1700, w='head', lod=(.228, .058), dense=dense))
+    # What shows through a mask: the eyes and the bridge of the nose, and nothing else to poke through it
+    f = head_field(.00135); crop(f, lambda x, y, z: np.maximum(np.maximum(1.640 - z, z - 1.704), np.maximum(.012 - y, np.abs(x) - .064))); part('face', Piece('face', f.mesh('face', 0, 2), 'skin', 420, w='head', lod=(.3, .1)))
+    f = Field((-.05, .02, 1.65), (.05, .065, 1.69), .0009); f.add(ball(EYE, .01255), 0, True); part('eyes', Piece('eyes', f.mesh('eyes'), 'eye', 88, w='head', small=True))
     f = head_field(.0021, 0, True); swell(f, folds(24, 12), .0022); f.d -= .0055; f.cut(eye_hole, .003); crop(f, lambda x, y, z: 1.495 - z); swell(f, lambda x, y, z: sm(.0045, .002, np.abs(eye_hole(x, y, z) - .004)) * (y > .02), .0016); part('mask', Piece('mask', f.mesh('mask'), 'mask', 640, w='head', lod=(.36, .12)))
     f = head_field(); swell(f, lambda x, y, z: np.abs(crumple(130, 6)(x, y, z)), .0030); f.d -= .0030; mouth = ball((0, .075, 1.601), (.021, .03, .0075)); crop(f, lambda x, y, z: np.maximum(np.maximum(z - 1.6255 - np.abs(x) * .55, 1.548 - z), np.maximum(-.022 - y, -mouth(x, y, z)))); part('beard', Piece('beard', f.mesh('beard'), 'hair', 400, w='head', small=True))
     f = Field((-.115, -.165, 1.60), (.115, .09, 1.82), .0022); f.add(ball((0, -.034, 1.702), (.0795, .101, .089))); swell(f, lambda x, y, z: np.abs(crumple(150, 6)(x, y, z)), .0026); crop(f, lambda x, y, z: np.maximum(1.715 - z + np.clip(-y, 0, .06) * -1.1 + np.clip(.0 - y - .06, 0, 1) * .0, y - .055 + (z - 1.74) * .3)); part('hair', Piece('hair', f.mesh('hair'), 'hair', 260, w='head', small=True))
@@ -363,8 +418,8 @@ def heads():
         swell(f, folds(14, 21), .006); swell(f, folds(30, 22), .0025); part('wrap' if up else 'scarf', Piece('wrap' if up else 'scarf', f.mesh('scarf'), 'scarf', 460, w=(0, -.03, 1.585) if up else (0, -.03, 1.51), lod=(.35, .1)))
     # glasses and goggles sit on the face; the lens is its own piece
     for n, z0, h, t in (('glasses', 1.6695, .0165, .011), ('goggles', 1.672, .027, .020)):
-        f = head_field(.002, 0, True); around(f, t - .0025 if h < .02 else .002, t); m = slab((0, .06, z0), (.062 if h < .02 else .066, .06, h), h * .6); l = copy.copy(f); crop(l, lambda x, y, z: m(x, y, z) + (.0 if h < .02 else .0045)); nose = cone((0, .02, 1.64), (0, .12, 1.655), .016, .012); l.cut(nose); L = Piece(n + '-lens', l.mesh('lens'), 'lens', 130, w='head', small=h < .02)
-        r = head_field(.002, 0, True); around(r, .001, t + .003 if h > .02 else t + .0012); strap = slab((0, -.03, z0 + .004), (.12, .12, .004 if h < .02 else .013), .002); rim = lambda x, y, z: np.maximum(m(x, y, z) - .003, -(m(x, y, z) + (.002 if h < .02 else .005))); crop(r, lambda x, y, z: np.minimum(rim(x, y, z), np.maximum(strap(x, y, z), y - .045))); g = np.broadcast_to(r.pts()[1], r.d.shape); part(n, L, Piece(n + '-frame', r.mesh('frame'), 'black', 240 if h < .02 else 460, w='head', small=h < .02))
+        f = head_field(.002, 0, True); around(f, t - .0025 if h < .02 else .002, t); m = slab((0, .06, z0), (.062 if h < .02 else .066, .06, h), h * .6); l = copy.copy(f); crop(l, lambda x, y, z: m(x, y, z) + (.0 if h < .02 else .0045)); nose = cone((0, .02, 1.64), (0, .12, 1.655), .016, .012); l.cut(nose); L = Piece(n + '-lens', l.mesh('lens'), 'lens', 90 if h < .02 else 130, w='head', small=h < .02)
+        r = head_field(.002, 0, True); around(r, .001, t + .003 if h > .02 else t + .0012); strap = slab((0, -.03, z0 + .004), (.12, .12, .004 if h < .02 else .013), .002); rim = lambda x, y, z: np.maximum(m(x, y, z) - .003, -(m(x, y, z) + (.002 if h < .02 else .005))); crop(r, lambda x, y, z: np.minimum(rim(x, y, z), np.maximum(strap(x, y, z), y - .045))); g = np.broadcast_to(r.pts()[1], r.d.shape); part(n, L, Piece(n + '-frame', r.mesh('frame'), 'black', 150 if h < .02 else 460, w='head', small=h < .02))
 
 def rim(*pts): Y, Z = zip(*sorted(pts)); return lambda y: np.interp(y, Y, Z)
 def helmets():
@@ -384,8 +439,8 @@ def helmets():
     f = Field(LO, (.15, .22, 1.86), .0022); f.add(ball((0, -.034, 1.716), (.088, .110, .090))); crop(f, lambda x, y, z: 1.700 + np.clip(-y - .05, 0, 1) * -.15 - z); f.add(both(ball((0, .075, 1.69), (.075, .092, .03)), lambda x, y, z: .055 - y, lambda x, y, z: np.abs(z - 1.712 + (y - .06) * .28 + x * x * 3.2) - .0035), .004); swell(f, seam(0, 0), .0015); swell(f, seam(0, .05), .0012); swell(f, seam(0, -.05), .0012); swell(f, folds(18, 43), .0016); part('cap', Piece('cap', f.mesh('cap'), 'cover', 360, w='head', lod=(.4, .15)))
     f = Field(LO, HI, .0022); f.add(ball((0, -.036, 1.712), (.086, .108, .088))); fold = rim((-.15, 1.655), (-.03, 1.668), (.08, 1.700)); crop(f, lambda x, y, z: fold(y) - z); swell(f, lambda x, y, z: sm(.040, .036, z - fold(y)), .005); swell(f, lambda x, y, z: np.sin(np.arctan2(x, y + .036) * 90), .0011); swell(f, crumple(16, 44), .003); part('beanie', Piece('beanie', f.mesh('beanie'), 'mask', 320, w='head', lod=(.4, .15)))
     f = Field(LO, HI, .0022); f.add(ball((0, -.036, 1.705), (.095, .117, .099))); ht = rim((-.16, 1.62), (-.03, 1.60), (.03, 1.63), (.055, 1.700), (.1, 1.71)); crop(f, lambda x, y, z: ht(y) - z)
-    for x0 in (-.062, -.021, .021, .062): f.add(both(ball((x0, -.036, 1.708), (.017, .127, .107)), lambda x, y, z: 1.70 - z), .005)
-    f.add(slab((.094, -.028, 1.652), (.017, .034, .042), .015), .006, True); swell(f, folds(22, 45), .0014); part('helmet_tank', Piece('helmet_tank', f.mesh('ht'), 'black', 620, w='head', lod=(.38, .14)))
+    swell(f, lambda x, y, z: sum(np.exp(-((x - x0) / .0115) ** 2) for x0 in (-.066, -.022, .022, .066)) * sm(1.690, 1.725, z + np.clip(y, 0, 1) * .12), .0095)  # padded rolls from front to back
+    f.add(slab((.094, -.028, 1.652), (.015, .032, .040), .014), .012, True); swell(f, folds(12, 45), .0010); swell(f, lambda x, y, z: -sm(.0016, 0, np.abs(z - 1.695)) * (y < .03), .0014); part('helmet_tank', Piece('helmet_tank', f.mesh('ht'), 'rubber', 700, w='head', lod=(.33, .12)))
     # ragged hood and cape of netting with strips of cloth
     f = Field((-.36, -.32, 1.18), (.36, .22, 1.90), .005); f.add(ball((0, -.045, 1.712), (.128, .150, .125))).add(cone((0, -.08, 1.50), (0, -.06, 1.66), .15, .12), .05).add(cone((.05, -.075, 1.49), P3(SH + V((0, -.01, .02))), .105, .10), .05, True).add(both(shell(.045, .10), lambda x, y, z: y + .03, lambda x, y, z: 1.24 - z), .04); f.cut(ball((0, .10, 1.645), (.078, .15, .095)), .02); f.cut(ball((0, -.03, 1.655), (.085, .105, .115)), .0); swell(f, crumple(9, 51), .010); g = biggest(f.mesh('ghillie-lo', -.002, 2)); apply(g, 'DECIMATE', ratio=1500 / tris(g)); swell(f, lambda x, y, z: np.abs(crumple(30, 52)(x, y, z)) * 2 - .8, .009); part('ghillie', Piece('ghillie', biggest(f.mesh('ghillie', 0, 1)), 'cover', 1500, lo=g, lod=(.33, .1), fuzz=1.6))
 
@@ -438,44 +493,71 @@ def packs():
     for x, dy, h in ((-.078, 0, 1.52), (0, -.012, 1.56), (.078, .004, 1.50)): tubes += [('tube', (x, y + dy, h - .16), (x, y + dy, h + .02), .021, .021, 8), ('tube', (x, y + dy, h + .02), (x, y + dy, h + .09), .021, .0425, 10), ('tube', (x, y + dy, h + .09), (x, y + dy, h + .15), .0425, .0425, 10), ('tube', (x, y + dy, h + .15), (x, y + dy, h + .29), .0425, .011, 10), ('tube', (x, y + dy, h + .29), (x, y + dy, h + .315), .008, .008, 6)]
     part('pack_rockets', Piece('pack_rockets', f.mesh('quiver'), 'pack', 260, w='pack', lod=(.4, .16)), prims('pack_rockets-tips', 'paint', tubes, w='pack'), PARTS['pack'][1])
 
-def bands():
-    J, S, T = [BVHTree.FromPolygons([tuple(v.co) for v in o.data.vertices], [tuple(p.vertices) for p in o.data.polygons]) for o in (load('jacket'), load('shirt'), load('trousers'))]
-    def ring(bvh, c, ax, w, off=.007, k=14):
-        c, ax = V(c), V(ax).normalized(); u = ax.orthogonal().normalized(); v = ax.cross(u); P, F, rr, dd = [], [], [], []
-        for j in (-1, 1):
-            for i in range(k): d = u * math.cos(i / k * 6.2832) + v * math.sin(i / k * 6.2832); o = c + ax * (j * w / 2); h = bvh.ray_cast(o, d, .3); rr.append((h[3] if h[0] else .08) + off); dd.append((o, d))
-        rr = [max((rr[j * k + (i - 1) % k] + rr[j * k + (i + 1) % k]) / 2, rr[j * k + i], rr[(1 - j) * k + i] - .004) for j in (0, 1) for i in range(k)]; P = [o + d * q for (o, d), q in zip(dd, rr)]
-        for i in range(k): n = (i + 1) % k; F.append((i, n, k + n, k + i))
-        o = make('ring', P, F); m = o.data; m.calc_loop_triangles(); o.data.flip_normals() if (o.data.polygons[0].normal.dot(o.data.polygons[0].center - c) < 0) else None; h = o.copy(); h.data = o.data.copy(); bpy.context.collection.objects.link(h); return h, o
-    R = lambda n, a, m=False: Piece(n, a[0], 'band', 0, lo=a[1], w='soft', mirror=m, lod=(1, .5))
-    for n, b, at in (('band_arm', J, .19), ('band_arm_s', S, .15)): part(n, R(n, ring(b, SH + DU * at, DU, .045), True))
-    part('band_leg', R('band_leg', ring(T, mix(KNEE, ANK, .40), KNEE - ANK, .05), True))
-    C = V((0, -.036, 1.703))
-    for n, r, z in (('band_helmet_a', (.112, .133, .112), 1.765), ('band_helmet_b', (.116, .137, .113), 1.768)):
-        bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=1); m = bpy.data.meshes.new('x'); bm.to_mesh(m); b = BVHTree.FromBMesh(bm); P, F = [], []
-        for j in (-1, 1):
-            for i in range(18): a = i / 18 * 6.2832; q = (z + j * .013 - C.z) / r[2]; rr = math.sqrt(1 - q * q); P.append((C.x + r[0] * rr * math.cos(a) * 1.035, C.y + r[1] * rr * math.sin(a) * 1.035, z + j * .013))
-        for i in range(18): F.append((i, (i + 1) % 18, 18 + (i + 1) % 18, 18 + i))
-        o = make('ring', P, F); h = o.copy(); h.data = o.data.copy(); bpy.context.collection.objects.link(h); bm.free(); part(n, Piece(n, h, 'band', 0, lo=o, w='head', lod=(1, .6)))
-
 # ---------------------------------------------------------------- weapons, nose along +Y here, in the space figure.ts holds them in
 def weapons():
-    B, T = (lambda *a: ('box', *a)), (lambda *a: ('tube', *a)); W = lambda n, *g: part(n, *[prims(f'{n}-{s}{i}', s, it, w='none') for i, (s, it) in enumerate(g)])
-    curve = lambda x, y, z, n, l, a0, da, w=.0115, t=.030: [B((x, y + sum(math.sin(a0 + da * k) * l for k in range(i)) + math.sin(a0 + da * i) * l / 2, z - sum(math.cos(a0 + da * k) * l for k in range(i)) - math.cos(a0 + da * i) * l / 2), (w, t, l / 2 + .007), a0 + da * i) for i in range(n)]
-    # carbine: flat-top receiver, railed handguard, optic, collapsible stock
-    W('gun_rifle_a', ('black', [B((0, -.02, 0), (.016, .138, .030)), B((0, -.05, -.030), (.015, .100, .014)), B((0, .06, -.038), (.0165, .032, .022)), T((0, .105, .004), (0, .355, .004), .027, .025, 8), B((0, .235, .031), (.011, .118, .005)), B((0, .00, .036), (.011, .11, .006)), B((0, -.150, -.079), (.0145, .021, .045), -.30), T((0, -.115, .006), (0, -.245, .006), .015, .015, 10), B((0, -.295, -.012), (.017, .062, .032)), B((0, -.352, -.030), (.019, .010, .062)), B((0, .33, .046), (.006, .010, .014)), T((0, .23, -.022), (0, .25, -.095), .015, .017, 8)]), ('metal', [T((0, .355, .004), (0, .535, .004), .0088, .0088, 8), T((0, .535, .004), (0, .60, .004), .0125, .0125, 8), T((0, .19, .032), (0, .20, .032), .004, .004, 6)]), ('tan', curve(0, .048, -.034, 3, .052, .10, .14)), ('black', [B((0, .012, .050), (.012, .028, .009)), T((0, -.030, .072), (0, .058, .072), .021, .021, 10)]), ('lens', [T((0, .0585, .072), (0, .0595, .072), .018, .018, 10)]))
-    # older rifle: long gas tube, wooden or plastic furniture, curved magazine
-    W('gun_rifle_b', ('metal', [B((0, -.02, -.004), (.0155, .158, .024)), T((0, -.110, .020), (0, .128, .020), .0150, .0150, 10), T((0, .13, .000), (0, .50, .000), .0088, .0088, 8), T((0, .29, .026), (0, .40, .026), .0085, .0085, 8), B((0, .395, .014), (.010, .013, .020)), B((0, .488, .020), (.006, .009, .030)), T((0, .50, 0), (0, .575, 0), .0130, .0130, 8), B((0, .135, .036), (.012, .024, .010)), B((0, -.05, -.053), (.006, .030, .003))]), ('wood', [B((0, .225, -.004), (.020, .082, .021)), T((0, .145, .026), (0, .29, .026), .016, .015, 8), B((0, -.235, -.026), (.0165, .115, .026), .14), B((0, -.338, -.046), (.0175, .016, .050), .10)]), ('black', [B((0, -.150, -.076), (.0145, .019, .046), -.32), *curve(0, .050, -.026, 4, .045, .12, .17, .0125, .028)]), ('black', [B((-.024, .0, .02), (.004, .035, .02)), T((0, -.03, .064), (0, .045, .064), .018, .018, 10)]))
-    # belt-fed gun with box, bipod and the belt going in
-    W('gun_mg', ('black', [B((0, -.012, .0), (.026, .165, .036)), B((0, .02, .043), (.028, .095, .012)), T((0, .15, .008), (0, .29, .008), .024, .021, 10), T((0, .29, .008), (0, .61, .008), .0115, .0115, 8), T((0, .60, .008), (0, .67, .008), .0165, .0125, 8), T((0, .16, -.026), (0, .44, -.026), .0085, .0085, 8), B((0, .44, -.008), (.010, .012, .028)), B((0, .56, .034), (.005, .008, .024)), T((.012, .44, -.028), (.050, .235, -.050), .006, .005, 6), T((-.012, .44, -.028), (-.050, .235, -.050), .006, .005, 6), B((0, -.150, -.082), (.0155, .021, .046), -.28), T((0, .16, .052), (0, .27, .052), .007, .007, 6), B((0, .27, .038), (.006, .008, .018)), B((0, -.255, -.010), (.017, .105, .028)), B((0, -.355, -.022), (.019, .012, .062))]), ('paint', [B((-.050, .040, -.085), (.052, .070, .062)), B((-.050, .040, -.018), (.030, .024, .010))]), ('tan', [B((-.044, .035, .024), (.022, .022, .006)), B((-.064, .035, .004), (.005, .022, .020))]))
-    # marksman's rifle: long barrel, big scope, straight stock, bipod folded
-    W('gun_marksman', ('paint', [B((0, -.02, -.012), (.022, .170, .024)), B((0, .26, -.008), (.021, .120, .020)), B((0, -.275, -.020), (.018, .092, .034)), B((0, -.362, -.026), (.019, .012, .060)), B((0, -.25, .022), (.015, .050, .012)), B((0, -.150, -.078), (.0155, .021, .046), -.25)]), ('metal', [B((0, .01, .018), (.017, .125, .014)), T((0, .13, .016), (0, .68, .016), .0125, .0095, 8), T((0, .68, .016), (0, .755, .016), .0165, .0165, 8), T((.02, -.08, .012), (.055, -.09, -.008), .005, .008, 6)]), ('black', [B((0, .03, -.058), (.013, .036, .034)), T((0, -.115, .068), (0, .10, .068), .0165, .0165, 10), T((0, .10, .068), (0, .19, .068), .0165, .0290, 12), T((0, .19, .068), (0, .235, .068), .0290, .0290, 12), T((0, -.115, .068), (0, -.165, .068), .0165, .0225, 12), T((0, .0, .068), (0, .0, .098), .012, .012, 8), B((0, -.05, .043), (.012, .012, .014)), B((0, .07, .043), (.012, .012, .014)), T((.014, .35, -.028), (.020, .19, -.036), .006, .005, 6), T((-.014, .35, -.028), (-.020, .19, -.036), .006, .005, 6)]), ('lens', [T((0, .2355, .068), (0, .2365, .068), .026, .026, 12)]))
-    # short gun for vehicle crews
-    W('gun_short', ('metal', [B((0, -.02, -.002), (.0155, .138, .025)), T((0, .11, .002), (0, .27, .002), .0085, .0085, 8), T((0, .27, .002), (0, .335, .002), .0155, .0135, 8), B((0, .10, .024), (.008, .012, .012)), T((0, -.115, .010), (0, -.33, -.004), .0055, .0055, 6), T((0, -.115, -.014), (0, -.33, -.050), .0055, .0055, 6), B((0, -.335, -.030), (.013, .006, .040))]), ('black', [B((0, .175, .006), (.020, .055, .022)), B((0, -.150 + .02, -.072), (.0145, .019, .044), -.32), *curve(0, .045, -.026, 3, .048, .10, .13, .0125, .025)]))
-    # launcher tube with its flared back, sights and grips; the rocket is its own part
-    W('gun_launcher', ('paint', [T((0, -.44, 0), (0, .47, 0), .0215, .0215, 12), T((0, -.44, 0), (0, -.60, 0), .0215, .052, 14), T((0, -.36, 0), (0, -.44, 0), .029, .029, 12)]), ('wood', [T((0, -.20, 0), (0, .13, 0), .0345, .0345, 12)]), ('black', [B((0, .10, -.070), (.0135, .018, .045), -.2), B((0, .27, -.066), (.0135, .017, .042), -.1), B((0, .16, -.030), (.009, .070, .008)), B((-.040, .16, .050), (.014, .050, .030)), T((-.040, .10, .052), (-.040, .06, .052), .017, .020, 10), B((0, .42, .040), (.003, .006, .022)), B((0, .05, .040), (.003, .006, .022))]))
-    W('rocket', ('paint', [T((0, .44, 0), (0, .66, 0), .0185, .0185, 10), T((0, .64, 0), (0, .72, 0), .0185, .0425, 14), T((0, .72, 0), (0, .80, 0), .0425, .0425, 14), T((0, .80, 0), (0, .955, 0), .0425, .010, 14)]), ('metal', [T((0, .955, 0), (0, .985, 0), .0085, .0075, 8)]))
-GROUPS = {'man': the_man, 'limbs': limbs, 'heads': heads, 'helmets': helmets, 'vests': vests, 'packs': packs, 'bands': bands, 'weapons': weapons}
+    B, T, P = (lambda *a: ('box', *a)), (lambda *a: ('tube', *a)), (lambda pts, hw, x=0: ('poly', pts, hw, x)); fine = lambda *i: [('+' + q[0], *q[1:]) for q in i]; far = LODS
+    W = lambda n, *g: part(n, *[prims(f'{n}-{s}{i}', s, it, w='none', lod=far.get(n, (.3, .08))) for i, (s, it) in enumerate(g)]); line = lambda f, a, b, n: [f(a + (b - a) * i / (n - 1)) for i in range(n)]
+    teeth = lambda a, b, z, hw=.0105, x=0: fine(*line(lambda y: B((x, y, z), (hw, .0026, .0022)), a, b, max(2, int((b - a) / .0101))))
+    guard = lambda y0, y1, z0, z1: [B((0, (y0 + y1) / 2, z1), (.0045, (y1 - y0) / 2, .0014)), B((0, y1, (z0 + z1) / 2), (.0045, .0014, (z0 - z1) / 2 + .001)), P([(y0 + .026, z0 + .002), (y0 + .031, z0 + .002), (y0 + .034, z0 - .012), (y0 + .031, z0 - .021), (y0 + .028, z0 - .012)], .0028)]
+    pins = lambda x, *yz: fine(*[T((-x, y, z), (x, y, z), .0028, .0028) for y, z in yz]); ribs = lambda c, h, n, d: fine(*[B((c[0], c[1] + d[0] * i, c[2] + d[1] * i), h) for i in range(n)])
+    # ---- ours: flat-top carbine, railed handguard, sliding stock, small sight. The short one is the same gun cut down for crews
+    def carbine(n, short):
+        hg = .185 if short else .268; mz = .285 if short else .462
+        steel = [P([(-.150, -.004), (-.150, .027), (-.142, .034), (.080, .034), (.080, -.006)], .0158), P([(-.155, -.003), (-.155, -.020), (-.138, -.038), (-.060, -.038), (-.052, -.046), (-.004, -.050), (.064, -.034), (.078, -.022), (.078, -.003)], .0125), P([(-.006, -.074), (-.001, -.030), (.066, -.026), (.061, -.074)], .0152), *guard(-.124, -.050, -.036, -.056),
+            B((0, (hg - .140) / 2, .0365), (.0105, (hg + .140) / 2, .0030)), *teeth(-.136, hg - .004, .0412), T((0, -.155, .012), (0, -.300, .012), .0145, .0145, 8), T((0, hg - .01, .012), (0, mz, .012), .0080, .0075, 8), T((0, mz, .012), (0, mz + .044, .012), .0112, .0112, 8), *fine(*[T((0, mz + .010 + .009 * i, .012), (0, mz + .013 + .009 * i, .012), .0122, .0122) for i in range(4)]),
+            *fine(B((.0165, .002, .012), (.0012, .034, .0095)), B((.0170, -.050, .020), (.0040, .008, .0080)), T((.014, -.095, .012), (.026, -.100, .012), .0062, .0062), B((0, -.152, .029), (.020, .007, .0036)), B((-.0130, -.030, -.022), (.0022, .006, .012)), B((-.0135, -.098, -.024), (.0020, .011, .0030)), B((.0135, -.030, -.030), (.0020, .010, .0040))), *pins(.0142, (-.108, -.022), (-.070, -.022), (-.142, -.012), (.070, -.016))]
+        steel += [P([(hg + .010, .006), (hg + .008, .020), (hg + .018, .060), (hg + .025, .060), (hg + .036, .020), (hg + .034, .004)], .0052)] if not short else [P([(hg - .034, .040), (hg - .030, .060), (hg - .020, .060), (hg - .014, .040)], .0045)]
+        poly = [T((0, .078, .012), (0, hg, .012), .0248, .0236, 8), *fine(*[B((x, .078 + (hg - .078) / 2, z), (hx, (hg - .078) / 2 - .003, hz)) for x, z, hx, hz in ((.0245, .012, .0022, .0095), (-.0245, .012, .0022, .0095), (0, -.0125, .0095, .0022))]), *teeth(.088, hg - .006, -.0150, .0095)]
+        poly += fine(*[B((x, y, .012), (.0020, .0026, .0095)) for x in (.0275, -.0275) for y in np.arange(.090, hg - .006, .0101)])
+        poly += [P([(-.128, -.036), (-.160, -.037), (-.189, -.114), (-.186, -.124), (-.159, -.127), (-.152, -.116), (-.136, -.074)], .0135), *ribs((0, -.1585, -.070), (.0142, .011, .0011), 7, (-.0036, -.0070))]
+        poly += [P([(-.352, .031), (-.226, .029), (-.219, .002), (-.258, -.008), (-.296, -.038), (-.330, -.082), (-.356, -.088)], .0162), *ribs((0, -.354, .022), (.0168, .0040, .0022), 14, (0, -.0078)), *fine(P([(-.334, .010), (-.262, .012), (-.268, .000), (-.330, -.030)], .0178))] if not short else [P([(-.300, .026), (-.236, .026), (-.232, -.004), (-.262, -.014), (-.284, -.076), (-.304, -.080)], .0150), *ribs((0, -.302, .016), (.0156, .0036, .0022), 12, (0, -.0078))]
+        mag = [P([(.004, -.070), (.057, -.070), (.064, -.125), (.077, -.186), (.027, -.197), (.012, -.130)], .0108), P([(.075, -.183), (.080, -.193), (.027, -.205), (.024, -.194)], .0125), *ribs((0, .034, -.084), (.0118, .021, .0016), 8, (.0024, -.0125))]
+        sight = [B((0, -.012, .0465), (.0125, .024, .0075)), T((0, -.046, .073), (0, .030, .073), .0195, .0195, 10), *fine(T((0, -.048, .073), (0, -.040, .073), .0212, .0212), T((0, .022, .073), (0, .032, .073), .0212, .0212), T((.018, -.012, .073), (.028, -.012, .073), .0078, .0078), T((0, -.012, .090), (0, -.012, .099), .0078, .0078), B((-.0135, -.012, .0465), (.004, .008, .006))), P([(-.140, .040), (-.136, .054), (-.128, .054), (-.120, .040)], .0100)]
+        lamp = [T((.034, hg - .085, .018), (.034, hg - .008, .018), .0118, .0118, 8), *fine(T((.034, hg - .022, .018), (.034, hg - .004, .018), .0142, .0142), T((.034, hg - .090, .018), (.034, hg - .078, .018), .0135, .0135), B((.028, hg - .050, .015), (.005, .014, .006)))]
+        W(n, ('metal', steel), ('black', poly), ('tan', mag), ('black', sight + (lamp if not short else [])), ('lens', [T((0, .0290, .073), (0, .0300, .073), .0165, .0165, 10), T((0, -.0470, .073), (0, -.0460, .073), .0165, .0165, 10)]), ('web', [('strap', [(-.019, -.318, -.030), (-.024, -.250, -.066), (-.030, -.150, -.110), (-.034, -.030, -.118), (-.034, .080, -.088), (-.030, hg - .090, -.034), (-.024, hg - .020, .000)] if not short else [(-.018, -.270, -.020), (-.028, -.180, -.090), (-.032, -.040, -.100), (-.026, .150, -.006)], .026, .0024)]))
+    carbine('gun_rifle_a', False); carbine('gun_short_a', True)
+    # ---- theirs: stamped receiver with a ribbed cover, wood or dark furniture, curved magazine, slanted gas block, big muzzle brake
+    def older(n, short):
+        g0, g1 = .102, .232 if not short else .196; mz = .468 if not short else .262
+        steel = [P([(-.165, -.029), (-.165, .013), (.102, .013), (.102, -.029)], .0150), P([(-.163, .012), (-.161, .025), (-.150, .034), (.074, .034), (.080, .013)], .0128), *fine(*[B((0, y, .0345), (.0132, .0022, .0016)) for y in np.arange(-.135, .066, .024)]), *guard(-.126, -.044, -.028, -.052),
+            P([(.076, .012), (.076, .040), (.084, .046), (.108, .044), (.112, .012)], .0125), *fine(P([(.030, .050), (.032, .046), (.090, .046), (.088, .053)], .0055)), T((0, g1 - .01, 0), (0, mz, 0), .0080, .0076, 8), B((.0165, -.050, .001), (.0016, .055, .0075), -.05), T((.014, .010, .012), (.034, .013, .012), .0040, .0046, 6), *fine(B((.0152, .010, .012), (.0012, .046, .0062)), B((.0155, .062, -.018), (.0014, .020, .003)), B((-.0155, .062, -.018), (.0014, .020, .003)), B((-.0165, -.060, -.004), (.0026, .055, .0055))), *pins(.0162, (-.100, -.016), (-.070, -.016), (.096, -.014), (-.150, -.018)), B((0, .012, -.036), (.0050, .006, .008))]
+        steel += [P([(g1 + .030, -.009), (g1 + .030, .034), (g1 + .040, .040), (g1 + .062, .014), (g1 + .066, -.009)], .0095), T((0, g1 - .02, .027), (0, g1 + .038, .027), .0086, .0086, 8), T((0, g1, -.0135), (0, mz - .02, -.0125), .0026, .0026, 4), P([(mz - .046, -.010), (mz - .046, .012), (mz - .036, .054), (mz - .024, .054), (mz - .014, .012), (mz - .014, -.010)], .0082), T((0, mz - .004, 0), (0, mz + .072, 0), .0128, .0128, 8), *fine(T((0, mz + .018, 0), (0, mz + .024, 0), .0142, .0142), T((0, mz + .046, 0), (0, mz + .054, 0), .0142, .0142), B((0, mz + .036, 0), (.0136, .0050, .0040)), B((0, mz + .062, 0), (.0136, .0040, .0040)))] if not short else [P([(g1 + .004, -.010), (g1 + .004, .030), (g1 + .010, .058), (g1 + .024, .058), (g1 + .034, .024), (g1 + .036, -.010)], .0098), T((0, mz - .006, 0), (0, mz + .040, 0), .0135, .0135, 8), T((0, mz + .040, 0), (0, mz + .062, 0), .0130, .0180, 8), *ribs((0, mz + .004, 0), (.0142, .0020, .0142), 0, (0, 0))]
+        wood = [P([(g0, -.030), (g0, .010), (g1 - .004, .009), (g1, .000), (g1, -.018), (g1 - .022, -.028)], .0198), T((0, g0 + .008, .024), (0, g1 - .006, .024), .0158, .0150, 8), *fine(P([(g0 + .018, -.016), (g0 + .018, -.006), (g1 - .022, -.004), (g1 - .022, -.014)], .0216))]
+        if not short: wood += [P([(-.165, .004), (-.165, -.028), (-.196, -.038), (-.290, -.074), (-.372, -.112), (-.384, -.108), (-.386, -.016), (-.378, -.010)], .0162), *fine(P([(-.350, -.050), (-.350, -.062), (-.240, -.030), (-.236, -.022)], .0178))]
+        dark = [P([(-.128, -.029), (-.159, -.030), (-.187, -.106), (-.183, -.116), (-.160, -.118), (-.152, -.108), (-.137, -.066)], .0132), *ribs((0, -.160, -.060), (.0140, .009, .0011), 6, (-.0036, -.0076))]
+        if not short: dark += [B((0, -.3875, -.062), (.0165, .0030, .050)), *ribs((0, -.3900, -.024), (.0168, .0022, .0022), 9, (0, -.0095))]
+        else: steel += [T((0, -.165, .004), (0, -.392, -.006), .0058, .0058, 6), T((0, -.165, -.022), (0, -.392, -.092), .0058, .0058, 6), B((0, -.392, -.050), (.0085, .0060, .050))]
+        mag = [P([(.018, -.026), (.070, -.026), (.083, -.080), (.104, -.132), (.134, -.180), (.090, -.206), (.060, -.152), (.036, -.092)], .0112), P([(.132, -.176), (.139, -.184), (.090, -.214), (.085, -.204)], .0128), *fine(P([(.030, -.050), (.036, -.050), (.054, -.096), (.076, -.146), (.100, -.188), (.095, -.191), (.070, -.150), (.048, -.099)], .0126), P([(.056, -.050), (.062, -.050), (.077, -.090), (.097, -.136), (.122, -.176), (.117, -.180), (.091, -.139), (.071, -.093)], .0126))]
+        W(n, ('metal', steel), ('wood', wood), ('black', dark), ('tan', mag), ('web', [('strap', [(-.018, -.300, -.050), (-.026, -.220, -.090), (-.032, -.100, -.122), (-.034, .030, -.112), (-.030, .150, -.062), (-.016, g1 + .045, -.010)], .025, .0024)] if not short else [('strap', [(-.014, -.330, -.040), (-.028, -.200, -.100), (-.032, -.020, -.108), (-.024, .150, -.030)], .025, .0024)]))
+    older('gun_rifle_b', False); older('gun_short_b', True)
+    # ---- ours: heavy belt gun. Long square receiver, cover hinged on top, gas cylinder under the barrel, cloth bag for the belt
+    W('gun_mg_a', ('metal', [P([(-.190, -.032), (-.190, .022), (.140, .026), (.140, -.030)], .0225), P([(-.110, .024), (-.104, .046), (-.080, .052), (.044, .052), (.074, .040), (.078, .026)], .0240), *fine(*[B((0, y, .0530), (.0110, .0026, .0022)) for y in np.arange(-.084, .040, .0101)], B((.0230, -.010, -.002), (.0020, .090, .0040)), B((-.0230, .020, -.004), (.0022, .110, .0035)), B((.0245, -.080, .002), (.0055, .012, .006)), B((0, -.112, .034), (.012, .010, .010))), *pins(.0240, (-.170, -.010), (-.120, -.018), (.060, -.018), (.120, -.010), (.120, .014)),
+        T((0, .135, .010), (0, .300, .010), .0150, .0135, 8), T((0, .300, .010), (0, .600, .010), .0112, .0100, 8), T((0, .600, .010), (0, .662, .010), .0140, .0140, 8), *fine(*[T((0, .612 + .012 * i, .010), (0, .616 + .012 * i, .010), .0155, .0155) for i in range(4)]), T((0, .140, -.020), (0, .440, -.020), .0095, .0095, 8), B((0, .430, -.004), (.0100, .016, .0240)), P([(.520, .012), (.523, .056), (.531, .056), (.542, .012)], .0045), *guard(-.128, -.052, -.032, -.056), T((-.022, .150, .034), (-.026, .230, .062), .0040, .0040, 5), T((.012, .425, -.034), (.036, .200, -.046), .0065, .0055, 6), T((-.012, .425, -.034), (-.036, .200, -.046), .0065, .0055, 6), *fine(B((.037, .194, -.046), (.010, .008, .003)), B((-.037, .194, -.046), (.010, .008, .003)))]),
+        ('black', [P([(-.190, .018), (-.190, -.030), (-.232, -.032), (-.276, -.054), (-.330, -.096), (-.372, -.100), (-.378, .010), (-.366, .018)], .0165), *ribs((0, -.376, .004), (.0172, .0036, .0024), 12, (0, -.0086)), P([(-.130, -.031), (-.160, -.032), (-.188, -.110), (-.184, -.120), (-.160, -.122), (-.152, -.110), (-.138, -.068)], .0140), *ribs((0, -.160, -.062), (.0150, .009, .0012), 6, (-.0036, -.0076)), P([(.146, -.034), (.146, .026), (.156, .032), (.330, .030), (.336, .020), (.332, -.028), (.320, -.036)], .0215), *ribs((0, .166, .000), (.0228, .0034, .0180), 15, (.0112, 0)), T((-.026, .180, .064), (-.026, .270, .064), .0105, .0105, 6)]),
+        ('paint', [P([(-.046, -.030), (-.050, -.128), (-.038, -.146), (.050, -.146), (.062, -.128), (.058, -.030)], .0420, -.040), *fine(B((-.040, .006, -.050), (.0442, .060, .016)), B((-.084, .006, -.090), (.004, .020, .040)))]), ('brass', [T((-.056 + .009 * i, .012, .010 + .016 * math.sin(i * .62)), (-.056 + .009 * i, .066, .010 + .016 * math.sin(i * .62)), .0056, .0030, 5) for i in range(5)]))
+    # ---- theirs: slim belt gun, ribbed barrel, gas tube below, cut-out wooden stock, green can hung under the receiver
+    W('gun_mg_b', ('metal', [P([(-.185, -.026), (-.185, .014), (-.170, .022), (.110, .022), (.110, -.026)], .0175), P([(-.090, .020), (-.084, .040), (.030, .044), (.052, .036), (.060, .020)], .0225), *fine(*[B((0, y, .0435), (.0200, .0020, .0018)) for y in np.arange(-.074, .030, .018)], B((.0185, -.030, .000), (.0020, .100, .0045)), B((.0220, -.070, .006), (.0060, .010, .006))), *pins(.0188, (-.165, -.010), (-.110, -.014), (.090, -.012)), P([(.046, .036), (.050, .058), (.062, .060), (.082, .036)], .0070),
+        T((0, .105, .008), (0, .360, .008), .0128, .0118, 8), *fine(*[T((0, .150 + .013 * i, .008), (0, .155 + .013 * i, .008), .0142, .0142) for i in range(16)]), T((0, .360, .008), (0, .640, .008), .0102, .0092, 8), T((0, .640, .008), (0, .716, .008), .0108, .0140, 8), *fine(*[B((0, .660 + .016 * i, .008), (.0142, .0050, .0030)) for i in range(3)]), T((0, .105, -.020), (0, .420, -.020), .0088, .0080, 8), B((0, .408, -.005), (.0100, .016, .0220)), P([(.585, .010), (.588, .060), (.598, .060), (.608, .010)], .0050), *guard(-.126, -.052, -.028, -.052), T((0, .118, .030), (-.030, .160, .046), .0040, .0040, 5), T((.012, .395, -.032), (.040, .165, -.050), .0060, .0050, 6), T((-.012, .395, -.032), (-.040, .165, -.050), .0060, .0050, 6)]),
+        ('wood', [P([(-.185, .010), (-.185, -.010), (-.290, -.018), (-.340, -.022), (-.372, -.004), (-.366, .008)], .0150), P([(-.196, -.012), (-.222, -.014), (-.262, -.062), (-.345, -.092), (-.345, -.112), (-.250, -.084)], .0150), P([(-.340, -.018), (-.345, -.112), (-.380, -.118), (-.384, .000), (-.366, .006)], .0155), P([(-.130, -.027), (-.158, -.028), (-.186, -.104), (-.182, -.114), (-.160, -.116), (-.152, -.106), (-.138, -.064)], .0132), T((-.034, .152, .050), (-.034, .232, .050), .0100, .0100, 6)]),
+        ('paint', [P([(-.044, -.040), (-.044, -.134), (-.036, -.142), (.060, -.142), (.068, -.134), (.068, -.040)], .0400, -.022), *fine(*[B((-.022, -.030 + .021 * i, -.092), (.0415, .0030, .040)) for i in range(5)], B((-.022, .012, -.046), (.0425, .058, .007)))]), ('brass', [T((-.056 + .009 * i, .004, -.012 + .009 * i), (-.056 + .009 * i, .058, -.012 + .009 * i), .0058, .0030, 5) for i in range(5)]))
+    # ---- ours: bolt-action in a moulded thumbhole stock, big scope, folded bipod
+    scope = lambda z, y0, y1, r, bell, x=0: [T((x, y0 + .045, z), (x, y1 - .100, z), r, r, 10), T((x, y1 - .100, z), (x, y1 - .055, z), r, bell, 12), T((x, y1 - .055, z), (x, y1, z), bell, bell, 12), T((x, y0 + .045, z), (x, y0 + .020, z), r, r * 1.35, 10), T((x, y0 + .020, z), (x, y0, z), r * 1.35, r * 1.35, 10), T((x, (y0 + y1) / 2 - .02, z + r * .8), (x, (y0 + y1) / 2 - .02, z + r + .014), .0095, .0095, 8), T((x + r * .8, (y0 + y1) / 2 - .02, z), (x + r + .013, (y0 + y1) / 2 - .02, z), .0095, .0095, 8)]
+    W('gun_marksman_a', ('paint', [P([(-.120, -.036), (-.110, .006), (.360, .006), (.372, -.006), (.366, -.026), (.120, -.036), (.040, -.044), (-.060, -.040)], .0225), P([(-.120, -.030), (-.156, -.034), (-.192, -.108), (-.186, -.122), (-.160, -.124), (-.146, -.096), (-.112, -.040)], .0150), P([(-.110, .006), (-.200, .008), (-.240, .018), (-.392, .018), (-.392, -.018), (-.250, -.018), (-.196, -.026), (-.120, -.030)], .0180), P([(-.184, -.106), (-.194, -.122), (-.250, -.104), (-.392, -.104), (-.392, -.016), (-.300, -.016), (-.286, -.070), (-.246, -.086)], .0180), *fine(*[B((x, .150 + .030 * i, -.012), (.0010, .010, .0045)) for x in (.0232, -.0232) for i in range(6)], B((0, -.300, .012), (.0195, .060, .012)))]),
+        ('metal', [T((0, -.110, .018), (0, .110, .018), .0165, .0165, 8), T((0, .105, .018), (0, .640, .018), .0140, .0102, 8), T((0, .640, .018), (0, .706, .018), .0168, .0168, 8), *fine(*[B((0, .655 + .016 * i, .018), (.0176, .0042, .0080)) for i in range(3)]), T((.014, -.086, .016), (.048, -.098, -.004), .0048, .0044, 6), T((.046, -.096, -.002), (.054, -.100, -.010), .0088, .0088, 6), *guard(-.116, -.048, -.036, -.058), T((.016, .345, -.030), (.022, .150, -.040), .0058, .0050, 6), T((-.016, .345, -.030), (-.022, .150, -.040), .0058, .0050, 6), B((0, .345, -.026), (.018, .010, .008))]),
+        ('black', [P([(-.022, -.040), (.046, -.040), (.050, -.092), (-.016, -.096)], .0125), *ribs((0, .014, -.054), (.0134, .028, .0016), 4, (0, -.010)), B((0, -.399, -.043), (.0190, .0080, .064)), *ribs((0, -.404, .012), (.0196, .0050, .0024), 12, (0, -.0100)), *scope(.071, -.150, .185, .0165, .0285), B((0, -.060, .046), (.0120, .011, .013)), B((0, .050, .046), (.0120, .011, .013)), *fine(*[T((0, .164 + .006 * i, .071), (0, .167 + .006 * i, .071), .0296, .0296) for i in range(3)])]), ('lens', [T((0, .1842, .071), (0, .1856, .071), .0255, .0255, 12), T((0, -.1512, .071), (0, -.1498, .071), .0190, .0190, 10)]), ('web', [('strap', [(-.021, -.340, -.060), (-.028, -.230, -.116), (-.034, -.080, -.132), (-.034, .080, -.110), (-.024, .260, -.034)], .028, .0026)]))
+    # ---- theirs: long self-loading rifle, slotted handguard, skeleton stock, scope clamped to the left
+    W('gun_marksman_b', ('metal', [P([(-.150, -.030), (-.150, .014), (.110, .014), (.110, -.030)], .0152), P([(-.148, .012), (-.145, .028), (-.134, .036), (.070, .036), (.080, .014)], .0130), *guard(-.124, -.044, -.029, -.053), P([(.078, .012), (.080, .044), (.104, .044), (.112, .012)], .0125), T((0, .300, .004), (0, .640, .004), .0092, .0080, 8), T((0, .330, .026), (0, .400, .022), .0066, .0066, 6), P([(.392, -.008), (.392, .030), (.410, .032), (.424, .010), (.424, -.008)], .0090), P([(.585, -.006), (.586, .046), (.600, .046), (.612, -.006)], .0070), T((0, .636, .004), (0, .708, .004), .0110, .0106, 8), *fine(*[B((0, .655 + .015 * i, .004), (.0116, .0052, .0028)) for i in range(4)], B((.0156, .010, .012), (.0012, .050, .0060)), B((.0166, -.048, .000), (.0016, .055, .0070))), T((.014, .016, .012), (.034, .019, .012), .0040, .0046, 6), *pins(.0162, (-.096, -.016), (-.066, -.016), (.100, -.014))]),
+        ('wood', [P([(.106, -.030), (.106, .034), (.300, .030), (.306, -.022)], .0195), *fine(*[B((x, .140 + .050 * i, .008), (.0010, .017, .0040)) for x in (.0202, -.0202) for i in range(3)]), P([(-.150, .006), (-.150, -.030), (-.176, -.036), (-.250, -.014), (-.376, -.018), (-.386, .000), (-.376, .012), (-.230, .010)], .0155), P([(-.128, -.029), (-.164, -.030), (-.182, -.066), (-.214, -.092), (-.208, -.114), (-.182, -.122), (-.160, -.110), (-.143, -.066)], .0145), P([(-.196, -.080), (-.360, -.096), (-.360, -.118), (-.196, -.106)], .0138), P([(-.352, -.014), (-.356, -.116), (-.388, -.124), (-.390, .004), (-.372, .006)], .0160), *fine(B((0, -.270, .014), (.0175, .055, .0060)))]),
+        ('black', [P([(.012, -.028), (.080, -.028), (.090, -.098), (.024, -.104)], .0128), *fine(*[B((x, .044 + .018 * i + .003 * j, -.050 - .022 * j), (.0010, .0072, .0085)) for x in (.0132, -.0132) for i in (-1, 0, 1) for j in (0, 1)]), *scope(.074, -.170, .130, .0150, .0215, -.012), B((-.018, -.030, .040), (.0060, .034, .024)), T((-.012, .128, .074), (-.012, .156, .074), .0225, .0225, 12), T((-.012, -.170, .074), (-.012, -.205, .074), .0205, .0215, 10)]), ('lens', [T((-.012, .1555, .074), (-.012, .1565, .074), .0200, .0200, 12), T((-.012, -.2060, .074), (-.012, -.2050, .074), .0185, .0185, 10)]), ('web', [('strap', [(-.018, -.340, -.110), (-.028, -.220, -.146), (-.034, -.060, -.150), (-.034, .110, -.116), (-.030, .260, -.050), (-.012, .408, -.010)], .028, .0026)]))
+    # ---- ours: thick reloadable tube with a flared back, sight on the left, two grips and a shoulder rest
+    W('gun_launcher_a', ('paint', [T((0, -.400, 0), (0, .470, 0), .0390, .0390, 14), T((0, -.400, 0), (0, -.455, 0), .0390, .0480, 14), T((0, -.455, 0), (0, -.590, 0), .0480, .0670, 14), T((0, .450, 0), (0, .478, 0), .0425, .0425, 14), *fine(*[T((0, y, 0), (0, y + .012, 0), .0415, .0415) for y in (-.392, -.180, .170, .300)], *[T((0, -.470 - .03 * i, 0), (0, -.474 - .03 * i, 0), .0520 + .0042 * i, .0525 + .0042 * i) for i in range(4)])]), ('black', [T((0, -.150, 0), (0, .130, 0), .0425, .0425, 14), *ribs((0, -.140, 0), (.001, .001, .001), 1, (0, 0)), P([(.070, -.036), (.040, -.036), (.012, -.116), (.040, -.122)], .0135), P([(.285, -.036), (.250, -.036), (.232, -.112), (.260, -.118)], .0140), *guard(.066, .128, -.042, -.066), P([(-.180, -.036), (-.060, -.036), (-.076, -.066), (-.120, -.058), (-.170, -.070)], .0200), P([(.110, .034), (.112, .058), (.180, .058), (.186, .034)], .0120, -.030), T((-.044, .070, .070), (-.044, .200, .070), .0165, .0165, 10), T((-.044, .200, .070), (-.044, .235, .070), .0165, .0215, 10), T((-.044, .070, .070), (-.044, .040, .070), .0165, .0200, 10)]), ('lens', [T((-.044, .2345, .070), (-.044, .2360, .070), .0190, .0190, 10)]), ('metal', [T((0, .474, 0), (0, .482, 0), .0400, .0400, 14), B((.038, -.360, .020), (.006, .030, .010)), P([(.330, .036), (.332, .078), (.340, .078), (.344, .036)], .0025), P([(.020, .038), (.022, .072), (.028, .072), (.032, .038)], .0060)]), ('web', [('strap', [(.030, -.380, -.030), (.040, -.220, -.120), (.040, -.020, -.130), (.034, .160, -.090), (.026, .300, -.034)], .030, .0026)]))
+    W('rocket_a', ('paint', [T((0, .440, 0), (0, .500, 0), .0360, .0360, 12), T((0, .500, 0), (0, .545, 0), .0360, .0200, 12), T((0, .545, 0), (0, .585, 0), .0135, .0135, 8)]), ('metal', [T((0, .585, 0), (0, .592, 0), .0110, .0080, 8)]))
+    # ---- theirs: slim tube, wooden heat guard, funnel at the back, scope and grips; the round sits proud of the muzzle
+    W('gun_launcher_b', ('paint', [T((0, -.430, 0), (0, .455, 0), .0215, .0215, 12), T((0, -.430, 0), (0, -.480, 0), .0225, .0300, 12), T((0, -.480, 0), (0, -.560, 0), .0300, .0540, 14), T((0, -.560, 0), (0, -.585, 0), .0540, .0560, 14), T((0, -.300, 0), (0, -.430, 0), .0290, .0290, 12), T((0, .440, 0), (0, .462, 0), .0250, .0250, 12), *fine(*[T((0, y, 0), (0, y + .010, 0), .0240, .0240) for y in (.170, .240, .330, -.290)])]), ('wood', [T((0, -.260, 0), (0, .070, 0), .0345, .0345, 12), T((0, -.260, 0), (0, -.275, 0), .0345, .0270, 12), T((0, .070, 0), (0, .085, 0), .0345, .0270, 12), P([(.070, -.034), (.042, -.034), (.012, -.112), (.038, -.120)], .0130), P([(.250, -.034), (.226, -.034), (.206, -.104), (.232, -.112)], .0125)]), ('metal', [*guard(.066, .126, -.034, -.058), P([(.050, -.018), (.052, -.036), (.262, -.036), (.262, -.018)], .0085), B((.0, -.070, 0), (.0362, .004, .036)) if False else B((0, .400, .034), (.003, .006, .018)), P([(.120, .018), (.122, .058), (.128, .058), (.136, .018)], .0060), *fine(T((0, -.205, 0), (0, -.198, 0), .0355, .0355), T((0, .030, 0), (0, .037, 0), .0355, .0355))]), ('black', [P([(.100, .014), (.102, .070), (.170, .070), (.176, .014)], .0100, -.036), T((-.040, .060, .062), (-.040, .150, .062), .0165, .0165, 10), T((-.040, .060, .062), (-.040, .030, .062), .0165, .0205, 10)]), ('lens', [T((-.040, .1500, .062), (-.040, .1512, .062), .0145, .0145, 10)]), ('web', [('strap', [(.022, -.360, -.016), (.034, -.200, -.110), (.036, .000, -.126), (.030, .200, -.090), (.016, .420, -.016)], .028, .0026)]))
+    bulb = [(.560, .0170), (.600, .0190), (.622, .0300), (.660, .0415), (.705, .0425), (.760, .0365), (.830, .0225), (.900, .0105)]
+    W('rocket_b', ('paint', [T((0, .440, 0), (0, .560, 0), .0185, .0170, 10), *[T((0, a[0], 0), (0, b[0], 0), a[1], b[1], 12) for a, b in zip(bulb, bulb[1:])], *fine(T((0, .592, 0), (0, .600, 0), .0225, .0225), T((0, .676, 0), (0, .680, 0), .0432, .0432))]), ('metal', [T((0, .900, 0), (0, .928, 0), .0092, .0080, 8)]))
+LODS = {}
+GROUPS = {'man': the_man, 'limbs': limbs, 'heads': heads, 'helmets': helmets, 'vests': vests, 'packs': packs, 'weapons': weapons}
 
 # ---------------------------------------------------------------- unwrapping, shading, saving a group
 import json
@@ -495,9 +577,15 @@ def unwrap(o, turns=8):
     if not m.uv_layers: m.uv_layers.new(name='uv')
     active(o); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.unwrap(method='ANGLE_BASED', margin=.002); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode='OBJECT')
 def uv_scale(o, k):
-    """Same number of texels per metre everywhere, times k."""
-    m = o.data; m.calc_loop_triangles(); L = len(m.loops); uv = np.empty(L * 2, np.float32); m.uv_layers[0].data.foreach_get('uv', uv); uv = uv.reshape(-1, 2); t = np.empty(len(m.loop_triangles) * 3, np.int32); m.loop_triangles.foreach_get('loops', t); t = t.reshape(-1, 3); ar = np.empty(len(m.loop_triangles), np.float32); m.loop_triangles.foreach_get('area', ar)
-    a, b, c = uv[t[:, 0]], uv[t[:, 1]], uv[t[:, 2]]; U = np.abs((b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])).sum() / 2; uv *= math.sqrt(ar.sum() / max(U, 1e-9)) * k; m.uv_layers[0].data.foreach_set('uv', uv.ravel())
+    """Every island gets the same number of texels per metre, times k. The unwrapper leaves tiny ones far too large."""
+    m = o.data; m.calc_loop_triangles(); L = len(m.loops); uv = np.empty(L * 2, np.float32); m.uv_layers[0].data.foreach_get('uv', uv); uv = uv.reshape(-1, 2).astype(float); t = np.empty(len(m.loop_triangles) * 3, np.int32); m.loop_triangles.foreach_get('loops', t); t = t.reshape(-1, 3); ar = np.empty(len(m.loop_triangles), np.float32); m.loop_triangles.foreach_get('area', ar); vi = np.empty(L, np.int32); m.loops.foreach_get('vertex_index', vi)
+    _, c = np.unique(np.c_[vi, np.round(uv * 1e5)].astype(np.int64), axis=0, return_inverse=True); c = c.reshape(-1); lab = np.arange(c.max() + 1); T = c[t]
+    while True:
+        low_ = lab[T].min(1); new = lab.copy(); np.minimum.at(new, T.ravel(), np.repeat(low_, 3)); new = new[new]
+        if (new == lab).all(): break
+        lab = new
+    isl = lab[c]; a, b, d = uv[t[:, 0]], uv[t[:, 1]], uv[t[:, 2]]; U = np.abs((b[:, 0] - a[:, 0]) * (d[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (d[:, 0] - a[:, 0])) / 2; N = lab.max() + 1; au = np.bincount(isl[t[:, 0]], U, N); a3 = np.bincount(isl[t[:, 0]], ar, N); n = np.bincount(isl, minlength=N).clip(1); cen = np.c_[np.bincount(isl, uv[:, 0], N) / n, np.bincount(isl, uv[:, 1], N) / n]
+    f = np.sqrt(a3 / au.clip(1e-10)) * k; span = np.zeros(N); np.maximum.at(span, isl, np.linalg.norm(uv - cen[isl], axis=1)); f = np.minimum(f, .6 * k / span.clip(1e-9)); uv = cen[isl] + (uv - cen[isl]) * f[isl][:, None]; m.uv_layers[0].data.foreach_set('uv', uv.astype(np.float32).ravel())
 def paint(p):
     """Light and dark, and where mud sticks, worked out on the fine version: red is shade, green is mud."""
     o = p.hi; P = arr(o); n = len(P); e = edges_of(o); no = np.empty(n * 3, np.float32); o.data.vertices.foreach_get('normal', no); no = no.reshape(-1, 3); c = np.bincount(e.ravel(), minlength=n).clip(1); L = np.zeros((n, 3)); np.add.at(L, e[:, 0], P[e[:, 1]] - P[e[:, 0]]); np.add.at(L, e[:, 1], P[e[:, 0]] - P[e[:, 1]]); d = np.linalg.norm(P[e[:, 0]] - P[e[:, 1]], axis=1).mean(); k = -(L / c[:, None] * no).sum(1) / d
@@ -505,7 +593,21 @@ def paint(p):
         for _ in range(t): s = np.zeros(n); np.add.at(s, e[:, 0], v[e[:, 1]]); np.add.at(s, e[:, 1], v[e[:, 0]]); v = v * .4 + s / c * .6
         return v
     a, b = blur(k, 1), blur(k, 10); x, y, z = (P if not (p.at and p.w == 'rigid') else (np.c_[P, np.ones(n)] @ A(p.at[0]).T)[:, :3]).T; hard = p.slot in ('black', 'metal', 'paint', 'wood', 'rubber')
-    if p.slot == 'skin': s = .80 + np.clip(a, -.12, .1) * .6 + crumple(28, 7)(x, y, z) * .025
+    face = MEN.get('head' if p.name == 'face' else p.name); X, Y, Z = EYE; ax = np.abs(x)
+    if face:
+        # hair is drawn as fine strokes: stretched noise, thinned out towards the edge of the patch
+        s = .80 + np.clip(a, -.12, .1) * .8 + crumple(28, 7)(x, y, z) * .035 + crumple(90, 8)(x, y, z) * .03; strands = lambda u, v: .5 + .5 * np.sin(u * 3400 + 2.2 * crumple(130, 31)(x, y, z) * 5) * (.6 + .4 * np.sin(v * 900 + crumple(70, 32)(x, y, z) * 9))
+        mid = Z + .0195 + .0045 * np.sin(np.clip((ax - .012) / .040, 0, 1) * 2.6) - .0035 * np.clip((ax - .036) / .014, 0, 1); wide = .0040 + .0012 * face['old'] - .0024 * np.clip((ax - .030) / .022, 0, 1); brow = sm(1.35, .55, np.abs(z - mid) / wide) * sm(.0095, .0135, ax) * sm(.0535, .046, ax) * (y > .02)
+        s *= 1 - .80 * np.clip(brow * (.55 + .75 * strands(ax * .8 + z * .6, z)), 0, 1)
+        lash = sm(.0022, .0006, np.abs(np.sqrt((ax - X) ** 2 + (z - Z - .0004 + (OPEN[0] ** 2 - OPEN[1] ** 2) / (2 * OPEN[1])) ** 2) - (OPEN[0] ** 2 + OPEN[1] ** 2) / (2 * OPEN[1]))) * (z > Z) * (np.abs(ax - X) < OPEN[0]) * (y > .035); s *= 1 - .65 * lash
+        jaw = sm(1.640, 1.622, z + np.clip(.062 - y, 0, .1) * -.30) * sm(1.535, 1.560, z) * (y > -.012) + sm(.0, .012, y + .012) * 0; lip = np.maximum(sm(.030, .024, ax) * sm(.0075, .0050, np.abs(z - 1.6005)) * (y > .04), 0); under = sm(.009, .002, np.abs(z - 1.6245)) * sm(.021, .010, ax) * sm(.060, .068, y)
+        s *= 1 - face['beard'] * np.clip(jaw, 0, 1) * (1 - lip) * (1 - under) * (.62 + .55 * strands(ax, z)); s *= 1 - .16 * lip; s *= 1 - .10 * np.exp(-((z - Z + .010) / .006) ** 2) * np.exp(-((ax - X) / .012) ** 2) * (y > .03)
+        crop_ = sm(.0, .012, z - 1.7300 - np.clip(y, -.02, .06) * .35 + sm(.02, -.02, y) * .055) * (1 - sm(.012, .03, y) * sm(1.745, 1.735, z)); s *= 1 - .55 * np.clip(crop_, 0, 1) * (.7 + .4 * strands(ax, z))  # cropped hair shows as shadow
+    elif p.name == 'eyes':
+        q = np.hypot(ax - X + .0006 * np.sign(x), z - Z); s = np.where(q < .0024, .06, np.where(q < .0060, .10 + .11 * np.clip((q - .0024) / .0036, 0, 1) - .10 * sm(.0048, .0060, q), .66 - .22 * sm(.008, .013, q) - .30 * sm(Z + .0015, Z + .0045, z)))
+    elif p.name == 'boot':
+        dx, on, cord, hook = LACING(x, y, z); s = .74 + np.clip(a, -.18, .16) * 1.8 + np.clip(b, -.10, .10) * .8 + crumple(9, 7)(x, y, z) * .07 + crumple(60, 9)(x, y, z) * .04; tongue = on * sm(.0190, .0165, np.abs(dx)) * (1 - cord); s = s * (1 - .62 * tongue); s = np.maximum(s, cord * (.90 + .1 * np.sin(z * 2600))); s = s * (1 - .55 * hook)
+    elif p.slot == 'skin': s = .80 + np.clip(a, -.12, .1) * .6 + crumple(28, 7)(x, y, z) * .025
     else: s = .78 + np.clip(a, -.18, .16) * (1.6 if hard else .9) + np.clip(b, -.10, .10) * (.8 if hard else 1.7) + crumple(7, 7)(x, y, z) * .035 + crumple(38, 9)(x, y, z) * .022
     m = np.zeros(n)
     if p.w != 'none' and p.w != 'head' and p.slot not in ('skin', 'eye', 'lens'): q = crumple(11, 13)(x, y, z) * .5 + crumple(33, 14)(x, y, z) * .3; m = sm(.62, .02, z) * .95 + np.exp(-((z - .575) / .075) ** 2) * (y > .03) * .55 + np.exp(-((z - 1.27) / .06) ** 2) * (np.abs(x) > .27) * .35 + .10; m = np.clip(sm(.25, 1.0, m + q * .55 + np.clip(-b, 0, .1) * 1.5) * np.clip(m * 1.6, 0, 1), 0, 1)
@@ -515,7 +617,9 @@ def low(p):
     if p.lo is None:
         o = p.hi.copy(); o.data = p.hi.data.copy(); bpy.context.collection.objects.link(o)
         if tris(o) > 30000: apply(o, 'DECIMATE', ratio=25000 / tris(o))  # thin out in steps, it keeps the shape better
-        apply(o, 'DECIMATE', ratio=min(1, p.n / tris(o))); p.lo = o
+        kw = {}
+        if p.dense: g = o.vertex_groups.new(name='dense'); [g.add([i], float(v), 'REPLACE') for i, v in enumerate(1 - np.clip(p.dense(arr(o)), 0, 1))]; kw = dict(vertex_group='dense', vertex_group_factor=1.3)
+        apply(o, 'DECIMATE', ratio=min(1, p.n / tris(o)), **kw); o.vertex_groups.clear(); p.lo = o
     m = p.lo.data; bm = bmesh.new(); bm.from_mesh(m); bmesh.ops.triangulate(bm, faces=bm.faces[:]); bmesh.ops.dissolve_degenerate(bm, dist=1e-5, edges=bm.edges[:]); bm.to_mesh(m); bm.free()
     for q in (p.lo, p.hi):
         for f in q.data.polygons: f.use_smooth = True
@@ -525,7 +629,7 @@ def stage_kit(group):
     for name, ps in PARTS.items():
         meta[name] = []
         for p in ps:
-            if p.name not in seen: low(p); unwrap(p.lo); uv_scale(p.lo, {'none': .85, 'head': 1.35, 'hand': 1.1}.get(p.w, 1.0) if isinstance(p.w, str) else 1.0); paint(p); p.lo.name = p.name + '.lo'; p.hi.name = p.name + '.hi'; seen[p.name] = p; objs |= {p.lo, p.hi}; print(f'  {name}/{p.name}: hi {tris(p.hi)} lo {tris(p.lo)} x{len(p.at)}', flush=True)
+            if p.name not in seen: low(p); unwrap(p.lo); paint(p); p.lo.name = p.name + '.lo'; p.hi.name = p.name + '.hi'; seen[p.name] = p; objs |= {p.lo, p.hi}; print(f'  {name}/{p.name}: hi {tris(p.hi)} lo {tris(p.lo)} x{len(p.at)}', flush=True)
             meta[name].append(dict(piece=p.name, slot=p.slot, w=p.w, at=[[list(r) for r in m] for m in p.at], lod=p.lod, small=p.small))
     for o in objs: o.modifiers.clear(); o.data.materials.clear()
     json.dump(meta, open(os.path.join(CACHE, group + '.json'), 'w')); bpy.data.libraries.write(os.path.join(CACHE, 'kit-' + group + '.blend'), objs, fake_user=True); print(group, round(time.time() - t0), 's')
@@ -536,7 +640,7 @@ def open_kit(groups=None, hi=True):
         with bpy.data.libraries.load(os.path.join(CACHE, 'kit-' + g + '.blend')) as (a, b): b.objects = [n for n in a.objects if hi or n.endswith('.lo')]
         for o in b.objects: bpy.context.collection.objects.link(o)
     return meta
-TINT = dict(cloth=(.16, .17, .08), carrier=(.12, .12, .06), web=(.15, .13, .08), pack=(.13, .13, .07), boot=(.16, .11, .07), rubber=(.03, .03, .03), glove=(.07, .07, .06), skin=(.45, .27, .19), hair=(.05, .03, .02), black=(.03, .03, .03), metal=(.08, .08, .085), cover=(.15, .16, .08), band=(.03, .12, .5), lens=(.01, .012, .015), wood=(.18, .07, .03), white=(.7, .7, .68), green=(.06, .13, .06), paint=(.07, .08, .045), mat=(.09, .11, .08), scarf=(.2, .17, .11), mask=(.07, .07, .055), eye=(.6, .58, .55), tan=(.3, .22, .13), lips=(.4, .2, .16))
+TINT = dict(cloth=(.16, .17, .08), carrier=(.12, .12, .06), web=(.15, .13, .08), pack=(.13, .13, .07), boot=(.16, .11, .07), rubber=(.03, .03, .03), glove=(.07, .07, .06), skin=(.45, .27, .19), hair=(.05, .03, .02), black=(.03, .03, .03), metal=(.08, .08, .085), cover=(.15, .16, .08), lens=(.01, .012, .015), wood=(.18, .07, .03), white=(.7, .7, .68), green=(.06, .13, .06), paint=(.07, .08, .045), mat=(.09, .11, .08), scarf=(.2, .17, .11), mask=(.07, .07, .055), eye=(.6, .58, .55), tan=(.3, .22, .13), brass=(.45, .28, .09), lips=(.4, .2, .16))
 def stage_see(parts, tag='see', hi=True):
     """A quick picture of some parts, fine version left, coarse version right."""
     meta = {}
@@ -549,19 +653,26 @@ def stage_see(parts, tag='see', hi=True):
                 for m in p['at']:
                     o = bpy.data.objects.new('v', src.data); o.matrix_world = Matrix(m); bpy.context.collection.objects.link(o); show.append((o, dx))
                     for c in src.bound_box: q = o.matrix_world @ V(c); lo_ = V(map(min, lo_, q)); hi_ = V(map(max, hi_, q))
-                if p['slot'] not in mats: mt = bpy.data.materials.new(p['slot']); b = mt.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (*TINT[p['slot']], 1); b.inputs['Roughness'].default_value = .25 if p['slot'] in ('lens', 'eye') else .85; mats[p['slot']] = mt
+                if p['slot'] not in mats: mt = bpy.data.materials.new(p['slot']); b = mt.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (*TINT[p['slot']], 1); b.inputs['Roughness'].default_value = .25 if p['slot'] in ('lens', 'eye') else .85; mats[p['slot']] = mt; t = mt.node_tree; at = t.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'paint'; sp = t.nodes.new('ShaderNodeSeparateColor'); mx = t.nodes.new('ShaderNodeVectorMath'); mx.operation = 'SCALE'; mx.inputs[0].default_value = A(TINT[p['slot']]) * 1.25; t.links.new(at.outputs['Color'], sp.inputs[0]); t.links.new(sp.outputs['Red'], mx.inputs['Scale']); t.links.new(mx.outputs[0], b.inputs['Base Color'])
                 src.data.materials.clear(); src.data.materials.append(mats[p['slot']])
-    S = hi_ - lo_; w = max(S.x, S.y) * 1.15
+    S = hi_ - lo_; w = max(S.x, S.y) * 1.15; c = (lo_ + hi_) / 2
+    if parts[0].startswith(('gun', 'rocket')):
+        for o, dx in show: o.location.z -= dx * S.z * 1.15
+        c.z -= S.z * .57; d = S.y * 5; return render([o for o, _ in show], os.path.join(CACHE, tag), [(c + V((d, d * .12, d * .10)), c, 165), (c + V((-d * .72, d * .62, d * .30)), c, 165)], res=(1400, 900))
     for o, dx in show: o.location.x += dx * w * hi
     c = (lo_ + hi_) / 2; c.x += w / 2 * hi; span = max(S.z * 1.15, w * (2 if hi else 1) * .62); d = span * 5.4; render([o for o, _ in show], os.path.join(CACHE, tag), [(c + V((d * .30, d * .92, d * .16)), c, 118), (c + V((-d * .62, -d * .78, d * .2)), c, 118)], res=(1300, 800))
 
-# ---------------------------------------------------------------- one sheet for everything
+# ---------------------------------------------------------------- one sheet for the men, one for their weapons
 SIZE = 2048
 def stage_atlas():
-    """Pack every piece onto one sheet, thin out the far versions and write the model file."""
+    """Pack every piece onto its sheet, thin out the far versions and write the model file."""
     meta = open_kit(hi=False); los = [o for o in bpy.context.scene.objects if o.type == 'MESH']; active(los[0])
-    for o in los: o.select_set(True); o.data.uv_layers[0].name = 'uv'
-    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method='FRACTION', margin=.0022, shape_method='CONVEX'); bpy.ops.object.mode_set(mode='OBJECT')
+    how = {p['piece']: p for ps in meta.values() for p in ps}
+    for o in los: o.select_set(True); o.data.uv_layers[0].name = 'uv'; p = how[o.name[:-3]]; uv_scale(o, 1.2 if p['slot'] == 'cloth' else .75 if p['w'] == 'none' else 1.5 if p['w'] == 'head' and p['slot'] in ('skin', 'mask', 'eye') else 1.3 if p['slot'] == 'boot' else 1.1 if p['w'] in ('head', 'hand') else .5 if p['slot'] == 'mat' else 1.0)
+    # Weapons have a sheet to themselves: their ribs, pins and slots are a few millimetres across
+    for guns in (False, True):
+        mine = [o for o in los if (how[o.name[:-3]]['w'] == 'none') == guns]; [q.select_set(False) for q in bpy.context.selected_objects]; [q.select_set(True) for q in mine]; bpy.context.view_layer.objects.active = mine[0]
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method='FRACTION', margin=.0013 if guns else .0022, shape_method='CONVEX'); bpy.ops.object.mode_set(mode='OBJECT')
     bpy.data.libraries.write(os.path.join(CACHE, 'atlas.blend'), set(los), fake_user=True); names, prims_, total = [], [], {}
     lods = {}
     for ps in meta.values():
@@ -614,10 +725,10 @@ def write_glb(path, names, parts):
 def stage_bake(group):
     """Read the fine version of one group onto the sheet: normals, paint, hollows."""
     t0 = time.time(); meta = open_kit([group]); 
-    with bpy.data.libraries.load(os.path.join(CACHE, 'atlas.blend')) as (a, b): b.objects = [p['piece'] + '.lo' for ps in meta.values() for p in ps]
-    fresh = {o.name.split('.lo')[0]: o for o in b.objects}; H, L = [], []
+    with bpy.data.libraries.load(os.path.join(CACHE, 'atlas.blend')) as (a, b): b.objects = sorted({p['piece'] + '.lo' for ps in meta.values() for p in ps})
+    fresh = {o.name.split('.lo')[0]: o for o in b.objects}; H, L, kinds, how = [], [], {}, {p['piece']: p['w'] for ps in meta.values() for p in ps}
     for i, (n, lo) in enumerate(fresh.items()):
-        hi = bpy.data.objects[n + '.hi']; bpy.context.collection.objects.link(lo); lo.location.x = hi.location.x = i * 3.0; H.append(hi); L.append(lo)
+        hi = bpy.data.objects[n + '.hi']; bpy.context.collection.objects.link(lo); lo.location.x = hi.location.x = i * 3.0; H.append(hi); L.append(lo); kinds[lo] = how[n]
     sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.render.threads_mode = 'FIXED'; sc.render.threads = 5; w = bpy.data.worlds.new('w'); sc.world = w; w.light_settings.distance = .09
     mh = bpy.data.materials.new('hi'); nt = mh.node_tree; at = nt.nodes.new('ShaderNodeVertexColor'); at.layer_name = 'paint'; em = nt.nodes.new('ShaderNodeEmission'); nt.links.new(at.outputs[0], em.inputs[0]); out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'); bs = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
     ml = bpy.data.materials.new('lo'); tx = ml.node_tree.nodes.new('ShaderNodeTexImage'); ml.node_tree.nodes.active = tx
@@ -628,6 +739,7 @@ def stage_bake(group):
         im = bpy.data.images.new(kind, SIZE, SIZE, alpha=True, is_data=True); im.generated_color = (0, 0, 0, 0); tx.image = im; sc.cycles.samples = smp; nt.links.new(em.outputs[0] if kind == 'EMIT' else bs.outputs[0], out.inputs[0])
         for hi, lo in zip(H, L):
             flat = tris(hi) == tris(lo); big = max(lo.dimensions); B.cage_extrusion = .0005 if flat else .012 if big > .5 else .007 if big > .2 else .004; B.max_ray_distance = .05 if big > .5 else .03 if big > .2 else .012
+            if kinds[lo] == 'none' and not flat: B.cage_extrusion = .0035; B.max_ray_distance = .009  # thin parts close together
             for q in bpy.context.selected_objects: q.select_set(False)
             hi.select_set(True); lo.select_set(True); bpy.context.view_layer.objects.active = lo; bpy.ops.object.bake(type=kind)
         px = np.empty(SIZE * SIZE * 4, np.float32); im.pixels.foreach_get(px); np.save(os.path.join(CACHE, f'{group}-{kind}.npy'), (px.reshape(SIZE, SIZE, 4) * 255).round().clip(0, 255).astype(np.uint8)); print(group, kind, round(time.time() - t0), 's', 'covered', round(float((px[3::4] > 0).mean()), 3), flush=True)
@@ -642,18 +754,26 @@ def pick(maps, cols, base):
 def camos():
     """Four prints, a metre of cloth each: 0 and 1 for one side, 2 and 3 for the other."""
     up = lambda C, k: np.repeat(np.repeat(C, k, 0), k, 1); n = 128
-    a = up(pick([(periodic(n, 7, 1, 1, 1.5) + periodic(n, 22, 2) * .55, .25), (periodic(n, 8, 3, 1, 1.4) + periodic(n, 24, 4) * .6, .72), (periodic(n, 9, 5, 1, 1.3) + periodic(n, 26, 6) * .7, 1.25)], [(.110, .125, .058), (.205, .180, .105), (.075, .062, .036)], (.158, .165, .085)), 4)
-    s = lambda m, t, w=.35: sm(t - w, t + w, m)[..., None]; N = 512; b = np.tile(A((.215, .175, .100)), (N, N, 1)); b = b * (1 - s(periodic(N, 3, 11), 0, .8)) + A((.125, .135, .062)) * s(periodic(N, 3, 11), 0, .8); b = b * (1 - s(periodic(N, 7, 12, 1, 2.2), .75, .06)) + A((.095, .110, .048)) * s(periodic(N, 7, 12, 1, 2.2), .75, .06); b = b * (1 - s(periodic(N, 8, 13, .7, 2.4), 1.1, .05)) + A((.100, .066, .036)) * s(periodic(N, 8, 13, .7, 2.4), 1.1, .05); b = b * (1 - s(periodic(N, 14, 14, .5, 2.6), 1.75, .05)) + A((.290, .250, .165)) * s(periodic(N, 14, 14, .5, 2.6), 1.75, .05); b = b * (1 - s(periodic(N, 15, 15, .5, 2.8), 1.9, .05)) + A((.050, .036, .022)) * s(periodic(N, 15, 15, .5, 2.8), 1.9, .05)
-    n = 256; c = up(pick([(periodic(n, 9, 21) + periodic(n, 60, 22) * .8, .45), (periodic(n, 10, 23) + periodic(n, 60, 24) * .8, 1.05), (periodic(n, 11, 25) + periodic(n, 62, 26) * .75, 1.55), (periodic(n, 50, 27), 2.1)], [(.048, .072, .034), (.095, .072, .040), (.022, .026, .018), (.150, .165, .090)], (.088, .112, .052)), 2)
-    d = pick([(periodic(N, 7, 31, .55, 2.0) + periodic(N, 26, 32, .8, 1.6) * .25, .35), (periodic(N, 7, 33, .5, 2.1) + periodic(N, 26, 34, .8, 1.6) * .25, .9)], [(.050, .078, .032), (.082, .052, .030)], (.150, .148, .070))
+    a = up(pick([(periodic(n, 7, 1, 1, 1.5) + periodic(n, 22, 2) * .55, .25), (periodic(n, 8, 3, 1, 1.4) + periodic(n, 24, 4) * .6, .72), (periodic(n, 9, 5, 1, 1.3) + periodic(n, 26, 6) * .7, 1.25)], [(0.093, 0.101, 0.048), (0.180, 0.168, 0.096), (0.067, 0.061, 0.034)], (0.133, 0.133, 0.071)), 4)
+    s = lambda m, t, w=.35: sm(t - w, t + w, m)[..., None]; N = 512; b = np.tile(A((0.160, 0.146, 0.081)), (N, N, 1)); b = b * (1 - s(periodic(N, 3, 11), 0, .8)) + A((0.110, 0.116, 0.058)) * s(periodic(N, 3, 11), 0, .8); b = b * (1 - s(periodic(N, 7, 12, 1.7, 1), .75, .06)) + A((0.081, 0.091, 0.041)) * s(periodic(N, 7, 12, 1.7, 1), .75, .06); b = b * (1 - s(periodic(N, 8, 13, 1.9, .9), 1.1, .05)) + A((0.078, 0.059, 0.030)) * s(periodic(N, 8, 13, 1.9, .9), 1.1, .05); b = b * (1 - s(periodic(N, 14, 14, 1.8, .7), 1.75, .05)) + A((0.209, 0.198, 0.122)) * s(periodic(N, 14, 14, 1.8, .7), 1.75, .05); b = b * (1 - s(periodic(N, 15, 15, 1.8, .7), 1.9, .05)) + A((0.043, 0.036, 0.020)) * s(periodic(N, 15, 15, 1.8, .7), 1.9, .05)
+    n = 256; c = up(pick([(periodic(n, 9, 21) + periodic(n, 60, 22) * .8, .45), (periodic(n, 10, 23) + periodic(n, 60, 24) * .8, 1.05), (periodic(n, 11, 25) + periodic(n, 62, 26) * .75, 1.55), (periodic(n, 50, 27), 2.1)], [(0.029, 0.043, 0.018), (0.056, 0.044, 0.022), (0.020, 0.023, 0.012), (0.074, 0.088, 0.036)], (0.045, 0.061, 0.025)), 2)
+    d = pick([(periodic(N, 8, 31, .8, 1.35) + periodic(N, 26, 32) * .3, .35), (periodic(N, 8, 33, .8, 1.35) + periodic(N, 26, 34) * .3, .9)], [(0.027, 0.043, 0.017), (0.052, 0.036, 0.017)], (0.067, 0.077, 0.030))
     return np.block([[[a], [b]], [[c], [d]]])
 def save(px, name, q):
     h, w = px.shape[:2]; im = bpy.data.images.new(name, w, h, alpha=False, is_data=True); F = np.ones((h, w, 4), np.float32); F[..., :3] = px; im.pixels.foreach_set(F.ravel()); im.filepath_raw = os.path.join(OUT, name + '.webp'); im.file_format = 'WEBP'; im.save(quality=q); print(name, os.path.getsize(im.filepath_raw) // 1024, 'KB')
+def unspeckle(a, r=5):
+    """The hollows come out of the bake peppered with black. Real ones are wide and smooth: take the lightest nearby, then blur."""
+    for ax in (0, 1): a = np.max([np.roll(a, k, ax) for k in range(-r, r + 1)], axis=0)
+    for ax in (0, 1): a = np.mean([np.roll(a, k, ax) for k in range(-r, r + 1)], axis=0)
+    return a
 def stage_sheets():
-    bpy.ops.wm.read_factory_settings(use_empty=True); acc = {k: np.zeros((SIZE, SIZE, 4), np.uint8) for k in ('NORMAL', 'EMIT', 'AO')}
-    for g in GROUPS:
-        for k in acc: a = np.load(os.path.join(CACHE, f'{g}-{k}.npy')); m = (a[..., 3] > 0) & (acc[k][..., 3] == 0); acc[k][m] = a[m]
-    n = acc['NORMAL'][..., :3] / 255.; n[acc['NORMAL'][..., 3] == 0] = (.5, .5, 1); save(n, 'normal', 88); e = acc['EMIT'][..., :3] / 255.; e[acc['EMIT'][..., 3] == 0] = (.8, 0, 0); ao = acc['AO'][..., 0] / 255.; ao[acc['AO'][..., 3] == 0] = 1; save(np.dstack([e[..., 0], e[..., 1], ao]), 'shade', 86)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    for pre, groups in (('', [g for g in GROUPS if g != 'weapons']), ('gun-', ['weapons'])):
+        acc = {k: np.zeros((SIZE, SIZE, 4), np.uint8) for k in ('NORMAL', 'EMIT', 'AO')}
+        for g in groups:
+            for k in acc: a = np.load(os.path.join(CACHE, f'{g}-{k}.npy')); m = (a[..., 3] > 0) & (acc[k][..., 3] == 0); acc[k][m] = a[m]
+        n = acc['NORMAL'][..., :3] / 255.; n[(acc['NORMAL'][..., 3] == 0) | (acc['NORMAL'][..., 2] < 134)] = (.5, .5, 1)  # also where the ray missed
+        e = acc['EMIT'][..., :3] / 255.; e[(acc['EMIT'][..., 3] == 0) | (acc['EMIT'][..., 0] < 8)] = (.8, 0, 0); ao = acc['AO'][..., 0] / 255.; ao[acc['AO'][..., 3] == 0] = 0; ao = unspeckle(ao); save(n, pre + 'normal', 88); save(np.dstack([e[..., 0], e[..., 1], ao]), pre + 'shade', 86)
     c = camos(); save(np.where(c < .0031, c * 12.92, 1.055 * c ** (1 / 2.4) - .055), 'camo', 90)
 
 if __name__ == '__main__':

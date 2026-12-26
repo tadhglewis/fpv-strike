@@ -1,5 +1,6 @@
 import { MAPS, type MapDef, type P2 } from './maps';
-import { cityPlan, footprints, RIVER as WATER } from './maps-city';
+import { cityPlan, footprints } from './maps-city';
+import { farRoads, isMain, parksOf, riverOf, streetsOf, townOf } from './settlement';
 import { DAMS } from './euroa-data';
 import { TOWN } from './home-data';
 import { surveyOf } from './survey';
@@ -71,38 +72,44 @@ function paint(g: CanvasRenderingContext2D, only: MapDef | null, w: number, h: n
   if (relief) { const step = far ? 15 : !only || only.hills > 24 || only.survey ? 10 : 5, lo = Math.floor(Math.min(...minmax(H)) / step), hi = Math.ceil(minmax(H)[1] / step); for (let n = lo; n <= hi; n++) { g.strokeStyle = `rgba(${INK},${n % 4 ? 0.13 : 0.26})`; g.lineWidth = 1; g.beginPath(); level(g, H, nx, ny, S, n * step + 0.013); g.stroke(); } }
   // Grid, 200 m squares, or a kilometre from far off
   const G = far ? 1000 : 200; g.lineWidth = 1; g.strokeStyle = `rgba(${INK},.07)`; g.beginPath(); for (let x = Math.ceil(ux(0) / G) * G; X(x) < w; x += G) { const p = Math.round(X(x)) + 0.5; g.moveTo(p, 0); g.lineTo(p, h); } for (let z = Math.ceil(uz(0) / G) * G; Y(z) < h; z += G) { const p = Math.round(Y(z)) + 0.5; g.moveTo(0, p); g.lineTo(w, p); } g.stroke();
+  // Built-up ground, softly edged, over the fields and woods it has replaced
+  const parts = only ? [{ map: only, x: 0, z: 0, south: 1e9, north: -1e9 }] : PLACES.filter((p) => p.map).map((p) => ({ ...p, map: p.map! })); if (wild) {
+    const M = 2, mx = Math.ceil(w / M) + 1, my = Math.ceil(h / M) + 1, b = new ImageData(mx, my), towns = parts.map((p) => ({ ...p, t: townOf(p.map) })), thick = far ? 0.94 : 0.5; for (let j = 0; j < my; j++) { const z = uz(j * M), near = towns.filter((p) => z < p.south + 300 && z > p.north - 300); for (let i = 0; i < mx; i++) { const x = ux(i * M); let a = 0, c = 0; for (const p of near) { const q = p.t.area(x - p.x, z - p.z); if (q > a) { a = q; c = p.t.core(x - p.x, z - p.z); } } if (a > 0) b.data.set([112 - c * 30, 105 - c * 29, 86 - c * 25, a * thick * 255], (j * mx + i) * 4); } }
+    const q = document.createElement('canvas'); q.width = mx; q.height = my; q.getContext('2d')!.putImageData(b, 0, 0); g.drawImage(q, 0, 0, mx * M, my * M);
+    for (const p of parts) for (const k of parksOf(p.map)) { g.beginPath(); k.forEach((q, i) => i ? g.lineTo(X(q[0] + p.x), Y(q[1] + p.z)) : g.moveTo(X(q[0] + p.x), Y(q[1] + p.z))); g.closePath(); g.fillStyle = '#4c5d3c'; g.fill(); }
+  }
+  // One river, whichever map it runs through
+  const water = only ? riverOf(only) : { pts: RIVER, w: riverOf(PLACES[2].map)?.w ?? 46 }; if (water) { const r = water.pts.map((p): [number, number] => [X(p[0]), Y(p[1])]); for (const [c, d] of [['rgba(16,18,13,.55)', 2.4], ['#436470', 0]] as const) { g.strokeStyle = c; g.lineWidth = Math.max(far ? 4.5 : 4, water.w * V.k) + d; curve(g, r); g.stroke(); } }
+  if (!far) for (const p of parts) { const r = riverOf(p.map); if (r) { g.beginPath(); r.banks.forEach((q, i) => i ? g.lineTo(X(q[0] + p.x), Y(q[1] + p.z)) : g.moveTo(X(q[0] + p.x), Y(q[1] + p.z))); g.closePath(); g.fillStyle = '#436470'; g.fill(); } }
   if (only) return things(g, only, w, h, V, plain, 0, 0);
-  // Water, then each map's own things, kept to its own stretch so the roads run through
-  const r = RIVER.map((p): [number, number] => [X(p[0]), Y(p[1])]); for (const [c, d] of [['rgba(16,18,13,.6)', 3], ['#3f5a63', 0]] as const) { g.strokeStyle = c; g.lineWidth = Math.max(4, 46 * V.k) + d; curve(g, r); g.stroke(); }
-  for (const p of PLACES) { const t = Y(p.north), b = Y(p.south); if (b < -20 || t > h + 20) continue; g.save(); g.beginPath(); g.rect(-5, t - 0.6, w + 10, b - t + 1.2); g.clip(); if (!p.map) city(g, p, V, X, Y); else things(g, { ...(plain ? Object.values(MAPS).find((m) => m.peace && m.roads === p.map!.roads) ?? p.map : p.map), roads: onward(p.map) }, w, h, V, plain, p.x, p.z, true); g.restore(); }
+  // Each map's own things, kept to its own stretch so the roads run through
+  for (const p of parts) { const t = p.map.city ? -5 : Y(p.north), b = Y(p.south + (p.map.city ? 450 : 0)); /* a city spills over its edge */ if (b < -20 || t > h + 20) continue; g.save(); g.beginPath(); g.rect(-5, t - 0.6, w + 10, b - t + 1.2); g.clip(); things(g, plain ? Object.values(MAPS).find((m) => m.peace && m.roads === p.map.roads) ?? p.map : p.map, w, h, V, plain, p.x, p.z, true, p.south - p.z); g.restore(); }
 }
-/** Roads end at the edge of the flying ground. Seen from further out they carry on, straight. A city only sends out its main ones. */
-const onward = (map: MapDef) => map.roads.flatMap((r, i) => { const p = r.pts, out = [r], go = (a: P2, b: P2) => { if (Math.max(Math.abs(a[0]), Math.abs(a[1])) < 995 || (map.city && i !== 0 && i !== 3)) return; const L = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; out.push({ ...r, pts: [a, [a[0] + (a[0] - b[0]) / L * 9000, a[1] + (a[1] - b[1]) / L * 9000]] }); }; if (p.length > 1) { go(p[0], p[1]); go(p[p.length - 1], p[p.length - 2]); } return out; });
-/** A smooth line through points already in pixels */
-function curve(g: CanvasRenderingContext2D, p: [number, number][]) { g.beginPath(); p.forEach((q, i) => { if (!i) return g.moveTo(q[0], q[1]); const a = p[Math.max(0, i - 2)], b = p[i - 1], d = p[Math.min(p.length - 1, i + 1)]; g.bezierCurveTo(b[0] + (q[0] - a[0]) / 6, b[1] + (q[1] - a[1]) / 6, q[0] - (d[0] - b[0]) / 6, q[1] - (d[1] - b[1]) / 6, q[0], q[1]); }); }
-/** Stands in for the city until its map exists: an avenue, a cross street, and blocks that thicken towards the middle. */
-function city(g: CanvasRenderingContext2D, p: Place, V: View, X: (x: number) => number, Y: (z: number) => number) {
-  g.strokeStyle = '#b3aa8c'; g.lineWidth = Math.max(2.6, 9 * V.k); g.beginPath(); g.moveTo(X(p.x), Y(p.south)); g.lineTo(X(p.x), Y(p.north - 50)); g.moveTo(X(p.x - 9000), Y(p.z + 390)); g.lineTo(X(p.x - 650), Y(p.z)); g.lineTo(X(p.x + 650), Y(p.z)); g.lineTo(X(p.x + 9000), Y(p.z - 370)); g.stroke();
-  const S = 92; for (let i = -7; i < 7; i++) for (let j = -7; j < 7; j++) { if (!j) continue; /* the river */ const x = (i + 0.5) * S, z = (j + 0.5) * S, d = Math.hypot(x, z) / 640, n = Math.sin(i * 127.1 + j * 311.7) * 43758.5, a = n - Math.floor(n); if (d + a * 0.3 > 1.08) continue; const s = S * (0.5 + 0.24 * (1 - d) + a * 0.1); g.fillStyle = d < 0.45 ? '#d2c9ab' : '#98917a'; g.fillRect(X(p.x + x - s / 2), Y(p.z + z - s / 2), s * V.k, s * V.k * (0.7 + a * 0.3)); }
-}
+/** A smooth line through points already in pixels. Handles stay within a third of their own stretch, so close points next to far ones do not fold it. */
+function curve(g: CanvasRenderingContext2D, p: [number, number][]) { g.beginPath(); p.forEach((q, i) => { if (!i) return g.moveTo(q[0], q[1]); const a = p[Math.max(0, i - 2)], b = p[i - 1], d = p[Math.min(p.length - 1, i + 1)], most = Math.hypot(q[0] - b[0], q[1] - b[1]) / 3, arm = (u: number, v: number) => { const L = Math.hypot(u, v) / 6, s = L > most ? most / L / 6 : 1 / 6; return [u * s, v * s]; }, m = arm(q[0] - a[0], q[1] - a[1]), n = arm(d[0] - b[0], d[1] - b[1]); g.bezierCurveTo(b[0] + m[0], b[1] + m[1], q[0] - n[0], q[1] - n[1], q[0], q[1]); }); }
 /** Roads, buildings, trenches and the pad of one map, moved by ox, oz */
-function things(g: CanvasRenderingContext2D, map: MapDef, w: number, h: number, V: View, plain: boolean, ox: number, oz: number, region = false) {
+function things(g: CanvasRenderingContext2D, map: MapDef, w: number, h: number, V: View, plain: boolean, ox: number, oz: number, region = false, south = 1e9) {
   const X = (x: number) => (x + ox - V.x) * V.k + w / 2, Y = (z: number) => (z + oz - V.z) * V.k + h / 2, far = V.k < 0.24; g.lineCap = g.lineJoin = 'round';
   const path = (pts: P2[], shut = false) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); if (shut) g.closePath(); };
   const smooth = (pts: P2[]) => map.survey ? path(pts) : curve(g, pts.map((p) => [X(p[0]), Y(p[1])]));
   if (map.id === 'euroa') for (const d of DAMS) { path(d, true); g.fillStyle = '#3c545c'; g.fill(); }
   for (const f of map.flats) if (f.gravel && !map.survey) { g.fillStyle = `rgba(${INK},.07)`; g.beginPath(); g.arc(X(f.x), Y(f.z), f.r * V.k, 0, 7); g.fill(); }
-  if (map.city) { g.fillStyle = '#3f5a63'; g.fillRect(X(-1100), Y(WATER.z0), 2200 * V.k, (WATER.z1 - WATER.z0) * V.k); }
-  const roads = [...map.roads].sort((a, b) => a.width - b.width), wide = (r: { width: number; paved: boolean }) => Math.max(r.paved ? 2.6 : far ? 1 : 1.5, r.width * V.k * 0.9);
-  for (const r of roads) { smooth(r.pts); g.strokeStyle = 'rgba(16,18,13,.75)'; g.lineWidth = wide(r) + 2.4; g.stroke(); } for (const r of roads) { smooth(r.pts); g.strokeStyle = r.paved ? '#b3aa8c' : '#857e65'; g.lineWidth = wide(r); g.stroke(); }
+  const city = !!map.city, roads = far || region ? farRoads(map, ox, oz, south) : map.roads.filter((r) => !r.laid).map((r) => ({ pts: r.pts, w: r.width, rank: 1, paved: r.paved, through: false }));
+  // Footprints go under the streets, so blocks read as blocks
+  const plan = city ? cityPlan(map) : null; if (plan && V.k > 0.09) for (const b of plan.buildings) for (const f of footprints(b)) { const x = X(f.x), y = Y(f.z), a = Math.max(1, f.w * V.k), d = Math.max(1, f.d * V.k); if (x < -40 || x > w + 40 || y < -40 || y > h + 40) continue; g.save(); g.translate(x, y); g.rotate(-f.yaw); g.fillStyle = far ? 'rgba(38,35,25,.3)' : b.war > 0.55 && !plain ? '#7d7664' : b.h > 60 ? '#ece4c8' : b.h > 24 ? '#cfc6a8' : '#aaa288'; g.fillRect(-a / 2, -d / 2, a, d); g.restore(); }
+  const stroke = (pts: P2[], c: string, t: number) => { smooth(pts); g.strokeStyle = c; g.lineWidth = t; g.stroke(); };
+  if (city) for (const s of streetsOf(map)) if (!far || (V.k > 0.09 && !isMain(s))) { if (far) stroke(s.pts, 'rgba(236,231,216,.05)', 1); else stroke(s.pts, isMain(s) ? '#b3aa8c' : '#857e69', Math.max(1, s.w * V.k)); }
+  // Wide roads last. Casings all go down first, so crossings stay open
+  const wide = (r: { w: number; rank: number; paved: boolean; through?: boolean }) => far ? r.through ? 3.2 : city ? r.rank > 1 ? 2.3 : r.rank ? 1.7 : 1.1 : r.paved ? 2.6 : 1.3 : Math.max(r.paved ? 2.6 : 1.5, r.w * V.k * 0.9), drawn = roads.filter((r) => far || !city || !r.through || !region).sort((a, b) => wide(a) - wide(b)); for (const r of drawn) if (!('soft' in r && r.soft)) stroke(r.pts, 'rgba(16,18,13,.62)', wide(r) + 2);
+  g.lineCap = 'butt'; for (const r of drawn) if ('soft' in r && r.soft) { const p = r.pts, n = p.length - 1; for (let i = 0; i < n; i++) { const a = Math.min(1, (i + 0.5) / 9, (n - i - 0.5) / 9); g.strokeStyle = `rgba(196,186,154,${(a * 0.75).toFixed(2)})`; g.lineWidth = wide(r) * (0.6 + a * 0.4); g.beginPath(); g.moveTo(X(p[i][0]), Y(p[i][1])); g.lineTo(X(p[i + 1][0]), Y(p[i + 1][1])); g.stroke(); } } g.lineCap = 'round';
+  for (const r of drawn) if (!('soft' in r && r.soft)) stroke(r.pts, r.through ? '#d6cba6' : r.paved ? '#b9af90' : '#857e65', wide(r));
   if (!plain) {
     g.fillStyle = 'rgba(14,16,11,.35)'; for (const q of map.craters) for (let i = 0; i < q.n; i++) { const a = i * 2.4, r = q.r * Math.sqrt((i + 0.5) / q.n); g.beginPath(); g.arc(X(q.x + Math.cos(a) * r), Y(q.z + Math.sin(a) * r), Math.max(far ? 0.5 : 0.9, 2.6 * V.k), 0, 7); g.fill(); }
     for (const t of map.trenches) { path(t.pts); g.strokeStyle = 'rgba(16,18,13,.8)'; g.lineWidth = far ? 2.6 : 4; g.stroke(); path(t.pts); g.strokeStyle = '#cfc6a6'; g.lineWidth = far ? 1.2 : 1.6; g.stroke(); if (far) continue; g.lineWidth = 1.4; g.beginPath(); for (let i = 1; i < t.pts.length; i++) { const a = t.pts[i - 1], b = t.pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]) * V.k, n = Math.max(1, Math.round(L / 7)); for (let k = 0; k < n; k++) { const f = (k + 0.5) / n, x = X(a[0] + (b[0] - a[0]) * f), y = Y(a[1] + (b[1] - a[1]) * f), nxx = -(b[1] - a[1]) * V.k / L, nyy = (b[0] - a[0]) * V.k / L; g.moveTo(x, y); g.lineTo(x - nxx * 4, y - nyy * 4); } } g.stroke(); }
   }
   g.fillStyle = '#d2c9ab'; g.strokeStyle = 'rgba(16,18,13,.8)'; g.lineWidth = 1;
   if (map.id === 'home') for (const b of TOWN) { if (Math.abs(X(b.r[0]) - w / 2) > w / 2 + 20 || Math.abs(Y(b.r[1]) - h / 2) > h / 2 + 20) continue; path(b.p, true); g.fillStyle = '#98917a'; g.fill(); }
-  const plan = map.city ? cityPlan(map) : null; if (plan) for (const b of plan.buildings) for (const f of footprints(b)) { const x = X(f.x), y = Y(f.z), a = Math.max(1, f.w * V.k), d = Math.max(1, f.d * V.k); if (x < -40 || x > w + 40 || y < -40 || y > h + 40) continue; g.save(); g.translate(x, y); g.rotate(-f.yaw); g.fillStyle = b.war > 0.55 && !plain ? '#7d7664' : b.h > 60 ? '#ece4c8' : b.h > 24 ? '#c6bd9f' : '#98917a'; g.fillRect(-a / 2, -d / 2, a, d); g.restore(); }
-  for (const b of map.buildings) { const s = Math.max(1, (far ? 3 : 5.5) / ((b.w ?? 11) * V.k)), a = (b.w ?? 11) * s * V.k, d = (b.d ?? b.w ?? 9) * s * V.k; g.save(); g.translate(X(b.x), Y(b.z)); if (b.kind === 'tank') { g.beginPath(); g.arc(0, 0, a / 2, 0, 7); } else { g.rotate(-b.yaw); g.beginPath(); g.rect(-a / 2, -d / 2, a, d); } g.stroke(); g.fillStyle = b.kind === 'ruin' && !plain ? '#8c8570' : '#d2c9ab'; g.fill(); g.restore(); }
+  if (!(city && far)) for (const b of map.buildings) { const s = Math.max(1, (far ? 2.4 : city ? 1 : 5.5) / ((b.w ?? 11) * V.k)), a = (b.w ?? 11) * s * V.k, d = (b.d ?? b.w ?? 9) * s * V.k; g.save(); g.translate(X(b.x), Y(b.z)); if (b.kind === 'tank') { g.beginPath(); g.arc(0, 0, a / 2, 0, 7); } else { g.rotate(-b.yaw); g.beginPath(); g.rect(-a / 2, -d / 2, a, d); } g.stroke(); g.fillStyle = b.kind === 'ruin' && !plain ? '#8c8570' : '#d2c9ab'; g.fill(); g.restore(); }
   if (!ox && !oz && !region) drawPad(g, X(map.pad.x), Y(map.pad.z));
 }
 const minmax = (H: Float32Array) => { let a = Infinity, b = -Infinity; for (const v of H) { if (v < a) a = v; if (v > b) b = v; } return [a, b] as const; };

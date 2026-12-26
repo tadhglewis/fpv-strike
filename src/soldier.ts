@@ -16,7 +16,7 @@ const turn = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 export type Pace = 'walk' | 'jog' | 'run' | 'stoop' | 'drag' | 'crawl';
 export type Stance = 'ready' | 'aim' | 'kneel' | 'duck' | 'prone' | 'flat' | 'launch' | 'treat';
 /** Metres a second, and the clip that goes with it at the pace where its feet do not slide */
-const PACE: Record<Pace, { v: number; clip: 'Walk' | 'Run'; rate: number; pose: PoseId }> = { walk: { v: 1.45, clip: 'Walk', rate: 1.45 / 1.7, pose: 'ready' }, jog: { v: 2.9, clip: 'Run', rate: 2.9 / 4.35, pose: 'run' }, run: { v: 4.6, clip: 'Run', rate: 4.6 / 4.35, pose: 'run' }, stoop: { v: 3.3, clip: 'Run', rate: 3.3 / 4.35, pose: 'stoop' }, drag: { v: 0.95, clip: 'Walk', rate: -0.95 / 1.7, pose: 'drag' }, crawl: { v: 0.22, clip: 'Walk', rate: 0, pose: 'crawl' } };
+const PACE: Record<Pace, { v: number; clip: 'Walk' | 'Run'; rate: number; pose: PoseId }> = { walk: { v: 1.45, clip: 'Walk', rate: 1.45 / 1.68, pose: 'ready' }, jog: { v: 2.9, clip: 'Run', rate: 2.9 / 4.26, pose: 'run' }, run: { v: 4.6, clip: 'Run', rate: 4.6 / 4.27, pose: 'run' }, stoop: { v: 3.3, clip: 'Run', rate: 3.3 / 4.18, pose: 'stoop' }, drag: { v: 0.95, clip: 'Walk', rate: -0.95 / 1.61, pose: 'drag' }, crawl: { v: 0.22, clip: 'Walk', rate: 0, pose: 'crawl' } };
 /** Height of the eyes above the ground, by stance */
 export const EYES: Record<Stance, number> = { ready: 1.6, aim: 1.5, kneel: 1.08, launch: 1.1, duck: 0.72, treat: 0.8, prone: 0.42, flat: 0.25 };
 /** How far in front of a man on his back his helper stands, facing him */
@@ -57,6 +57,7 @@ export class Soldier {
     // Thrown away from the hit: onto his back when it came from the front
     const front = (dx * Math.sin(this.yaw) + dz * Math.cos(this.yaw)) / l > 0; this.body.pose = was ? 'limp' : front ? 'limp' : 'limpFront'; this.fallen = 0;
   }
+  /** The weapon he dropped, for replays */ get dropped() { return this.lost; }
   /** Leave the weapon lying where he fell. */
   private drop() { if (this.lost || !this.armed) return; const g = this.body.tube ? this.body.launcher : this.body.rifle, a = this.yaw + 0.6 + this.r() * 1.2, x = this.pos[0] + Math.cos(a) * 0.6, z = this.pos[2] - Math.sin(a) * 0.6; this.lost = g.clone(); this.lost.visible = true; this.lost.position.set(x, this.w.ground(x, z) + 0.035, z); this.lost.rotation.set(0, a + this.r(), 1.5, 'YXZ'); this.w.scene.add(this.lost); this.body.rifle.visible = this.body.launcher.visible = false; }
 
@@ -65,7 +66,7 @@ export class Soldier {
   private go(dt: number, sp: number): boolean {
     const [gx, gz] = this.goal!, dx = gx - this.pos[0], dz = gz - this.pos[2], l = Math.hypot(dx, dz); if (l < 0.35) { this.stuck = 0; return true; }
     const want = Math.atan2(dx, dz); if ((this.probe -= dt) < 0) { this.probe = 0.16 + this.r() * 0.08; this.near = []; for (const b of this.w.grid.near(this.pos[0], this.pos[2], 3)) if (b.what !== 'wire' && Math.hypot(b.c[0] - this.pos[0], b.c[2] - this.pos[2]) < b.r + 3) this.near.push(b); for (const b of this.w.dynamic) if (Math.hypot(b.c[0] - this.pos[0], b.c[2] - this.pos[2]) < b.r + 3) this.near.push(b);
-      let best = want; if (this.near.length) for (const k of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3]) { const a = want + k * this.side, s = Math.sin(a), c = Math.cos(a), far = Math.min(1.5, l); if (this.solid(this.pos[0] + s * 0.5, this.pos[2] + c * 0.5) || this.solid(this.pos[0] + s * far, this.pos[2] + c * far)) continue; best = a; if (k) this.side = k * this.side > 0 ? 1 : -1; break; } this.flow = best; }
+      let best = want; const out = !this.solid(this.pos[0], this.pos[2]); /* the first step has to be free too, or the end of a thin fence holds him for good */ if (this.near.length) for (const k of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3]) { const a = want + k * this.side, s = Math.sin(a), c = Math.cos(a), far = Math.min(1.5, l); if ((out && (this.solid(this.pos[0] + s * 0.06, this.pos[2] + c * 0.06) || this.solid(this.pos[0] + s * 0.25, this.pos[2] + c * 0.25))) || this.solid(this.pos[0] + s * 0.5, this.pos[2] + c * 0.5) || this.solid(this.pos[0] + s * far, this.pos[2] + c * far)) continue; best = a; if (k) this.side = k * this.side > 0 ? 1 : -1; break; } this.flow = best; }
     this.dir += clamp(turn(this.flow - this.dir), -9 * dt, 9 * dt); const slow = Math.max(0.25, Math.cos(turn(this.flow - this.dir))), step = Math.min(l, sp * slow * dt), nx = this.pos[0] + Math.sin(this.dir) * step, nz = this.pos[2] + Math.cos(this.dir) * step;
     if (this.near.length && this.solid(nx, nz) && !this.solid(this.pos[0], this.pos[2])) { this.speed = 0; this.probe = 0; return (this.stuck += dt) > 1.3; }
     this.stuck = Math.max(0, this.stuck - dt * 0.2) + (Math.abs(turn(this.flow - want)) > 1.4 ? dt * 0.5 : 0); this.speed = sp * slow; this.pos[0] = nx; this.pos[2] = nz; this.pos[1] = this.w.ground(nx, nz); return this.stuck > 3;
@@ -95,7 +96,7 @@ export class Soldier {
   face(yaw: number, dt: number, k: number) { this.yaw += turn(yaw - this.yaw) * Math.min(1, dt * k); this.dir = this.yaw + Math.PI; }
   private walk(dt: number, pace: Pace) {
     const P = PACE[pace], B = this.body; B.tube = false; B.pitch *= Math.exp(-dt * 6); if (this.go(dt, P.v * (pace === 'run' || pace === 'jog' ? this.kit.pace : 1))) { this.goal = null; this.stuck = 0; this.speed = 0; return; }
-    this.yaw += turn(this.dir + (pace === 'drag' ? 0 : Math.PI) - this.yaw) * Math.min(1, dt * 9); B.pose = P.pose; const k = this.speed / P.v; B.legs(k > 0.1 ? P.clip : 'Idle', P.rate * Math.max(0.4, k)); }
+    this.yaw += turn(this.dir + (pace === 'drag' ? 0 : Math.PI) - this.yaw) * Math.min(1, dt * 9); B.pose = P.pose; const k = this.speed / P.v; B.legs(k > 0.1 ? P.clip : 'Idle', (P.rate * Math.max(0.2, k)) / this.root.scale.x); }
   private act(dt: number, g: Game) {
     const B = this.body; if (!g.combat.busy(this)) this.stroll(dt);
     if (this.goal) { this.walk(dt, this.pace); if (this.goal) return; } B.legs('Idle'); B.pose = this.armed || this.stance === 'treat' ? this.stance : this.stance === 'ready' ? 'ready' : 'duck'; B.tube = this.stance === 'launch'; B.busy = this.stance === 'treat' ? 'work' : '';

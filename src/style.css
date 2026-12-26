@@ -77,3 +77,14 @@ kbd { display: inline-block; font: 600 13px/1 ui-monospace, Menlo, monospace; bo
 .who { display: flex; align-items: center; gap: 7px; line-height: 1; } .who::before { content: ""; width: 13px; height: 13px; border-radius: 2px; border: 1.5px solid var(--green); background: rgba(159, 196, 138, .25); } .who.theirs::before { border-color: #ff7a5c; background: repeating-linear-gradient(135deg, rgba(255, 122, 92, .5) 0 2px, rgba(128, 38, 24, .6) 2px 5px); }
 .zoom { position: absolute; right: 10px; top: 10px; min-height: 34px; padding: 5px 12px; font-size: 14px; background: rgba(18, 20, 15, .88); }
 .item small { font-size: 13px; }
+@media (max-height: 760px) and (min-width: 901px) { .aims:has(li:nth-child(4)) { gap: 2px; padding-top: 8px; } .aims:has(li:nth-child(4)) .medal { width: 24px; height: 24px; } }
+.stats:has(> :nth-child(4)) { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 620px) { .stats:has(> :nth-child(4)) { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 620px) { .over .row { flex-wrap: wrap; } .over .row .go { flex: 1 0 100%; } }
+/* Replays: the offer after a hit, and the buttons over one that is running */
+.offer { position: fixed; left: 50%; top: 5%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; background: var(--panel); border-color: var(--amber); padding: 9px 18px 9px 12px; } .replay { position: fixed; right: 24px; bottom: 24px; display: flex; align-items: center; gap: 10px; } .replay button { background: var(--panel); } .replay span { color: var(--text); text-shadow: 0 1px 3px rgba(0, 0, 0, .8); } .offer[hidden], .replay[hidden], .best[hidden] { display: none; }
+/* First visit */
+.home.first { gap: 30px; background: linear-gradient(180deg, rgba(12, 13, 10, 0) 45%, rgba(12, 13, 10, .7) 92%); } .first .go { font: 700 44px/1 var(--cond); padding: 20px 76px 14px; } .quiet { border-color: transparent; color: var(--dim); } .quiet:hover:not(:disabled) { color: var(--text); border-color: var(--line); }
+/* The fire stays in sight above the results */
+.debrief { top: auto; bottom: clamp(12px, 5vh, 56px); transform: translateX(-50%); } .debrief .row button { min-height: 48px; }
+.places { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; } .places button { text-align: left; display: grid; gap: 4px; padding: 12px 14px; } @media (max-width: 620px) { .places { grid-template-columns: 1fr; } }

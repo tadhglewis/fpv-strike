@@ -94,7 +94,11 @@ export function crossCountry(land: Land, a: P2, b: P2, shape: Shape): P2[] {
   const g = new Float32Array(W * H).fill(1e9), from = new Int32Array(W * H).fill(-1), heap = new Heap(), guess = (k: number) => Math.hypot(k % W - B % W, Math.floor(k / W) - Math.floor(B / W)); g[A] = 0;
   heap.push([0, A]);
   while (heap.size) { const [f, k] = heap.pop(); if (k === B) break; if (f > g[k] + guess(k) + 1e-3) continue; const i = k % W, j = Math.floor(k / W); for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) { if ((!u && !v) || i + u < 0 || j + v < 0 || i + u >= W || j + v >= H) continue; const n = k + u + v * W, c = g[k] + Math.hypot(u, v) * (price(k) + price(n)) / 2; if (c < g[n]) { g[n] = c; from[n] = k; heap.push([c + guess(n), n]); } } }
-  const out: P2[] = [b]; for (let k = from[B]; k >= 0 && k !== A; k = from[k]) out.push([X(k % W), z0 + (Math.floor(k / W) + 0.5) * G]); out.push(a); return out.reverse();
+  const out: P2[] = [b]; for (let k = from[B]; k >= 0 && k !== A; k = from[k]) out.push([X(k % W), z0 + (Math.floor(k / W) + 0.5) * G]); out.push(a); out.reverse();
+  // The squares only allow eight directions, which leaves a kink every few metres that a driver would brake for. Go straight wherever that is as easy.
+  const toll = (p: P2, q: P2) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.ceil(l / 3)); let c = 0; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; c += price(cell([lerp(p[0], q[0], t), lerp(p[1], q[1], t)])); } return c * l / n; };
+  const sum = [0]; for (let i = 1; i < out.length; i++) sum.push(sum[i - 1] + toll(out[i - 1], out[i]));
+  const way: P2[] = [a]; for (let i = 0; i < out.length - 1;) { let j = Math.min(out.length - 1, i + 40); while (j > i + 1 && toll(out[i], out[j]) > (sum[j] - sum[i]) * 1.03 + 0.5) j--; way.push(out[j]); i = j; } return way;
 }
 
 interface Edge { a: number; b: number; pts: P2[]; back: P2[]; len: number; width: number; paved: boolean }
@@ -180,6 +184,7 @@ export class Driver implements Body {
   private divert(): boolean { const p = this.reroute?.(); if (!p) return false; this.go(p); this.prog = p.near(this.x, this.z, 0, Math.min(p.len, 20)); this.stuck = 0; this.planT = 0; return true; }
   /** Stop here, turned to this heading if there is room for it. */
   halt(yaw: number | null, bodies: Body[]) { this.face = null; this.side = null; this.next = null; this.hold = 0; this.rushing = 0; if (this.doing !== 'bog') this.doing = 'drive'; if (yaw === null || this.bogged || !this.engine || this.limp) return; const e = wrap(yaw - this.yaw); if (Math.abs(e) < 0.45) return; this.gather(bodies, 24); if (!this.shape.tracked) { const q = this.probe(null, 0, 0, 9, 1, Math.sign(e) * this.kmax, Driver.A, 0.6); if (Math.min(q.free, q.wait) < 9 || q.tilt > 0.22 || q.mud > 5) return; } this.face = yaw; this.faceT = 7; this.faceOdo = this.odo; }
+  /** Walls or railings close by, so stopping here holds up everyone behind */ get narrow() { return this.look.tight < 6; }
   /** Still swinging round to the heading asked for */ get swinging() { return this.face !== null; }
   /** Wait for so long before driving on, or back away first */
   linger(s: number, back: boolean, bodies: Body[]) { this.hold = s; if (back && this.path && !this.bogged && this.engine) { this.gather(bodies, 30); this.reverse(14, true, bodies); } }
@@ -206,7 +211,9 @@ export class Driver implements Body {
   private gather(bodies: Body[], R: number) {
     const o = this.obs; o.length = 0; if (this.ghost > 0) return; this.land.around(this.x, this.z, R, o); if (this.shape.tracked) for (let i = o.length - 1; i >= 0; i--) if (o[i].soft) { o[i] = o[o.length - 1]; o.pop(); }
     for (const m of this.land.men) { if (!m.alive || m.ride || m.ours !== this.friend) continue; const dx = m.pos[0] - this.x, dz = m.pos[2] - this.z; if (dx * dx + dz * dz < R * R) o.push(ob({ x: m.pos[0], z: m.pos[2], r: 0.4 })); }
-    for (const b of bodies) { if (b === this) continue; const dx = b.x - this.x, dz = b.z - this.z; if (dx * dx + dz * dz > (R + 14) ** 2) continue; const past = this.passing.get(b), same = Math.cos(b.yaw - this.yaw), moving = Math.abs(b.v) > 0.4, meet = moving && same < -0.4; o.push(ob({ x: b.x, z: b.z, c: Math.cos(b.yaw), s: Math.sin(b.yaw), hx: b.shape.hw + 0.12, hz: b.shape.hl + 0.12, vx: meet ? -Math.sin(b.yaw) * b.v : 0, vz: meet ? -Math.cos(b.yaw) * b.v : 0, queue: !b.still && !meet && !(past !== undefined && past > this.land.now), body: b })); }
+    for (const b of bodies) { if (b === this) continue; const dx = b.x - this.x, dz = b.z - this.z; if (dx * dx + dz * dz > (R + 14) ** 2) continue; const past = this.passing.get(b), same = Math.cos(b.yaw - this.yaw), moving = Math.abs(b.v) > 0.4, turning = !!b.busy && !b.still && !this.busy, meet = moving && same < -0.4 && !turning && !this.busy;
+      // Someone turning round swings wide, so stay clear of all of it. While turning, the way a moving vehicle is about to cover counts as taken.
+      const on = this.busy && moving && !b.busy ? clamp(b.v * 1.7, -4, 9) : 0, wide = turning ? 1.1 : 0, pad = this.busy && !b.still ? 0.3 : 0.12; o.push(ob({ x: b.x - Math.sin(b.yaw) * on / 2, z: b.z - Math.cos(b.yaw) * on / 2, c: Math.cos(b.yaw), s: Math.sin(b.yaw), hx: b.shape.hw + pad + wide, hz: b.shape.hl + pad + wide * 1.8 + Math.abs(on) / 2, vx: meet ? -Math.sin(b.yaw) * b.v : 0, vz: meet ? -Math.cos(b.yaw) * b.v : 0, queue: !b.still && !meet && !(past !== undefined && past > this.land.now), body: b })); }
   }
   private static A: Look = { free: 0, wait: 0, lead: 0, who: null, mud: 0, tilt: 0, tight: 0 };
   /** Which side to take, if anything is in the way at all */
@@ -279,8 +286,8 @@ export class Driver implements Body {
       if (S.tracked) { speed = 0; k = 0; if (Math.abs(this.v) < 0.5) { this.pivot(dt, clamp(err * 1.4, -0.55, 0.55)); this.acc = 0; return; } }
       else {
         const dir = this.leg > 0 ? 1 : -1, moved = Math.abs(this.v) * dt; this.legMax += moved; this.slack -= moved;
-        if (plan) { const see = (d: 1 | -1, f: number) => { const q = this.probe(null, 0, 0, 4, d, this.turnTo * d * f * this.kmax, Driver.A, 0.22); return Math.min(q.free, q.wait); }; this.slack = see(dir, 1); line.at(at, 0, P); const lat = Math.hypot(P.x - this.x, P.z - this.z), away = -dir * (Math.sin(this.yaw) * (this.x - P.x) + Math.cos(this.yaw) * (this.z - P.z)) > 0;
-          if (this.slack < 1 || (lat > 1.6 + this.turnRoom && away && this.legMax > 2.5) || this.legMax > 13) { this.leg = -dir; this.slack = see(-dir as 1 | -1, 1); this.legMax = 0; if (++this.flips > 4 || this.slack < 1.6) { this.ponder(line, at, 9, bodies); this.move(dt, 0, 0, 4); return; } } }
+        if (plan) { const see = (d: 1 | -1, f: number) => { const q = this.probe(null, 0, 0, 4, d, this.turnTo * d * f * this.kmax, Driver.A, 0.22); return Math.min(q.free, q.wait); }; this.slack = see(dir, 1); const pass = Driver.A.who, yielding = !!pass && Driver.A.wait <= Driver.A.free && Math.abs(pass.v) > 0.4; line.at(at, 0, P); const lat = Math.hypot(P.x - this.x, P.z - this.z), away = -dir * (Math.sin(this.yaw) * (this.x - P.x) + Math.cos(this.yaw) * (this.z - P.z)) > 0;
+          if (!yielding && (this.slack < 1 || (lat > 1.6 + this.turnRoom && away && this.legMax > 2.5) || this.legMax > 13)) { this.leg = -dir; this.slack = see(-dir as 1 | -1, 1); this.legMax = 0; if (++this.flips > 4 || this.slack < 1.6) { this.ponder(line, at, 9, bodies); this.move(dt, 0, 0, 4); return; } } }
         const go = this.leg > 0 ? 1 : -1; speed = want ? go * Math.min(go > 0 ? 2.4 : 1.7, Math.sqrt(3 * Math.max(0, this.slack - 0.3))) : 0; if (this.v * go < -0.1) speed = 0; k = this.turnTo * go * this.kmax; }
     } else {
       if (plan && (speed > 0 || Math.abs(this.v) > 0.3)) this.choose(line, at); const L = this.look; k = this.curve(line, this.x, this.z, this.yaw, at, this.off, this.ahead(Math.abs(this.v)));

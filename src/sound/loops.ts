@@ -1,5 +1,5 @@
 import type { Rand } from '../noise';
-import { Filter, finish, Loop } from './dsp';
+import { convolve, Filter, finish, Loop, Take } from './dsp';
 import type { Place } from './place';
 import type { Job } from './shots';
 
@@ -48,23 +48,25 @@ const BEDS: Record<string, [seconds: number, sr: number, f: (l: Loop) => void]> 
 interface Room { taps: [number, number, number][]; wash: [loud: number, seconds: number, from: number, hz: number, to: number]; long: number; flutter?: number }
 export const ROOMS: Record<Place, Room> = {
   // Open ground: next to nothing for a while, then treelines and slopes far off
-  field: { taps: [[0.34, 0.35, 900], [0.62, 0.42, 700], [1.02, 0.3, 520], [1.5, 0.18, 400]], wash: [0.16, 0.75, 0.22, 900, 260], long: 2.8 },
+  field: { taps: [[0.34, 0.35, 900], [0.62, 0.42, 700], [1.02, 0.3, 520], [1.5, 0.18, 400]], wash: [0.2, 0.62, 0.03, 1700, 260], long: 2.8 },
   village: { taps: [[0.055, 0.6, 2600], [0.098, 0.5, 2200], [0.17, 0.42, 1800], [0.29, 0.3, 1300], [0.55, 0.18, 800]], wash: [0.3, 0.42, 0.04, 2000, 420], long: 1.8 },
   // Long tin halls: hard, quick, a little metallic
   yard: { taps: [[0.038, 0.8, 4200], [0.081, 0.7, 3800], [0.127, 0.6, 3300], [0.21, 0.45, 2700], [0.36, 0.3, 1900]], wash: [0.42, 0.6, 0.02, 3200, 600], long: 2.3, flutter: 0.043 },
   // Streets between towers: returns pile up and take seconds to climb out
   city: { taps: [[0.07, 0.8, 3600], [0.13, 0.75, 3000], [0.22, 0.7, 2600], [0.36, 0.6, 2100], [0.56, 0.5, 1600], [0.85, 0.36, 1100], [1.25, 0.24, 800]], wash: [0.5, 1.05, 0.05, 2600, 340], long: 4 },
 };
-function room(o: Room, r: Rand) {
-  const sr = 32000, n = Math.round(o.long * sr); return [0, 1].map((side) => {
-    const d = new Float32Array(n), [g, T, from, hz, to] = o.wash, f = new Filter('low', sr, hz); for (let i = Math.round(from * sr); i < n; i++) { const t = i / sr - from; if (!(i & 63)) f.tune(to + (hz - to) * Math.exp(-t / T)); d[i] += f.run(r() * 2 - 1) * g * Math.exp(-t / T) * Math.min(1, t / 0.03); }
-    for (const [t, a, h] of o.taps) { const q = new Filter('low', sr, h), at = Math.round((t * (0.94 + r() * 0.12) + side * 0.004 * (r() - 0.5)) * sr), m = Math.round(0.03 * sr); for (let i = 0; i < m && at + i < n; i++) d[at + i] += q.run(i === 0 ? 14 * a : (r() * 2 - 1) * a * Math.exp(-i / m * 5) * 0.8) * (0.7 + 0.3 * r()); }
-    if (o.flutter) for (let k = 1; k < 14; k++) { const at = Math.round((0.02 + o.flutter * k * (side ? 1.03 : 1)) * sr); if (at < n) d[at] += 1.6 * 0.74 ** k * (k & 1 ? 1 : -1); }
-    return finish(d, sr, 0.8, true);
-  });
+function room(o: Room, r: Rand, sr: number, side: number) {
+  const n = Math.round(o.long * sr), d = new Float32Array(n), [g, T, from, hz, to] = o.wash, f = new Filter('low', sr, hz), lump = Math.round(sr * 0.055); let was = 1, now = 1; for (let i = Math.round(from * sr); i < n; i++) { const t = i / sr - from; if (!(i & 63)) f.tune(to + (hz - to) * Math.exp(-t / T)); if (!(i % lump)) { was = now; now = 0.25 + 1.5 * r() ** 1.5; } const u = (i % lump) / lump; d[i] += f.run(r() * 2 - 1) * g * (was + (now - was) * u) * Math.exp(-t / T) * Math.min(1, t / 0.03); }
+  for (const [t, a, h] of o.taps) { const q = new Filter('low', sr, h), at = Math.round((t * (0.94 + r() * 0.12) + side * 0.004 * (r() - 0.5)) * sr), m = Math.round(0.03 * sr); for (let i = 0; i < m && at + i < n; i++) d[at + i] += q.run(i === 0 ? 14 * a : (r() * 2 - 1) * a * Math.exp(-i / m * 5) * 0.8) * (0.7 + 0.3 * r()); }
+  if (o.flutter) for (let k = 1; k < 14; k++) { const at = Math.round((0.02 + o.flutter * k * (0.8 + 0.4 * r())) * sr); if (at < n) d[at] += 1.6 * 0.74 ** k * (k & 1 ? 1 : -1); } return d;
+}
+/** A shot's echo, worked out here once instead of by a live reverb, which cost ten times all the voices together. Left and right hear different walls. */
+function tail(p: Place, heavy: boolean, r: Rand) {
+  const sr = 22050, x = new Take(heavy ? 0.5 : 0.16, sr, r); if (heavy) x.bang(0, 1, [['band', 2200, 0.8, 0.02], ['low', 700, 0.8, 0.05], ['low', 170, 0.7, 0.09]]); else x.bang(0, 1, [['high', 3500, 0.7, 0.005], ['band', 1800, 1, 0.009], ['band', 700, 0.5, 0.022]]);
+  const ch = [0, 1].map((s) => convolve(x.d, room(ROOMS[p], r, sr, s))); let m = 0, n = ch[0].length; for (const c of ch) for (const v of c) m = Math.max(m, Math.abs(v)); while (n > 64 && ch.every((c) => Math.abs(c[n - 1]) < m * 0.004)) n--; return { sr, ch: ch.map((c) => finish(c.slice(0, n), sr, 0.8, true)) };
 }
 export const LOOPED: Job[] = [
   ...Object.entries(LOOPS).map(([key, [s, sr, f]]): Job => ({ key, make: (r) => { const l = new Loop(s, sr, r); f(l); return { sr, ch: [l.done()] }; } })),
-  ...(Object.keys(ROOMS) as Place[]).map((p): Job => ({ key: `room/${p}`, make: (r) => ({ sr: 32000, ch: room(ROOMS[p], r) }) })),
+  ...(Object.keys(ROOMS) as Place[]).flatMap((p) => ['light', 'heavy', 'light', 'heavy'].map((w): Job => ({ key: `tail/${p}/${w}`, make: (r) => tail(p, w === 'heavy', r) }))),
   ...Object.entries(BEDS).map(([key, [s, sr, f]]): Job => ({ key, make: (r) => ({ sr, ch: [0, 1].map(() => { const l = new Loop(s, sr, r); f(l); return l.done(); }) }) })),
 ];

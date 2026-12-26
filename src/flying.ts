@@ -19,6 +19,8 @@ export interface CourseResult { time: number; /** Best before this run */ best: 
 /** Something named to fly through in free flight. Shown by name once it has been flown. */
 export interface GapDef extends Omit<GateDef, 'kind' | 'name'> { name: string; dive?: boolean; /** Marked from the start; the rest are for finding */ shown?: boolean }
 
+/** Assist brakes and holds its place against the wind once the sticks are let go. */
+export function steady(d: Game['drone'], c: { pitch: number; roll: number }) { const R = d.matrix(), n = Math.hypot(R[2], R[8]) || 1, x = -R[2] / n, z = -R[8] / n, f = d.v[0] * x + d.v[2] * z, s = d.v[2] * x - d.v[0] * z, k = (v: number) => Math.max(-0.45, Math.min(0.45, -v * 0.085)); if (Math.abs(c.pitch) < 0.05) c.pitch = k(f); if (Math.abs(c.roll) < 0.05) c.roll = k(s); }
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export class Flying {
   run: Run | null = null; style: Style | null = null; result: CourseResult | null = null; private coach = new Coach(); private ask: { say: LineId | null; now: boolean } = { say: null, now: false }; /** Called with each line as the instructor says it, for the voice */ onSay: (l: Line) => void = (l) => { voice.stop?.(); voice.speak?.(l); }; /** Where the drone comes from the input side, set each frame */ input: Eye['input'] = 'keys'; /** Told when a gap is flown, and when a combo is banked (session total, combo). main.ts saves them */ onGap: (name: string) => void = () => {}; onBank: (run: number, combo: number) => void = () => {};
@@ -30,6 +32,7 @@ export class Flying {
   /** What the instructor is saying, empty for nothing */ get line() { return this.coach.line; }
   /** Gaps already known from earlier visits, and the best score here. */
   remember(gaps: string[], best: number) { if (!this.style) return; for (const n of gaps) if (this.gaps.some((q) => q.def.name === n)) this.found.add(n); this.style.gaps = this.found.size; this.style.best = best; }
+  /** Tricks flown this moment in a lesson, for replays */ get feats(): readonly Trick[] { return this.tricks; }
   /** Where a flight begins. */
   get pad(): { p: Vec3; yaw: number } { const { w, mission: m } = this.g, s = m.course?.start; if (s) return { p: [s.x, w.ground(s.x, s.z), s.z], yaw: yawOf(s.dir) }; return { p: w.home, yaw: w.terrain.map.pad.yaw }; }
 

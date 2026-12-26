@@ -12,7 +12,7 @@ const PINE: Cut[] = [[20, 24, 122, 262], [414, 214, 186, 116, -Math.PI / 2 - 0.3
 const FIR: Cut[] = [[122, 28, 146, 172], [418, 24, 184, 214], [198, 258, 214, 240], [404, 288, 208, 244]];
 const TUFT: Cut[] = [[128, 476, 192, 90], [380, 480, 132, 68], [150, 566, 172, 70], [368, 558, 138, 80]];
 /** Linear albedo each kind is balanced to; scans arrive with very different exposure. */
-const LEAF_ALBEDO: Record<LeafKind, [number, number, number]> = { oak: [0.058, 0.083, 0.024], ash: [0.075, 0.098, 0.030], aspen: [0.150, 0.118, 0.030], bush: [0.066, 0.084, 0.030], pine: [0.048, 0.062, 0.028], spruce: [0.036, 0.053, 0.026] };
+const LEAF_ALBEDO: Record<LeafKind, [number, number, number]> = { oak: [0.058, 0.083, 0.024], ash: [0.075, 0.098, 0.030], aspen: [0.112, 0.103, 0.032], bush: [0.066, 0.084, 0.030], pine: [0.048, 0.062, 0.028], spruce: [0.036, 0.053, 0.026] };
 
 const image = (n: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(`Could not load ${n}. Run npm run assets.`)); i.src = `/assets/foliage/${n}`; });
 const canvas = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -74,7 +74,7 @@ export async function leafAtlases(): Promise<Record<LeafKind, Leaf>> {
 export async function tuftAtlas(): Promise<{ tex: THREE.DataTexture; green: THREE.Color; dry: THREE.Color }> {
   const [g0, d0] = await Promise.all([scan('grass_tall'), scan('grass_tall', 'dry')]), W = 512, H = 256, half = (src: HTMLCanvasElement) => { const c = canvas(W * 2, H * 2), g = ctx(c); TUFT.forEach((q, i) => g.drawImage(piece(src, q), (i % 2) * W + 4, (i >> 1) * H + 4, W - 8, H - 4)); return c; };
   const a = half(g0), b = half(d0), all = canvas(W * 2, H * 4), g = ctx(all); g.drawImage(b, 0, 0); g.drawImage(a, 0, H * 2);
-  const ga = upload(a, [0.064, 0.080, 0.026]), gb = upload(b, [0.165, 0.124, 0.054]); ga.tex.dispose(); gb.tex.dispose(); return { tex: upload(all, null).tex, green: ga.gain, dry: gb.gain };
+  const ga = upload(a, [0.064, 0.080, 0.026]), gb = upload(b, [0.146, 0.122, 0.074]); ga.tex.dispose(); gb.tex.dispose(); return { tex: upload(all, null).tex, green: ga.gain, dry: gb.gain };
 }
 export async function fernMask() { const t = await new THREE.TextureLoader().loadAsync('/assets/foliage/fern_alpha.png'); t.flipY = false; return t; }
 export async function bark(name: string) { const L = new THREE.TextureLoader(), [map, normalMap] = await Promise.all(['diff', 'nor'].map((k) => L.loadAsync(`/assets/foliage/${name}_${k}.jpg`))); for (const t of [map, normalMap]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; } map.colorSpace = THREE.SRGBColorSpace; return { map, normalMap }; }

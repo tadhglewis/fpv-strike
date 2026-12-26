@@ -14,7 +14,7 @@ const MAX_BLOCKS = 640, MAX_CHUNKS = 620, PILE = 0.8;
 export interface Node { mat: MatId; piece: Piece; block: Block | null; lo: Vec3; hi: Vec3; vol: number; boxes: Box[]; /** Rests on the ground */ base: boolean; /** Foundation or floor, which stays */ slab: boolean; /** Held by this part although drawn slightly apart from it */ tie: Node | null; reach: number; dead: boolean; mesh: THREE.Mesh | null; start: number; count: number }
 export interface Block { pos: number[]; nor: number[]; uv: number[]; c: Vec3; h: Vec3 }
 interface Site { id: number; nodes: Node[]; inv: THREE.Matrix4; at: THREE.Vector3; r: number; vol: number; floor: number; down: boolean; hit: boolean; meshes: THREE.Mesh[]; slabs: Node[]; lo: Vec3; hi: Vec3 }
-interface Chunk { mat: MatId; i: number; p: THREE.Vector3; v: THREE.Vector3; q: THREE.Quaternion; w: THREE.Vector3; s: THREE.Vector3; t: number; site: Site; flat: THREE.Quaternion }
+interface Chunk { mat: MatId; i: number; p: THREE.Vector3; v: THREE.Vector3; q: THREE.Quaternion; w: THREE.Vector3; s: THREE.Vector3; t: number; site: Site | null; flat: THREE.Quaternion }
 
 /** Roofs and floors span further than walls of the same stuff */
 const reachOf = (n: Node) => { const s = n.piece.size; return Math.max(REACH[n.mat] ?? 2.2, s && s[1] < 0.5 && s[0] > 2.5 && s[2] > 2.5 ? 4.5 : 0); };
@@ -149,6 +149,7 @@ export class Destruction {
     n.dead = true; n.boxes.forEach((b) => this.grid.remove(b)); const a = n.mesh!.geometry.getAttribute('position') as THREE.BufferAttribute, arr = a.array as Float32Array;
     if (!n.block) this.saved.set(n, arr.slice(n.start * 3, (n.start + n.count) * 3)); arr.fill(0, n.start * 3, (n.start + n.count) * 3); a.addUpdateRange(n.start * 3, n.count * 3); a.needsUpdate = true;
     if (n.block && --n.mesh!.userData.left === 0) n.mesh!.visible = false;
+    this.onBreak?.(n);
   }
   private drop(n: Node, s: Site, P: THREE.Vector3 | null, speed: number) {
     if (n.dead) return; this.hide(n); const M = n.piece.size ? n.piece.M : null, c = new THREE.Vector3(...(n.block?.c ?? [0, 0, 0])), h: Vec3 = [...(n.block?.h ?? (n.piece.size ? n.piece.size.map((v) => v / 2) as Vec3 : [0.3, 0.1, 0.3]))], q = new THREE.Quaternion(); if (M) { c.applyMatrix4(M); q.setFromRotationMatrix(M); } else if (!n.block) c.set((n.lo[0] + n.hi[0]) / 2, (n.lo[1] + n.hi[1]) / 2, (n.lo[2] + n.hi[2]) / 2).applyMatrix4(s.inv.clone().invert());
@@ -157,21 +158,29 @@ export class Destruction {
     if (r() < (P ? 0.4 : 0.16)) this.onDust([c.x, c.y, c.z], P ? 1.1 : 1.6);
   }
   /** Loose pieces of one material. Made up front, so the first blast does not wait for a shader. */
+  /** Have these loose pieces at hand before the first is thrown, so that it does not make the game stutter */
+  stock(...mats: MatId[]) { for (const m of mats) this.pool(m); }
   private pool(mat: MatId) {
     let e = this.inst.get(mat); if (!e) { const im = new THREE.InstancedMesh(this.shape, this.mats[mat], MAX_CHUNKS); im.count = 0; im.frustumCulled = false; im.castShadow = im.receiveShadow = true; this.group.add(im); this.inst.set(mat, e = { im, next: 0, live: new Set() }); } return e;
   }
-  private chunk(mat: MatId, p: THREE.Vector3, v: THREE.Vector3, q: THREE.Quaternion, s: THREE.Vector3, site: Site) {
+  private chunk(mat: MatId, p: THREE.Vector3, v: THREE.Vector3, q: THREE.Quaternion, s: THREE.Vector3, site: Site | null) {
     const e = this.pool(mat);
     let i = e.next; for (let k = 0; k < MAX_CHUNKS && e.live.has(i); k++) i = (i + 1) % MAX_CHUNKS; if (e.live.has(i)) return; e.next = (i + 1) % MAX_CHUNKS; e.im.count = Math.max(e.im.count, i + 1); e.live.add(i); const r = this.r;
     const thin = s.x <= s.y && s.x <= s.z ? 0 : s.y <= s.z ? 1 : 2, flat = new THREE.Quaternion().setFromEuler(new THREE.Euler((r() - 0.5) * 0.7, r() * 6.28, (r() - 0.5) * 0.7, 'YXZ')); if (thin !== 1) flat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(...(thin ? [1, 0, 0] : [0, 0, 1]) as Vec3), Math.PI / 2));
     this.chunks.push({ mat, i, p: p.clone(), v, q: q.clone(), w: new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(2 + v.length() * 0.9), s, t: 0, site, flat });
   }
-  private top(x: number, z: number, s: Site) { const g = this.ground(x, z), a = new THREE.Vector3(x, g, z).applyMatrix4(s.inv), slab = s.slabs.find((n) => a.x > n.lo[0] && a.x < n.hi[0] && a.z > n.lo[2] && a.z < n.hi[2]); return Math.max(g, slab ? g + slab.hi[1] - a.y : g) + (this.pile.get(this.cell(x, z))?.h ?? 0); }
+  /** Throw a loose piece that came off something this class does not keep */
+  throwPiece(mat: MatId, p: THREE.Vector3, v: THREE.Vector3, size: THREE.Vector3) { this.chunk(mat, p, v, new THREE.Quaternion(), size, null); }
+  /** Whether a building has lost anything since the start */
+  scratched(id: number) { const s = this.site(id); return !!s && (s.down || (s.hit && s.nodes.some((n) => n.dead && !n.slab))); }
+  private top(x: number, z: number, s: Site | null) { const g = this.ground(x, z); if (!s) return g + (this.pile.get(this.cell(x, z))?.h ?? 0); const a = new THREE.Vector3(x, g, z).applyMatrix4(s.inv), slab = s.slabs.find((n) => a.x > n.lo[0] && a.x < n.hi[0] && a.z > n.lo[2] && a.z < n.hi[2]); return Math.max(g, slab ? g + slab.hi[1] - a.y : g) + (this.pile.get(this.cell(x, z))?.h ?? 0); }
   private cell(x: number, z: number) { return Math.floor(x / PILE) + ',' + Math.floor(z / PILE); }
   private rest(c: Chunk) {
     const k = this.cell(c.p.x, c.p.z), e = this.pile.get(k) ?? this.pile.set(k, { h: 0, box: null }).get(k)!, under = this.top(c.p.x, c.p.z, c.site) - e.h; e.h = Math.min(1.9, e.h + Math.min(0.5, c.s.x * c.s.y * c.s.z / (PILE * PILE) * 0.8));
     if (e.h > 0.3) { if (e.box) this.grid.remove(e.box); const x = (Math.floor(c.p.x / PILE) + 0.5) * PILE, z = (Math.floor(c.p.z / PILE) + 0.5) * PILE, h = e.h / 2; e.box = { c: [x, under + h, z], h: [PILE / 2, h, PILE / 2], m: [1, 0, 0, 0, 1, 0, 0, 0, 1], r: Math.hypot(PILE / 2, h, PILE / 2), what: 'rubble' }; this.grid.add(e.box); }
   }
+  /** For replays: told of every part or block that comes away, and a look at the loose pieces and at how whole parts were */ onBreak: ((n: Node) => void) | null = null;
+  get flung(): readonly Readonly<Chunk>[] { return this.chunks; } get pools(): ReadonlyMap<MatId, { im: THREE.InstancedMesh }> { return this.inst; } get whole(): ReadonlyMap<Node, Float32Array> { return this.saved; }
   /** Quick enough to call every frame: does nothing once the dust settles. */
   update(dt: number) {
     if (this.falling.length) { for (const f of this.falling) f.t -= dt; const now = this.falling.filter((f) => f.t <= 0); if (now.length) { this.falling = this.falling.filter((f) => f.t > 0); for (const f of now) this.drop(f.n, f.s, null, 0); } }

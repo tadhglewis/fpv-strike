@@ -2,7 +2,7 @@ import type { Drone } from './physics';
 import { bank } from './sound/bank';
 import { Crowd, type Ear } from './sound/crowd';
 import { Motors, type View } from './sound/motors';
-import { air, bearing, blastBake, blastSource, fade, placeOf, Pool, rangeOf, SOURCES, SPEED, type At, type Place, type Source, type SourceId, type Voice } from './sound/place';
+import { air, bearing, blastBake, blastSource, fade, placeOf, Pool, rangeOf, SOURCES, SPEED, type At, type Source, type SourceId, type Voice } from './sound/place';
 import { RadioVoice, type VoiceOptions } from './sound/radio-voice';
 
 /** What made a shot. Every call below says what happened and where; how it sounds from here is worked out in this file. */
@@ -21,8 +21,8 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a), clamp = (v: 
  * effects, engines, background -> [ground station filter] -> with the drone's own motors -> [ears ringing] -> [steps back for the radio] -> volume -> limiter. Radio voice and interface sounds join at the volume.
  */
 export class Sound {
-  ctx: BaseAudioContext | null = null; master!: GainNode; volume = 0.6; voiceVolume = 0.8; /** Most one-shots heard at once */ static readonly ROOM = 26; readonly pool = new Pool(Sound.ROOM);
-  private fx!: GainNode; private motorBus!: GainNode; private beds!: GainNode; private remote!: BiquadFilterNode; private far!: GainNode; private muffle!: BiquadFilterNode; private duck!: GainNode; private uiBus!: GainNode; private link!: GainNode; private send!: GainNode; private voiceBus!: GainNode; private room: ConvolverNode | null = null; private roomOf: Place | null = null;
+  ctx: BaseAudioContext | null = null; master!: GainNode; volume = 0.6; voiceVolume = 0.8; /** Most one-shots heard at once */ static readonly ROOM = 26; readonly pool = new Pool(Sound.ROOM); readonly echoes = new Pool(8, 14);
+  private fx!: GainNode; private motorBus!: GainNode; private beds!: GainNode; private remote!: BiquadFilterNode; private far!: GainNode; private muffle!: BiquadFilterNode; private duck!: GainNode; private uiBus!: GainNode; private link!: GainNode; private voiceBus!: GainNode; private own!: GainNode; private world!: GainNode; private out!: AudioNode;
   private motors!: Motors; private crowd!: Crowd; private radioVoice!: RadioVoice; private loops = new Map<string, { s: AudioBufferSourceNode; g: GainNode }>(); private moving: { pan: StereoPannerNode; low: BiquadFilterNode; top: number; p: At; to: number; was: number }[] = [];
   private beepT = 0; private last = new Map<string, number>(); private ears: { p: At; from: 'air' | 'station' | 'ground' } = { p: [0, 0, 0], from: 'ground' }; private ear: Ear = { p: [0, 0, 0], m: null, fixed: 60 }; private view: View = 'ground'; private paused = false; private leaves = 0.3; private agl = 0; private seenAt = -9; private at: Scene = { map: '', sky: 'day', war: true }; private menu = false; private jam = 0; private t = 0; private bangT = -99; private birdT = 2; private rumbleT = 3; private heliT = -9; private keyT = -9; private fireT = 0; private numb = 0;
 
@@ -34,9 +34,12 @@ export class Sound {
     // The limiter lets the first milliseconds of a bang through; this rounds them off below full scale
     const curve = new Float32Array(2049); for (let i = 0; i < 2049; i++) { const x = (i / 1024 - 1) * 2, a = Math.abs(x); curve[i] = Math.sign(x) * (a < 0.7 ? a : 0.7 + 0.27 * Math.tanh((a - 0.7) / 0.27)); } roof.curve = curve; const half = gain(0.5); this.master.connect(lim).connect(half).connect(roof).connect(c.destination);
     this.duck = gain(); this.duck.connect(this.master); this.uiBus = gain(0.8); this.uiBus.connect(this.master); this.voiceBus = gain(this.voiceVolume); this.voiceBus.connect(this.master); this.link = gain(); this.link.connect(this.duck);
-    this.muffle = c.createBiquadFilter(); this.muffle.type = 'lowpass'; this.muffle.frequency.value = 20000; this.muffle.Q.value = 0.3; this.muffle.frequency.automationRate = 'k-rate'; this.muffle.connect(this.duck); this.far = gain(); this.remote = c.createBiquadFilter(); this.remote.type = 'lowpass'; this.remote.frequency.value = 20000; this.remote.Q.value = 0.3; this.remote.frequency.automationRate = 'k-rate'; this.remote.connect(this.far).connect(this.muffle);
-    this.fx = gain(); this.fx.connect(this.remote); this.motorBus = gain(); this.motorBus.connect(this.remote); this.beds = gain(); this.beds.connect(this.remote); const own2 = gain(0.9); own2.connect(this.muffle); this.send = gain(); this.send.channelCount = 1; this.send.channelCountMode = 'explicit';
-    this.motors = new Motors(c, own2); this.crowd = new Crowd(c, this.motorBus); this.radioVoice = new RadioVoice(c, this.voiceBus, (until) => { const t = c.currentTime, g = this.duck.gain; g.cancelScheduledValues(t); if (until > t) g.setTargetAtTime(0.36, t, 0.05); g.setTargetAtTime(1, Math.max(t, until), 0.22); });
+    this.muffle = c.createBiquadFilter(); this.muffle.type = 'lowpass'; this.muffle.frequency.value = 20000; this.muffle.Q.value = 0.3; this.muffle.frequency.automationRate = 'k-rate'; this.muffle.connect(this.duck); this.far = gain(); this.remote = c.createBiquadFilter(); this.remote.type = 'lowpass'; this.remote.frequency.value = 20000; this.remote.Q.value = 0.3; this.remote.frequency.automationRate = 'k-rate'; this.world = gain(); this.remote.connect(this.far).connect(this.world).connect(this.muffle);
+    this.fx = gain(); this.fx.connect(this.remote); this.motorBus = gain(); this.motorBus.connect(this.remote); this.beds = gain(); this.beds.connect(this.remote); this.own = gain(0.4); this.own.connect(this.muffle); this.out = roof;
+    this.motors = new Motors(c, this.own); this.crowd = new Crowd(c, this.motorBus); this.radioVoice = new RadioVoice(c, this.voiceBus, (until) => {
+      // The fight steps back a long way, or nobody could follow a word of it. Your own drone only a little, since you fly by it
+      const t = c.currentTime; for (const [n, to] of [[this.duck, 0.36], [this.world, 0.5], [this.link, 0.7]] as const) { const g = n.gain; g.cancelScheduledValues(t); if (until > t) g.setTargetAtTime(to, t, 0.05); g.setTargetAtTime(1, Math.max(t, until), 0.22); }
+    });
   }
   setVolume(v: number) { this.volume = v; if (this.ctx) this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02); }
   setVoice(v: number) { this.voiceVolume = v; if (this.ctx) this.voiceBus.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02); }
@@ -47,7 +50,7 @@ export class Sound {
   /** Where the player hears from: in the air with the drone, in the Reaper's ground station far from everything, or standing by the pad. */
   listen(p: At, from: 'air' | 'station' | 'ground') { this.ears.p = p; this.ears.from = from; this.place(); }
   /** The camera's world matrix, so that left is left, and what kind of view it is. Every frame. */
-  hear(o: { cam: At; view?: View; paused?: boolean; /** Metres above ground */ agl?: number; /** 0..1 how much foliage is around */ leaves?: number }) { this.ear.m = o.cam; this.view = o.view ?? this.view; this.paused = !!o.paused; this.agl = o.agl ?? 0; this.leaves = o.leaves ?? 0.3; this.seenAt = this.ctx?.currentTime ?? 0; this.place(); }
+  hear(o: { cam: At; view?: View; paused?: boolean; /** Metres above ground */ agl?: number; /** 0..1 how much foliage is around */ leaves?: number }) { this.ear.m = o.cam; this.view = o.view ?? this.view; if (this.paused !== !!o.paused) { this.paused = !!o.paused; this.radioVoice?.hold(this.paused); } this.agl = o.agl ?? 0; this.leaves = o.leaves ?? 0.3; this.seenAt = this.ctx?.currentTime ?? 0; this.place(); }
   private place() { const e = this.ears, m = this.ear.m, seen = m && (this.ctx?.currentTime ?? 0) - this.seenAt < 1; this.ear.fixed = e.from === 'station' ? 130 : e.from === 'ground' && !seen ? 60 : null; if (e.from === 'ground' && seen) { this.eye[0] = m[12]; this.eye[1] = m[13]; this.eye[2] = m[14]; this.ear.p = this.eye; } else this.ear.p = e.p; }
   private eye = [0, 0, 0];
   private dist(p: At) { const e = this.ear; return e.fixed ?? Math.hypot(p[0] - e.p[0], p[1] - e.p[1], p[2] - e.p[2]); }
@@ -57,14 +60,11 @@ export class Sound {
   private broken = false;
   private run(d: Drone | null, noise: number, remote: boolean) {
     const c = this.ctx; if (!c) return; const t = c.currentTime, dt = clamp(t - this.t, 0, 0.1); this.t = t; this.jam = noise; if (t - this.seenAt > 1) this.view = remote ? 'station' : d ? 'onboard' : 'ground'; const station = remote || this.ears.from === 'station' || this.view === 'station', view: View = station ? 'station' : this.view, set = (p: AudioParam, v: number, k: number) => p.setTargetAtTime(v, t, k);
-    this.motors.update(station ? null : d, view); set(this.remote.frequency, station ? 1300 : 20000, 0.1); set(this.far.gain, station ? 0.42 : 1, 0.1); set(this.fx.gain, this.paused ? 0.3 : 1, 0.1); set(this.motorBus.gain, this.paused || this.menu ? 0 : 1, 0.1);
+    this.motors.update(station ? null : d, view); set(this.remote.frequency, station ? 1300 : 20000, 0.1); set(this.far.gain, station ? 0.42 : 1, 0.1); set(this.fx.gain, this.paused ? 0.3 : 1, 0.1); set(this.motorBus.gain, this.paused || this.menu ? 0 : this.at.war && !station ? 1.6 : 1, 0.1); set(this.own.gain, this.at.war ? 0.6 : 0.4, 0.1); // guns are loud, so on the war side motors and engines have to be too
     if (!this.paused) this.crowd.update(this.ear, dt); if (this.ear.m && this.ear.fixed === null) for (let i = this.moving.length - 1; i >= 0; i--) { const q = this.moving[i]; if (q.to < t) { this.moving[i] = this.moving[this.moving.length - 1]; this.moving.pop(); continue; } const b = bearing(this.ear.m, q.p, this.ear.p); if (Math.abs(b.pan - q.was) < 0.02) continue; q.was = b.pan; set(q.pan.pan, b.pan, 0.04); set(q.low.frequency, q.top * (1 - 0.45 * b.behind), 0.05); }
-    this.echo(); this.level('static', this.link, clamp(noise) * 0.085 + (station && d ? 0.008 : 0), 0.03); this.level('turboprop', this.link, station && d && !this.paused ? (this.view === 'chase' ? 0.12 : 0.022) : 0, 0.3); this.backdrop(t, dt, d, station);
+    this.level('static', this.link, clamp(noise) * 0.085 + (station && d ? 0.008 : 0), 0.03); this.level('turboprop', this.link, station && d && !this.paused ? (this.view === 'chase' ? 0.12 : 0.022) : 0, 0.3); this.backdrop(t, dt, d, station);
   }
   private level(key: string, out: AudioNode, v: number, k: number) { let l = this.loops.get(key); const c = this.ctx!; if (!l) { if (v < 0.0005) return; const b = bank.get(key); if (!b) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g).connect(out); s.start(c.currentTime, Math.random() * b.duration); l = { s, g }; this.loops.set(key, l); } l.g.gain.setTargetAtTime(v, c.currentTime, k); }
-  /** An echo has to be at the output's own sample rate. */
-  private fit(b: AudioBuffer) { const sr = this.ctx!.sampleRate, k = b.sampleRate / sr; if (k === 1) return b; const o = new AudioBuffer({ length: Math.floor(b.length / k) - 1, sampleRate: sr, numberOfChannels: b.numberOfChannels }); for (let c = 0; c < b.numberOfChannels; c++) { const x = b.getChannelData(c), y = o.getChannelData(c); for (let i = 0; i < y.length; i++) { const f = i * k, j = Math.floor(f); y[i] = x[j] + ((x[j + 1] ?? 0) - x[j]) * (f - j); } } return o; }
-  private echo() { const want = placeOf(this.at.map); if (want === this.roomOf) return; const b = bank.get(`room/${want}`); if (!b) return; const n = this.ctx!.createConvolver(); n.buffer = this.fit(b); if (this.room) { const old = this.room; this.send.disconnect(); old.disconnect(); } this.send.connect(n).connect(this.fx); this.room = n; this.roomOf = want; }
   /** Air, leaves, birds, insects, the hum of a city, and on the war side guns beyond the horizon */
   private backdrop(t: number, dt: number, d: Drone | null, station: boolean) {
     const s = this.at, night = s.sky === 'night', flying = !!d && !station && this.view !== 'ground', near = flying ? clamp(1 - this.agl / 70) : 1, k = station ? 0 : (this.menu ? 0.6 : 1) * (flying ? 0.45 : 1), town = placeOf(s.map) === 'city', hush = t - this.bangT < 7 ? 0.15 : 1;
@@ -80,9 +80,14 @@ export class Sound {
     const c = this.ctx, b = c && bank.get(key); if (!c || !b) return null; const t = c.currentTime, dist = o.dist ?? (p ? this.dist(p) : 0); if (dist > S.reach) return null; const flat = !p || this.ear.fixed !== null, dir = !flat && this.ear.m ? bearing(this.ear.m, p!, this.ear.p) : { pan: 0, behind: 0 }, g = (o.flat ? 1 : fade(S.level, S.r0, dist)) * (o.gain ?? 1); if (g < 0.004) return null;
     const from = t + (o.late ?? 0) + (this.ear.fixed === null && p ? dist / SPEED : 0), rate = o.rate ?? rand(0.955, 1.045), to = from + b.duration / rate, v = this.pool.ask(t, from, to, S.rank * (0.25 + g)); if (!v) return null;
     const s = c.createBufferSource(), low = c.createBiquadFilter(), q = c.createGain(), pan = c.createStereoPanner(), top = Math.min(o.top ?? 19000, air(dist)); s.buffer = b; s.playbackRate.value = rate; low.type = 'lowpass'; low.Q.value = 0.3; low.frequency.automationRate = 'k-rate'; low.frequency.value = top * (1 - 0.45 * dir.behind); q.gain.value = g * (1 - 0.18 * dir.behind); pan.pan.value = o.pan ?? dir.pan; s.connect(low).connect(q).connect(pan).connect(this.fx);
-    const wet = S.wet * (0.5 + 0.9 * clamp(dist / 260)); let echo: GainNode | null = null; if (wet > 0.02 && this.room && this.ear.fixed === null) { echo = c.createGain(); echo.gain.value = wet; q.connect(echo).connect(this.send); }
-    s.start(from); s.onended = () => { pan.disconnect(); echo?.disconnect(); }; v.cut = () => { const n = c.currentTime; if (from > n) { s.stop(); return; } q.gain.setTargetAtTime(0, n, 0.012); s.stop(n + 0.06); };
+    if (S.wet > 0.02 && this.ear.fixed === null) this.echo(S, g, dist, from);
+    s.start(from); s.onended = () => { pan.disconnect(); }; v.cut = () => { const n = c.currentTime; if (from > n) { s.stop(); return; } q.gain.setTargetAtTime(0, n, 0.012); s.stop(n + 0.06); };
     if (!flat && o.pan === undefined && to - t > 0.45) this.moving.push({ pan, low, top, p: [p![0], p![1], p![2]], to, was: dir.pan }); return v;
+  }
+  /** What the place gives back: field, village, yard or street. A handful at once is plenty, since the next shot covers the last one's echo. */
+  private echo(S: Source, g: number, dist: number, from: number) {
+    const c = this.ctx!, heavy = S.level >= 0.95, w = heavy ? 'heavy' : 'light', t = c.currentTime, k = g * S.wet * (0.7 + 1.1 * clamp(dist / 260)); if (k < 0.004 || !this.may('tail' + w, heavy ? 0.14 : 0.075)) return; const b = bank.get(`tail/${placeOf(this.at.map)}/${w}`); if (!b) return;
+    const rate = rand(0.93, 1.07), v = this.echoes.ask(t, from, from + b.duration / rate, k); if (!v) return; const s = c.createBufferSource(), low = c.createBiquadFilter(), q = c.createGain(); s.buffer = b; s.playbackRate.value = rate; low.type = 'lowpass'; low.Q.value = 0.3; low.frequency.value = air(dist * 1.6); q.gain.value = k; s.connect(low).connect(q).connect(this.fx); s.start(from); s.onended = () => q.disconnect(); v.cut = () => { q.gain.setTargetAtTime(0, c.currentTime, 0.03); s.stop(Math.max(from, c.currentTime) + 0.12); };
   }
   /** A building coming down */
   collapse(p: At, volume: number) { if (!this.may('collapse', SOURCES.collapse.gap)) return; const k = clamp((volume / 40) ** 0.3, 0.45, 1.8), S = { ...SOURCES.collapse, r0: SOURCES.collapse.r0 * k, level: SOURCES.collapse.level * Math.min(1.4, k) }, d = this.dist(p); this.shot(d < 160 ? 'collapse/near' : 'collapse/far', S, p, { late: 0.1, rate: rand(0.92, 1.02) / k ** 0.25 }); this.bangT = this.ctx?.currentTime ?? 0; }
@@ -95,14 +100,14 @@ export class Sound {
   private deafen(k: number, late: number) { const t = this.ctx!.currentTime + late, f = this.muffle.frequency, back = 0.7 + 1.3 * k; if (t + back < this.numb) return; this.numb = t + back; f.cancelScheduledValues(t); f.setValueAtTime(20000, t + 0.05); f.exponentialRampToValueAtTime(1900 - 1350 * k, t + 0.16); f.setValueAtTime(1900 - 1350 * k, t + 0.16 + 0.35 * k); f.exponentialRampToValueAtTime(20000, t + 0.2 + back); }
   /** One shot of a weapon at p. */
   gunfire(p: At, w: Gunfire) {
-    if (!this.at.war) return; const S: Source = SOURCES[w as SourceId], d = this.dist(p); if (d > S.reach) return; const r = rangeOf(d * rand(0.88, 1.12), S.r0); if (!this.may(w + r, S.gap * (r === 'near' ? 1 : 1.7))) return; this.shot(`${w}/${r}`, S, p); this.bangT = this.ctx!.currentTime;
+    if (!this.at.war) return; const S: Source = SOURCES[w as SourceId], d = this.dist(p); if (d > S.reach) return; const r = rangeOf(d * rand(0.88, 1.12), S.r0); if (!this.may(w + r, S.gap * (r === 'near' ? 1 : 1.7))) return; this.shot(`${w}/${r}`, S, p, { gain: rand(0.78, 1.12) }); this.bangT = this.ctx!.currentTime;
   }
   /** A round going past the player at p, `miss` metres away. Give the muzzle it came `from` and the snap is heard when the bullet gets here, ahead of the shot itself. */
   nearMiss(p: At, miss: number, from?: At) { if (!this.at.war || !this.may('snap', SOURCES.snap.gap)) return; const late = from ? Math.hypot(from[0] - p[0], from[1] - p[1], from[2] - p[2]) / 850 : 0, pan = rand(0.15, 0.7) * (Math.random() < 0.5 ? -1 : 1); this.shot('snap', SOURCES.snap, p, { dist: miss, late, pan }); if (miss < 3 && Math.random() < 0.6) this.shot('whizz', { ...SOURCES.snap, rank: 1 }, p, { dist: miss, late: late + 0.004, gain: 0.35, pan: -pan * 0.5 }); }
   /** A round striking something */
   impact(p: At, on: Surface, big = 1) { if (!this.may('impact', SOURCES.impact.gap)) return; if (on === 'dirt' && this.at.mud && this.at.mud(p[0], p[2]) > 0.5) on = 'mud'; this.shot(`hit/${on === 'metal' && Math.random() < 0.3 ? 'zing' : on}`, SOURCES.impact, p, { gain: Math.min(2, big ** 0.6), rate: rand(0.88, 1.12) / big ** 0.12 }); }
   /** A flak shell bursting in the air */
-  flakBurst(p: At, big = false) { if (!this.at.war || !this.may('burst', SOURCES.burst.gap)) return; const S = SOURCES.burst; this.shot('burst', big ? { ...S, level: 1, r0: 40 } : S, p, { rate: rand(0.9, 1.1) * (big ? 0.72 : 1), ...(this.ear.fixed !== null && { dist: big ? 60 : 130 }) }); }
+  flakBurst(p: At, big = false) { if (!this.at.war || !this.may('burst', SOURCES.burst.gap)) return; const S = SOURCES.burst; this.shot('burst', big ? { ...S, level: 1.5, r0: 40 } : S, p, { rate: rand(0.9, 1.1) * (big ? 0.72 : 1), ...(this.ear.fixed !== null && { dist: big ? 60 : 130 }) }); }
   /** The drone hitting something, by the name of what it hit, at this many metres a second */
   crash(p: At, what: string, speed: number) { if (!this.may('crash', 0.09)) return; const k = clamp(speed / 12, 0.12, 1), S = SOURCES.crash; let on = stuffOf(what); if (on === 'dirt' && this.at.mud && this.at.mud(p[0], p[2]) > 0.5) on = 'mud'; this.shot(`hit/${on}`, S, p, { gain: 0.3 + k, rate: rand(0.93, 1.05) * (1.12 - 0.3 * k) }); if (k > 0.2) this.shot('hit/quad', S, p, { gain: k * 0.8, late: 0.004 }); }
   /** Something solid flashing past close by, `side` -1 left to 1 right */
@@ -119,7 +124,7 @@ export class Sound {
   fires(list: { x: number; y: number; z: number; fire: number; size: number }[]) { if (!this.crowd || this.t - this.fireT < 0.2) return; this.fireT = this.t; for (const f of list) this.crowd.set(f, [f.x, f.y, f.z], 'fire', { effort: clamp(f.fire * 0.6 + f.size * 0.12), speed: 0, keep: 0.6 }); }
   /** One rotor blade passing. Only for callers that do not run the helicopter through engine(). */
   rotor(p: At) { if (this.crowd && this.t - this.heliT > 1) this.crowd.set(p as object, p, 'heli', { effort: 0.6, keep: 0.4 }); }
-  get stats() { return { voices: this.pool.at(this.ctx?.currentTime ?? 0), peak: this.pool.peak, held: this.pool.list.length, refused: this.pool.refused, cut: this.pool.cut, engines: this.crowd?.playing ?? 0, made: bank.made, ready: bank.ready, took: Math.round(bank.took), stall: +bank.stall.toFixed(1) }; }
+  get stats() { return { voices: this.pool.at(this.ctx?.currentTime ?? 0), echoes: this.echoes.at(this.ctx?.currentTime ?? 0), echoPeak: this.echoes.peak, peak: this.pool.peak, held: this.pool.list.length, refused: this.pool.refused, cut: this.pool.cut, engines: this.crowd?.playing ?? 0, made: bank.made, ready: bank.ready, took: Math.round(bank.took), stall: +bank.stall.toFixed(1) }; }
 
   // ------------------------------------------------------------ interface and radio
   private plain(key: string, gain: number, out: AudioNode, rate = 1, late = 0) { const c = this.ctx, b = c && bank.get(key); if (!c || !b) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = gain; s.connect(g).connect(out); s.start(c.currentTime + late); s.onended = () => g.disconnect(); }
@@ -139,4 +144,6 @@ export class Sound {
   /** Fetch a clip ahead of time; resolves to its length, 0 if missing. voiceLength() then gives the same at once. */
   loadVoice(url: string): Promise<number> { return this.radioVoice ? this.radioVoice.load(url) : Promise.resolve(0); }
   voiceLength(url: string) { return this.radioVoice?.length(url); }
+  /** Everything that may be said in the mission about to start. Clips from the last one are let go. */
+  keepVoices(urls: string[]) { this.radioVoice?.stop(); this.radioVoice?.keep(urls); }
 }

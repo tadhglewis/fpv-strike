@@ -1,3 +1,4 @@
+import { footpath } from './footpath';
 import * as THREE from 'three';
 import type { Game } from './game';
 import type { Vec3 } from './physics';
@@ -55,6 +56,8 @@ export interface Mate { x: number; z: number; out: boolean; supp: number; busy: 
 export function pickRescuer(at: P2, mates: Mate[], fighting: boolean): number {
   const free = mates.filter((m) => !m.out && !m.busy).length; if (free < (fighting ? 2 : 1)) return -1; let best = -1, d = 45; mates.forEach((m, i) => { if (m.out || m.busy || m.supp > 0.55) return; const q = Math.hypot(m.x - at[0], m.z - at[1]) + (m.type === 'at' || m.type === 'gunner' ? 12 : m.type === 'medic' ? -25 : 0); if (q < d) { d = q; best = i; } }); return best;
 }
+/** Whether a man is in the cover he was sent to, or at the corner of it he fires from. */
+export const atSpot = (p: ArrayLike<number>, s: { at: P2; out: P2 }) => [s.at, s.out].some((q) => Math.hypot(p[0] - q[0], p[2] - q[1]) < 1.2);
 /** Half a squad runs while the other half shoots, then they swap. */
 export const bounding = (i: number, phase: number) => (i + phase) % 2 === 0;
 /** Whose doing a hit was */
@@ -67,6 +70,14 @@ export function flakMiss(at: Vec3, aimed: Vec3) { return Math.hypot(at[0] - aime
 export const flakReach = (shell: boolean, turning: number) => (shell ? 0.85 : 0.4) / (1 + (turning / 14) ** 2);
 /** Where something will be after t seconds if it does not turn. */
 export const lead = (p: ArrayLike<number>, v: ArrayLike<number>, t: number): Vec3 => [p[0] + v[0] * t, p[1] + v[1] * t, p[2] + v[2] * t];
+/** Metres at which a flak crew can find a small drone at all */
+export const flakSight = (night: boolean) => (night ? 220 : 300);
+/** Seconds a flak crew needs to find a drone in plain view: long far away, longer in the dark or behind their backs, and short once they have been shooting at it. */
+export function flakSpot(dist: number, night: boolean, behind: boolean, roused: boolean) { return (0.7 + 3.3 * (dist / 300) ** 1.4) * (night ? 1.6 : 1) * (behind ? 1.8 : 1) * (roused ? 0.4 : 1); }
+/** How widely flak strays round the point it is aimed at, in metres: by distance, wild for the first second or two, and never perfect against something this small. */
+export const flakStray = (dist: number, tracking: number, night: boolean) => (dist * 0.018 + 3 + 5 * Math.exp(-tracking / 1.2)) * (night ? 1.25 : 1);
+/** The same for the machine gun on a carrier. Its rounds have to touch the drone, so it is dangerous close up and to anyone who flies at it for long. */
+export const gunStray = (dist: number, tracking: number) => dist * 0.022 + 0.8 + 4 * Math.exp(-tracking / 1.5);
 /** Chance that one burst of flak finds the Reaper, which cannot dodge like a drone but can bank away. */
 export const reaperHit = (dist: number, bank: number) => 0.42 * clamp(1.35 - dist / 1500, 0, 1) * (Math.abs(bank) > 0.6 ? 0.35 : 1);
 
@@ -88,7 +99,7 @@ export class Team {
   threat(now: number): Vec3 | null { let x = 0, y = 0, z = 0, w = 0; for (const [t, c] of this.contacts) { if (t.out || now - c.t > 25) continue; const k = 1 / (20 + Math.hypot(c.p[0] - this.at[0], c.p[2] - this.at[1])) ** 2; x += c.p[0] * k; y += c.p[1] * k; z += c.p[2] * k; w += k; } return w ? [x / w, y / w, z / w] : now - this.last < 15 ? this.heard : null; }
 }
 /** What a vehicle's gunner is up to. big: seconds to the next main gun shot. gap: seconds to the next round. since: when the target was last in sight. */
-interface Gun { t: number; burst: number; big: number; gap: number; next: number; target: Thing | 'drone' | 'reaper' | null; since: number; sprung: number; at: Vec3 | null; off: number; hitT: number; from: Vec3 | null; /** Squads made of those who climbed out, and how many did */ fight?: SquadDef; crew?: SquadDef; freed: number }
+interface Gun { t: number; burst: number; big: number; gap: number; next: number; target: Thing | 'drone' | 'reaper' | null; since: number; sprung: number; at: Vec3 | null; off: number; hitT: number; from: Vec3 | null; /** Flak: how nearly it has found the drone, 0 to 1, when it last looked, and when it found it and lost it */ heed: number; looked: number; found: number; lost: number; /** Squads made of those who climbed out, and how many did */ fight?: SquadDef; crew?: SquadDef; freed: number }
 interface Shell { fire: 'shell' | 'rocket' | 'arty'; p: Vec3; a: Vec3; b: Vec3; t: number; T: number; to: Unit | null; by: By; from: Vec3; high: number; smoke: number; mesh: THREE.Object3D | null }
 interface Puff { t: number; at: Vec3; kind: 'drone' | 'round' | 'show' | 'hit' }
 /** Machine-gun and cannon habits: rounds a second, rounds in a burst, seconds between bursts, reach, spread in radians */
@@ -116,13 +127,13 @@ export class Combat {
   private clip(s: Soldier) { return s.kit.type === 'gunner' ? 100 : s.kit.type === 'marksman' ? 10 : 30; }
   /** People climbing out of a vehicle: a frightened crew, or troops ready to fight. */
   private bail(u: Unit, n: number, ways: Exit[], who: 'troops' | 'crew') {
-    const g = this.g, G = this.gun(u), room = 84 - g.squad.length; this.freed += n; n = Math.min(n, room); if (n <= 0) return; const troops = who === 'troops' ? n : Math.max(0, n - 3), from = u.threat ?? G.from, s = Math.sin(u.yaw), c = Math.cos(u.yaw), away = from ? Math.atan2(u.pos[0] - from[0], u.pos[2] - from[2]) : u.yaw;
+    const g = this.g, G = this.gun(u), room = 84 - g.squad.length; this.freed += n; n = Math.min(n, room); if (n <= 0) return; const troops = who === 'troops' ? n : Math.max(0, n - 3), from = u.threat ?? G.from, s = Math.sin(u.yaw), c = Math.cos(u.yaw), away = from ? Math.atan2(u.pos[0] - from[0], u.pos[2] - from[2]) : u.def.fly ? u.yaw - Math.PI / 2 /* straight out of its side door */ : u.yaw;
     // Everyone out of one vehicle belongs together, however many climb out at a time
-    const base: SquadDef = { x: u.pos[0], z: u.pos[2], r: 8, n: 8, friend: u.def.friend, attack: u.def.attack }; if (troops) G.fight ??= base; if (n > troops) G.crew ??= { ...base, attack: undefined, mix: ['crew'], n: 3 };
+    const base: SquadDef = { x: u.pos[0], z: u.pos[2], r: 8, n: 8, friend: u.def.friend, attack: u.def.attack, tag: u.def.fly?.drops }; if (troops) G.fight ??= base; if (n > troops) G.crew ??= { ...base, attack: undefined, mix: ['crew'], n: 3 };
     for (let i = 0; i < n; i++) {
       const armed = i < troops, k = G.freed++, side = from && !armed ? ((from[0] - u.pos[0]) * c - (from[2] - u.pos[2]) * s > 0 ? -1 : 1) : k % 2 ? 1 : -1, back = armed ? 2.6 + (i >> 1) * 0.9 : -1.6 + i * 1.1, e = ways[i], x = e ? e.p[0] : u.pos[0] + c * side * 2.1 + s * back, z = e ? e.p[2] : u.pos[2] - s * side * 2.1 + c * back;
       const m = new Soldier(g.w, armed ? G.fight! : G.crew!, () => this.r(), [x, z], true); m.yaw = e ? e.yaw : Math.atan2(x - u.pos[0], z - u.pos[2]) + Math.PI; if (!armed && this.r() < 0.6) m.disarm(); g.squad.push(m); this.enrol(m); if (m.team.men.length === 1) { m.team.at = [x, z]; m.team.home = [x, z]; } m.next = this.now + 0.3 + i * 0.12; m.pace = 'run'; if (from) { m.team.heard = [...from]; m.team.last = this.now; }
-      if (armed) { const q = away + Math.PI / 2, w = ((k % 8) - 3.5) * 3.4, b = from ? 5 : 7; m.goal = [u.pos[0] + Math.sin(q) * w + Math.sin(away) * b, u.pos[2] + Math.cos(q) * w + Math.cos(away) * b]; m.searched = this.now - 2; }
+      if (armed) { const q = away + Math.PI / 2, w = ((k % 8) - 3.5) * 3.4, b = u.def.fly ? 15 : from ? 5 : 7; m.goal = [u.pos[0] + Math.sin(q) * w + Math.sin(away) * b, u.pos[2] + Math.cos(q) * w + Math.cos(away) * b]; m.searched = this.now - 2; }
       else { m.fled = this.now + 14 + this.r() * 8; const q = away + (this.r() - 0.5) * 1.1, d = 26 + this.r() * 16; m.goal = [u.pos[0] + Math.sin(q) * d, u.pos[2] + Math.cos(q) * d]; }
     }
   }
@@ -173,11 +184,19 @@ export class Combat {
     const g = this.g; watchFor(g.w, g.squad); for (const s of g.squad) if (!s.team) this.enrol(s); for (const u of g.units) if (!this.guns.has(u)) { this.gun(u); u.onBail = (n, ways, who) => this.bail(u, n, ways, who); this.mount(u); }
     this.watchDrone(dt); this.fly(dt); this.burstPuffs(dt); for (const u of g.units) if (u.out && !this.counted.has(u)) g.abandoned(u, this.settle(u)); if (!this.on) return; this.sort(); this.looks = this.hunts = 0;
     for (const t of this.teams) if (this.now > t.next) { t.next = this.now + 0.5 + this.r() * 0.2; this.command(t); }
-    // Thinking is shared out: a handful of sight checks a frame, starting where the last frame left off
+    this.lead(); // Thinking is shared out: a handful of sight checks a frame, starting where the last frame left off
     const S = g.squad, n = S.length; let i = 0; for (; i < n && this.looks < 6 && this.hunts < 2; i++) { const s = S[(this.turnS + i) % n]; if (this.now < s.next || !s.alive) continue; if (s.ride) { this.dismount(s); continue; } s.next = this.now + 0.22 + this.r() * 0.12; this.think(s); } this.turnS = n ? (this.turnS + i) % n : 0;
     for (const s of S) if (!s.out && !s.ride) this.act(s, dt); for (let k = 0; k < g.units.length; k++) this.unit(g.units[k], dt);
   }
 
+  private trails = new Map<Soldier, { at: P2; rest: P2[] }>(); private asked = new WeakMap<Soldier, number>(); private nearing = new WeakMap<Soldier, { goal: P2; l: number; t: number }>();
+  /** Whoever has walked into a wall gets a way round it, one search a frame. */
+  private lead() {
+    // Going round and round a place he cannot quite reach: near enough is there, and from further off he looks for a way
+    for (const s of this.g.squad) { const g = s.goal; if (!g || s.out || s.ride || s.pace === 'drag') continue; const l = Math.hypot(g[0] - s.pos[0], g[1] - s.pos[2]), q = this.nearing.get(s); if (!q || q.goal !== g || l < q.l - 0.3) this.nearing.set(s, { goal: g, l, t: this.now }); else if (this.now - q.t > 4) { q.t = this.now; if (l < 2) { s.goal = null; s.stuck = 0; } else s.stuck = Math.max(s.stuck, 0.6); } }
+    for (const [s, q] of this.trails) { if (s.out || (s.goal && s.goal !== q.at)) this.trails.delete(s); else if (!s.goal) { const n = q.rest.shift(); if (n) { s.goal = q.at = n; s.stuck = 0; } else this.trails.delete(s); } }
+    for (const s of this.g.squad) if (s.goal && s.stuck > 0.5 && !s.out && !s.ride && s.pace !== 'drag' && this.now - (this.asked.get(s) ?? -9) > 3) { this.asked.set(s, this.now); const way = footpath(this.g.w.grid, this.g.w.ground, [s.pos[0], s.pos[2]], s.goal), at = way.shift(); if (at) { s.goal = at; s.stuck = 0; this.trails.set(s, { at, rest: way }); } return; }
+  }
   private watchDrone(dt: number) { const v = this.g.drone.v, o = this.lastV; if (dt > 0) { const a = Math.min(60, Math.hypot(v[0] - o[0], v[1] - o[1], v[2] - o[2]) / dt); this.jink = Math.max(a, this.jink * Math.exp(-dt * 1.6)); } o[0] = v[0]; o[1] = v[1]; o[2] = v[2]; }
   /** What the squad as a whole does. */
   private command(t: Team) {
@@ -210,14 +229,18 @@ export class Combat {
       let v = 1 / (15 + d); if (f === s.target) v *= 1.5; if (man) { if (f.supp > 0.8) v *= 0.6; if (f.patient) v *= 0.35; /* most leave a stretcher party alone */ } else v *= s.rockets ? 3 : f.def.kind === 'apc' || isKind(f, 'carrier') ? 0.25 : f.def.kind === 'tank' || f.def.kind === 'howitzer' ? 0.05 : 0.7;
       if (v > top) { second = best; next = top; best = f; top = v; } else if (v > next) { second = f; next = v; }
     }
-    const from: Vec3 = s.spot && !s.goal ? [s.spot.out[0], w.ground(s.spot.out[0], s.spot.out[1]) + EYES[s.spot.fire], s.spot.out[1]] : [s.pos[0], s.pos[1] + EYES[s.goal ? 'aim' : 'kneel'], s.pos[2]]; let see: Thing | null = null;
-    for (const f of [best, second]) { if (!f || see) continue; const p = isMan(f) ? f.chest : f.centre; if (isMan(f) && !f.moving && f.spot && f.exposed) p[1] = f.pos[1] + EYES[f.spot.fire]; if (this.clear(from, p, f)) see = f; }
+    // Cover he never got to, because something was in the way, is no cover: he fights from where he stands and looks for another later
+    if (s.spot && !s.goal && !atSpot(s.pos, s.spot)) { s.spot = null; s.exposed = false; s.searched = this.now; }
+    const from: Vec3 = s.spot && !s.goal ? [s.spot.out[0], w.ground(s.spot.out[0], s.spot.out[1]) + EYES[s.spot.fire], s.spot.out[1]] : [s.pos[0], s.pos[1] + EYES[s.goal ? 'aim' : 'kneel'], s.pos[2]];
+    const look = (from: Vec3, near = 1e9) => { for (const f of [best, second]) { if (!f || Math.hypot(f.pos[0] - s.pos[0], f.pos[2] - s.pos[2]) > near) continue; const p = isMan(f) ? f.chest : f.centre; if (isMan(f) && !f.moving && f.spot && f.exposed) p[1] = f.pos[1] + EYES[f.spot.fire]; if (this.clear(from, p, f)) return f; } return null; };
+    let see = look(from); // Somebody has come round behind his cover: up, turn, and fight him in the open
+    if (!see && s.spot && !s.goal && (see = look([s.pos[0], s.pos[1] + EYES.aim, s.pos[2]], 30))) { s.spot = null; s.exposed = false; s.searched = this.now; }
     if (see) { t.contacts.set(see, { t: this.now, p: [...see.pos] }); t.last = this.now; s.target = see; s.seen = this.now; } else if (s.target && (this.now - s.seen > 6 || (s.target as Thing).out)) s.target = null;
     if (t.quiet) { s.goal = null; s.stance = 'duck'; return; } const th = t.threat(this.now), goal = this.goalOf(t, s);
     if (t.mode === 'break') { if (!s.goal && !s.spot) { s.spot = th && this.cover(s, th, 12); if (s.spot) { s.goal = [...s.spot.at]; s.pace = 'run'; } else s.stance = 'flat'; } return; }
     const far = goal ? Math.hypot(goal[0] - s.pos[0], goal[1] - s.pos[2]) : 0, contact = th && this.now - t.last < 15 ? Math.hypot(th[0] - s.pos[0], th[2] - s.pos[2]) : 1e9;
     // Moving up. Nobody about: jog there spread out. Under fire: by turns, from cover to cover
-    if (goal && far > (contact < 1e9 ? 16 : 5)) {
+    if (goal && far > (contact < 1e9 && !s.squad.on ? 16 : 5)) {
       const i = t.men.indexOf(s); if (contact > 170) { if (!s.goal || s.pace !== 'jog') { const D = Math.hypot(goal[0] - t.at[0], goal[1] - t.at[1]) || 1, ux = (goal[0] - t.at[0]) / D, uz = (goal[1] - t.at[1]) / D, side = ((i % 5) - 2) * 5 * Math.min(1, D / 25), d = Math.min(D, 24 + (i % 3) * 5); s.spot = null; s.exposed = false; s.goal = [t.at[0] + ux * d - uz * side, t.at[1] + uz * d + ux * side]; s.pace = 'jog'; } return; }
       if (bounding(i, t.phase) && !s.goal && s.supp < 0.6 && this.now - s.bound > 6 && (contact > 38 || this.now - s.seen > 9)) { s.searched = s.bound = this.now; const step = Math.min(far, 17), at: P2 = [s.pos[0] + (goal[0] - s.pos[0]) / far * step, s.pos[2] + (goal[1] - s.pos[2]) / far * step], c = this.cover(s, th ?? [goal[0], 0, goal[1]], 11, at); s.spot = c; s.goal = c ? [...c.at] : [at[0] + (this.r() - 0.5) * 5, at[1] + (this.r() - 0.5) * 5]; s.pace = 'run'; s.exposed = false; return; }
     }
@@ -297,7 +320,7 @@ export class Combat {
   shake(p: Vec3, r: number, k: number, by: By) { for (const s of this.g.squad) if (!s.out && s.team && s.ours !== (by !== 'theirs')) { const d = flat(p, s.pos); if (d < r) { s.supp = Math.min(1.5, s.supp + k * (1 - d / r) * 1.6); s.team.last = this.now; } } }
 
   // ------------------------------------------------------------ vehicles
-  private gun(u: Unit): Gun { let G = this.guns.get(u); if (!G) { G = { t: -99, burst: 0, big: 2 + this.r() * 4, gap: 0, next: 0, target: null, since: 0, sprung: 0, at: null, off: 9, hitT: -99, from: null, freed: 0 }; this.guns.set(u, G); } return G; }
+  private gun(u: Unit): Gun { let G = this.guns.get(u); if (!G) { G = { t: -99, burst: 0, big: 2 + this.r() * 4, gap: 0, next: 0, target: null, since: 0, sprung: 0, at: null, off: 9, hitT: -99, from: null, freed: 0, heed: 0, looked: 0, found: 0, lost: -99 }; this.guns.set(u, G); } return G; }
   private unit(u: Unit, dt: number) {
     const g = this.g, G = this.gun(u), k = u.def.kind; if (u.out || u.held || u.falling || u.def.fly) return; if (this.now - G.hitT > 12 && u.threat) u.threat = null; if (k === 'rockets') { this.salvo(u, G, dt); return; } const auto = AUTO[k], main = MAIN[k]; if (!auto && !main) return;
     const amb = u.def.ambush; if (amb && !G.sprung) { const v = g.units.find((x) => x.def.tag === amb.tag && !x.out && !x.held && !x.arrived && flat(x.pos, u.pos) < amb.r); if (!v && u.hp >= 1) { u.aim(null, dt); return; } G.sprung = this.now; G.big = 3.2; G.next = 0; if (v) g.director?.ambushed(k); }
@@ -307,17 +330,26 @@ export class Combat {
     G.off = u.aim(p, dt); if (this.now - G.since > 1.6 && G.burst <= 0) return; const man = typeof T === 'object' && isMan(T), hard = typeof T === 'object' && !isMan(T) && (T.def.kind === 'tank' || T.def.kind === 'howitzer');
     if (main && typeof T === 'object' && G.big <= 0 && G.off < 0.03 && D < main.reach && D > 12 && (!man || !auto || this.r() < dt * 0.25)) { G.big = main.reload * (0.9 + this.r() * 0.3) * (man ? 1.6 : 1); G.t = this.now; this.shoot('shell', m, T, u.ours, u.pos); g.fx.gun(m, u.muzzleDir()); g.snd.gunfire(m, k === 'howitzer' ? 'howitzer' : 'tank'); this.noise(m, 420, u.ours); }
     if (!auto || hard || (typeof T === 'object' && D > auto.reach) || G.off > (G.burst > 0 ? 0.2 : 0.06)) return; G.gap -= dt; if (G.gap > 0) return; if (G.burst <= 0) { G.burst = Math.round(auto.burst * (0.7 + this.r() * 0.6)); if (T === 'reaper') this.atReaper(D); } G.burst--; G.t = this.now; G.gap = G.burst > 0 ? 1 / auto.rate : auto.rest * (0.8 + this.r() * 0.6);
-    if (typeof T === 'string') { const e = auto.spread * D * 1.5, at: Vec3 = [p[0] + (this.r() - 0.5) * e, p[1] + (this.r() - 0.5) * e, p[2] + (this.r() - 0.5) * e], L = dist3(m, at), d: Vec3 = [(at[0] - m[0]) / L, (at[1] - m[1]) / L, (at[2] - m[2]) / L]; g.fx.flash(m, d, 1.6); g.fx.tracer(m, d, L, u.ours, 2.2); g.snd.gunfire(m, auto.fire === 'heavy' ? 'heavy' : k === 'flak' ? 'flak' : 'autocannon'); if (T === 'drone') this.puffs.push({ t: L / 850, at, kind: auto.fire === 'heavy' ? 'round' : 'drone' }); return; }
+    if (typeof T === 'string') { const e = T === 'drone' ? k === 'flak' ? flakStray(D, this.now - G.found, this.night) : gunStray(D, this.now - G.found) : auto.spread * D * 1.5, at: Vec3 = [p[0] + (this.r() - 0.5) * e, p[1] + (this.r() - 0.5) * e, p[2] + (this.r() - 0.5) * e], L = dist3(m, at), d: Vec3 = [(at[0] - m[0]) / L, (at[1] - m[1]) / L, (at[2] - m[2]) / L]; g.fx.flash(m, d, 1.6); g.fx.tracer(m, d, L, u.ours, 2.2); g.snd.gunfire(m, auto.fire === 'heavy' ? 'heavy' : k === 'flak' ? 'flak' : 'autocannon'); if (T === 'drone') this.puffs.push({ t: L / 850, at, kind: auto.fire === 'heavy' ? 'round' : 'drone' }); return; }
     const hit = this.r() < (isMan(T) ? 0.02 / (1 + (D / 90) ** 2) * this.guard(T) * (k === 'flak' ? 1.8 : 1) * this.heat(T.ours) / 0.7 : clamp(0.62 - D / 420, 0.08, 0.6)); this.round(m, T, D, hit, auto.spread, auto.fire, u.ours, u.pos, amb && !isMan(T) && T.def.tag === amb.tag ? 1.5 : 1);
   }
   /** Look over what is out there and settle on one thing to shoot at. */
   private pick(u: Unit, G: Gun, range: number) {
     const g = this.g, m: Vec3 = [u.pos[0], u.pos[1] + u.model.height + 0.2, u.pos[2]], k = u.def.kind;
-    const low = k === 'carrier' as Kind && !g.reaper && g.drone.p[1] - g.w.ground(g.drone.p[0], g.drone.p[2]) < 45; if ((k === 'flak' || low) && !u.ours && g.phase === 'fly') { const R = g.reaper; if (R) { if (dist3(m, R.p) < 1500) { G.target = 'reaper'; G.since = this.now; return; } } else if (g.drone.armed && !g.drone.crashed && g.flightT > 1 && dist3(m, g.drone.p) < (low ? 140 : 300) && this.clear(m, [...g.drone.p], u)) { if (G.target !== 'drone') { G.gap = 1.1; G.burst = 0; if (this.now - this.warnT > 8) { this.warnT = this.now; g.say(low ? 'Heavy machine gun on you. Keep turning' : 'Flak has seen you. Keep turning', true); } } G.target = 'drone'; G.since = this.now; return; } } if (typeof G.target === 'string') { if (this.now - G.since < 1.2) return; G.target = null; }
+    const low = k === 'carrier' as Kind && !g.reaper && g.drone.p[1] - g.w.ground(g.drone.p[0], g.drone.p[2]) < 45; if ((k === 'flak' || low) && !(u.held && u.def.startle) && !u.ours && g.phase === 'fly') { const R = g.reaper; if (R) { if (dist3(m, R.p) < 1500) { G.target = 'reaper'; G.since = this.now; return; } } else if (g.drone.armed && !g.drone.crashed && g.flightT > 1 && (!low || dist3(m, g.drone.p) < 140) && this.spots(u, G, m)) { if (G.target !== 'drone') { G.gap = 1.1; G.burst = 0; if (this.now - this.warnT > 8) { this.warnT = this.now; g.say(low ? 'Heavy machine gun on you. Keep turning' : 'Flak has seen you. Keep turning', true); } } G.target = 'drone'; G.since = this.now; return; } } if (typeof G.target === 'string') { if (this.now - G.since < 1.2) return; G.target = null; }
     // A close look at the few most worth it: vehicles before men, near before far
     const near = this.foes(u.ours).filter((f) => dist3(f.pos, u.pos) < range).sort((a, b) => dist3(a.pos, u.pos) - dist3(b.pos, u.pos)), who = [...near.filter((f) => !isMan(f)).slice(0, 3), ...near.filter(isMan).slice(0, 2)];
     const list = who.map((f): Candidate => ({ kind: isMan(f) ? 'man' : f.def.kind, dist: dist3(f.pos, u.pos), danger: isMan(f) ? f.tubeT > 0 : G.from !== null && flat(G.from, f.pos) < 12, seen: this.clear(m, isMan(f) ? f.chest : f.centre, f), current: f === G.target, air: !isMan(f) && !!f.def.fly })), amb = u.def.ambush, prey = amb ? who.findIndex((f, j) => !isMan(f) && f.def.tag === amb.tag && list[j].seen) : -1;
     const i = prey >= 0 ? prey : chooseTarget(k, list, range); if (i >= 0) { if (G.target !== who[i]) { G.target = who[i]; G.burst = 0; G.gap = 0.7 + this.r(); } G.since = this.now; } else if (this.now - G.since > 5) G.target = null;
+  }
+  private get night() { return this.g.w.skyId === 'night'; }
+  /** A flak crew, or the gunner on a carrier, looking for the drone. Anything solid between them hides it, and so do the crowns of trees; out of sight they soon lose it again. */
+  private spots(u: Unit, G: Gun, m: Vec3) {
+    const p = this.g.drone.p, D = dist3(m, p), dt = Math.min(1, this.now - G.looked), was = G.heed; G.looked = this.now;
+    if (D > flakSight(this.night) || !this.clear(m, [...p], u) || this.g.w.leafy(m, p)) { if (G.heed >= 1) G.lost = this.now; G.heed = Math.max(0, Math.min(0.9, G.heed) - dt / 4); return false; }
+    const d = u.muzzleDir(), l = Math.hypot(d[0], d[2]) || 1, L = flat(m, p) || 1, behind = ((p[0] - m[0]) * d[0] + (p[2] - m[2]) * d[2]) / (l * L) < 0.1;
+    G.heed = Math.min(1, G.heed + dt / flakSpot(D, this.night, behind, this.now - G.lost < 15)); if (G.heed >= 1) { if (was < 1) G.found = this.now; return true; }
+    if (u.def.kind === 'flak' && was < 0.35 && G.heed >= 0.35 && this.now - this.warnT > 8) { this.warnT = this.now - 6; this.g.say('Flak is searching for you. Get behind something', true); } return false;
   }
   /** Bursts all round the aircraft, some of them in the camera's way, and now and then one that finds it. */
   private atReaper(D: number) {
@@ -327,7 +359,7 @@ export class Combat {
   /** Flak shells reaching the place they were aimed at. */
   private burstPuffs(dt: number) {
     const g = this.g; for (let i = this.puffs.length - 1; i >= 0; i--) { const q = this.puffs[i]; if ((q.t -= dt) > 0) continue; this.puffs.splice(i, 1); if (g.phase !== 'fly') continue;
-      if (q.kind === 'drone' || q.kind === 'round') { const d = g.drone, m = flakMiss(d.p, q.at), shell = q.kind === 'drone'; /* a plain bullet has to touch it */ if (shell) { if (this.r() < 0.3) g.fx.puff(q.at, 0.45); if (m < 9) g.snd.flakBurst(q.at); } else if (m < 5) g.snd.nearMiss(d.p, m); if (g.reaper || d.crashed || m > flakReach(shell, this.jink) || this.now - this.flakT < 0.25) continue; this.flakT = this.now; g.flakHit(m); }
+      if (q.kind === 'drone' || q.kind === 'round') { const d = g.drone, m = flakMiss(d.p, q.at), shell = q.kind === 'drone'; /* a plain bullet has to touch it */ if (shell) { if (this.r() < 0.3) g.fx.puff(q.at, 0.45); if (m < 9) g.snd.flakBurst(q.at); } else if (m < 5) g.snd.nearMiss(d.p, m); if (g.reaper || d.crashed || m > flakReach(shell, this.jink) || this.now - this.flakT < 0.25) continue; this.flakT = this.now; g.flakHit(m, !shell); }
       else if (g.reaper) { if (q.kind === 'show') { g.fx.puff(q.at, 3.4); g.snd.flakBurst(q.at, true); } else g.reaperHit(0.07 + this.r() * 0.07); } }
   }
   /** Rocket truck: one long salvo at somewhere far off, then quiet while it reloads. */
@@ -336,6 +368,7 @@ export class Combat {
     const D = flat(G.at, p), off = u.aim([G.at[0], p[1] + D * 0.55, G.at[2]], dt); if (u.speed > 0.8 || (off > 0.06 && this.now - G.since < (off === Infinity ? 5 : 14)) || (G.gap -= dt) > 0) return; G.gap = 0.32; G.burst--; G.t = this.now; const m = u.muzzle(), a = this.r() * 6.283, q = 42 * Math.sqrt(this.r()), b: Vec3 = [G.at[0] + Math.cos(a) * q, 0, G.at[2] + Math.sin(a) * q]; b[1] = g.w.ground(b[0], b[2]);
     this.shells.push({ fire: 'arty', p: [...m], a: m, b, t: 0, T: 1.6 + D / 170, to: null, by: u.ours ? 'ours' : 'theirs', from: [...p], high: D * 0.24, smoke: 0, mesh: this.missile() }); g.fx.backblast(m, u.yaw, 1.6); g.snd.gunfire(m, 'rockets'); this.noise(m, 500, u.ours); if (G.burst === SALVO - 1 && !u.ours) g.say('Rockets incoming', true); if (G.burst <= 0) { G.at = null; G.big = 38 + this.r() * 14; }
   }
+  /** What is in flight, for replays */ get rounds(): readonly { mesh: THREE.Object3D | null }[] { return this.shells; }
   dispose() { for (const s of this.shells) if (s.mesh) this.g.w.scene.remove(s.mesh); this.shells = []; this.rocket?.geometry.dispose(); }
 }
 const M = new THREE.Vector3(), V = new THREE.Vector3(), AHEAD = new THREE.Vector3(0, 0, -1);

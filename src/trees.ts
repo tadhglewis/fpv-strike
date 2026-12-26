@@ -1,4 +1,7 @@
+import { squeezeOne, squeezeTarget } from './squeeze';
 import { TOWN } from './home-data';
+import { cityPlan } from './maps-city';
+import { level } from './city-ground';
 import { EYE_GLSL, windU } from './eye';
 import * as THREE from 'three';
 import { Tree } from '@dgreenheck/ez-tree';
@@ -13,10 +16,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 export interface TreeInst { x: number; y: number; z: number; s: number; rot: number; sp: number; r: number; h: number; /** Place in the list */ i: number; /** Set once it has been knocked over, see tip() */ fall?: number; spin?: number; way?: number }
 interface Species { name: string; height: number; crown: number; branches: THREE.BufferGeometry; leaves: THREE.BufferGeometry | null; barkMat: THREE.MeshStandardMaterial; leafMat: THREE.MeshStandardMaterial | null; size: number }
 
+/** Drawn once, packed small, and used by every map */
+let leaves: ReturnType<typeof leafAtlases> | null = null;
 const AZ = 8, EL = 4, TILE = 256, ELS = [0, 25, 50, 78].map((d) => d * Math.PI / 180);
 const NEAR = 62, FADE = 10;
 
-interface Def { name: string; preset: string; h: number; leaf?: LeafKind; seed: number; conifer?: { start: number; branches: number; length: number; angle: number; leaves: number; size: number; trunk: number } }
+interface Def { /** Only grown in the city */ city?: boolean; name: string; preset: string; h: number; leaf?: LeafKind; seed: number; conifer?: { start: number; branches: number; length: number; angle: number; leaves: number; size: number; trunk: number } }
 const DEFS: Def[] = [
   { name: 'oak', preset: 'Oak Medium', h: 13, leaf: 'oak', seed: 21 },
   { name: 'ash', preset: 'Ash Medium', h: 15, leaf: 'ash', seed: 8 },
@@ -25,8 +30,9 @@ const DEFS: Def[] = [
   { name: 'dead', preset: 'Oak Medium', h: 10, seed: 77 },
   { name: 'bush', preset: 'Bush 1', h: 2.4, leaf: 'bush', seed: 3 },
   { name: 'spruce', preset: 'Pine Medium', h: 17, leaf: 'spruce', seed: 12, conifer: { start: 0.07, branches: 88, length: 21, angle: 104, leaves: 13, size: 4.2, trunk: 0.9 } },
+  { name: 'birch', preset: 'Aspen Medium', h: 12, leaf: 'ash', seed: 17, city: true },
 ];
-const PINE = 3, DEAD = 4, BUSH = 5, SPRUCE = 6;
+const PINE = 3, DEAD = 4, BUSH = 5, SPRUCE = 6, BIRCH = 7;
 
 /** Light through leaves: a warm lift when the sun is behind them, using the sun after shadows and cloud. */
 const TRANSLUCENT = `#include <lights_fragment_end>
@@ -82,8 +88,9 @@ export class Forest {
   private sp: Species[] = []; private grid = new Map<number, TreeInst[]>();
   private inst: { br: THREE.InstancedMesh; lv: THREE.InstancedMesh | null }[] = []; private last = new THREE.Vector3(1e9, 0, 0);
   private seen: number[] = []; private total: number[] = []; private ball = new THREE.Sphere();
-  private atlases: THREE.WebGLRenderTarget[] = []; private leaves: THREE.Texture[] = [];
+  private atlases: { dispose(): void }[] = []; private leaves: THREE.Texture[] = [];
   static MAXN = 340;
+  get barks(): THREE.Material[] { return this.sp.map((s) => s.barkMat); }
   dispose() { this.atlases.forEach((a) => a.dispose()); this.leaves.forEach((t) => t.dispose()); this.sp.forEach((s) => { s.branches.dispose(); s.leaves?.dispose(); }); }
 
   constructor(public t: Terrain, private aa: boolean) { this.place(); }
@@ -115,9 +122,10 @@ export class Forest {
     const free = (x: number, z: number, pad = 0) => !corridor(x, z) && !big.some((b) => Math.hypot(b.x - x, b.z - z) < b.r + pad) && !(rg.get(this.key(x, z)) ?? []).some((o) => Math.hypot(o.x - x, o.z - z) < o.r + pad) && !lines.some(([a, b]) => segD(x, z, a, b) < 3.5);
     const war = (x: number, z: number) => m.craters.reduce((v, c) => Math.max(v, 1 - smooth(c.r * 0.5, c.r * 1.1, Math.hypot(c.x - x, c.z - z))), 0);
     const pick = (x: number, z: number) => { if (r() < 0.04 + war(x, z) * 0.6) return DEAD; return vnoise(x / 160, z / 160, m.seed + 70) < m.pine * 0.9 ? (r() < 0.9 ? (vnoise(x / 55, z / 55, 15) + hash2(x, z, 4) * 0.5 > 0.92 ? PINE : SPRUCE) : 1) : Math.floor(r() * 3); };
+    if (m.city) for (const q of cityPlan(m)!.props) if (q.id === 'tree') { this.add(q.x, q.z, q.tint < 0.36 ? 1 : q.tint < 0.64 ? 0 : q.tint < 0.915 ? BIRCH : q.tint < 0.95 ? 2 : SPRUCE, r); const n = this.trees[this.trees.length - 1]; n.s = q.s; n.h = DEFS[n.sp].h * q.s; } // street trees, parks and gardens
     // Treelines along field borders. Borders are found by walking the warped field lookup.
     for (let z = -HALF + 6; z < HALF - 6; z += 4.5) for (let x = -HALF + 6; x < HALF - 6; x += 4.5) {
-      const jx = x + (r() - 0.5) * 3.6, jz = z + (r() - 0.5) * 3.6; const f = t.field(jx, jz), forest = t.forestAt(jx, jz);
+      if (m.city) continue; const jx = x + (r() - 0.5) * 3.6, jz = z + (r() - 0.5) * 3.6; const f = t.field(jx, jz), forest = t.forestAt(jx, jz);
       const line = f.edge < 3.2 && vnoise(jx / 170, jz / 170, m.seed + 60) > 0.46 && vnoise(jx / 23, jz / 23, 61) > 0.27;
       if (!(line || (forest > 0.5 && r() < 0.62))) { if (f.edge < 4 && r() < 0.05 && free(jx, jz)) this.add(jx, jz, BUSH, r); continue; }
       if (!free(jx, jz)) continue;
@@ -127,7 +135,7 @@ export class Forest {
     // Distant woods, impostors only
     for (let k = 0; k < 26000 && this.trees.length < 22000; k++) {
       const a = r() * 6.283, q = Math.sqrt(1030 ** 2 + r() * (3300 ** 2 - 1030 ** 2)), x = Math.cos(a) * q, z = Math.sin(a) * q;
-      if (Math.max(Math.abs(x), Math.abs(z)) < HALF + 6 || vnoise(x / 210, z / 210, m.seed + 50) < 0.5 - m.forest * 0.25) continue;
+      if ((m.city && level(x, z) > 0.02) || Math.max(Math.abs(x), Math.abs(z)) < HALF + 6 || vnoise(x / 210, z / 210, m.seed + 50) < 0.5 - m.forest * 0.25) continue;
       this.add(x, z, pick(x, z) === DEAD ? 0 : pick(x, z), r); this.trees[this.trees.length - 1].s *= 1.15;
     }
   }
@@ -137,11 +145,12 @@ export class Forest {
     const aux = this.t.aux, dx = -sun.x / Math.max(0.12, sun.y), dz = -sun.z / Math.max(0.12, sun.y), len = Math.hypot(dx, dz) || 1, ux = dx / len, uz = dz / len;
     for (let i = 0; i < aux.length; i += 4) aux[i] = 255;
     const blob = (x: number, z: number, a: number, b: number, k: number) => {
-      const R = Math.max(a, b) * 1.25;
-      for (let j = Math.max(0, Math.floor(z - R + HALF)); j <= Math.min(SIZE - 1, z + R + HALF); j++) for (let i = Math.max(0, Math.floor(x - R + HALF)); i <= Math.min(SIZE - 1, x + R + HALF); i++) {
-        const px = i - HALF - x, pz = j - HALF - z, u = (px * ux + pz * uz) / a, v = (-px * uz + pz * ux) / b, d = Math.hypot(u, v), o = (j * SIZE + i) * 4;
-        aux[o] = Math.min(aux[o], 255 * (1 - k * (1 - smooth(0.6, 1.25, d))));
-      }
+      // Only the box round the slanted oval, and only the inside of the oval: with a low sun these are long and thin
+      const X = 1.25 * Math.sqrt((a * ux) ** 2 + (b * uz) ** 2), Z = 1.25 * Math.sqrt((a * uz) ** 2 + (b * ux) ** 2), i0 = Math.max(0, Math.floor(x - X + HALF)), i1 = Math.min(SIZE - 1, x + X + HALF), j1 = Math.min(SIZE - 1, z + Z + HALF);
+      for (let j = Math.max(0, Math.floor(z - Z + HALF)); j <= j1; j++) { const pz = j - HALF - z; for (let i = i0; i <= i1; i++) {
+        const px = i - HALF - x, u = (px * ux + pz * uz) / a, v = (-px * uz + pz * ux) / b, q = u * u + v * v; if (q >= 1.5625) continue;
+        const o = (j * SIZE + i) * 4, l = 255 * (1 - k * (1 - smooth(0.6, 1.25, Math.sqrt(q)))); if (l < aux[o]) aux[o] = l;
+      } }
     };
     for (const n of this.trees) {
       if (Math.abs(n.x) > HALF || Math.abs(n.z) > HALF) continue;
@@ -152,12 +161,12 @@ export class Forest {
   }
 
   async init(renderer: THREE.WebGLRenderer) {
-    const [atlas, pineBark] = await Promise.all([leafAtlases(), bark('pine_bark')]); this.leaves = Object.values(atlas).flatMap((l) => l.face ? [l.tex, l.face] : [l.tex]);
-    this.sp = DEFS.map((d) => makeSpecies(d, atlas, pineBark, this.aa, this.t.survey ? 0.62 : 1));
+    const [atlas, pineBark] = await Promise.all([leaves ??= leafAtlases(), bark('pine_bark')]); this.leaves = Object.values(atlas).flatMap((l) => l.face ? [l.tex, l.face] : [l.tex]);
+    this.sp = DEFS.filter((d) => !d.city || this.t.map.city).map((d) => makeSpecies(d, atlas, pineBark, this.aa, this.t.survey ? 0.62 : 1));
     // ez-tree decodes its embedded textures asynchronously; the bake needs them ready
     const ready = () => this.sp.every((s) => [s.barkMat.map].every((m) => !m || (m.image as HTMLImageElement | undefined)?.width));
     for (let i = 0; i < 400 && !ready(); i++) await new Promise((r) => setTimeout(r, 25));
-    const { albedo, normal } = this.bake(renderer);
+    const { albedo, normal } = await this.bake(renderer); await Promise.all(this.leaves.map((t) => squeezeOne(renderer, t, true)));
     for (const s of this.sp) {
       const wind = (m: THREE.MeshStandardMaterial, leaf: boolean) => {
         m.customProgramCacheKey = () => `tree-${s.name}-${leaf}`; // the shader text below differs per species
@@ -184,10 +193,10 @@ export class Forest {
     this.group.add(this.impostors(albedo, normal));
   }
 
-  private bake(renderer: THREE.WebGLRenderer) {
+  private async bake(renderer: THREE.WebGLRenderer) {
     const W = AZ * TILE, H = EL * TILE * this.sp.length;
     const mkT = (srgb: boolean) => { const r = new THREE.WebGLRenderTarget(W, H, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); r.texture.anisotropy = 4; if (srgb) r.texture.colorSpace = THREE.SRGBColorSpace; return r; };
-    const A = mkT(true), B = mkT(false), scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+    const A = mkT(true), B = mkT(false); A.texture.generateMipmaps = B.texture.generateMipmaps = false; /* until the last tile: three redoes them after every one of 600 */ const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
     const old = { t: renderer.getRenderTarget(), a: renderer.autoClear, tm: renderer.toneMapping }, cc = new THREE.Color(), ca = renderer.getClearAlpha(); renderer.getClearColor(cc);
     renderer.autoClear = false; renderer.toneMapping = THREE.NoToneMapping;
     this.sp.forEach((s, si) => {
@@ -210,8 +219,9 @@ export class Forest {
         }
       }
     });
+    scene.clear(); for (const rt of [A, B]) { rt.texture.generateMipmaps = true; renderer.setRenderTarget(rt); renderer.render(scene, cam); }
     renderer.setRenderTarget(old.t); renderer.autoClear = old.a; renderer.toneMapping = old.tm; renderer.setClearColor(cc, ca);
-    this.atlases = [A, B]; return { albedo: A.texture, normal: B.texture };
+    const [a, b] = await Promise.all([squeezeTarget(renderer, A), squeezeTarget(renderer, B)]); this.atlases = a && b ? [a, b] : [A, B]; return { albedo: a ?? A.texture, normal: b ?? B.texture };
   }
 
   private impostors(albedo: THREE.Texture, normal: THREE.Texture) {
@@ -251,6 +261,7 @@ export class Forest {
       t.fall = 0.02; t.spin = 0; t.way = d > 0.05 ? Math.atan2(t.x - p[0], t.z - p[2]) : t.rot; this.down.push(t); this.toppling.push(t); this.impostor(t, false);
     });
   }
+  /** Every tree knocked over so far, in order */ get felled(): readonly TreeInst[] { return this.down; }
   topple(dt: number) { if (this.toppling.length) this.toppling = this.toppling.filter((t) => tip(t as Tipping, dt, t.h)); }
   restore() { for (const t of this.down) { delete t.fall; this.impostor(t, true); } this.down = []; this.toppling = []; }
 

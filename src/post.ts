@@ -17,14 +17,15 @@ const DEPTH = `uniform highp sampler2D tDepth; uniform mat4 pi; uniform vec2 px;
  * filmic tone curve, wide-lens distortion, noise and signal breakup.
  */
 export class Post {
-  private rt: THREE.WebGLRenderTarget; private comp: THREE.WebGLRenderTarget; private ao: THREE.WebGLRenderTarget[]; bloom: UnrealBloomPass; u: U;
-  private aoQ: FullScreenQuad; private blurQ: FullScreenQuad; private compQ: FullScreenQuad; private outQ: FullScreenQuad; private prev = new THREE.Matrix4(); private seen = false; private at = new THREE.Vector3();
+  private rt: THREE.WebGLRenderTarget; private comp: THREE.WebGLRenderTarget; private ao: THREE.WebGLRenderTarget[]; private smooth: THREE.WebGLRenderTarget; bloom: UnrealBloomPass; u: U;
+  private aoQ: FullScreenQuad; private blurQ: FullScreenQuad; private compQ: FullScreenQuad; private edgeQ: FullScreenQuad; private outQ: FullScreenQuad; private prev = new THREE.Matrix4(); private seen = false; private at = new THREE.Vector3();
   /** Changing the sample count needs the GPU target rebuilt, which three does after dispose. */
   setSamples(n: number) { if (this.rt.samples !== n) { this.rt.samples = n; this.rt.dispose(); } }
   constructor(public r: THREE.WebGLRenderer, private scene: THREE.Scene, private cam: THREE.PerspectiveCamera, samples: number) {
     const s = r.getDrawingBufferSize(new THREE.Vector2()), half = { type: THREE.HalfFloatType };
     this.rt = new THREE.WebGLRenderTarget(s.x, s.y, { ...half, samples, depthTexture: new THREE.DepthTexture(s.x, s.y, THREE.UnsignedIntType) });
     this.comp = new THREE.WebGLRenderTarget(s.x, s.y, { ...half, depthBuffer: false }); this.ao = [0, 1].map(() => new THREE.WebGLRenderTarget(s.x / 2, s.y / 2, { depthBuffer: false }));
+    this.smooth = new THREE.WebGLRenderTarget(s.x, s.y, { ...half, depthBuffer: false });
     this.bloom = new UnrealBloomPass(new THREE.Vector2(s.x / 2, s.y / 2), 0.14, 0.6, 3.5);
     const depth = { value: this.rt.depthTexture }, pi = { value: cam.projectionMatrixInverse }, px = { value: new THREE.Vector2(1, 1) };
     const u: U = this.u = { t: { value: 0 }, exposure: { value: 1 }, tint: { value: new THREE.Vector3(1, 1, 1) }, sat: { value: 1 }, lens: { value: 0.2 }, sig: { value: 1 }, dead: { value: 0 }, style: { value: 0 }, asp: { value: 1 }, res: { value: new THREE.Vector2(1, 1) }, jello: { value: 0 }, fade: { value: 0 }, shutter: { value: 0 }, therm: { value: 0 }, gain: { value: 1 } };
@@ -47,13 +48,35 @@ export class Post {
       void main(){ vec3 c = g(v); if (shutter > 0.) { float d = texture2D(tDepth,v).r; vec4 q = reproj*vec4(vec3(v,d)*2.-1.,1.); vec2 m = (v-(q.xy/q.w*.5+.5))*shutter; m *= min(1., .05/max(length(m),1e-5)); m *= smoothstep(.7,1.2,-vp(v).z);
           if (length(m/px) > .8) { float j = ign(gl_FragCoord.xy)-.5; float w = 1.; for (int i=1;i<8;i++){ vec2 s = v+m*((float(i)+j)/8.-.5); float k = step(.8,-vp(s).z); c += g(s)*k; w += k; } c /= w; } }
         gl_FragColor = vec4(c*exposure*1.4,1.); }`);
-    this.outQ = quad({ tDiffuse: { value: this.comp.texture }, toneMappingExposure: { value: 1 }, ...u }, `varying vec2 v; uniform sampler2D tDiffuse; uniform float t,lens,sig,dead,style,asp,jello,fade,therm,gain; uniform vec2 res; uniform vec3 tint; uniform float sat;
+    // Edge smoothing on what the eye will see. The samples of a pixel are averaged as raw light, so where a sunlit frame meets a dark window the light side wins outright and the edge stays a staircase.
+    // Here brightness is squeezed into 0..1 first, then each staircase is followed to its ends and the pixel moved part of the way across it. Flat surfaces are left untouched, so nothing gets softer.
+    this.edgeQ = quad({ tDiffuse: { value: this.comp.texture }, px, on: { value: 1 } }, `varying vec2 v; uniform sampler2D tDiffuse; uniform vec2 px; uniform float on;
+      vec3 g(vec2 u){ vec3 c = max(texture2D(tDiffuse,u).rgb, 0.); return c/(1.+max(c.r,max(c.g,c.b))); }
+      float L(vec3 c){ return sqrt(dot(c, vec3(.299,.587,.114))); }
+      float l(float x, float y){ return L(g(v+vec2(x,y)*px)); }
+      float pair(vec2 u, vec2 across){ return .5*(L(g(u))+L(g(u+across))); } // both sides squeezed first, then averaged: letting the GPU average raw light is the fault being fixed
+      void main(){ vec3 c = g(v); float m = L(c), n = l(0.,1.), s = l(0.,-1.), e = l(1.,0.), w = l(-1.,0.), hi = max(m,max(max(n,s),max(e,w))), lo = min(m,min(min(n,s),min(e,w))), range = hi-lo;
+        if (on < .5 || range < max(.045, hi*.14)) { gl_FragColor = vec4(c,1.); return; }
+        float ne = l(1.,1.), nw = l(-1.,1.), se = l(1.,-1.), sw = l(-1.,-1.);
+        float hz = abs(nw+sw-2.*w)+2.*abs(n+s-2.*m)+abs(ne+se-2.*e), vt = abs(nw+ne-2.*n)+2.*abs(w+e-2.*m)+abs(sw+se-2.*s); bool flat_ = hz >= vt;
+        float a = flat_ ? s : w, b = flat_ ? n : e, ga = abs(a-m), gb = abs(b-m); vec2 across = (flat_ ? vec2(0.,px.y) : vec2(px.x,0.))*(ga >= gb ? -1. : 1.), along = flat_ ? vec2(px.x,0.) : vec2(0.,px.y);
+        float mid = .5*(m+(ga >= gb ? a : b)), stop = .25*max(ga,gb);
+        float d1 = 1., d2 = 1., e1 = 0., e2 = 0.; bool f1 = false, f2 = false;
+        for (int i=0;i<9;i++) { float k = i<4 ? 1. : i<7 ? 2. : 5.;
+          if (!f1) { e1 = pair(v-along*d1, across)-mid; f1 = abs(e1) >= stop; if (!f1) d1 += k; }
+          if (!f2) { e2 = pair(v+along*d2, across)-mid; f2 = abs(e2) >= stop; if (!f2) d2 += k; }
+          if (f1 && f2) break; }
+        if (f1 && f2 && (e1 < 0.) == (e2 < 0.)) { gl_FragColor = vec4(c,1.); return; } // both ends turn the same way: the side of a window pane, not a stair. Rounding it would blunt the corners
+        bool near1 = d1 < d2; float move = ((near1 ? e1 : e2) < 0.) != (m-mid < 0.) ? .5-min(d1,d2)/(d1+d2) : 0.;
+        gl_FragColor = vec4(mix(c, g(v+across), move),1.); }`);
+    this.outQ = quad({ tDiffuse: { value: this.smooth.texture }, toneMappingExposure: { value: 1 }, ...u }, `varying vec2 v; uniform sampler2D tDiffuse; uniform float t,lens,sig,dead,style,asp,jello,fade,therm,gain; uniform vec2 res; uniform vec3 tint; uniform float sat;
       #include <tonemapping_pars_fragment>
       float h(vec2 p){ p=fract(p*vec2(443.897,441.423)); p+=dot(p,p.yx+19.19); return fract(p.x*p.y); }
       float n1(float x){ float i=floor(x), f=fract(x); return mix(h(vec2(i,1.7)),h(vec2(i+1.,1.7)),f*f*(3.-2.*f)); }
       // Filmic curve with a real toe and shoulder (Hill's ACES fit): deep shadows, bright sunlit ground, clean blue sky. Part of the hue is kept so skies do not turn cyan.
       vec3 fit(vec3 c){ c = mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c; c = (c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081); return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.); }
       vec3 film(vec3 x){ vec3 c = fit(x*tint*1.12); float Y = dot(c,vec3(.2126,.7152,.0722)); return clamp(mix(vec3(Y),c,sat),0.,1.); }
+      // The picture arrives squeezed into 0..1, so stretching and sharpening it cannot ring around bright things. Opened up again below.
       vec3 grab(vec2 u){ return max(texture2D(tDiffuse,u).rgb,0.); }
       // The scene is drawn below screen resolution. Catmull-Rom keeps edges crisp where plain stretching would blur them.
       vec3 crisp(vec2 u){ vec2 p = u*res, c = floor(p-.5)+.5, f = p-c, f2 = f*f, f3 = f2*f; vec2 w0 = -.5*f3+f2-.5*f, w1 = 1.5*f3-2.5*f2+1., w2 = -1.5*f3+2.*f2+.5*f, w3 = .5*f3-.5*f2, w12 = w1+w2;
@@ -70,7 +93,8 @@ export class Post {
         if (an>.5) { vec2 d = vec2(1.6/640.,0.); vec3 a = grab(u), b = grab(u+d), e = grab(u-d*2.); float Y = dot(a,vec3(.3,.59,.11)); vec3 ch = (a+b+e)/3.; c = ch + (Y-dot(ch,vec3(.3,.59,.11))); }
         else { // Sharpen against the neighbours, held inside their range so edges never ring
           vec2 px = 1./res; c = crisp(u); vec3 n = grab(u+vec2(0.,px.y)), s = grab(u-vec2(0.,px.y)), e = grab(u+vec2(px.x,0.)), w = grab(u-vec2(px.x,0.)), lo = min(c,min(min(n,s),min(e,w))), hi = max(c,max(max(n,s),max(e,w)));
-          c = clamp(c + (c-(n+s+e+w)*.25)*.55, lo*.92, hi*1.06); }
+          c = clamp(c + (c-(n+s+e+w)*.25)*.55, lo*.92, hi*1.04); }
+        c = min(c, .998); c /= 1.-max(c.r, max(c.g, c.b));
         float hot = max(c.r, max(c.g, c.b)); c = film(therm > .5 ? c*gain : c); // a thermal camera does not care that it is night
         c = pow(c, vec3(1./2.2));
         if (therm > .5) { float Y = dot(c, vec3(.5,.4,.1)), w = smoothstep(2.6, 5., hot); c = vec3(mix(.07+.42*smoothstep(.1,.95,Y), .72+.28*smoothstep(4.,11.,hot), w)); c += (h(vec2(floor(v.x*res.x), 3.))-.5)*.018; }
@@ -85,7 +109,7 @@ export class Post {
   setScene(s: THREE.Scene) { this.scene = s; this.seen = false; }
   setStyle(s: FeedStyle) { this.u.style.value = { digital: 0, analog: 1, clean: 2 }[s]; }
   resize(w: number, h: number, dpr: number) {
-    const W = Math.max(2, Math.floor(w * dpr)), H = Math.max(2, Math.floor(h * dpr)); this.rt.setSize(W, H); this.comp.setSize(W, H); this.ao.forEach((a) => a.setSize(W >> 1, H >> 1)); this.bloom.setSize(W >> 1, H >> 1);
+    const W = Math.max(2, Math.floor(w * dpr)), H = Math.max(2, Math.floor(h * dpr)); this.rt.setSize(W, H); this.comp.setSize(W, H); this.smooth.setSize(W, H); this.ao.forEach((a) => a.setSize(W >> 1, H >> 1)); this.bloom.setSize(W >> 1, H >> 1);
     this.uni(this.aoQ).px.value.set(1 / W, 1 / H); this.u.asp.value = w / h; this.u.res.value.set(W, H);
   }
   private uni(q: FullScreenQuad) { return (q.material as THREE.ShaderMaterial).uniforms; }
@@ -100,6 +124,6 @@ export class Post {
     // A very fast shutter, as an action camera has in daylight: just enough to join frames, never enough to smear the ground
     this.u.shutter.value = jump || dt <= 0 ? 0 : Math.min(1, 0.09 / 60 / Math.max(dt, 1 / 240));
     const a = this.uni(this.aoQ); a.scale.value = 0.5 / Math.tan(cam.fov * Math.PI / 360); this.draw(this.aoQ, this.ao[0]); this.uni(this.blurQ).tAo.value = this.ao[0].texture; this.draw(this.blurQ, this.ao[1]); this.draw(this.compQ, this.comp);
-    this.bloom.render(r, this.rt, this.comp, dt, false); this.draw(this.outQ, null);
+    this.bloom.render(r, this.rt, this.comp, dt, false); this.draw(this.edgeQ, this.smooth); this.draw(this.outQ, null);
   }
 }

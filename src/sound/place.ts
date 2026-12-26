@@ -7,9 +7,9 @@ export type Range = 'near' | 'mid' | 'far';
 export interface Source { level: number; r0: number; reach: number; rank: number; gap: number; wet: number }
 const src = (level: number, r0: number, reach: number, rank: number, gap: number, wet: number): Source => ({ level, r0, reach, rank, gap, wet });
 export const SOURCES = {
-  rifle: src(0.5, 15, 900, 1, 0.026, 0.28), mg: src(0.56, 17, 1100, 1.1, 0.032, 0.3), heavy: src(0.72, 21, 1500, 1.4, 0.034, 0.36), autocannon: src(0.82, 23, 1700, 1.5, 0.034, 0.38), flak: src(0.88, 24, 1900, 1.6, 0.036, 0.36), chopper: src(0.8, 23, 1700, 1.5, 0.06, 0.36),
-  launcher: src(1, 26, 1500, 2.4, 0.08, 0.45), rockets: src(1, 32, 2400, 2.2, 0.08, 0.45), howitzer: src(1.5, 48, 4200, 3, 0.09, 0.6), tank: src(1.6, 44, 3800, 3, 0.09, 0.6),
-  blast: src(1.15, 24, 4200, 2.8, 0.02, 0.5), collapse: src(0.95, 34, 1800, 2.6, 0.1, 0.35), burst: src(0.6, 20, 1300, 1.6, 0.04, 0.25), impact: src(0.42, 7, 110, 0.8, 0.055, 0.1), crash: src(0.8, 10, 200, 3, 0.05, 0.12), snap: src(0.75, 4, 60, 2.2, 0.045, 0.08), whoosh: src(0.5, 5, 60, 2, 0.3, 0), bird: src(0.13, 26, 200, 0.2, 0, 0.12),
+  rifle: src(1.15, 15, 900, 1, 0.026, 0.5), mg: src(1.2, 17, 1100, 1.1, 0.032, 0.5), heavy: src(1.4, 21, 1500, 1.4, 0.034, 0.55), autocannon: src(1.52, 23, 1700, 1.5, 0.034, 0.55), flak: src(1.5, 24, 1900, 1.6, 0.036, 0.55), chopper: src(1.45, 23, 1700, 1.5, 0.06, 0.55),
+  launcher: src(1.6, 26, 1500, 2.4, 0.08, 0.6), rockets: src(1.5, 32, 2400, 2.2, 0.08, 0.6), howitzer: src(2.2, 48, 4200, 3, 0.09, 0.75), tank: src(2.4, 44, 3800, 3, 0.09, 0.75),
+  blast: src(1.7, 24, 4200, 2.8, 0.02, 0.6), collapse: src(0.95, 34, 1800, 2.6, 0.1, 0.35), burst: src(1, 20, 1300, 1.6, 0.04, 0.25), impact: src(0.6, 7, 110, 0.8, 0.055, 0.1), crash: src(0.8, 10, 200, 3, 0.05, 0.12), snap: src(0.75, 4, 60, 2.2, 0.045, 0.08), whoosh: src(0.5, 5, 60, 2, 0.3, 0), bird: src(0.13, 26, 200, 0.2, 0, 0.12),
 } satisfies Record<string, Source>;
 export type SourceId = keyof typeof SOURCES;
 export const fade = (level: number, r0: number, d: number) => level * (r0 / (r0 + d)) ** 0.92;
@@ -24,7 +24,7 @@ export function bearing(m: At, p: At, from: At): { pan: number; behind: number }
   return { pan: (x * m[0] + y * m[1] + z * m[2]) * k * 0.72, behind: Math.max(0, (x * m[8] + y * m[9] + z * m[10]) * k) };
 }
 /** How big a blast is against a grenade's, for loudness and reach */
-export const blastSource = (size: number): Source => { const k = Math.max(0.3, size) ** 0.33, b = SOURCES.blast; return { ...b, level: Math.min(1.9, b.level * k * 0.8), r0: b.r0 * k, reach: Math.min(5000, 1500 * k * k), rank: b.rank * Math.min(2, k) }; };
+export const blastSource = (size: number): Source => { const k = Math.max(0.3, size) ** 0.33, b = SOURCES.blast; return { ...b, level: Math.min(2.8, b.level * k * 0.8), r0: b.r0 * k, reach: Math.min(5000, 1500 * k * k), rank: b.rank * Math.min(2, k) }; };
 export const blastBake = (size: number) => (size <= 2.2 ? 'small' : size <= 10 ? 'mid' : 'big');
 
 /** What the surroundings give back */

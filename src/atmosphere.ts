@@ -64,3 +64,11 @@ export function makeSun(dir: THREE.Vector3, col: THREE.Color): THREE.Mesh {
     fragmentShader: 'varying vec2 v; uniform vec3 c; void main(){ float r = length(v), k = smoothstep(.046,.034,r)*26. + .11*exp(-r*7.)*smoothstep(1.,.5,r) + .010/(r*r+.006)*smoothstep(1.,.4,r); gl_FragColor = vec4(c*k, 1.); }' });
   const s = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); s.scale.setScalar(6000 * 0.36); s.frustumCulled = false; s.renderOrder = -1; s.userData.dir = dir.clone(); return s;
 }
+
+/** The sky, read straight from its photo. three's own background first turns a 4k photo into a cube of 2k faces, 200 MB that nobody sees. Drawn last, only where nothing stands in front; alpha 0 marks "sky" for whoever photographs a scene. */
+export function makeSky(photo: THREE.Texture): THREE.Mesh {
+  const u = { tSky: { value: photo }, uBack: { value: 1 } }, m = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.ShaderMaterial({ name: 'sky', uniforms: u, side: THREE.BackSide, depthWrite: false, depthFunc: THREE.LessEqualDepth, blending: THREE.NoBlending, fog: false, toneMapped: false,
+    vertexShader: 'varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix*vec4(mat3(viewMatrix)*position, 1.); gl_Position = p.xyww; }',
+    fragmentShader: 'uniform sampler2D tSky; uniform float uBack; varying vec3 vDir; void main(){ vec3 d = normalize(vDir); gl_FragColor = vec4(texture2D(tSky, vec2(atan(d.z, d.x)*.15915494+.5, asin(clamp(d.y, -1., 1.))*.31830989+.5)).rgb*uBack, 0.); }' }));
+  m.name = 'sky'; m.frustumCulled = false; m.renderOrder = 1e4; m.matrixAutoUpdate = false; m.onBeforeRender = (_r, scene) => { u.uBack.value = scene.backgroundIntensity; (m.material as THREE.ShaderMaterial).uniformsNeedUpdate = true; }; return m;
+}

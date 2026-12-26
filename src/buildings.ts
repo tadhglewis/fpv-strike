@@ -68,6 +68,19 @@ function house(k: Kit, r: Rand, ruined: boolean) {
 }
 const hashy = (a: number, b: number, c: number) => Math.abs(Math.sin(a * 12.9 + b * 78.2 + c * 37.7) * 43758.5) % 1;
 
+/** A modern family house: two storeys, a garage, a tiled or flat roof. `hurt` is the same house after a shell came through the roof. */
+function villa(k: Kit, r: Rand, w: number, d: number, hurt: boolean) {
+  const h = 2.75, m = (['render', 'cream', 'white', 'brick', 'render', 'blue', 'stucco', 'charcoal'] as MatId[])[Math.floor(r() * 8)], up: MatId = r() < 0.35 ? (r() < 0.5 ? 'deck' : 'charcoal') : m, flat = r() < 0.3, rm: MatId = r() < 0.65 ? 'tiles' : 'slate', ruin = hurt ? 0.8 : 0;
+  const win = (c: number, ww = 1.5, lo = 0.8, hi = 2.25): Hole => ({ a: c - ww / 2, b: c + ww / 2, lo, hi, glass: !hurt || r() < 0.2 }), y = 0.2, y2 = y + h + 0.25; k.box('concrete', w + 0.2, 1, d + 0.2, 0, -0.32, 0, { solid: true });
+  wall(k, m, w, h, [win(-w * 0.3, 2.2, 0.5), { a: -0.5, b: 0.5, lo: 0, hi: 2.15 }, win(w * 0.3)], 0, y, d / 2, 'x', r, ruin * 0.25); wall(k, m, w, h, [win(-w * 0.26, 3.2, 0.05, 2.3), win(w * 0.12), win(w * 0.36, 1)], 0, y, -d / 2, 'x', r, ruin * 0.25); for (const s of [-1, 1]) wall(k, m, d - T, h, s < 0 ? [win(0)] : [], s * w / 2, y, 0, 'z', r, ruin * 0.3); wall(k, 'plaster', d - T, h, [{ a: -0.6, b: 0.6, lo: 0, hi: 2.2 }], w * 0.1, y, 0, 'z', r, ruin * 0.3);
+  if (!hurt) k.box('concrete', w, 0.25, d, 0, y + h + 0.125, 0, { solid: true }); else for (let i = 0; i < 5; i++) if (hashy(i, w, d) < 0.62) k.box('concrete', w / 5, 0.25, d, -w / 2 + (i + 0.5) * w / 5, y + h + 0.125, 0, { solid: true });
+  wall(k, up, w, h, [win(-w * 0.32), win(0, 1), win(w * 0.32)], 0, y2, d / 2, 'x', r, ruin); wall(k, up, w, h, [win(-w * 0.3, 2.2, 0.05, 2.3), win(w * 0.28)], 0, y2, -d / 2, 'x', r, ruin); for (const s of [-1, 1]) wall(k, up, d - T, h, s > 0 ? [win(0, 1.2)] : [], s * w / 2, y2, 0, 'z', r, ruin);
+  k.box('charcoal', 1.1, 2.15, 0.06, 0, y + 1.08, d / 2); k.box('concrete', 2.2, 0.12, 1.5, 0, 0.06, d / 2 + 0.85); if (!hurt) k.box('charcoal', 2.2, 0.1, 1.3, 0, y + 2.5, d / 2 + 0.75, { solid: true });
+  const top = y2 + h, rise = 2.4 + r() * 0.8; if (flat) { if (!hurt) { k.box('concrete', w + 0.7, 0.28, d + 0.7, 0, top + 0.14, 0, { solid: true }); k.box('charcoal', w + 0.8, 0.16, d + 0.8, 0, top + 0.34, 0); } }
+  else { if (!hurt || r() < 0.7) gable(k, up, d, rise, -w / 2 + T / 2, top, 0); if (!hurt) gable(k, up, d, rise, w / 2 - T / 2, top, 0); roof(k, rm, w, d, rise, top, 0.45, (i, s) => hurt && (i < 2 || hashy(i, s, w) < 0.5), hurt ? 7 : 1); if (!hurt) { k.box('concrete', w, 0.12, d, 0, top + 0.02, 0, { solid: true }); k.box(m === 'brick' ? 'brick' : 'charcoal', 0.6, 1.5, 0.6, w * 0.28, top + rise + 0.1, -d * 0.1, { solid: true }); const a = Math.atan2(rise, d / 2); for (const u of [-w * 0.2, w * 0.06]) k.box('glass', 0.8, 0.06, 1.1, u, top + rise * 0.52 + 0.17, d * 0.24, { rx: a }); } else for (let i = 0; i < 8; i++) { const a = Math.atan2(rise, d / 2); for (const s of [-1, 1]) if (r() < 0.75) k.box('dark', 0.1, 0.18, Math.hypot(rise, d / 2), -w / 2 + (i + 0.5) * w / 8, top + rise / 2, s * d / 4, { rx: s * a }); } }
+  { const x = w / 2 + 1.75, gd = 6, z = d / 2 - gd / 2 - 0.4; k.box(up === m ? 'white' : m, 0.16, 2.5, gd, x + 1.62, 1.35, z, { solid: true }); k.box('concrete', 3.3, 0.2, gd, x, 0.02, z); k.box(up === m ? 'white' : m, 3.3, 2.5, 0.16, x, 1.35, z - gd / 2 + 0.08, { solid: true }); k.box('zinc', 2.9, 2.2, 0.07, x, 1.2, z + gd / 2 - 0.1, { solid: true }); k.box('charcoal', 3.5, 0.2, gd + 0.3, x, 2.7, z, { solid: true }); }
+  if (hurt) { rubble(k, m, 90, w * 0.25, d * 0.5, 3.6, r); rubble(k, m, 60, -w * 0.1, -d * 0.6, 3, r); rubble(k, 'tiles', 50, -w * 0.2, d * 0.2, 2.8, r); }
+}
 function warehouse(k: Kit, r: Rand, w: number, d: number, h: number) {
   k.box('concrete', w + 0.4, 1.4, d + 0.4, 0, -0.55, 0, { solid: true }); const y = 0.15, dw = Math.min(6, w * 0.26);
   const strip = (n: number, L: number): Hole[] => Array.from({ length: n }, (_, i) => { const c = -L / 2 + (i + 0.5) * L / n; return { a: c - L / n * 0.32, b: c + L / n * 0.32, lo: h - 2.6, hi: h - 1.1, glass: r() < 0.55 }; });
@@ -112,13 +125,13 @@ function tower(k: Kit) {
 
 /** Farm buildings, with the reach and height of the shade each throws */
 const FARM: Partial<Record<string, [number, number]>> = { farmhouse: [8, 5], woolshed: [10, 6], shed: [5, 4], tankstand: [1.8, 6], windmill: [0, 0], home: [6, 5] } satisfies Record<FarmKind, [number, number]>;
-export function buildStatics(t: Terrain, map: MapDef): { kit: Kit; wires: Float32Array; shades: { x: number; z: number; r: number; h: number }[]; tags: Map<string, number[]> } {
-  const k = new Kit(), shades: { x: number; z: number; r: number; h: number }[] = [], wires: number[] = [], tags = new Map<string, number[]>();
+export function buildStatics(t: Terrain, map: MapDef): { kit: Kit; wires: Float32Array; shades: { x: number; z: number; r: number; h: number }[]; tags: Map<string, number[]>; /** Which of them people live in */ homes: number[] } {
+  const k = new Kit(), shades: { x: number; z: number; r: number; h: number }[] = [], wires: number[] = [], tags = new Map<string, number[]>(), homes: number[] = [];
   map.buildings.forEach((b: BuildingDef, i) => {
     if (b.kind === 'tank') return; const r = rng(map.seed * 100 + i);
     k.base.makeRotationY(b.yaw).setPosition(b.x, t.height(b.x, b.z), b.z);
-    const id = k.begin(0); if (b.tag) (tags.get(b.tag) ?? tags.set(b.tag, []).get(b.tag)!).push(id);
-    if (FARM[b.kind]) farmBuilding(k, r, b); else if (b.kind === 'house' || b.kind === 'ruin') house(k, r, b.kind === 'ruin'); else if (b.kind === 'warehouse') warehouse(k, r, b.w!, b.d!, b.h!); else if (b.kind === 'barn') barn(k, r); else if (b.kind === 'bunker') bunker(k, r); else tower(k); k.end();
+    const id = k.begin(0); if (b.tag) (tags.get(b.tag) ?? tags.set(b.tag, []).get(b.tag)!).push(id); if (b.home ?? (b.kind === 'house' || b.kind === 'home' || b.kind === 'farmhouse')) homes.push(id);
+    if (FARM[b.kind]) farmBuilding(k, r, b); else if (b.kind === 'house' || b.kind === 'ruin') house(k, r, b.kind === 'ruin'); else if (b.kind === 'villa') villa(k, r, b.w!, b.d!, !!b.hurt); else if (b.kind === 'warehouse') warehouse(k, r, b.w!, b.d!, b.h!); else if (b.kind === 'barn') barn(k, r); else if (b.kind === 'bunker') bunker(k, r); else tower(k); k.end();
     const f = FARM[b.kind]; if (f) { if (f[0]) shades.push({ x: b.x, z: b.z, r: b.w && b.d ? Math.max(b.w, b.d) * 0.45 : f[0], h: b.h ?? f[1] }); } else if (b.kind !== 'tower') shades.push({ x: b.x, z: b.z, r: b.kind === 'warehouse' ? Math.max(b.w!, b.d!) * 0.45 : 5.5, h: b.h ?? 5 });
   });
   if (map.id === 'euroa') { k.base.identity(); for (const p of DAMS) { const c = p.reduce((a, v) => [a[0] + v[0] / p.length, a[1] + v[1] / p.length], [0, 0]), g = new THREE.ShapeGeometry(new THREE.Shape(p.map(([x, z]) => new THREE.Vector2(x, -z)))); g.rotateX(-Math.PI / 2); k.geo('pond', g, 0, t.height(c[0], c[1]) + 0.12, 0); } }
@@ -142,5 +155,5 @@ export function buildStatics(t: Terrain, map: MapDef): { kit: Kit; wires: Float3
     });
   }
   k.base.identity();
-  return { kit: k, wires: new Float32Array(wires), shades, tags };
+  return { kit: k, wires: new Float32Array(wires), shades, tags, homes };
 }

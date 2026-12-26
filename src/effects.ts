@@ -5,6 +5,8 @@ import { fbm, rng, smooth } from './noise';
 interface P { x: number; y: number; z: number; vx: number; vy: number; vz: number; life: number; age: number; s0: number; s1: number; rot: number; vr: number; r: number; g: number; b: number; a: number; heat: number; grav: number; drag: number; tile: number; stretch: number; floor: boolean }
 interface Emitter { x: number; y: number; z: number; t: number; until: number; size: number; fire: number; acc: number; follow?: THREE.Object3D }
 interface Debris { m: THREE.Mesh; v: THREE.Vector3; w: THREE.Vector3; t: number; smoke: boolean }
+/** All that Effects.swap() sets aside */
+export interface Air { ps: P[]; em: Emitter[]; debris: Debris[]; shake: number; dusty: number; lit: { t: number; p: number; at: THREE.Vector3 }[] }
 /** Smoke from wrecks may only use part of the budget, so there is always room for the next explosion */
 const MAX = 3600, SMOKE = 1500, RED = [1, 0.16, 0.05], GREEN = [0.12, 1, 0.3];
 
@@ -38,7 +40,7 @@ export class Effects {
           float h = clamp(abs(vH)*(2.*t.z*t.z+.12)*(1.15-.45*length(vQ)),0.,3.); vec3 fire = vec3(1.,.22,.03)*h*h*3.4 + vec3(1.,.62,.22)*pow(max(h-.55,0.),2.)*26.; fire *= t.a*min(1.,vC.a*1.6)*smoothstep(.15,1.6,vD); if (vH < 0.) { float c = exp(-dot(vQ,vQ)*3.5)*vC.a; gl_FragColor = vec4((vC.rgb*9.+vec3(3.)*c)*c, 0.); return; }
           gl_FragColor = vec4(lit*a*(1.-min(1.,h*h*.8)) + fire, a*(1.-min(.85,h*.6))); }` });
     const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 10; this.group.add(mesh);
-    for (let i = 0; i < 2; i++) { const l = new THREE.PointLight(0xffa050, 0, 90, 1.6); this.group.add(l); this.lights.push({ l, t: 9, p: 0 }); }
+    for (let i = 0; i < 2; i++) { const l = new THREE.PointLight(0xffc48a, 0, 90, 2); this.group.add(l); this.lights.push({ l, t: 9, p: 0 }); }
   }
   private add(o: Partial<P>) { if (this.ps.length >= MAX) return; this.ps.push({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 1, age: 0, s0: 1, s1: 2, rot: this.r() * 6.28, vr: (this.r() - 0.5) * 0.7, r: 0.4, g: 0.4, b: 0.4, a: 0.8, heat: 0, grav: 0, drag: 1.5, tile: Math.floor(this.r() * 4), stretch: 0, floor: false, ...o }); }
 
@@ -53,13 +55,15 @@ export class Effects {
     }
     for (let i = 0; i < 26 * S; i++) { const v = (14 + r() * 34) * S, a = r() * 6.28, e = Math.asin(r()); this.add({ x, y: y + 0.2, z, vx: Math.cos(a) * Math.cos(e) * v, vy: Math.sin(e) * v, vz: Math.sin(a) * Math.cos(e) * v, life: 0.3 + r() * 0.9, s0: 0.05, s1: 0.02, heat: 3, a: 1, r: 0, g: 0, b: 0, drag: 1.2, grav: 9.8, stretch: 0.022, floor: true }); }
     for (let i = 0; i < Math.min(16, 5 * S); i++) { const m = new THREE.Mesh(this.dGeo, this.dMat); m.position.set(x, y + 0.4, z); m.scale.setScalar(0.25 + r() * 0.6 * S); m.castShadow = true; const v = (7 + r() * 13) * S, a = r() * 6.28; this.debris.push({ m, v: new THREE.Vector3(Math.cos(a) * v * 0.7, v * (0.4 + r() * 0.7), Math.sin(a) * v * 0.7), w: new THREE.Vector3(u(), u(), u()).multiplyScalar(14), t: 0, smoke: size > 2 && i % 2 === 0 }); this.group.add(m); }
-    const L = this.lights.sort((a, b) => b.t - a.t)[0]; L.t = 0; L.p = 900 * size; L.l.position.set(x, y + 1.5 * S, z);
+    const L = this.lights.sort((a, b) => b.t - a.t)[0]; L.t = 0; L.p = 420 * size ** 0.55 /* a flash, not a second sun */; L.l.position.set(x, y + 2 + 1.5 * S, z);
   }
   dust(x: number, y: number, z: number, k: number, vx = 0, vz = 0) { const r = this.r; this.add({ x: x + (r() - 0.5) * 0.7, y: y + 0.1, z: z + (r() - 0.5) * 0.7, vx: vx + (r() - 0.5) * 2, vy: 0.4 + r() * 0.8, vz: vz + (r() - 0.5) * 2, life: 0.8 + r() * 1.4 * k, s0: 0.35 * k, s1: 2.1 * k, r: 0.40, g: 0.34, b: 0.25, a: 0.2, drag: 1.8 }); }
   /** A clod of wet earth thrown up by spinning wheels. */
   mud(x: number, y: number, z: number, vx: number, vy: number, vz: number) { const r = this.r, u = () => r() - 0.5; this.add({ x: x + u() * 0.5, y: y + 0.1, z: z + u() * 0.5, vx: vx + u() * 2, vy: vy + u() * 1.5, vz: vz + u() * 2, life: 0.6 + r() * 0.6, s0: 0.1 + r() * 0.12, s1: 0.22 + r() * 0.2, r: 0.075, g: 0.055, b: 0.036, a: 0.95, grav: 9.8, drag: 0.4, floor: true }); }
   /** Masonry dust: hangs in the air and drifts off. */
   rubble(p: ArrayLike<number>, k: number) { const r = this.r; if (this.dusty > 90) return; this.dusty += 1; { this.add({ x: p[0] + (r() - 0.5) * k, y: p[1], z: p[2] + (r() - 0.5) * k, vx: (r() - 0.5) * 4 * k, vy: 0.3 + r() * 1.6, vz: (r() - 0.5) * 4 * k, life: 1.3 + r() * 2.1, s0: 0.5 * k, s1: (1.9 + r() * 1.6) * k, r: 0.36, g: 0.32, b: 0.27, a: 0.26, drag: 1.5, grav: -0.04 }); } }
+  /** A billow of the dust that rolls out from under a falling building: starts fast, then hangs for a while. */
+  cloud(p: ArrayLike<number>, v: ArrayLike<number>, k: number) { const r = this.r, c = 0.86 + r() * 0.28; if (this.ps.length > MAX - 700) return; this.add({ x: p[0], y: p[1], z: p[2], vx: v[0], vy: v[1], vz: v[2], life: 5 + r() * 9, s0: 1.7 * k, s1: (4.6 + r() * 3) * k, r: 0.29 * c, g: 0.262 * c, b: 0.225 * c, a: 0.85, drag: 0.85, grav: -0.05, vr: (r() - 0.5) * 0.35 }); }
   /** One puff of a rocket's trail. */
   trail(p: ArrayLike<number>, k = 1) { const r = this.r; this.add({ x: p[0], y: p[1], z: p[2], vx: r() - 0.5, vy: r() - 0.5, vz: r() - 0.5, life: 1.4 + r(), s0: 0.35 * k, s1: 1.8 * k, r: 0.55, g: 0.55, b: 0.55, a: 0.42, drag: 2 }); this.add({ x: p[0], y: p[1], z: p[2], life: 0.05, s0: 0.5 * k, s1: 0.3 * k, heat: 2.6, r: 0, g: 0, b: 0 }); }
   spark(p: ArrayLike<number>, n = 8) { const r = this.r; for (let i = 0; i < n; i++) this.add({ x: p[0], y: p[1], z: p[2], vx: (r() - 0.5) * 12, vy: r() * 7, vz: (r() - 0.5) * 12, life: 0.2 + r() * 0.3, s0: 0.03, s1: 0.01, heat: 2.4, r: 0, g: 0, b: 0, grav: 9, stretch: 0.02 }); }
@@ -76,9 +80,20 @@ export class Effects {
   /** A flak shell bursting in the air */
   puff(p: ArrayLike<number>, k: number) { const r = this.r; this.add({ x: p[0], y: p[1], z: p[2], life: 0.09, s0: 0.8 * k, s1: 1.2 * k, heat: 2.6, r: 0, g: 0, b: 0 }); for (let i = 0; i < 5; i++) this.add({ x: p[0], y: p[1], z: p[2], vx: (r() - 0.5) * 5 * k, vy: (r() - 0.5) * 5 * k, vz: (r() - 0.5) * 5 * k, life: 1.4 + r() * 1.8, s0: 0.5 * k, s1: 1.7 * k, r: 0.018, g: 0.024, b: 0.034 /* cool, or a low sun turns it to rust */, a: 0.82, drag: 3.5 }); }
   /** Everything on fire right now, for whoever lights the ground at night */
+  /** Fires in rooms that are no longer there go out. */
+  douse(where: (p: Vec3) => boolean) { for (const e of this.em) if (!e.follow && where([e.x, e.y, e.z])) e.until = Math.min(e.until, e.t); }
   get burning() { return this.em.filter((e) => e.fire > 0.25 && e.t < e.until); }
   burn(x: number, y: number, z: number, size: number, fire: number, seconds = 1e9, follow?: THREE.Object3D) { const e: Emitter = { x, y, z, t: 0, until: seconds, size, fire, acc: 0, follow }; this.em.push(e); return e; }
 
+  private fed = 0;
+  /** A full load of fuel alight: tall flames you can see the wreck through, and a black column off the top of them. Call it every frame. `first` takes over the dust and smoke already hanging there. */
+  blaze(p: ArrayLike<number>, dt: number, k = 1, first = false) {
+    const r = this.r, u = (q: number) => (r() * 2 - 1) * q, W = this.wind; if (first) { this.em = this.em.filter((e) => Math.hypot(e.x - p[0], e.z - p[2]) > 8); for (const q of this.ps) if (q.heat < 0.5 && !q.stretch && q.life - q.age > 1.2 && Math.hypot(q.x - p[0], q.z - p[2]) < 30) { const left = 1 - q.age / q.life; q.life = 0.9 + r() * 0.9; q.age = q.life * (1 - left); q.r *= 0.3; q.g *= 0.28; q.b *= 0.26; } }
+    for (this.fed += dt * 70; this.fed > 1; this.fed--) {
+      const a = r() * 6.28, d = Math.sqrt(r()) * 2.9, c = 1 - d / 3.6; this.add({ x: p[0] + Math.sin(a) * d, y: p[1] - 0.8 + r() * (0.8 + 2.6 * c), z: p[2] + Math.cos(a) * d, vx: W[0] * 0.3 - Math.sin(a) * 0.8, vy: (3 + r() * 5.5 * c) * k, vz: W[2] * 0.3 - Math.cos(a) * 0.8, life: 0.6 + r() * 0.4, s0: (1.1 + 1.3 * c) * k, s1: 0.6, r: 0.02, g: 0.012, b: 0.01, a: 0.7, heat: 1.75, drag: 0.5 });
+      if (r() < 0.26) this.add({ x: p[0] + u(1.3) + W[0] * 0.3, y: p[1] + 1.4 + r() * 1.6, z: p[2] + u(1.3) + W[2] * 0.3, vx: W[0] * 0.6 + u(0.6), vy: 4.5 + r() * 3, vz: W[2] * 0.6 + u(0.6), life: 5 + r() * 3.5, s0: 1.9 * k, s1: 8 + r() * 4, r: 0.014, g: 0.013, b: 0.013, a: 0.85, heat: 0.95, drag: 0.16, grav: -0.1 });
+    }
+  }
   update(dt: number, cam: THREE.Vector3) {
     this.dusty = Math.max(0, this.dusty - dt * 45); const r = this.r, W = this.wind, thin = Math.min(1, 13 / Math.max(1, this.em.length));
     for (const e of this.em) {
@@ -101,8 +116,13 @@ export class Effects {
     o.forEach(({ p }, i) => { const t = p.age / p.life, s = p.s0 + (p.s1 - p.s0) * (1 - (1 - t) ** 2.2), a = p.a * (p.life > 1 ? Math.min(1, t * 9) : 1) * (1 - t) ** (p.life > 3 ? 1.1 : 0.8);
       this.a0.setXYZW(i, p.x, p.y, p.z, s); this.a1.setXYZW(i, p.rot, p.heat * (1 - t) ** (p.life > 1 ? 6 : 1.3), p.tile, p.stretch); this.a2.setXYZW(i, p.r, p.g, p.b, a); this.a3.setXYZ(i, p.vx, p.vy, p.vz); });
     this.geo.instanceCount = o.length; for (const a of [this.a0, this.a1, this.a2, this.a3]) { a.clearUpdateRanges(); a.addUpdateRange(0, o.length * a.itemSize); a.needsUpdate = true; }
-    for (const l of this.lights) { l.t += dt; l.l.intensity = l.t < 0.5 ? l.p * Math.exp(-l.t * 11) : 0; }
+    for (const l of this.lights) { l.t += dt; l.l.intensity = l.t < 0.5 ? l.p * Math.exp(-l.t * 14) : 0; }
     this.shake *= Math.exp(-dt * 5);
+  }
+  /** Everything in the air, burning and tumbling, set aside for another lot. Hands back the old one, so a replay can put it back just as it was. */
+  swap(o: Air = { ps: [], em: [], debris: [], shake: 0, dusty: 0, lit: this.lights.map(() => ({ t: 9, p: 0, at: new THREE.Vector3() })) }): Air {
+    const was: Air = { ps: this.ps, em: this.em, debris: this.debris, shake: this.shake, dusty: this.dusty, lit: this.lights.map((l) => ({ t: l.t, p: l.p, at: l.l.position.clone() })) };
+    this.debris.forEach((d) => this.group.remove(d.m)); o.debris.forEach((d) => this.group.add(d.m)); this.ps = o.ps; this.em = o.em; this.debris = o.debris; this.shake = o.shake; this.dusty = o.dusty; this.lights.forEach((l, i) => { l.t = o.lit[i].t; l.p = o.lit[i].p; l.l.position.copy(o.lit[i].at); }); return was;
   }
   clear() { this.ps = []; this.em = []; this.debris.forEach((d) => this.group.remove(d.m)); this.debris = []; this.shake = 0; }
 }

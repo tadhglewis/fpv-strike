@@ -17,10 +17,10 @@ export class Osd {
   resize() { const d = Math.min(2, devicePixelRatio); this.W = innerWidth; this.H = innerHeight; this.c.width = this.W * d; this.c.height = this.H * d; this.g.setTransform(d, 0, 0, d, 0, 0); this.k = Math.max(0.72, Math.min(1.35, Math.min(this.W / 1280, this.H / 720))); }
   clear() { this.g.clearRect(0, 0, this.W, this.H); }
   text(s: string, x: number, y: number, a: CanvasTextAlign = 'left', size = 21, col = '#fff') { const g = this.g; g.font = `700 ${size * this.k}px "SF Mono", Menlo, Consolas, monospace`; g.textAlign = a; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 4.2 * this.k; g.strokeStyle = 'rgba(0,0,0,.82)'; g.strokeText(s, x, y); g.fillStyle = col; g.fillText(s, x, y); }
-  /** Radio talk as a subtitle: who is speaking, then what they say, in two lines at most. */
-  private subtitle(who: string, words: string, y: number) {
-    const g = this.g, size = 17, w = Math.min(this.W * 0.62, 860 * this.k), name = who ? `${who}: ` : '', all = (name + words).split(' '), font = `700 ${size * this.k}px "SF Mono", Menlo, Consolas, monospace`, out: string[] = ['']; g.font = font;
-    for (const word of all) { const l = out[out.length - 1], t = l ? `${l} ${word}` : word; if (l && out.length < 2 && g.measureText(t).width > w) out.push(word); else out[out.length - 1] = t; }
+  /** Radio talk as a subtitle: who is speaking, then what they say, in two lines at most, or four on an upright phone. */
+  subtitle(who: string, words: string, y: number) {
+    const g = this.g, size = 17, w = Math.min(this.W * 0.62, 860 * this.k), name = who ? `${who}: ` : '', all = (name + words).split(' '), font = `700 ${size * this.k}px "SF Mono", Menlo, Consolas, monospace`, out: string[] = [''], most = this.W < this.H ? 4 : 2; g.font = font;
+    for (const word of all) { const l = out[out.length - 1], t = l ? `${l} ${word}` : word; if (l && out.length < most && g.measureText(t).width > w) out.push(word); else out[out.length - 1] = t; }
     out.forEach((l, i) => { const line = this.cut(l, w, size), at = y + i * size * 1.4 * this.k; if (i || !name) return this.text(line, this.W / 2, at, 'center', size, SAID); g.font = font; const x = this.W / 2 - g.measureText(line).width / 2, n = g.measureText(name).width; this.text(line.slice(name.length), x + n, at, 'left', size, SAID); this.text(name.trimEnd(), x, at, 'left', size, AMBER); });
   }
   private line(p: number[][], col = '#fff', w = 2) { const g = this.g; for (const [c, q] of [['rgba(0,0,0,.75)', w + 2.6], [col, w]] as const) { g.strokeStyle = c; g.lineWidth = q; g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); } }
@@ -38,7 +38,7 @@ export class Osd {
       const hue = u.friend ? GREEN : u.spot ? BLUE : AMBER, v = this.v.set(...u.p), D = v.distanceTo(cam.position), q = this.project(v, cam, lens);
       if (!q || q[0] < 0 || q[0] > W || q[1] < 0 || q[1] > H) { // the way to turn for it: camera space, where -z is ahead
         if (u.n && (!u.friend || u.spot)) { const c = this.v.set(...u.p).applyMatrix4(cam.matrixWorldInverse), l = Math.hypot(c.x, c.y) || 1; off.push({ x: c.x / l, y: -c.y / l, D, n: u.n, hue }); } continue; }
-      if (D / mag > 1100 || (!u.n && !u.spot && D / mag > 260)) continue; const r = Math.max(9 * k, Math.min(120, u.r / D * H * 0.62 * mag)), e = r * 0.35, [x, y] = q;
+      if (D / mag > 1100 || (!u.n && !u.spot && D / mag > 260)) continue; const r = Math.max((g.guide ? 20 : 9) * k, Math.min(120, u.r / D * H * 0.62 * mag)), e = r * 0.35, [x, y] = q;
       for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) this.line([[x + sx * r, y + sy * (r - e)], [x + sx * r, y + sy * r], [x + sx * (r - e), y + sy * r]], hue, 1.6); if (u.n) named.push({ t: `${u.n} ${Math.round(D)}m`, x, y: y - r - 13 * k, D, hue });
     }
     // Vehicles nose to tail would write over each other: the nearest gets its name, the rest keep their brackets
@@ -99,13 +99,13 @@ export class Osd {
     if (s.dropAid && g.type === 'dropper' && g.bombsLeft > 0 && !d.onGround) { const p = g.predict(), q = this.project(new THREE.Vector3(...p), cam, lens); if (q) { const c = this.g; for (const [col, w] of [['rgba(0,0,0,.75)', 4.6], [amber, 2]] as const) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(q[0], q[1], 13 * k, 0, 7); c.moveTo(q[0] + 3, q[1]); c.arc(q[0], q[1], 3, 0, 7); c.stroke(); } } }
     const cell = d.vbat / d.air.cells, lq = Math.round(Math.min(1, g.link) * 100), low = cell < 3.4 || d.soc < 0.15, agl = d.p[1] - g.w.ground(d.p[0], d.p[2]);
     if (!g.course) this.text(`FLY ${clock(g.flightT)}`, m, m); const dir = this.tasks(g, s, blink); if (!war) this.flying(g, blink);
-    if (war) this.text(dir ? `STAGE ${dir.i + 1}` : `${g.primaries.total - g.primaries.left}/${g.primaries.total} TGT`, W - m, m, 'right'); if (war) this.text(`${g.score} PTS`, W - m, m + L, 'right', 17);
+    if (war && !g.guide) this.text(dir ? `STAGE ${dir.i + 1}` : `${g.primaries.total - g.primaries.left}/${g.primaries.total} TGT`, W - m, m, 'right'); if (war && !g.guide) this.text(`${g.score} PTS`, W - m, m + L, 'right', 17);
     this.text(`${(d.speed * 3.6).toFixed(0).padStart(3)} KM/H`, m, cy); this.text(`${agl.toFixed(agl < 10 ? 1 : 0)} M`, W - m, cy, 'right');
     this.text(`${cell.toFixed(2)}V`, m, H - m - L, 'left', 24, low && blink ? red : '#fff'); this.text(`${d.vbat.toFixed(1)}V  ${d.current.toFixed(0)}A  ${d.mah.toFixed(0)}mAh`, m, H - m, 'left', 17);
     this.text(`LQ ${lq}%`, W - m, H - m - L, 'right', 24, lq < 50 && blink ? red : '#fff'); this.text(`THR ${Math.round(d.rcS[3] * 100)}%`, W - m, H - m, 'right', 17); this.text(mode === 'acro' ? 'ACRO' : mode === 'angle' ? 'ANGL' : 'ASST', cx, H - m, 'center', 20);
     if (g.type === 'dropper') this.text('\u25BC'.repeat(g.bombsLeft) + '\u25BD'.repeat(4 - g.bombsLeft), cx, H - m - L * 1.1, 'center', 24, amber); else if (d.armed && war) this.text('LIVE', cx, H - m - L * 1.1, 'center', 20, amber);
     const h = g.flying?.pad.p ?? g.w.home, D = Math.hypot(h[0] - d.p[0], h[2] - d.p[2]), R = d.matrix(), hd = Math.atan2(-R[2], -R[8]), rel = Math.atan2(h[0] - d.p[0], h[2] - d.p[2]) - hd; if (D > 12) { this.arrow(cx, m, -rel - Math.PI / 2, 11 * k, '#fff'); this.text(`${Math.round(D)}m`, cx, m + 24 * k, 'center', 16); }
-    const w = [...warn]; if (!d.armed && !d.crashed) w.push(rad ? 'DISARMED' : 'DISARMED  PRESS ENTER'); if (low && d.armed) w.push('LAND NOW'); if (g.jam > 0.25) w.push('JAMMING'); else if (g.video < 0.45 && !d.crashed) w.push('WEAK SIGNAL'); if (d.vrs > 0.45 && d.armed && !d.onGround) w.push('PROP WASH'); if (Math.min(...d.eff) < 0.9 && !d.crashed) w.push('ROTOR DAMAGE'); if (g.rearming > 0) w.push(`REARMING ${Math.round(g.rearming * 100)}%`);
+    const w = [...warn]; if (!d.armed && !d.crashed && !g.guide) w.push(rad ? 'DISARMED' : 'DISARMED  PRESS ENTER'); if (low && d.armed) w.push('LAND NOW'); if (g.jam > 0.25) w.push('JAMMING'); else if (g.video < 0.45 && !d.crashed) w.push('WEAK SIGNAL'); if (d.vrs > 0.45 && d.armed && !d.onGround) w.push('PROP WASH'); if (Math.min(...d.eff) < 0.9 && !d.crashed) w.push('ROTOR DAMAGE'); if (g.rearming > 0) w.push(`REARMING ${Math.round(g.rearming * 100)}%`);
     w.forEach((x, i) => { if (blink || x.startsWith('REARM') || x.startsWith('DISARMED')) this.text(x, cx, cy + (74 + i * 28) * k, 'center', 21, x === 'DISARMED' || x.startsWith('DISARMED ') ? '#fff' : red); });
     g.notes.filter((n) => g.time - n.t < 4.5).slice(-3).forEach((n, i) => this.text(n.text, cx, H * (dir ? 0.29 : 0.2) + i * 26 * k, 'center', 17, n.bad ? red : '#fff'));
   }

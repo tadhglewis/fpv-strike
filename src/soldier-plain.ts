@@ -29,8 +29,9 @@ const PRINT = (scale: number) => `{ vec3 p = vRest*${scale.toFixed(4)}; float a 
   float lum = dot(diffuseColor.rgb, vec3(.35,.5,.15)); BLEND
   diffuseColor.rgb *= .86+.28*kn(p*160.); }`;
 
-/** Tape colours by side */
-export const TAPE = { ours: new THREE.MeshStandardMaterial({ color: 0x2f6fc4, roughness: 0.7, side: THREE.DoubleSide }), theirs: new THREE.MeshStandardMaterial({ color: 0xa8281c, roughness: 0.7, side: THREE.DoubleSide }) };
+const dark = new WeakMap<THREE.Material, THREE.Material>();
+/** The other side's version of a material: the same print, darker and cooler. */
+export function darker(m: THREE.MeshStandardMaterial): THREE.Material { let d = dark.get(m); if (!d) { const c = m.clone(), old = m.onBeforeCompile; c.onBeforeCompile = (s, r) => { old.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <alphatest_fragment>', 'diffuseColor.rgb *= vec3(.4, .54, .46);\n#include <alphatest_fragment>'); }; c.customProgramCacheKey = () => m.customProgramCacheKey() + ' dark'; dark.set(m, (d = c)); } return d; }
 
 export function dressSoldier(gltf: GLTF) {
   const root = gltf.scene, bones: Record<string, THREE.Object3D> = {}; root.updateMatrixWorld(true);
@@ -63,8 +64,5 @@ export function dressSoldier(gltf: GLTF) {
   const rpg = new Gear(); tube(rpg, 0.95, 0.021, 0, 0, 0x2c2e27); tube(rpg, 0.3, 0.034, 0.02, 0, WOOD); tube(rpg, 0.16, 0.03, 0.54, 0, 0x2c2e27, 0.052); rpg.box(0.028, 0.1, 0.035, BLACK, 0, -0.07, -0.1, -0.2).box(0.028, 0.09, 0.035, BLACK, 0, -0.07, -0.27, -0.1).box(0.03, 0.06, 0.09, BLACK, -0.04, 0.05, -0.16);
   const round = new Gear(); tube(round, 0.24, 0.018, -0.56, 0, 0x4a4d34); tube(round, 0.16, 0.043, -0.72, 0, 0x4a4d34); { const n = new THREE.ConeGeometry(0.043, 0.16, 14); n.rotateX(-1.571); round.add(n, 0x4a4d34, 0, 0, -0.88); }
   for (const [name, g] of [['rifle', rifle], ['launcher', rpg]] as const) { const m = g.build(cloth); m.name = name; m.castShadow = m.receiveShadow = true; root.add(m); if (name === 'launcher') { m.visible = false; const r = round.build(cloth); r.name = 'round'; r.castShadow = true; m.add(r); } else { m.position.set(0.02, c.y - 0.06, c.z - 0.295); m.rotation.set(0, 0, 0); m.quaternion.setFromEuler(new THREE.Euler(0, 1.571, -0.62, 'ZYX')); } }
-  // Coloured tape on arms and helmet tells the sides apart; each soldier swaps in his own side's material
-  const tape = (r: number, l: number) => new THREE.CylinderGeometry(r, r, l, 14, 1, true); for (const s of ['Left', 'Right']) { const p = at(`${s}Arm`).lerp(at(`${s}ForeArm`), 0.5), g = new Gear(), q = tape(0.066, 0.05); q.rotateZ(1.571); g.add(q, 0xffffff, 0, 0, 0); wear(g, `${s}Arm`, p); const m = bones[`${s}Arm`].children.at(-1) as THREE.Mesh; m.name = 'tape'; m.material = TAPE.theirs; }
-  { const g = new Gear(), q = new THREE.TorusGeometry(0.139, 0.012, 5, 30); q.rotateX(1.571); q.scale(0.96, 1.6, 1.13); g.add(q, 0xffffff, 0, y + 0.03, -0.012); wear(g, 'Head', h); const m = bones.Head.children.at(-1) as THREE.Mesh; m.name = 'tape'; m.material = TAPE.theirs; }
   root.updateMatrixWorld(true);
 }
