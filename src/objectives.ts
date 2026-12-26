@@ -28,8 +28,10 @@ export class Director {
   get left() { const l = this.stage.limit; return l ? Math.max(0, l.s - this.t) : null; }
   units(tag?: string): Unit[] { return this.g.units.filter((u) => tag && (tag === 'enemy' ? !u.def.friend : tag === 'real' ? u.real : u.def.tag === tag)); }
   men(tag?: string): Soldier[] { return this.g.squad.filter((s) => tag && s.squad.tag === tag); }
+  /** People with this tag who are sitting in a vehicle that picked them up */
+  private aboard(tag?: string) { return this.g.units.reduce((a, u) => a + (tag && u.riders?.tag === tag && !u.out ? u.troops : 0), 0); }
   /** How many vehicles and soldiers with this tag are still in one piece, and how many there were. Counts troops still on their way in by helicopter. */
-  tally(tag?: string) { const u = this.units(tag), m = this.men(tag), h = this.g.units.filter((x) => tag && x.def.fly?.drops === tag); return { left: u.filter((x) => !x.out && !away(x)).length + m.filter((x) => !gone(x)).length + h.reduce((a, x) => a + (x.out ? 0 : x.troops), 0), total: u.length + m.length + h.reduce((a, x) => a + (x.def.troops ?? 0) - x.landed, 0) }; }
+  tally(tag?: string) { const u = this.units(tag), m = this.men(tag), h = this.g.units.filter((x) => tag && x.def.fly?.drops === tag); return { left: u.filter((x) => !x.out && !away(x)).length + m.filter((x) => !gone(x)).length + h.reduce((a, x) => a + (x.out ? 0 : x.troops), 0) + this.aboard(tag), total: u.length + m.length + this.aboard(tag) + h.reduce((a, x) => a + (x.def.troops ?? 0) - x.landed, 0) }; }
   /** The dropper carries supplies instead of munitions while a delivery is wanted. */
   get supply() { return this.stage.goals.some((q, i) => q.kind === 'deliver' && !this.done[i]); }
   private at(q: GoalDef): Vec3 { const u = this.units(q.tag)[0], [x, z] = u ? [u.pos[0], u.pos[2]] : q.at!; return [x, this.g.w.ground(x, z) + (q.up ?? 2), z]; }
@@ -44,7 +46,7 @@ export class Director {
     this.net.clear(); for (const l of s.radio ?? []) this.say(l);
   }
   /** Send people somewhere else. Squads are told apart by their orders, so everyone in one gets the same new copy. */
-  private order(tag: string, to: string | P2, via: P2[] = []) { const now = new Map<SquadDef, SquadDef>(); for (const m of this.men(tag)) { let q = now.get(m.squad); if (!q) { now.set(m.squad, q = { ...m.squad, attack: via[0] ?? to, on: via.length > 0 }); this.ways.delete(m.squad); if (via.length) this.ways.set(q, [...via.slice(1), to]); } m.squad = q; } for (const u of this.units(tag)) u.def = { ...u.def, attack: to }; }
+  private order(tag: string, to: string | P2, via: P2[] = []) { const wreck = typeof to === 'string' ? this.units(to).find((u) => u.out) : null; if (wreck) to = [wreck.pos[0], wreck.pos[2]]; /* a wreck stays where it is */ const now = new Map<SquadDef, SquadDef>(); for (const m of this.men(tag)) { let q = now.get(m.squad); if (!q) { now.set(m.squad, q = { ...m.squad, attack: via[0] ?? to, on: via.length > 0 }); this.ways.delete(m.squad); if (via.length) this.ways.set(q, [...via.slice(1), to]); } m.squad = q; } for (const u of this.units(tag)) u.def = { ...u.def, attack: to }; for (const u of this.g.units) if (u.riders?.tag === tag) u.riders.attack = to; }
   private ways = new Map<SquadDef, (string | P2)[]>();
   /** A squad that has reached one corner is told the next. */
   private lead() { for (const [q, way] of this.ways) { const up = this.g.squad.filter((s) => s.squad === q && !s.out), p = q.attack; if (!way.length || !up.length || typeof p !== 'object') { this.ways.delete(q); continue; } if (up.some((s) => Math.hypot(s.pos[0] - p[0], s.pos[2] - p[1]) < 8)) { q.attack = way.shift(); q.on = way.length > 0; } } }
@@ -62,10 +64,10 @@ export class Director {
     if (!this.live || this.state) return; const g = this.g, d = g.drone, fly = g.phase === 'fly' && (!!g.reaper || (d.armed && !d.crashed)); this.t += dt;
     this.net.update(dt);
     for (const l of [...g.mission.lose ?? [], ...this.stage.lose ?? []]) { if (l.how === 'killed' && this.stage.goals.some((q, i) => q.kind === 'arrive' && q.tag === l.tag && this.done[i])) continue; /* they got where they were going, and that was the job */ const n = l.how === 'wrecked' ? this.units(l.tag).filter((u) => !u.alive).length : l.how === 'arrived' ? this.settled(l) : this.units(l.tag).filter((u) => u.out).length + this.men(l.tag).filter((s) => l.how === 'gone' ? gone(s) : !s.alive).length; if (n >= (l.count ?? 1)) { if (!l.next) return this.finish('lose', l.text); if (l.cost) g.score -= l.cost; if (l.text) g.say(l.cost ? `${l.text} -${l.cost}` : l.text, true); return this.advance(l.next); } }
-    this.watch(dt); this.lift(); this.lead(); this.bolt(dt);
-    const s = this.stage, need = s.goals.filter((q) => q.kind !== 'protect').length; let then: string | undefined;
-    s.goals.forEach((q, i) => { if (this.done[i] || !this.check(q, i, dt, fly)) return; this.done[i] = true; this.version++; then ??= q.then; if (q.radio) this.say(q.radio); if (q.kind !== 'destroy' && q.kind !== 'arrive') { g.score += 100; g.snd.beep(1700, 0.12); } });
-    const met = this.done.filter(Boolean).length; if (need && (s.any ? met > 0 : met >= need)) return this.advance(then);
+    this.watch(dt); this.load(dt); this.lift(); this.lead(); this.bolt(dt);
+    const s = this.stage, need = s.goals.filter((q) => q.kind !== 'protect' && !q.extra).length; let then: string | undefined;
+    s.goals.forEach((q, i) => { if (this.done[i] || !this.check(q, i, dt, fly)) return; this.done[i] = true; this.version++; then ??= q.then; if (q.radio) this.say(q.radio); if (q.kind !== 'destroy' && q.kind !== 'arrive' && q.kind !== 'board') { g.score += 100; g.snd.beep(1700, 0.12); } });
+    const met = this.done.filter((x, i) => x && !s.goals[i].extra).length; if (need && (s.any ? met > 0 : met >= need)) return this.advance(then);
     if (s.limit && this.t >= s.limit.s) { if (s.limit.fail) this.finish('lose', s.limit.fail); else this.advance(s.limit.next); return; }
     if (this.supply && g.stock.dropper <= 0 && !g.bombs.length && !(g.phase === 'fly' && g.type === 'dropper')) this.finish('lose', 'No droppers left to carry the supplies.');
   }
@@ -109,17 +111,31 @@ export class Director {
     note('lost', () => ours.some((u) => u.out) && ours.some((u) => !u.out)) || note('down', () => g.squad.some((s) => s.squad.friend && s.alive && gone(s))) || note('bogged', () => theirs.some((u) => u.bogged && !u.out)) || note('bail', () => theirs.some((u) => u.abandoned && u.alive))
       || note('close', () => ours.length > 2 && theirs.some((u) => !u.out && u.def.wait && ours.some((o) => !o.out && flat(o.pos, u.pos) < 70)));
   }
+  /** He climbs in: gone from the field, until the vehicle lets him out again. */
+  private climb(s: Soldier) { this.g.squad.splice(this.g.squad.indexOf(s), 1); s.team.men = s.team.men.filter((m) => m !== s); if (s.patient) { s.patient.helper = null; s.patient = null; } s.dispose(); this.version++; }
+  private waited = new Map<Unit, number>();
+  /** A truck at the end of its road loads people from the back, one after another, and drives them on. */
+  private load(dt: number) {
+    for (const u of this.g.units) {
+      const q = u.def.takes; if (!q || u.out || u.held || !u.arrived || u.speed > 0.3 || (u.riders && !u.loading)) continue; u.loading = true; const t = (this.waited.get(u) ?? 0) + dt; this.waited.set(u, t); const s = Math.sin(u.yaw), c = Math.cos(u.yaw), back: P2 = [u.pos[0] + s * 4.6, u.pos[2] + c * 4.6];
+      const left = this.men(q.tag).filter((m) => !m.out); for (const m of left) { if (m.duel || (m.patient && t < 20)) continue; const d = Math.hypot(m.pos[0] - back[0], m.pos[2] - back[1]); if (d > 60) continue; if (d > 1.7) { if (!m.goal || t > (this.called.get(m) ?? -9) + 5) { this.called.set(m, t); m.goal = back; } /* told now and then, or he never gets round a wall */ m.pace = 'run'; m.spot = null; continue; } if (t < (this.next.get(u) ?? 0)) continue; this.next.set(u, t + 0.7); u.riders ??= { ...m.squad, mix: [], attack: q.to, on: false }; u.riders.mix!.push(m.kit.type); u.troops++; u.crew++; this.climb(m); }
+      if (u.troops > 0 && (t > 45 || !left.some((m) => m.squad !== u.riders && this.g.squad.includes(m)))) { u.loading = false; u.driveTo([q.to[0], this.g.w.ground(...q.to), q.to[1]]); for (const m of this.men(q.tag)) if (!m.out) m.goal = null; this.order(q.tag, q.to); }
+    }
+  }
+  private next = new Map<Unit, number>(); private called = new Map<Soldier, number>();
   /** Wounded walk to a helicopter that has set down for them, and climb in. */
   private lift() {
     for (const u of this.g.units) { const f = u.def.fly; if (!f?.lifts || u.out) continue; const down = u.pos[1] - this.g.w.ground(u.pos[0], u.pos[2]) < 1.2 && !u.arrived;
-      if (down) for (const s of this.men(f.lifts)) { if (s.out) continue; if (flat(s.pos, u.pos) > 6.5) { s.disarm(); s.goal = [u.pos[0], u.pos[2]]; s.pace = 'jog'; s.spot = null; continue; } this.g.squad.splice(this.g.squad.indexOf(s), 1); s.team.men = s.team.men.filter((m) => m !== s); s.dispose(); this.boarded++; this.version++; } }
+      if (down) for (const s of this.men(f.lifts)) { if (s.out) continue; if (flat(s.pos, u.pos) > 6.5) { if (!f.soon) s.disarm(); s.goal = [u.pos[0], u.pos[2]]; s.pace = f.soon ? 'run' : 'jog'; s.spot = null; continue; } this.climb(s); this.boarded++; }
+      if (down && f.soon && this.boarded && !this.men(f.lifts).some((s) => !s.out)) u.go = true; }
   }
   private check(q: GoalDef, i: number, dt: number, fly: boolean): boolean {
     const g = this.g, d = g.drone;
     const look = (p: Vec3, r: number, hold: number) => { const R = g.reaper, near = fly && (R ? R.width < 170 && Math.hypot(R.aim[0] - p[0], R.aim[2] - p[2]) < 14 : Math.hypot(d.p[0] - p[0], d.p[1] - p[1], d.p[2] - p[2]) < r) && (!hold || g.w.sees(d.p, p)); if (!hold) return near; this.prog[i] = near ? this.prog[i] + dt / hold : Math.max(0, this.prog[i] - dt / hold); return this.prog[i] >= 1; };
     switch (q.kind) {
       case 'destroy': { const n = this.tally(q.tag); return n.total > 0 && !this.units(q.tag).some((x) => x.falling) && n.left <= (q.leave ?? 0); }
-      case 'arrive': { if (q.at) { const m = this.men(q.tag).filter((s) => !gone(s)); return m.length > 0 && m.filter((s) => Math.hypot(s.pos[0] - q.at![0], s.pos[2] - q.at![1]) > (q.r ?? 25)).length <= (q.leave ?? 0); } const u = this.units(q.tag).filter((x) => !x.out); return u.length > 0 && u.every((x) => x.arrived || x.immobile); /* one that cannot move is left where it is, or this would never end */ }
+      case 'arrive': { if (q.at) { const m = this.men(q.tag).filter((s) => !gone(s)), ride = this.g.units.filter((u) => u.riders?.tag === q.tag && !u.out && u.troops > 0); if (ride.some((u) => Math.hypot(u.pos[0] - q.at![0], u.pos[2] - q.at![1]) > (q.r ?? 25))) return false; return m.length + ride.length > 0 && m.filter((s) => Math.hypot(s.pos[0] - q.at![0], s.pos[2] - q.at![1]) > (q.r ?? 25)).length <= (q.leave ?? 0); } const u = this.units(q.tag).filter((x) => !x.out); return u.length > 0 && u.every((x) => x.arrived || x.immobile); /* one that cannot move is left where it is, or this would never end */ }
+      case 'board': return this.units(q.tag).some((u) => !!u.riders && !u.loading);
       case 'find': {
         const all = this.units(q.tag); if (all.some((u) => u.real && u.out)) return true; const c = all.filter((u) => !u.out && !this.scanned.has(u)).sort((a, b) => flat(a.pos, d.p) - flat(b.pos, d.p))[0]; if (!c) return false;
         const [x, y, z] = c.centre; if (!look([x, y + 1.5, z], q.r ?? 40, q.hold ?? 2)) return false; this.prog[i] = 0; this.scanned.add(c); if (!c.real) { this.say(q.decoy ?? DECOY); g.snd.beep(600, 0.15); this.version++; } return c.real;
@@ -140,7 +156,7 @@ export class Director {
     if (miss < 1e9) this.g.say(`Supplies missed by ${Math.round(miss)} m`, true);
   }
   /** No drones left, but nothing more to do than wait for friends who are out of danger. */
-  get safe() { return this.stage.goals.every((q, i) => this.done[i] || q.kind === 'arrive' || q.kind === 'protect') && !this.g.units.some((u) => u.def.ambush && !u.out && !u.held); }
+  get safe() { return this.stage.goals.every((q, i) => this.done[i] || q.kind === 'arrive' || q.kind === 'protect' || q.kind === 'board') && !this.g.units.some((u) => u.def.ambush && !u.out && !u.held); }
   goalText(i: number) {
     const q = this.stage.goals[i]; if (this.done[i]) return q.text; if (q.kind === 'gates') return `${q.text} ${this.gate}/${q.gates!.length}`; if (q.kind === 'protect') { const c = this.tally(q.tag); return `${q.text} ${c.left}/${c.total}`; } if (this.prog[i] > 0) return `${q.text} ${Math.round(this.prog[i] * 100)}%`;
     if (q.kind === 'destroy') { const n = this.tally(q.tag); if (n.total > 1) return `${q.text} ${n.total - n.left}/${n.total}`; } return q.text;

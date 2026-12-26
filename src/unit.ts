@@ -3,7 +3,7 @@ import type { Vec3 } from './physics';
 import type { World } from './world';
 import type { Effects } from './effects';
 import type { P2 } from './maps';
-import type { UnitDef } from './missions';
+import type { UnitDef, SquadDef } from './missions';
 import { charredOf, makeVehicle, type VehicleKind, type VehicleModel } from './vehicles';
 import type { Box } from './kit';
 import { crossCountry, Driver, Land, Path, Ride, SHAPES, Streets, wrap, type Body, type Mood, type Shape, type Walker } from './driving';
@@ -43,7 +43,7 @@ export class Unit {
   /** Waiting for a stage to send it; the one that matters among lookalikes; shot down and on the way to the ground */
   held = false; real = false; falling = false; private leg = 0; private hover = 0; private vel = new THREE.Vector3(); private twist = 0; onCrash: (() => void) | null = null; /** Troops a helicopter has let out so far, and what it is doing about the rest */ landed = 0; private lots = { left: 0, t: 0 };
   model: VehicleModel; pos: Vec3 = [0, 0, 0]; yaw = 0; hp = 1; alive = true; boxes: Box[]; speed = 0; group: THREE.Group; toss: { v: THREE.Vector3; w: THREE.Vector3 } | null = null;
-  /** People aboard: crew, and any troops riding along */ crew = 0; troops = 0; abandoned = false; /** Sunk in soft ground, wheels spinning */ bogged = false; /** Track or tyre gone, engine dead, or in too deep: it will not move again */ immobile = false; /** Called with how many people just got out, where each of them steps down, and who they are. Troops come one at a time, a crew all at once. */ onBail: ((n: number, exits: Exit[], who: 'troops' | 'crew') => void) | null = null; /** Where danger comes from, set by combat */ threat: Vec3 | null = null;
+  /** People aboard: crew, and any troops riding along */ crew = 0; troops = 0; abandoned = false; /** Sunk in soft ground, wheels spinning */ bogged = false; /** Track or tyre gone, engine dead, or in too deep: it will not move again */ immobile = false; /** Called with how many people just got out, where each of them steps down, and who they are. Troops come one at a time, a crew all at once. */ onBail: ((n: number, exits: Exit[], who: 'troops' | 'crew' | 'hurt') => void) | null = null; /** The squad it has picked up, once somebody has climbed in, and whether it is still waiting for the rest */ riders: SquadDef | null = null; loading = false; /** Helicopter: leave now, whatever the plan says */ go = false; /** Where danger comes from, set by combat */ threat: Vec3 | null = null;
   driver: Driver | null = null; body: Body; private ride: Ride | null = null; private land: Land; private rand: Rand; private parts: Box[]; private route: { from: number; to: number } | null = null; private now = 0;
   private hpWas = 1; private hitAt = -99; private threatWas: Vec3 | null = null; private threatAt = -99; private outAt = Infinity; private dropAt = Infinity; private flats = 0; private torn = 0; private seen = new Set<Unit>(); private bearing = 0; private tilt = 0; private aimed = -99;
   constructor(public def: UnitDef, private w: World) {
@@ -135,7 +135,7 @@ export class Unit {
     const hot = t - this.hitAt < 14 || (!!this.threat && t - this.threatAt < 20), stuck = this.immobile, armed = !!GUNS[this.def.kind];
     const leave = this.crew > 0 && (this.hp < 0.4 || (stuck && hot) || (!!d?.beaten && !this.ours)); if (!leave) this.outAt = Infinity; else if (this.outAt === Infinity) this.outAt = t + (this.hp < 0.4 ? 0.8 + r() * 2.2 : !hot ? 9 + r() * 14 : armed && this.hp > 0.5 ? 9 + r() * 16 : 1 + r() * 2.5); if (t >= this.outAt && this.speed < 1.2) { this.outAt = Infinity; this.bail(); return; }
     this.letOut(dt);
-    const drop = this.troops > 0 && !this.dropping && !(this.ours && d?.path && !d.arrived && d.narrow) && ((hot || this.arrived) && this.speed < 0.3 || (hot && this.nearFight)); if (!drop) this.dropAt = Infinity; else if (this.dropAt === Infinity) this.dropAt = t + 0.5 + r() * 1.2; if (t >= this.dropAt) { this.dropAt = Infinity; this.unload(); }
+    const drop = this.troops > 0 && !this.dropping && !this.loading && !(this.riders && !this.arrived && !this.immobile) && !(this.ours && d?.path && !d.arrived && d.narrow) && ((hot || this.arrived) && this.speed < 0.3 || (hot && this.nearFight)); if (!drop) this.dropAt = Infinity; else if (this.dropAt === Infinity) this.dropAt = t + 0.5 + r() * 1.2; if (t >= this.dropAt) { this.dropAt = Infinity; this.unload(); }
   }
   /** Under fire close enough that armoured carriers put their men on the ground rather than drive on. Ours have orders to keep moving. */
   private get nearFight() { const T = this.threat, k = this.def.kind; return !!T && !this.ours && (k === 'carrier' || k === 'apc') && this.now - this.threatAt < 6 && Math.hypot(T[0] - this.pos[0], T[2] - this.pos[2]) < 130; }
@@ -152,7 +152,7 @@ export class Unit {
     if (part === 'engine') { d.engine = false; this.immobile = true; } else if (d.shape.tracked) { d.engine = false; d.pull = -side * 0.13; this.immobile = true; if (!this.lame) this.shed(side); } else if (++this.flats > (this.def.kind === 'carrier' ? 2 : 1)) { d.engine = false; this.immobile = true; } else { d.limp = side; d.crawl = this.def.kind === 'carrier' && this.flats < 2 ? 4 : 1.9; }
   }
   /** Everyone gets out and leaves it. */
-  bail() { const n = this.crew; if (n <= 0 || !this.alive || this.def.fly) return; const exits = this.def.roof ? [] : Array.from({ length: n }, (_, i) => this.exit(i)); this.crew = this.troops = 0; this.dropping = null; this.abandoned = true; this.speed = this.driver ? Math.abs(this.driver.v) : 0; this.doors(1); if (exits.length) this.onBail?.(n, exits, 'crew'); }
+  bail() { if (this.riders && this.troops > 0 && this.alive) { const k = this.troops, out = Array.from({ length: k }, (_, i) => this.exit(i)); this.troops = 0; this.crew -= k; this.onBail?.(k, out, 'troops'); } const n = this.crew; if (n <= 0 || !this.alive || this.def.fly) return; const exits = this.def.roof ? [] : Array.from({ length: n }, (_, i) => this.exit(i)); this.crew = this.troops = 0; this.dropping = null; this.abandoned = true; this.speed = this.driver ? Math.abs(this.driver.v) : 0; this.doors(1); if (exits.length) this.onBail?.(n, exits, 'crew'); }
   /** Pull up, turned to shield the way out, and let the troops off one after another. The crew stays. */
   unload() {
     if (this.troops <= 0 || this.dropping || this.out || this.def.fly) return; this.dropping = { step: 'stop', t: this.now, n: 0 }; const d = this.driver, T = this.threat; if (!d) return;
@@ -201,12 +201,13 @@ export class Unit {
       // The troops go out of the side door one at a time, an equal share at each landing. It waits for them, and whoever is still aboard when it is hit goes down with it.
       const L = this.lots; if (stop && this.hover === 0) { L.left = Math.ceil(this.troops / Math.max(1, f.path.slice(this.leg).filter((q) => q[3]).length)); L.t = 1.4; }
       if (stop && L.left > 0 && (L.t -= dt) <= 0) { L.left--; L.t = 0.7 + this.rand() * 0.3; this.landed++; this.troops--; this.crew--; const x = this.pos[0] - c * 2.1 - s * 3.55, z = this.pos[2] + s * 2.1 - c * 3.55; this.onBail?.(1, [{ p: [x, this.w.ground(x, z), z], yaw: wrap(this.yaw + Math.PI / 2) }], 'troops'); }
-      if (stop && (this.hover < p[3]! || L.left > 0)) this.hover += dt; else { this.leg++; this.hover = 0; }
+      if (stop && !this.go && (this.hover < p[3]! || L.left > 0)) this.hover += dt; else { this.leg++; this.hover = 0; }
     }
   }
   private burnt() { const b = this.w.mats.burnt; this.group.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.userData.mat !== 'earth') { const u = m.userData as { cool?: THREE.Material }; m.material = charredOf.get((u.cool ?? m.material) as THREE.Material) ?? b; delete u.cool; } }); }
   kill(fx: Effects) {
     // Now and then somebody is out of the hatch before the fire gets there
+    if (this.riders && this.troops > 0 && this.alive) { const n = this.troops, out = Array.from({ length: n }, (_, i) => this.exit(i)); this.troops = 0; this.crew -= n; this.onBail?.(n, out, 'hurt'); }
     const aboard = this.def.roof ? 0 : this.crew, k = this.def.kind; if (this.alive && !this.def.fly && aboard > 0 && this.rand() < (k === 'tank' ? 0.25 : 0.4)) { const n = Math.min(aboard, this.rand() < 0.6 ? 1 : 2); this.onBail?.(n, Array.from({ length: n }, (_, i) => this.exit(i)), 'crew'); } this.crew = this.troops = 0; this.dropping = null;
     this.alive = false; this.hp = 0; if (this.def.fly) { this.falling = true; this.twist = 0.8; fx.burn(this.pos[0], this.pos[1] + 3, this.pos[2], 1.6, 0.7, 60, this.group); return; } this.burnt(); const d = this.driver, roll = d ? d.v * Math.abs(d.v) / 9 : 0; if (d) d.still = true;
     const c = this.centre; if (k === 'fueltank') this.group.scale.set(1.02, 0.72, 1.02);

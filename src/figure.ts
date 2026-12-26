@@ -45,6 +45,9 @@ export const POSES = {
   dash: { ...STAND, chest: [-0.4, -0.25, 0], head: [-0.05, 0, 0], gun: [0.02, -0.02, 0.34, 1.2, 1.2, 1.5], hold: 0, handL: [-0.22, 1.2, -0.42], handR: [0.34, 1.05, -0.12], legs: 1, drop: 0.06, lie: 0 },
   /** Both arms up against somebody else's knife */
   ward: { ...STAND, hip: [0, 0.94, 0.08], hipR: [0, -0.35, 0], chest: [0.06, -0.4, 0], head: [-0.1, 0, 0], left: [-0.17, 0.13, -0.12, 0, 0.1], right: [0.16, 0.13, 0.36, -0.4, -0.4], gun: [0.02, -0.02, 0.34, 1.2, 1.2, 1.5], hold: 0, handL: [-0.08, 1.3, -0.36], handR: [0.2, 1.12, -0.3], legs: 0, drop: 0, lie: 0 },
+  /** Arm back with a grenade, weapon hanging on its sling */
+  windup: { ...STAND, hip: [0, 0.93, 0.1], hipR: [0, -0.7, 0], chest: [0.16, -0.95, -0.1], head: [-0.06, 0.1, 0], left: [-0.15, 0.13, -0.36, 0, 0.1], right: [0.14, 0.13, 0.32, -0.2, -0.6], gun: [0.04, -0.24, -0.24, -0.7, 1.1, 0.2], hold: 0, handL: [-0.22, 1.5, -0.46], handR: [0.44, 1.52, 0.36], legs: 0, drop: 0, lie: 0 },
+  fling: { ...STAND, hip: [0, 0.9, -0.14], hipR: [0, 0.25, 0], chest: [-0.42, 0.4, 0], head: [-0.06, 0, 0], left: [-0.15, 0.13, -0.46, 0, 0.1], right: [0.14, 0.13, 0.4, -0.7, -0.3], gun: [0.04, -0.24, -0.24, -0.7, 1.1, 0.2], hold: 0, handL: [-0.34, 1.0, -0.1], handR: [0.1, 1.5, -0.68], legs: 0, drop: 0, lie: 0 },
 } satisfies Record<string, Pose>;
 export type PoseId = keyof typeof POSES;
 

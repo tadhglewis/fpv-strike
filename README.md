@@ -10,7 +10,7 @@ A drone simulator and a full campaign, in your browser. Nothing to install.
 
 ![A strike drone chasing a car through city streets, a race through a warehouse, a tower block collapsing, a flip at sunset and a house being blown open](docs/media/hero.webp)
 
-**7 lessons · 8 race courses · 28 missions · 3 drones and a Reaper**<br>
+**7 lessons · 8 race courses · 29 missions · 3 drones and a Reaper**<br>
 Fly with your own EdgeTX or ELRS radio, a gamepad or the keyboard
 
 </div>

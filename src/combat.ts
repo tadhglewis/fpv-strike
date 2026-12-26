@@ -98,7 +98,7 @@ export interface Spot { at: P2; out: P2; hide: Stance; fire: Stance; guard: numb
 interface Contact { t: number; p: Vec3 }
 /** The men who came as one squad, and what they know. */
 export class Team {
-  men: Soldier[] = []; start = 0; contacts = new Map<Thing, Contact>(); /** Last time anyone saw or heard the enemy */ last = -99; heard: Vec3 | null = null; mode: 'hold' | 'break' = 'hold'; until = 0; phase = 0; phaseT = 0; next = 0; /** Middle of the men still up */ at: P2; home: P2; /** Lying in ambush */ quiet = false;
+  men: Soldier[] = []; start = 0; contacts = new Map<Thing, Contact>(); /** Last time anyone saw or heard the enemy */ last = -99; heard: Vec3 | null = null; mode: 'hold' | 'break' = 'hold'; until = 0; phase = 0; phaseT = 0; next = 0; /** Middle of the men still up */ at: P2; home: P2; /** Lying in ambush */ quiet = false; /** What they are trying now, since when, where that is, and what the flankers head for */ plan: Plan = 'hold'; planT = -99; aim: P2 | null = null; side: P2 | null = null; /** Last time the fight moved on */ moved = -99; /** When men went down */ falls: number[] = []; nadeT = -99;
   constructor(public ours: boolean, x: number, z: number) { this.at = [x, z]; this.home = [x, z]; }
   get up() { let n = 0; for (const m of this.men) if (!m.out) n++; return n; }
   /** Rough middle of where the enemy is, the nearest counting most */
@@ -112,6 +112,29 @@ interface Puff { t: number; at: Vec3; kind: 'drone' | 'round' | 'show' | 'hit' }
 const AUTO: Partial<Record<VehicleKind, { rate: number; burst: number; rest: number; reach: number; spread: number; fire: 'mg' | 'heavy' | 'cannon' }>> = { carrier: { rate: 8, burst: 10, rest: 1.7, reach: 300, spread: 0.01, fire: 'heavy' }, tank: { rate: 11, burst: 9, rest: 2.8, reach: 240, spread: 0.013, fire: 'mg' }, apc: { rate: 9, burst: 9, rest: 1.9, reach: 280, spread: 0.011, fire: 'heavy' }, flak: { rate: 15, burst: 24, rest: 1.7, reach: 420, spread: 0.012, fire: 'cannon' } };
 const MAIN: Partial<Record<VehicleKind, { reload: number; reach: number }>> = { tank: { reload: 8, reach: 430 }, howitzer: { reload: 11, reach: 520 } };
 const SALVO = 24;
+
+/** What the squad as a whole is up to */
+export type Plan = 'hold' | 'push' | 'flank' | 'back' | 'help';
+/** What somebody is worth in a fight, one rifleman being 1. Anyone being shot at hard is worth half; armour counts for less against people who brought launchers. */
+export function weight(o: { kind: VehicleKind | 'man'; type?: SoldierType; supp?: number; launchers?: number }): number {
+  if (o.kind !== 'man') { const v = ({ tank: 9, apc: 5, carrier: 5, flak: 3 } as Partial<Record<VehicleKind, number>>)[o.kind] ?? 0; return o.launchers ? v * 0.55 : v; }
+  return (o.type === 'gunner' ? 1.7 : o.type === 'at' || o.type === 'marksman' ? 1.2 : o.type === 'crew' ? 0.3 : o.type === 'medic' ? 0.6 : 1) * ((o.supp ?? 0) > 0.7 ? 0.5 : 1);
+}
+/**
+ * What a sensible leader does next, knowing the whole fight round him. us and them: what both sides are worth here, vehicles and neighbours included.
+ * room: metres he may still go forward. stale: seconds the fight has stood still. lost: men down in the last quarter minute. busy: a squad beside this one is on the move, so this one covers it.
+ * need: metres to people or a vehicle the mission depends on, when the enemy is close to them.
+ */
+export function plan(o: { men: number; us: number; them: number; dist: number; supp: number; room: number; stale: number; lost: number; orders?: boolean; armour?: boolean; busy?: boolean; need?: number }): Plan {
+  const odds = o.us / Math.max(0.6, o.them); if (o.need !== undefined && o.need > 22 && o.supp < 0.7) return 'help';
+  if (o.need === undefined && o.them && o.dist > 20 /* any nearer and turning your back is worse */ && o.dist < 80 && (odds < 0.45 || (odds < 0.9 && (o.supp > 0.7 || o.lost > 1)))) return 'back'; if (o.supp > 0.55 || o.armour || o.busy) return 'hold';
+  if (o.men >= 4 && o.them && o.stale > 18 && odds >= 1 && o.dist > 18 && o.dist < 110 && (o.room > 8 || o.orders)) return 'flank';
+  return !o.orders && o.room > 8 && o.dist > 26 && (o.them ? odds >= 1.4 : o.stale > 14) ? 'push' : 'hold';
+}
+/** Whether a grenade is worth it: he is behind something or there are several of them, it can be reached, and none of ours is close to where it lands. */
+export const worthGrenade = (o: { dist: number; hidden: boolean; bunch: number; own: number }) => o.dist > 9 && o.dist < 34 && o.own > 9 && (o.hidden || o.bunch > 1);
+/** The throw that brings it there in T seconds */
+export const lob = (a: ArrayLike<number>, b: ArrayLike<number>, T: number): Vec3 => [(b[0] - a[0]) / T, (b[1] - a[1]) / T + 4.9 * T, (b[2] - a[2]) / T];
 
 /** Two men with knives. t: seconds since they came together, or since the last thrust */
 interface Duel { a: Soldier; b: Soldier; t: number; met: boolean; done: boolean; since: number; behind: boolean }
@@ -131,18 +154,18 @@ export class Combat {
   busy(s: Soldier) { return !!s.team && (!!s.duel || !!s.post || s.fled > this.now || !!s.patient || this.now - s.team.last < 14 || !!s.squad.attack || s.team.quiet || s.team.mode === 'break'); }
 
   // ------------------------------------------------------------ joining up
-  private enrol(s: Soldier) { let t = this.teams.find((x) => x.men.length > 0 && x.men[0].squad === s.squad); if (!t) { t = new Team(s.ours, s.squad.x, s.squad.z); this.teams.push(t); } t.men.push(s); t.start++; s.team = t; s.born = this.now; if (s.kit.type === 'at') s.arm(s.kit.load === 'heavy' ? 4 : 3); s.mag = this.clip(s); s.next = this.now + this.r() * 0.3; }
+  private enrol(s: Soldier) { let t = this.teams.find((x) => x.men.length > 0 && x.men[0].squad === s.squad); if (!t) { t = new Team(s.ours, s.squad.x, s.squad.z); this.teams.push(t); } t.men.push(s); t.start++; s.team = t; s.born = this.now; if (s.kit.type === 'at') s.arm(s.kit.load === 'heavy' ? 4 : 3); s.mag = this.clip(s); s.next = this.now + this.r() * 0.3; s.grenades = s.kit.type === 'crew' || s.kit.type === 'medic' ? 0 : s.kit.type === 'rifle' || s.kit.type === 'leader' ? 2 : 1; }
   /** Rounds before he has to reload */
   private clip(s: Soldier) { return s.kit.type === 'gunner' ? 100 : s.kit.type === 'marksman' ? 10 : 30; }
   /** People climbing out of a vehicle: a frightened crew, or troops ready to fight. */
-  private bail(u: Unit, n: number, ways: Exit[], who: 'troops' | 'crew') {
-    const g = this.g, G = this.gun(u), room = 84 - g.squad.length; this.freed += n; n = Math.min(n, room); if (n <= 0) return; const troops = who === 'troops' ? n : Math.max(0, n - 3), from = u.threat ?? G.from, s = Math.sin(u.yaw), c = Math.cos(u.yaw), away = from ? Math.atan2(u.pos[0] - from[0], u.pos[2] - from[2]) : u.def.fly ? u.yaw - Math.PI / 2 /* straight out of its side door */ : u.yaw;
+  private bail(u: Unit, n: number, ways: Exit[], who: 'troops' | 'crew' | 'hurt') {
+    const g = this.g, G = this.gun(u), room = 84 - g.squad.length; this.freed += n; n = Math.min(n, room); if (n <= 0) return; const troops = who !== 'crew' ? n : Math.max(0, n - 3), from = u.threat ?? G.from, s = Math.sin(u.yaw), c = Math.cos(u.yaw), away = from ? Math.atan2(u.pos[0] - from[0], u.pos[2] - from[2]) : u.def.fly ? u.yaw - Math.PI / 2 /* straight out of its side door */ : u.yaw;
     // Everyone out of one vehicle belongs together, however many climb out at a time
-    const base: SquadDef = { x: u.pos[0], z: u.pos[2], r: 8, n: 8, friend: u.def.friend, attack: u.def.attack, tag: u.def.fly?.drops }; if (troops) G.fight ??= base; if (n > troops) G.crew ??= { ...base, attack: undefined, mix: ['crew'], n: 3 };
+    const base: SquadDef = { x: u.pos[0], z: u.pos[2], r: 8, n: 8, friend: u.def.friend, attack: u.def.attack, tag: u.def.fly?.drops }; if (troops) G.fight ??= u.riders ?? base; if (n > troops) G.crew ??= { ...base, attack: undefined, mix: ['crew'], n: 3 };
     for (let i = 0; i < n; i++) {
       const armed = i < troops, k = G.freed++, side = from && !armed ? ((from[0] - u.pos[0]) * c - (from[2] - u.pos[2]) * s > 0 ? -1 : 1) : k % 2 ? 1 : -1, back = armed ? 2.6 + (i >> 1) * 0.9 : -1.6 + i * 1.1, e = ways[i], x = e ? e.p[0] : u.pos[0] + c * side * 2.1 + s * back, z = e ? e.p[2] : u.pos[2] - s * side * 2.1 + c * back;
       const m = new Soldier(g.w, armed ? G.fight! : G.crew!, () => this.r(), [x, z], true); m.yaw = e ? e.yaw : Math.atan2(x - u.pos[0], z - u.pos[2]) + Math.PI; if (!armed && this.r() < 0.6) m.disarm(); g.squad.push(m); this.enrol(m); if (m.team.men.length === 1) { m.team.at = [x, z]; m.team.home = [x, z]; } m.next = this.now + 0.3 + i * 0.12; m.pace = 'run'; if (from) { m.team.heard = [...from]; m.team.last = this.now; }
-      if (armed) { const q = away + Math.PI / 2, w = ((k % 8) - 3.5) * 3.4, b = u.def.fly ? 15 : from ? 5 : 7; m.goal = [u.pos[0] + Math.sin(q) * w + Math.sin(away) * b, u.pos[2] + Math.cos(q) * w + Math.cos(away) * b]; m.searched = this.now - 2; }
+      if (armed) { const q = away + Math.PI / 2, w = ((k % 8) - 3.5) * 3.4, b = u.def.fly ? 15 : from ? 5 : 7; m.goal = [u.pos[0] + Math.sin(q) * w + Math.sin(away) * b, u.pos[2] + Math.cos(q) * w + Math.cos(away) * b]; m.searched = this.now - 2; if (who === 'hurt' && i < n - 3 && this.r() < 0.6) this.fall(m, from ?? u.pos, 'theirs', 1); }
       else { m.fled = this.now + 14 + this.r() * 8; const q = away + (this.r() - 0.5) * 1.1, d = 26 + this.r() * 16; m.goal = [u.pos[0] + Math.sin(q) * d, u.pos[2] + Math.cos(q) * d]; }
     }
   }
@@ -195,7 +218,7 @@ export class Combat {
     for (const t of this.teams) if (this.now > t.next) { t.next = this.now + 0.5 + this.r() * 0.2; this.command(t); }
     this.lead(); // Thinking is shared out: a handful of sight checks a frame, starting where the last frame left off
     const S = g.squad, n = S.length; let i = 0; for (; i < n && this.looks < 6 && this.hunts < 2; i++) { const s = S[(this.turnS + i) % n]; if (this.now < s.next || !s.alive) continue; if (s.ride) { this.dismount(s); continue; } s.next = this.now + 0.22 + this.r() * 0.12; this.think(s); } this.turnS = n ? (this.turnS + i) % n : 0;
-    this.fence(dt); for (const s of S) if (!s.out && !s.ride && !s.duel) this.act(s, dt); for (let k = 0; k < g.units.length; k++) this.unit(g.units[k], dt);
+    this.fence(dt); this.bounce(dt); for (const s of S) if (!s.out && !s.ride && !s.duel) this.act(s, dt); for (let k = 0; k < g.units.length; k++) this.unit(g.units[k], dt);
   }
 
   private trails = new Map<Soldier, { at: P2; rest: P2[] }>(); private asked = new WeakMap<Soldier, number>(); private nearing = new WeakMap<Soldier, { goal: P2; l: number; t: number }>();
@@ -218,16 +241,53 @@ export class Combat {
     else if (t.mode === 'break' && this.now > t.until) { t.mode = 'hold'; t.until = this.now + 45; }
     // Someone goes for the wounded
     for (const m of t.men) if (m.down && m.alive && !m.safe && !m.helper && m.downT > 3) { const i = pickRescuer([m.pos[0], m.pos[2]], t.men.map((q) => ({ x: q.pos[0], z: q.pos[2], out: q.out, supp: q.supp, busy: !!q.patient || q.fled > this.now || q.alert > 1.5, type: q.kit.type })), this.now - t.last < 10); if (i >= 0) { const h = t.men[i]; h.patient = m; m.helper = h; h.aid = 0; h.spot = null; h.goal = null; h.target = null; h.aimAt = null; h.exposed = false; h.stance = 'duck'; h.next = 0; } }
-    if (this.now > t.phaseT && this.goalOf(t)) { t.phaseT = this.now + 7 + this.r() * 3; t.phase++; }
+    this.scheme(t, n, armour < 45 && !support && !tubes); if (this.now > t.phaseT && (this.goalOf(t) || t.plan !== 'hold')) { t.phaseT = this.now + 7 + this.r() * 3; t.phase++; }
+  }
+  /** What each side knows between them: everybody any of them has seen lately, passed on by radio */
+  private known: { ours: Map<Thing, Contact>; theirs: Map<Thing, Contact> } = { ours: new Map(), theirs: new Map() }; private toldAt = -99;
+  private tell() {
+    if (this.now < this.toldAt + 1) return; this.toldAt = this.now; const K = this.known; K.ours.clear(); K.theirs.clear(); const put = (M: Map<Thing, Contact>, k: Thing, c: Contact) => { const q = M.get(k); if (!k.out && this.now - c.t < 25 && (!q || q.t < c.t)) M.set(k, c); };
+    for (const t of this.teams) if (t.up) for (const [k, c] of t.contacts) put(t.ours ? K.ours : K.theirs, k, c); for (const [u, G] of this.guns) if (!u.out && G.target && typeof G.target === 'object' && this.now - G.since < 3) put(u.ours ? K.ours : K.theirs, G.target, { t: G.since, p: [...G.target.pos] });
+    // A squad hears about whoever is near it, though it still has to see them to shoot
+    for (const t of this.teams) if (t.up && !t.quiet) for (const [k, c] of t.ours ? K.ours : K.theirs) if (!t.contacts.has(k) && Math.hypot(c.p[0] - t.at[0], c.p[2] - t.at[1]) < 150) t.contacts.set(k, { t: c.t, p: [...c.p] });
+  }
+  /** Whoever of theirs the mission turns on: for us what has to be kept alive or brought through, for them what we were sent to destroy. */
+  private ward(t: Team): Thing | null {
+    const D = this.g.director, own = t.men[0].squad.tag; if (!D) return null; const tags = new Set<string>(); for (const q of D.stage.goals) if (q.tag && (t.ours ? q.kind === 'protect' || q.kind === 'arrive' : q.kind === 'destroy')) tags.add(q.tag); if (t.ours) for (const l of this.g.mission.lose ?? []) if (l.how !== 'arrived') tags.add(l.tag);
+    let best: Thing | null = null, d = 130; const see = (k: Thing, tag?: string) => { if (!tag || tag === own || !tags.has(tag) || k.ours !== t.ours) return; const q = Math.hypot(k.pos[0] - t.at[0], k.pos[2] - t.at[1]); if (q < d) { d = q; best = k; } };
+    for (const u of this.g.units) if (!u.out && !u.held && !(u.def.fly && u.pos[1] > this.g.w.ground(u.pos[0], u.pos[2]) + 3)) see(u, u.def.tag); for (const m of this.g.squad) if (m.alive && !m.ride) see(m, m.squad.tag); return best;
+  }
+  /** The leader weighs up everything he knows every so often: go for them, send half round the side, cover the others, help somebody, or pull back to better ground. */
+  private scheme(t: Team, men: number, armour: boolean) {
+    this.tell(); const s = t.men.find((m) => !m.out)!, now = this.now, orders = s.squad.attack; if (Array.isArray(orders)) t.home = [...orders]; while (t.falls.length && now - t.falls[0] > 15) t.falls.shift();
+    const K = t.ours ? this.known.ours : this.known.theirs, away = (p: ArrayLike<number>) => Math.hypot(p[0] - t.at[0], p[2] - t.at[1]), fixed = !!s.squad.path || t.quiet, stay = () => { t.plan = 'hold'; t.aim = t.side = null; };
+    if (t.mode === 'break' || t.quiet || s.squad.on) { stay(); return; } if (now - t.planT < (t.plan === 'hold' ? 3 : t.plan === 'back' ? 13 : 15)) return;
+    const hold = (p: P2, L: number): P2 => { const x = p[0] - t.home[0], z = p[1] - t.home[1], l = Math.hypot(x, z); return l > L ? [t.home[0] + x / l * L, t.home[1] + z / l * L] : p; }, begin = (P: Plan) => { t.plan = P; t.planT = t.moved = now; t.phaseT = 0; t.aim = t.side = null; this.log.push(`${now.toFixed(0)} ${t.ours ? 'our' : 'their'} squad: ${P}`); };
+    // Who has to be looked after, and is anybody after them?
+    const w = fixed || orders ? null : this.ward(t); let need: number | undefined, post: P2 | null = null; if (w) { t.home = [w.pos[0], w.pos[2]]; let d = 70; for (const [, c] of K) { const q = Math.hypot(c.p[0] - w.pos[0], c.p[2] - w.pos[2]); if (q < d) { d = q; const k = Math.min(12, q * 0.4) / (q || 1); post = [w.pos[0] + (c.p[0] - w.pos[0]) * k, w.pos[2] + (c.p[2] - w.pos[2]) * k]; } } if (post) need = Math.hypot(post[0] - t.at[0], post[1] - t.at[1]); }
+    const th = t.threat(now); if (!th || now - t.last > 20) {
+      if (post && need! > 22) { begin('help'); t.aim = post; t.last = now; return; } stay(); t.moved = now; if (fixed || orders) return;
+      // Nothing going on here, but a squad close by is in a fight
+      let best: Team | null = null, d = 120; for (const o of this.teams) if (o !== t && o.ours === t.ours && o.up && now - o.last < 5 && [...o.contacts].some(([k, c]) => !k.out && now - c.t < 8)) { const q = Math.hypot(o.at[0] - t.at[0], o.at[1] - t.at[1]); if (q > 25 && q < d) { d = q; best = o; } }
+      if (best) { const e = best.threat(now)!, a = Math.atan2(best.at[0] - e[0], best.at[1] - e[2]) + (this.r() < 0.5 ? 0.7 : -0.7); begin('help'); t.aim = [best.at[0] + Math.sin(a) * 14, best.at[1] + Math.cos(a) * 14]; } return;
+    }
+    let us = 0, them = 0, supp = 0, tubes = 0, busy = false; for (const m of t.men) if (!m.out) { us += weight({ kind: 'man', type: m.kit.type, supp: m.supp }); supp += Math.min(1, m.supp) / men; tubes += m.rockets ? 1 : 0; }
+    for (const o of this.teams) if (o !== t && o.ours === t.ours && o.up && o.mode === 'hold') { const q = Math.hypot(o.at[0] - t.at[0], o.at[1] - t.at[1]); if (q < 70) us += o.up * 0.7; if (q < 90 && (o.plan === 'push' || o.plan === 'flank') && now - o.planT < 12) busy = true; }
+    for (const u of this.g.units) if (u.ours === t.ours && !u.out && !u.held && !u.def.fly && away(u.pos) < 100) us += weight({ kind: u.def.kind }) * 0.7;
+    for (const [k, c] of K) { if (away(c.p) > 150) continue; if (isMan(k)) them += weight({ kind: 'man', type: k.kit.type, supp: k.supp }); else if (!k.def.fly) { const v = weight({ kind: k.def.kind, launchers: tubes }); them += v; if (v && (!tubes || away(c.p) < 50)) armour = true; } }
+    const dx = th[0] - t.at[0], dz = th[2] - t.at[1], D = Math.hypot(dx, dz) || 1, ux = dx / D, uz = dz / D, leash = s.squad.leash ?? (s.squad.path ? 9 : w ? 38 : 45), step = Math.min(D - 20, 28), aim = hold([t.at[0] + ux * step, t.at[1] + uz * step], leash), room = (aim[0] - t.at[0]) * ux + (aim[1] - t.at[1]) * uz;
+    let P = plan({ men, us, them, dist: D, supp, room, stale: now - t.moved, lost: t.falls.length, orders: !!orders, armour, busy, need }); if (P === 'back' && t.plan === 'back') P = 'hold'; /* once is enough: stand here */ if (P === 'hold') { stay(); t.planT = now; return; }
+    begin(P); if (P === 'help') t.aim = post; else if (P === 'push') t.aim = aim; else if (P === 'back') { const L = Math.min(28, leash + 10); t.aim = hold([t.at[0] - ux * L, t.at[1] - uz * L], leash + 15); }
+    else { const k = this.r() < 0.5 ? -1 : 1, g = Math.min(34, D * 0.75), go = Math.max(0, D - 16); t.side = [t.at[0] + ux * go - uz * g * k, t.at[1] + uz * go + ux * g * k]; if (!orders) t.side = hold(t.side, leash + 12); }
   }
   /** Where the squad has been told to go. */
   private goalOf(t: Team, s = t.men.find((m) => !m.out)): P2 | null {
-    const a = s?.squad.attack; if (!a || t.mode === 'break') return null; if (typeof a !== 'string') return a; let best: P2 | null = null, d = 1e9; for (const k of this.foes(t.ours)) { if ((isMan(k) ? k.squad.tag : k.def.tag) !== a) continue; const q = Math.hypot(k.pos[0] - t.at[0], k.pos[2] - t.at[1]); if (q < d) { d = q; best = [k.pos[0], k.pos[2]]; } } return best;
+    if (t.mode === 'break') return null; if (t.aim) return t.aim; if (t.side && s && t.men.indexOf(s) % 2) return t.side; const a = s?.squad.attack; if (!a) return null; if (typeof a !== 'string') return a; let best: P2 | null = null, d = 1e9; for (const k of this.foes(t.ours)) { if ((isMan(k) ? k.squad.tag : k.def.tag) !== a) continue; const q = Math.hypot(k.pos[0] - t.at[0], k.pos[2] - t.at[1]); if (q < d) { d = q; best = [k.pos[0], k.pos[2]]; } } return best;
   }
 
   /** Look around and decide, a few times a second. */
   private think(s: Soldier) {
-    const t = s.team, w = this.g.w; if (s.duel) return; if (s.down) { if (s.downT > 1 && s.downT < 9 && !s.goal && !s.helper && !s.safe) { const th = t.threat(this.now), a = th ? Math.atan2(s.pos[0] - th[0], s.pos[2] - th[2]) : this.r() * 6.28; s.goal = [s.pos[0] + Math.sin(a) * 4, s.pos[2] + Math.cos(a) * 4]; } return; }
+    const t = s.team, w = this.g.w; if (s.duel || s.toss || s.dodge > this.now) return; if (s.down) { if (s.downT > 1 && s.downT < 9 && !s.goal && !s.helper && !s.safe) { const th = t.threat(this.now), a = th ? Math.atan2(s.pos[0] - th[0], s.pos[2] - th[2]) : this.r() * 6.28; s.goal = [s.pos[0] + Math.sin(a) * 4, s.pos[2] + Math.cos(a) * 4]; } return; }
     if (s.patient) { this.rescue(s); return; } if (s.alert > 1.5 && !s.ours && s.supp < 0.9) return;
     if (s.fled > this.now) { if (!s.goal && !s.spot) { s.spot = this.cover(s, t.threat(this.now) ?? [t.home[0], 0, t.home[1]], 12); s.stance = 'duck'; if (s.spot) { s.goal = [...s.spot.at]; s.pace = 'run'; } } return; } if (s.fled) { s.fled = 0; this.join(s); return; }
     // Look for enemies, the likeliest first
@@ -251,13 +311,19 @@ export class Combat {
     if (t.mode === 'break') { if (!s.goal && !s.spot) { s.spot = th && this.cover(s, th, 12); if (s.spot) { s.goal = [...s.spot.at]; s.pace = 'run'; } else s.stance = 'flat'; } return; }
     const far = goal ? Math.hypot(goal[0] - s.pos[0], goal[1] - s.pos[2]) : 0, contact = th && this.now - t.last < 15 ? Math.hypot(th[0] - s.pos[0], th[2] - s.pos[2]) : 1e9;
     // Moving up. Nobody about: jog there spread out. Under fire: by turns, from cover to cover
-    if (goal && far > (contact < 1e9 && !s.squad.on ? 16 : 5)) {
-      const i = t.men.indexOf(s); if (contact > 170) { if (!s.goal || s.pace !== 'jog') { const D = Math.hypot(goal[0] - t.at[0], goal[1] - t.at[1]) || 1, ux = (goal[0] - t.at[0]) / D, uz = (goal[1] - t.at[1]) / D, side = ((i % 5) - 2) * 5 * Math.min(1, D / 25), d = Math.min(D, 24 + (i % 3) * 5); s.spot = null; s.exposed = false; s.goal = [t.at[0] + ux * d - uz * side, t.at[1] + uz * d + ux * side]; s.pace = 'jog'; } return; }
-      if (bounding(i, t.phase) && !s.goal && s.supp < 0.6 && this.now - s.bound > 6 && (contact > 38 || this.now - s.seen > 9)) { s.searched = s.bound = this.now; const step = Math.min(far, 17), at: P2 = [s.pos[0] + (goal[0] - s.pos[0]) / far * step, s.pos[2] + (goal[1] - s.pos[2]) / far * step], c = this.cover(s, th ?? [goal[0], 0, goal[1]], 11, at); s.spot = c; s.goal = c ? [...c.at] : [at[0] + (this.r() - 0.5) * 5, at[1] + (this.r() - 0.5) * 5]; s.pace = 'run'; s.exposed = false; return; }
+    const own = !!goal && (goal === t.aim || goal === t.side), back = own && (t.plan === 'back' || t.plan === 'help'); if (!s.goal) this.consider(s); if (s.toss) return;
+    if (goal && far > (own ? 6 : contact < 1e9 && !s.squad.on ? 16 : 5)) {
+      const i = t.men.indexOf(s); if (contact > 170 && !own) { if (!s.goal || s.pace !== 'jog') { const D = Math.hypot(goal[0] - t.at[0], goal[1] - t.at[1]) || 1, ux = (goal[0] - t.at[0]) / D, uz = (goal[1] - t.at[1]) / D, side = ((i % 5) - 2) * 5 * Math.min(1, D / 25), d = Math.min(D, 24 + (i % 3) * 5); s.spot = null; s.exposed = false; s.goal = [t.at[0] + ux * d - uz * side, t.at[1] + uz * d + ux * side]; s.pace = 'jog'; } return; }
+      if ((goal === t.side || bounding(i, t.phase)) && !s.goal && s.supp < (back ? 1.1 : 0.6) && this.now - s.bound > (back ? 4 : 6.5) && (contact > (own ? 22 : 38) || back || this.now - s.seen > 9)) { s.searched = s.bound = this.now; const step = Math.min(far, 17), at: P2 = [s.pos[0] + (goal[0] - s.pos[0]) / far * step, s.pos[2] + (goal[1] - s.pos[2]) / far * step], c = this.cover(s, th ?? [goal[0], 0, goal[1]], 11, at); s.spot = c; s.goal = c ? [...c.at] : [at[0] + (this.r() - 0.5) * 5, at[1] + (this.r() - 0.5) * 5]; s.pace = 'run'; s.exposed = false; return; }
     }
+    // A launcher is for armour: round to its side, where the plate is thin
+    if (s.rockets && !s.goal && !s.squad.path && s.supp < 0.6 && this.now - s.bound > 7 && !(see && !isMan(see))) { let v: Unit | null = null, d = 170; for (const k of t.contacts.keys()) if (!isMan(k) && !k.out && !k.def.fly && weight({ kind: k.def.kind }) > 2) { const q = flat(k.pos, s.pos); if (q < d) { d = q; v = k; } }
+      if (v && (d < 120 || s.squad.attack)) { s.bound = this.now; const c = Math.cos(v.yaw), q = Math.sin(v.yaw), e = (s.pos[0] - v.pos[0]) * c - (s.pos[2] - v.pos[2]) * q > 0 ? 1 : -1, x = v.pos[0] + c * e * 60 - s.pos[0], z = v.pos[2] - q * e * 60 - s.pos[2], l = Math.hypot(x, z) || 1; if (l > 12) { const k = Math.min(l, 18) / l, at: P2 = [s.pos[0] + x * k, s.pos[2] + z * k], h = this.cover(s, v.pos, 10, at); if (h) { s.spot = h; s.exposed = false; s.goal = [...h.at]; s.pace = 'stoop'; return; } } } }
+    // Nothing to shoot at from here and nothing to hide behind: work round to where he can see them
+    if (!s.goal && !s.spot && !see && contact < 120 && s.supp < 0.5 && this.now - s.seen > 5 && this.now - s.bound > 9 && s.armed && !s.squad.path) { s.bound = this.now; const a = Math.atan2(th![0] - s.pos[0], th![2] - s.pos[2]) + (this.r() < 0.5 ? -1 : 1) * (0.7 + this.r() * 0.6), x = s.pos[0] + Math.sin(a) * 9, z = s.pos[2] + Math.cos(a) * 9; if (Math.hypot(x - t.home[0], z - t.home[1]) < 60 || s.squad.attack) { const c = this.cover(s, th!, 9, [x, z]); s.spot = c; s.goal = c ? [...c.at] : [x, z]; s.pace = 'stoop'; s.exposed = false; return; } }
     if (contact > 1e8) { if (!goal) s.spot = null; else if (!s.goal) s.stance = 'kneel'; return; }
     // In a fight with nothing to hide behind yet, or where he is no longer hides him
-    if (!s.goal && this.now - s.searched > (s.spot ? 14 : 5)) { s.searched = this.now; const c = this.cover(s, th!, s.spot ? 6 : s.dry ? 30 : 17); s.dry = !c && !s.spot; if (c && (!s.spot || (s.supp > 0.5 && Math.hypot(c.at[0] - s.pos[0], c.at[1] - s.pos[2]) > 2))) { s.spot = c; s.exposed = false; s.goal = [...c.at]; s.pace = s.supp > 0.35 ? 'stoop' : 'run'; } }
+    if (!s.goal && this.now - s.searched > (s.spot ? 14 : 5)) { s.searched = this.now; const shift = !!s.spot && !s.squad.path && this.r() < 0.4 && t.men.filter((m) => !m.out && m.goal).length * 3 <= t.up; /* they have his place worked out by now */ const c = this.cover(s, th!, s.spot ? shift ? 10 : 6 : s.dry ? 30 : 17); s.dry = !c && !s.spot; if (c && (!s.spot || ((s.supp > 0.5 || shift) && Math.hypot(c.at[0] - s.pos[0], c.at[1] - s.pos[2]) > 2))) { s.spot = c; s.exposed = false; s.goal = [...c.at]; s.pace = s.supp > 0.35 ? 'stoop' : 'run'; } }
   }
   /** A crew that ran has caught its breath: fall in with a squad close by, or keep hiding. */
   private join(s: Soldier) { let best: Team | null = null, d = 70; for (const t of this.teams) if (t !== s.team && t.ours === s.ours && t.up > 1) { const q = Math.hypot(t.at[0] - s.pos[0], t.at[1] - s.pos[2]); if (q < d) { d = q; best = t; } } if (!best) { s.fled = this.now + 20; return; } s.team.men.splice(s.team.men.indexOf(s), 1); best.men.push(s); s.team = best; s.spot = null; s.goal = [best.at[0] + (this.r() - 0.5) * 6, best.at[1] + (this.r() - 0.5) * 6]; s.pace = 'jog'; }
@@ -273,10 +339,14 @@ export class Combat {
 
   /** Aim, fire, reload and keep down, every frame. */
   private act(s: Soldier, dt: number) {
+    if (s.dodge > this.now || this.throwing(s, dt)) return;
     if (s.patient || s.fled > this.now || (s.alert > 1.5 && !s.ours && s.supp < 0.9)) return; const T = s.target as Thing | null, fight = this.now - s.team.last < 14; s.cool -= dt; if (s.reload > 0 && (s.reload -= dt) <= 0) s.mag = this.clip(s);
     if (!fight && this.now - s.team.last < 80 && !s.team.quiet && s.armed && !s.goal && !s.squad.attack && !s.fled) { this.watch(s); return; } if (fight) s.post = null; else if (s.post && this.now - s.team.last >= 80) s.post = null;
     if (!fight || s.team.quiet || !s.armed) { s.exposed = false; s.tubeT = 0; if (s.team.quiet || fight) s.stance = s.team.quiet ? 'duck' : 'flat'; s.aimAt = null; return; }
     if (T && isMan(T) && !T.out && this.now - s.seen < 0.9 && s.team.mode !== 'break') { const D = flat(T.pos, s.pos); if (D < CLOSE) { this.closeIn(s, T, D, dt); return; } }
+    // On the run with somebody in his sights: stop, a quick burst, and on
+    if (s.goal && T && isMan(T) && s.pace !== 'drag' && this.now - s.seen < 0.4 && s.supp < 0.5 && s.reload <= 0 && this.now > s.halt + 2.6 && flat(T.pos, s.pos) < 95) s.halt = this.now + 1.5;
+    if (s.halt > this.now && T && isMan(T)) { s.stance = 'kneel'; s.aimAt = T.chest; if (s.cool > 0 || s.reload > 0 || s.halt - this.now > 1.05) return; const mg = s.kit.type === 'gunner'; if (s.burst <= 0) s.burst = mg ? 8 : 3; s.burst--; s.mag--; s.cool = s.burst > 0 ? (mg ? 0.085 : 0.11) : 0.6; if (s.mag <= 0) { s.reload = mg ? 6 : 3.2; s.burst = 0; } s.fired = this.now; s.body.kick = mg ? 0.7 : 1; const a = s.muzzle(), D = dist3(a, T.pos); this.round(a, T, D, this.r() < 0.6 * rifleHit({ dist: D, guard: this.guard(T), running: T.moving, prone: T.body.lie > 0.6, supp: s.supp }) * (mg ? 0.45 : 1) * this.heat(T.ours) / 0.7, mg ? 0.014 : 0.011, mg ? 'mg' : 'rifle', s.ours, s.pos); return; }
     // Up to fire, down to breathe
     const pinned = s.supp > 0.75, back = (pace: Soldier['pace']) => { if (s.spot && s.spot.out[0] !== s.spot.at[0]) { s.goal = [...(s.exposed ? s.spot.out : s.spot.at)]; s.pace = pace; } };
     if (s.exposed || !s.goal) { if (pinned && s.exposed) { s.exposed = false; s.phaseT = this.now + 2 + this.r() * 2; back('stoop'); } else if (this.now > s.phaseT) { const was = s.exposed; s.exposed = !was && !pinned && s.reload <= 0 && !!T; s.phaseT = this.now + (s.exposed ? 3.2 + this.r() * 3 : 1.6 + this.r() * 2.6); if (s.exposed !== was) back('walk'); } }
@@ -284,9 +354,9 @@ export class Combat {
     s.stance = s.exposed ? s.spot?.fire ?? 'prone' : s.spot?.hide ?? (T || [...s.team.contacts.keys()].some((c) => !c.out) ? 'flat' : 'kneel' /* nobody left to hide from */); s.aimAt = T ? (isMan(T) ? T.chest : T.centre) : s.team.threat(this.now); if (!s.exposed || !T || s.goal || s.cool > 0 || s.reload > 0) return;
     if (!isMan(T) && (T.def.kind === 'tank' || T.def.kind === 'howitzer')) return; /* rifles do nothing to it */ const job = s.kit.type, mg = job === 'gunner', far = job === 'marksman';
     // A machine gunner keeps firing at where they were, a marksman takes one careful shot at a time
-    if (s.burst <= 0) { if (this.now - s.seen > (mg ? 7 : 2.5)) return; s.burst = mg ? 8 + Math.floor(this.r() * 10) : far ? 1 : 2 + Math.floor(this.r() * 4); } s.burst--; s.mag--; s.cool = s.burst > 0 ? (mg ? 0.085 : 0.11) : mg ? 1.2 + this.r() * 1.4 : far ? 2.4 + this.r() * 1.8 : 0.8 + this.r() * 1.7;
+    if (s.burst <= 0) { if (this.now - s.seen > (mg ? 7 : s.team.plan !== 'hold' ? 5 : 2.5) /* keep their heads down while the others run */) return; s.burst = mg ? 8 + Math.floor(this.r() * 10) : far ? 1 : 2 + Math.floor(this.r() * 4); } s.burst--; s.mag--; s.cool = s.burst > 0 ? (mg ? 0.085 : 0.11) : mg ? 1.2 + this.r() * 1.4 : far ? 2.4 + this.r() * 1.8 : 0.8 + this.r() * 1.7;
     if (s.mag <= 0) { s.reload = mg ? 6 : 3.2; s.burst = 0; s.exposed = false; s.phaseT = this.now + s.reload; back('walk'); } s.fired = this.now; s.body.kick = mg ? 0.7 : 1; const a = s.muzzle(), D = dist3(a, T.pos);
-    const hit = this.r() < (isMan(T) ? rifleHit({ dist: D, guard: this.guard(T), running: T.moving, prone: T.body.lie > 0.6, supp: s.supp, marksman: far }) * (mg ? 0.45 : 1) * this.heat(T.ours) / 0.7 : 0.5); this.round(a, T, D, hit, mg ? 0.012 : far ? 0.004 : 0.009, mg ? 'mg' : 'rifle', s.ours, s.pos);
+    const hit = this.now - s.seen < 1.8 && this.r() < (isMan(T) ? rifleHit({ dist: D, guard: this.guard(T), running: T.moving, prone: T.body.lie > 0.6, supp: s.supp, marksman: far }) * (mg ? 0.45 : 1) * this.heat(T.ours) / 0.7 : 0.5); this.round(a, T, D, hit, mg ? 0.012 : far ? 0.004 : 0.009, mg ? 'mg' : 'rifle', s.ours, s.pos);
   }
   /** Somebody right in front of him: stop, shoulder the weapon and shoot, or go for him with the knife. */
   private closeIn(s: Soldier, T: Soldier, D: number, dt: number) {
@@ -297,6 +367,29 @@ export class Combat {
   }
 
   // ------------------------------------------------------------ hand to hand
+  private nades: { p: Vec3; v: Vec3; t: number; by: By; mesh: THREE.Object3D; down: boolean }[] = []; private pine: THREE.Mesh | null = null;
+  /** Somebody behind something, or several close together, near enough to reach: throw one. */
+  private consider(s: Soldier) {
+    const t = s.team; if (!s.grenades || s.toss || s.goal || s.supp > 0.7 || this.now - t.nadeT < 7 || this.now - t.last > 6 || s.ride) return; let at: Vec3 | null = null; const own = this.g.squad.filter((m) => m.alive && m.ours === s.ours);
+    for (const [k, c] of t.contacts) { if (!isMan(k) || k.out || k.duel || this.now - c.t > 7) continue; const d = flat(c.p, s.pos); if (worthGrenade({ dist: d, hidden: (!!k.spot && !k.moving) || this.now - c.t > 1.5, bunch: this.foes(s.ours).filter((f) => isMan(f) && flat(f.pos, c.p) < 4).length, own: Math.min(...own.map((m) => flat(m.pos, c.p))) })) { at = [...c.p]; break; } }
+    if (!at) return; const m: Vec3 = [s.pos[0], s.pos[1] + 1.9, s.pos[2]], up: Vec3 = [(m[0] + at[0]) / 2, Math.max(m[1], at[1]) + 2 + flat(m, at) * 0.18, (m[2] + at[2]) / 2]; this.looks++; if (this.g.w.grid.blocked(m, up)) return; // no throwing it at the wall in front of him
+    t.nadeT = this.now + this.r() * 5; s.grenades--; const e = 0.6 + flat(m, at) * 0.06, a = this.r() * 6.283; s.toss = { at: [at[0] + Math.cos(a) * e, at[1], at[2] + Math.sin(a) * e], t: 0, gone: false }; s.exposed = false; s.tubeT = 0;
+  }
+  /** The throw itself. True while he is at it. */
+  private throwing(s: Soldier, dt: number) {
+    const q = s.toss; if (!q) return false; q.t += dt; s.goal = null; s.aimAt = [q.at[0], q.at[1] + 1.2, q.at[2]]; s.stance = q.t < 0.55 ? 'windup' : 'fling';
+    if (q.t > 0.62 && !q.gone) { q.gone = true; const a: Vec3 = [s.pos[0] - Math.sin(s.yaw) * 0.45, s.pos[1] + 1.65, s.pos[2] - Math.cos(s.yaw) * 0.45], b: Vec3 = [q.at[0], this.g.w.ground(q.at[0], q.at[2]) + 0.05, q.at[2]]; if (!this.pine) { const G = new THREE.SphereGeometry(0.034, 10, 8); G.scale(1, 1.3, 1); this.pine = new THREE.Mesh(G, this.g.w.mats.olive); } const mesh = this.pine.clone(); this.g.w.scene.add(mesh); this.nades.push({ p: a, v: lob(a, b, 0.75 + flat(a, b) / 30), t: 0, by: s.ours ? 'ours' : 'theirs', mesh, down: false }); }
+    if (q.t > 1) { s.toss = null; s.stance = s.spot?.hide ?? 'flat'; s.phaseT = this.now + 1.5 + this.r(); } return true;
+  }
+  /** Grenades in the air and on the ground. Whoever sees one land at his feet runs. */
+  private bounce(dt: number) {
+    const g = this.g, w = g.w; for (let i = this.nades.length - 1; i >= 0; i--) {
+      const n = this.nades[i]; n.t += dt; if (!n.down || Math.hypot(n.v[0], n.v[2]) > 0.2) {
+        const from: Vec3 = [...n.p]; n.v[1] -= 9.8 * dt; for (let j = 0; j < 3; j++) n.p[j] += n.v[j] * dt; const h = n.t > 0.1 ? w.grid.first(from, n.p) : null; if (h) { n.p = from; const up = n.v[1] < 0 && from[1] > h.box.c[1] + h.box.h[1] * 0.8; if (up) { n.v = [n.v[0] * 0.3, 0.6, n.v[2] * 0.3]; } else { n.v[0] *= -0.25; n.v[2] *= -0.25; } }
+        const y = w.ground(n.p[0], n.p[2]) + 0.04; if (n.p[1] < y) { n.p[1] = y; if (!n.down) { n.down = true; g.snd.impact(n.p, 'dirt', 0.4); for (const s of g.squad) if (!s.out && !s.ride && !s.duel && flat(s.pos, n.p) < 6 && this.r() < 0.8) { const a = Math.atan2(s.pos[0] - n.p[0], s.pos[2] - n.p[2]) + (this.r() - 0.5) * 0.8; if (s.patient) { s.patient.helper = null; s.patient = null; } s.toss = null; s.spot = null; s.exposed = false; s.tubeT = 0; s.goal = [s.pos[0] + Math.sin(a) * 8, s.pos[2] + Math.cos(a) * 8]; s.pace = 'run'; s.dodge = this.now + 1.6; } } n.v = [n.v[0] * 0.35, Math.abs(n.v[1]) * 0.18, n.v[2] * 0.35]; } }
+      n.mesh.position.set(n.p[0], n.p[1], n.p[2]); n.mesh.rotation.x += n.down ? 0 : dt * 9; if (n.t < 2.9) continue; this.nades.splice(i, 1); w.scene.remove(n.mesh); g.blast([n.p[0], n.p[1] + 0.15, n.p[2]], 0.8, 2.9, null, n.by); this.shake(n.p, 10, 0.7, n.by);
+    }
+  }
   private duels: Duel[] = [];
   private engage(a: Soldier, b: Soldier) {
     const behind = (b.pos[0] - a.pos[0]) * -Math.sin(b.yaw) + (b.pos[2] - a.pos[2]) * -Math.cos(b.yaw) > 0; for (const s of [a, b]) { if (s.patient) { s.patient.helper = null; s.patient = null; } s.spot = null; s.exposed = false; s.tubeT = 0; s.burst = 0; s.goal = null; s.post = null; s.body.tube = false; s.body.round.visible = false; }
@@ -340,7 +433,7 @@ export class Combat {
   /** -1 when hit from in front, 1 from behind */
   along(u: Unit, from: ArrayLike<number>) { const dx = u.pos[0] - from[0], dz = u.pos[2] - from[2], l = Math.hypot(dx, dz) || 1; return (-dx * Math.sin(u.yaw) - dz * Math.cos(u.yaw)) / l; }
   /** A man is hit by the other side. More are wounded than killed. */
-  fall(s: Soldier, from: ArrayLike<number>, by: By, power = 1.1) { if (s.out) return; const dead = this.r() < 0.38; s.hit(from, power, dead); this.log.push(`${this.now.toFixed(0)} ${s.ours ? 'ours' : 'theirs'} ${dead ? 'killed' : 'wounded'}`); }
+  fall(s: Soldier, from: ArrayLike<number>, by: By, power = 1.1) { if (s.out) return; s.team?.falls.push(this.now); const dead = this.r() < 0.38; s.hit(from, power, dead); this.log.push(`${this.now.toFixed(0)} ${s.ours ? 'ours' : 'theirs'} ${dead ? 'killed' : 'wounded'}`); }
   /** Swap the rifle for the launcher, aim, and let go. */
   private tube(s: Soldier, T: Thing | null, dt: number) {
     if (!T || isMan(T) || !s.rockets || T.out) { s.tubeT = 0; return; } const D = dist3(s.pos, T.pos); if (D > 210 || D < 14) { s.tubeT = 0; return; } if (s.tubeT <= 0) { if (s.reload > 0 || this.now - s.seen > 2) return; s.tubeT = 1.7 + this.r() * 0.9; } s.stance = 'launch'; s.aimAt = T.centre; s.phaseT = this.now + 1.5; s.body.round.visible = true; if ((s.tubeT -= dt) > 0) return;
@@ -428,7 +521,7 @@ export class Combat {
     const D = flat(G.at, p), off = u.aim([G.at[0], p[1] + D * 0.55, G.at[2]], dt); if (u.speed > 0.8 || (off > 0.06 && this.now - G.since < (off === Infinity ? 5 : 14)) || (G.gap -= dt) > 0) return; G.gap = 0.32; G.burst--; G.t = this.now; const m = u.muzzle(), a = this.r() * 6.283, q = 42 * Math.sqrt(this.r()), b: Vec3 = [G.at[0] + Math.cos(a) * q, 0, G.at[2] + Math.sin(a) * q]; b[1] = g.w.ground(b[0], b[2]);
     this.shells.push({ fire: 'arty', p: [...m], a: m, b, t: 0, T: 1.6 + D / 170, to: null, by: u.ours ? 'ours' : 'theirs', from: [...p], high: D * 0.24, smoke: 0, mesh: this.missile() }); g.fx.backblast(m, u.yaw, 1.6); g.snd.gunfire(m, 'rockets'); this.noise(m, 500, u.ours); if (G.burst === SALVO - 1 && !u.ours) g.say('Rockets incoming', true); if (G.burst <= 0) { G.at = null; G.big = 38 + this.r() * 14; }
   }
-  /** What is in flight, for replays */ get rounds(): readonly { mesh: THREE.Object3D | null }[] { return this.shells; }
-  dispose() { for (const s of this.shells) if (s.mesh) this.g.w.scene.remove(s.mesh); this.shells = []; this.rocket?.geometry.dispose(); }
+  /** What is in flight, for replays */ get rounds(): readonly { mesh: THREE.Object3D | null }[] { return [...this.shells, ...this.nades]; }
+  dispose() { for (const n of this.nades) this.g.w.scene.remove(n.mesh); this.nades = []; this.pine?.geometry.dispose(); for (const s of this.shells) if (s.mesh) this.g.w.scene.remove(s.mesh); this.shells = []; this.rocket?.geometry.dispose(); }
 }
 const M = new THREE.Vector3(), V = new THREE.Vector3(), AHEAD = new THREE.Vector3(0, 0, -1);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { atSpot, bounding, chooseTarget, credited, drawsKnife, flakMiss, flakReach, flakSight, flakSpot, flakStray, gunStray, lead, morale, notice, pickRescuer, reaperHit, rifleHit, shellHit, stabHit, vehicleHit, type Candidate, type Mate } from '../src/combat.ts';
+import { atSpot, bounding, chooseTarget, credited, drawsKnife, lob, plan, weight, worthGrenade, flakMiss, flakReach, flakSight, flakSpot, flakStray, gunStray, lead, morale, notice, pickRescuer, reaperHit, rifleHit, shellHit, stabHit, vehicleHit, type Candidate, type Mate } from '../src/combat.ts';
 import { battle } from './battle.ts';
 
 const X = 200, Z = 150; // open farmland
@@ -123,11 +123,27 @@ test('point blank is deadly, and knives are for when there is no room to shoot',
 test('squads that run into each other fight it out, and whoever is left keeps watch', async () => {
   let knives = 0; for (const n of [0, 1, 2]) {
     const x = X + n * 30, { g, run } = await battle('lowlands', [], [{ x, z: Z, r: 3, n: 5, friend: true }, { x, z: Z + 4, r: 3, n: 5 }]), up = (ours: boolean) => g.squad.filter((s) => !s.out && s.ours === ours); run(25, () => { if (g.squad.some((s) => s.duel)) knives++; for (const s of g.squad) if (s.duel && !s.duel.out) assert.ok(s.duel.duel === s, 'fights somebody who is not fighting him'); });
-    assert.ok(!up(true).length || !up(false).length, `${up(true).length} against ${up(false).length} after 25 seconds`); const left = [...up(true), ...up(false)]; for (const s of left) assert.ok(!s.duel && (s.post || s.patient), 'strolls about among the fallen');
+    const ran = [...up(true), ...up(false)].some((s) => s.team.mode === 'break'); assert.ok(!up(true).length || !up(false).length || ran, `${up(true).length} against ${up(false).length} after 25 seconds, and nobody has run`); if (up(true).length && up(false).length) continue; run(4); // time to get up and take their places
+    const left = [...up(true), ...up(false)]; for (const s of left) assert.ok(!s.duel && (s.post || s.patient || s.goal && g.combat.busy(s)), 'strolls about among the fallen'); assert.ok(left.some((s) => s.post || s.patient), 'nobody keeps watch');
   } assert.ok(knives > 0, 'nobody ever drew a knife');
 });
 test('a shell bursts on the wall in its way, and one that misses flies on into what is behind', async () => {
   const { g, run } = await battle('lowlands', [], []), w = g.w, C = g.combat as unknown as { shells: object[] }, wall = { c: [X, w.ground(X, Z) + 2, Z] as [number, number, number], h: [4, 2, 0.2] as [number, number, number], m: [1, 0, 0, 0, 1, 0, 0, 0, 1], r: 5, what: 'wall' }; w.grid.add(wall); run(0.1);
   const hits: number[][] = [], was = g.blast.bind(g); g.blast = (p, size, l, d, by) => { hits.push([...p]); was(p, size, l, d, by); }; const a = [X, w.ground(X, Z) + 2, Z - 60], b = [X, w.ground(X, Z) + 2, Z + 60];
   C.shells.push({ fire: 'shell', p: [...a], a, b, t: 0, T: 0.2, to: null, by: 'theirs', from: [...a], high: 0, smoke: 0, mesh: null }); run(1); w.grid.remove(wall); assert.equal(hits.length, 1); assert.ok(Math.abs(hits[0][2] - (Z - 0.2)) < 0.1, `burst at ${hits[0][2] - Z}`);
+});
+
+// ---- what a squad decides
+const eyes = { men: 6, us: 6, them: 4, dist: 60, supp: 0.1, room: 25, stale: 5, lost: 0 };
+test('a leader pushes when he is ahead, goes round when it is stuck, and gives ground when he is losing', () => {
+  assert.equal(plan(eyes), 'push'); assert.equal(plan({ ...eyes, them: 5 }), 'hold'); assert.equal(plan({ ...eyes, them: 5, stale: 30 }), 'flank'); assert.equal(plan({ ...eyes, us: 2, them: 7 }), 'back'); assert.equal(plan({ ...eyes, us: 4, them: 5, lost: 2 }), 'back');
+  assert.equal(plan({ ...eyes, busy: true }), 'hold', 'one moves while the other covers'); assert.equal(plan({ ...eyes, supp: 0.6 }), 'hold'); assert.equal(plan({ ...eyes, room: 2 }), 'hold', 'men told to stay put stay');
+});
+test('a leader counts vehicles too, and looks after the people the mission depends on', () => {
+  assert.equal(plan({ ...eyes, us: 5, them: 4 + weight({ kind: 'tank' }) }), 'back'); assert.equal(plan({ ...eyes, armour: true }), 'hold', 'nobody walks up to a tank without a launcher'); assert.ok(weight({ kind: 'tank', launchers: 2 }) < weight({ kind: 'tank' })); assert.equal(weight({ kind: 'truck' }), 0);
+  assert.equal(plan({ ...eyes, us: 3, them: 9, need: 50 }), 'help'); assert.notEqual(plan({ ...eyes, us: 3, them: 9, need: 5 }), 'back', 'nobody leaves the wounded behind');
+});
+test('grenades go over cover, land where they were meant to, and never near our own', () => {
+  const o = { dist: 20, hidden: true, bunch: 1, own: 20 }; assert.ok(worthGrenade(o)); assert.ok(!worthGrenade({ ...o, own: 5 }) && !worthGrenade({ ...o, dist: 5 }) && !worthGrenade({ ...o, dist: 60 }) && !worthGrenade({ ...o, hidden: false }));
+  const a = [0, 1.6, 0], b = [18, 0, 6], T = 1.3, v = lob(a, b, T), at = [0, 1, 2].map((i) => a[i] + v[i] * T - (i === 1 ? 4.9 * T * T : 0)); at.forEach((x, i) => assert.ok(Math.abs(x - b[i]) < 1e-6)); assert.ok(v[1] > 3, 'an arc, not a line');
 });
