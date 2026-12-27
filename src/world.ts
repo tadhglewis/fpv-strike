@@ -117,9 +117,20 @@ export class World {
       k.boxes.forEach((x) => this.grid.add(x));
     }));
   }
+  /** Where drones take off: the map's own pad, or one put up nearer the fight for a mission */
+  spot: { x: number; z: number; yaw: number } | null = null; private stand: THREE.Object3D | null = null;
+  private mown: [number, number][] = [];
+  setOut(at: { x: number; z: number; yaw: number } | null) {
+    this.spot = at; const [x, y, z] = this.home; this.stand?.position.set(x, y, z);
+    // The map's own pad has gravel round it; one put up in a field gets the grass trodden flat
+    const { aux } = this.terrain, n = 2048, R = 11, had = this.mown.length; for (const [o, v] of this.mown) aux[o] = v; this.mown = [];
+    if (at) for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const d = Math.hypot(i, j), a = Math.round(x) + n / 2 + i, b = Math.round(z) + n / 2 + j; if (d > R || a < 0 || b < 0 || a >= n || b >= n) continue; const o = (b * n + a) * 4 + 2; this.mown.push([o, aux[o]]); aux[o] *= Math.max(0, Math.min(1, (d - 6) / 5)); }
+    if (this.mesh && (had || at)) { this.mesh.auxTex.clearUpdateRanges(); this.mesh.auxTex.needsUpdate = true; }
+  }
+  get heading() { return (this.spot ?? this.terrain.map.pad).yaw; }
   private pad() {
-    const p = this.terrain.map.pad, y = this.terrain.height(p.x, p.z), k = new Kit(); k.base.setPosition(p.x, y, p.z); k.box('floor', 3, 0.05, 3, 0, 0.0, 0); for (const s of [-1, 1]) { k.box('white', 0.12, 0.004, 2.6, s * 1.3, 0.026, 0); k.box('white', 2.48, 0.004, 0.12, 0, 0.026, s * 1.3); k.box('white', 0.12, 0.004, 0.9, s * 0.28, 0.026, 0); } k.box('white', 0.44, 0.004, 0.12, 0, 0.026, 0);
-    k.cyl('steel', 0.04, 7, 5, 3.5, 5, 'y', 8); k.box('white', 0.35, 0.35, 0.08, 5, 6.6, 4.9); k.box('canvas', 4, 0.08, 3, 5, 2.3, 7, { rx: 0.08 }); for (const [a, b] of [[-1.9, -1.4], [1.9, -1.4], [-1.9, 1.4], [1.9, 1.4]]) k.box('wood', 0.08, 2.3, 0.08, 5 + a, 1.15, 7 + b); k.box('wood', 1.8, 0.08, 0.8, 5, 0.8, 7); this.scene.add(k.build(this.mats));
+    const k = new Kit(); k.box('floor', 3, 0.05, 3, 0, 0.0, 0); for (const s of [-1, 1]) { k.box('white', 0.12, 0.004, 2.6, s * 1.3, 0.026, 0); k.box('white', 2.48, 0.004, 0.12, 0, 0.026, s * 1.3); k.box('white', 0.12, 0.004, 0.9, s * 0.28, 0.026, 0); } k.box('white', 0.44, 0.004, 0.12, 0, 0.026, 0);
+    k.cyl('steel', 0.04, 7, 5, 3.5, 5, 'y', 8); k.box('white', 0.35, 0.35, 0.08, 5, 6.6, 4.9); k.box('canvas', 4, 0.08, 3, 5, 2.3, 7, { rx: 0.08 }); for (const [a, b] of [[-1.9, -1.4], [1.9, -1.4], [-1.9, 1.4], [1.9, 1.4]]) k.box('wood', 0.08, 2.3, 0.08, 5 + a, 1.15, 7 + b); k.box('wood', 1.8, 0.08, 0.8, 5, 0.8, 7); this.stand = k.build(this.mats); this.scene.add(this.stand); this.setOut(null);
   }
   /** How much of the buildings with this tag is still up, 0..1 */
   standing(tag: string): number { const ids = this.tags.get(tag) ?? [], d = this.destruction; return d && ids.length ? ids.reduce((s, i) => s + d.standing(i), 0) / ids.length : 0; }
@@ -139,7 +150,7 @@ export class World {
   collapse(dt: number) { this.destruction?.update(dt); this.city?.step(dt); this.forest.topple(dt); }
   /** Everything stands again, for the next attempt. */
   rebuild() { this.destruction?.reset(); this.city?.reset(); this.forest.restore(); this.blame = { ours: 0, theirs: 0 }; }
-  get home(): Vec3 { const p = this.terrain.map.pad; return [p.x, this.terrain.height(p.x, p.z), p.z]; }
+  get home(): Vec3 { const p = this.spot ?? this.terrain.map.pad; return [p.x, this.terrain.height(p.x, p.z), p.z]; }
 
   ground = (x: number, z: number) => this.terrain.height(x, z);
   /** Ground below something at height y: the river, for a drone that is under a bridge */

@@ -100,6 +100,8 @@ function drive(c: Controls) {
   for (const e of c.events) { if (e.name === 'arm') { if (e.momentary) { if (e.on) toggleArm(c); } else game.tryArm(c, e.on); } if (e.name === 'fire' && e.on) game.fire(); if (e.name === 'camera' && (e.on || !e.momentary)) game.camMode = game.camMode === 'nose' ? 'belly' : 'nose'; if (e.name === 'mode') { if (e.momentary) { if (e.on) { mode = mode === 'assist' ? 'angle' : mode === 'angle' ? 'acro' : 'assist'; modeSet = true; } } else { mode = e.on ? 'angle' : 'acro'; modeSet = true; } } }
   // Self-centring throttles need altitude hold; a real radio defaults to acro or its mode switch.
   if (!modeSet) { const want = game.mission.mode; mode = c.centering ? want ?? 'assist' : want === 'assist' ? 'assist' : c.switches.mode || want === 'angle' ? 'angle' : 'acro'; } game.drone.mode = mode;
+  // Let go of the sticks and the dropper hangs still over the spot, which is what it is for
+  if (!game.flying && game.type === 'dropper' && game.phase === 'fly' && !game.reaper && mode === 'assist' && !game.drone.onGround) steady(game.drone, c);
   if (!game.flying) return; const d = game.drone; game.flying.input = c.source === 'keyboard' ? 'keys' : c.centering ? 'pad' : 'radio';
   // Assist on this side brakes and holds its place against the wind once the sticks are let go, and climbs gently in lessons
   if (mode === 'assist' && !d.onGround) { steady(d, c); if (game.mission.group === 'lessons') c.throttle = 0.5 + (c.throttle - 0.5) * 0.42; }

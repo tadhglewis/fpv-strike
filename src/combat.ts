@@ -147,7 +147,7 @@ export class Combat {
   /** Practice and flying maps have nobody to fight. */
   private get on() { return !this.g.mission.practice; }
   /** How deadly hits on this side are */
-  private heat(ours: boolean) { return (this.g.mission.heat ?? 1) * (ours ? 0.8 : 0.6); }
+  private heat(ours: boolean) { return (this.g.mission.heat ?? 1) * (ours ? 0.8 * (this.g.mission.frail ?? 1) : 0.6); }
   /** The same for vehicles. Our guns wear theirs down slowly: finishing them is the player's work. */
   private toll(ours: boolean) { return (this.g.mission.heat ?? 1) * (ours ? 0.72 : 0.3); }
   /** Whether this soldier has something to do; if not he strolls about. */

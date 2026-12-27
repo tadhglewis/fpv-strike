@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Game } from './game';
+import { LOAD } from './game';
 import type { Settings } from './settings';
 import type { FlightMode } from './physics';
 import { STORES, type Reaper } from './reaper';
@@ -33,11 +34,13 @@ export class Osd {
   }
 
   private targets(g: Game, cam: THREE.PerspectiveCamera, lens: number, s: Settings) {
-    if (!s.markers) return; const { W, H, k } = this, mag = Math.max(1, 0.8 / Math.tan(cam.fov * Math.PI / 360)), off: { x: number; y: number; D: number; n: string; hue: string }[] = [], named: { t: string; x: number; y: number; D: number; hue: string }[] = [];
+    if (!s.markers) return; const { W, H, k } = this, mag = Math.max(1, 0.8 / Math.tan(cam.fov * Math.PI / 360)), off: { x: number; y: number; D: number; n: string; hue: string; tell: boolean }[] = [], named: { t: string; x: number; y: number; D: number; hue: string }[] = [];
     for (const u of g.marks) {
       const hue = u.friend ? GREEN : u.spot ? BLUE : AMBER, v = this.v.set(...u.p), D = v.distanceTo(cam.position), q = this.project(v, cam, lens);
+      if (u.group && q && q[0] > 0 && q[0] < W && q[1] > 0 && q[1] < H) { // a squad: one arrowhead over the lot of them, seen from any distance
+        const near = D / mag < 45, x = q[0], y = q[1] - Math.max(16, Math.min(90, 3 / D * H * mag)) * k, col = u.hot && Math.floor(g.time * 3) % 2 ? RED : hue; if (!near) this.arrow(x, y, Math.PI / 2, 9 * k, col); named.push({ t: `${u.n}${u.hot ? ' UNDER FIRE' : ''} ${Math.round(D)}m`, x, y: y - 17 * k, D: u.friend ? D * 0.2 : D, hue: col }); continue; }
       if (!q || q[0] < 0 || q[0] > W || q[1] < 0 || q[1] > H) { // the way to turn for it: camera space, where -z is ahead
-        if (u.n && (!u.friend || u.spot)) { const c = this.v.set(...u.p).applyMatrix4(cam.matrixWorldInverse), l = Math.hypot(c.x, c.y) || 1; off.push({ x: c.x / l, y: -c.y / l, D, n: u.n, hue }); } continue; }
+        if (u.n && (!u.friend || u.spot || u.group)) { const c = this.v.set(...u.p).applyMatrix4(cam.matrixWorldInverse), l = Math.hypot(c.x, c.y) || 1; off.push({ x: c.x / l, y: -c.y / l, D, n: u.n, hue, tell: !!u.group && !!u.friend }); } continue; }
       if (D / mag > 1100 || (!u.n && !u.spot && D / mag > 260)) continue; const r = Math.max((g.guide ? 20 : 9) * k, Math.min(120, u.r / D * H * 0.62 * mag)), e = r * 0.35, [x, y] = q;
       if (u.hurt) { const c = 8 * k, h = y - r * 0.6; this.line([[x - c, h], [x + c, h]], RED, 4 * k); this.line([[x, h - c], [x, h + c]], RED, 4 * k); continue; } // a cross instead of brackets: he is out of the fight, waiting for help
       for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) this.line([[x + sx * r, y + sy * (r - e)], [x + sx * r, y + sy * r], [x + sx * (r - e), y + sy * r]], hue, 1.6); if (u.n) named.push({ t: `${u.n} ${Math.round(D)}m`, x, y: y - r - 13 * k, D, hue });
@@ -45,7 +48,7 @@ export class Osd {
     // Vehicles nose to tail would write over each other: the nearest gets its name, the rest keep their brackets
     const kept: { x: number; y: number; w: number }[] = []; for (const q of named.sort((a, b) => a.D - b.D)) { const w = q.t.length * 8.6 * k; if (kept.some((o) => Math.abs(o.y - q.y) < 17 * k && Math.abs(o.x - q.x) < (o.w + w) / 2)) continue; kept.push({ x: q.x, y: q.y, w }); this.text(q.t, q.x, q.y, 'center', 14, q.hue); }
     // Only the nearest few, and never two on top of each other
-    const put: number[][] = []; for (const o of off.sort((a, b) => a.D - b.D)) { if (put.length > 2) break; const x = W / 2 + o.x * W * 0.34, y = H / 2 + o.y * H * 0.25; if (put.some((p) => Math.hypot(p[0] - x, p[1] - y) < 74 * k)) continue; put.push([x, y]); this.arrow(x, y, Math.atan2(o.y, o.x), 10 * k, o.hue); this.text(`${Math.round(o.D)}m`, x - o.x * 34 * k, y - o.y * 24 * k, 'center', 14, o.hue); }
+    const put: number[][] = []; off.sort((a, b) => a.D - b.D); const mates = off.findIndex((o) => o.tell); if (mates > 0) off.unshift(...off.splice(mates, 1)); /* the way to our own people always shows */ for (const o of off) { if (put.length > 3) break; const x = W / 2 + o.x * W * 0.34, y = H / 2 + o.y * H * 0.25; if (put.some((p) => Math.hypot(p[0] - x, p[1] - y) < 74 * k)) continue; put.push([x, y]); this.arrow(x, y, Math.atan2(o.y, o.x), 10 * k, o.hue); this.text(o.tell ? `${o.n} ${Math.round(o.D)}m` : `${Math.round(o.D)}m`, x - o.x * 34 * k, y - o.y * 24 * k, 'center', 14, o.hue); }
   }
   private v = new THREE.Vector3();
   private arrow(x: number, y: number, a: number, r: number, col: string) { const c = this.g; c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.moveTo(r, 0); c.lineTo(-r * 0.8, r * 0.85); c.lineTo(-r * 0.35, 0); c.lineTo(-r * 0.8, -r * 0.85); c.closePath(); c.lineWidth = 3.4; c.lineJoin = 'round'; c.strokeStyle = 'rgba(0,0,0,.8)'; c.stroke(); c.fillStyle = col; c.fill(); c.restore(); }
@@ -104,7 +107,7 @@ export class Osd {
     this.text(`${(d.speed * 3.6).toFixed(0).padStart(3)} KM/H`, m, cy); this.text(`${agl.toFixed(agl < 10 ? 1 : 0)} M`, W - m, cy, 'right');
     this.text(`${cell.toFixed(2)}V`, m, H - m - L, 'left', 24, low && blink ? red : '#fff'); this.text(`${d.vbat.toFixed(1)}V  ${d.current.toFixed(0)}A  ${d.mah.toFixed(0)}mAh`, m, H - m, 'left', 17);
     this.text(`LQ ${lq}%`, W - m, H - m - L, 'right', 24, lq < 50 && blink ? red : '#fff'); this.text(`THR ${Math.round(d.rcS[3] * 100)}%`, W - m, H - m, 'right', 17); this.text(mode === 'acro' ? 'ACRO' : mode === 'angle' ? 'ANGL' : 'ASST', cx, H - m, 'center', 20);
-    if (g.type === 'dropper') this.text('\u25BC'.repeat(g.bombsLeft) + '\u25BD'.repeat(4 - g.bombsLeft), cx, H - m - L * 1.1, 'center', 24, amber); else if (d.armed && war) this.text('LIVE', cx, H - m - L * 1.1, 'center', 20, amber);
+    if (g.type === 'dropper') this.text('\u25BC'.repeat(g.bombsLeft) + '\u25BD'.repeat(LOAD - g.bombsLeft), cx, H - m - L * 1.1, 'center', 24, amber); else if (d.armed && war) this.text('LIVE', cx, H - m - L * 1.1, 'center', 20, amber);
     const h = g.flying?.pad.p ?? g.w.home, D = Math.hypot(h[0] - d.p[0], h[2] - d.p[2]), R = d.matrix(), hd = Math.atan2(-R[2], -R[8]), rel = Math.atan2(h[0] - d.p[0], h[2] - d.p[2]) - hd; if (D > 12) { this.arrow(cx, m, -rel - Math.PI / 2, 11 * k, '#fff'); this.text(`${Math.round(D)}m`, cx, m + 24 * k, 'center', 16); }
     const w = [...warn]; if (!d.armed && !d.crashed && !g.guide) w.push(rad ? 'DISARMED' : 'DISARMED  PRESS ENTER'); if (low && d.armed) w.push('LAND NOW'); if (g.jam > 0.25) w.push('JAMMING'); else if (g.video < 0.45 && !d.crashed) w.push('WEAK SIGNAL'); if (d.vrs > 0.45 && d.armed && !d.onGround) w.push('PROP WASH'); if (Math.min(...d.eff) < 0.9 && !d.crashed) w.push('ROTOR DAMAGE'); if (g.rearming > 0) w.push(`REARMING ${Math.round(g.rearming * 100)}%`);
     w.forEach((x, i) => { if (blink || x.startsWith('REARM') || x.startsWith('DISARMED')) this.text(x, cx, cy + (74 + i * 28) * k, 'center', 21, x === 'DISARMED' || x.startsWith('DISARMED ') ? '#fff' : red); });

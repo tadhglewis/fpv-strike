@@ -7,7 +7,9 @@ import { ambushLine, DECOY, line, MOMENTS, Net, type Line, type Moment, type Say
 import type { VehicleKind } from './vehicles';
 import type { Vec3 } from './physics';
 
-export interface Mark { p: Vec3; n: string; r: number; friend?: boolean; spot?: boolean; /** One of ours, lying wounded */ hurt?: boolean }
+export interface Mark { p: Vec3; n: string; r: number; friend?: boolean; spot?: boolean; /** One of ours, lying wounded */ hurt?: boolean; /** Stands for a whole squad */ group?: boolean; /** Being shot at */ hot?: boolean }
+/** People close together, as one mark for each bunch: far off, a squad is easier to find than a man. */
+export function bunches<T extends { pos: ArrayLike<number> }>(list: T[], wide: number): T[][] { const out: T[][] = []; for (const s of list) { const b = out.find((o) => o.some((x) => Math.hypot(x.pos[0] - s.pos[0], x.pos[2] - s.pos[2]) < wide)); if (b) b.push(s); else out.push([s]); } return out; }
 /** Out of the fight: a man who is dead or lying wounded. */
 const gone = (s: Soldier) => !s.alive || s.down;
 const flat = (a: ArrayLike<number>, b: ArrayLike<number>) => Math.hypot(a[0] - b[0], a[2] - b[2]);
@@ -170,6 +172,8 @@ export class Director {
       else if (q.kind === 'demolish') { const { map } = this.g.w.terrain; for (const b of map.buildings) if (b.tag === q.tag) { const h = (b.h ?? 5) / 2; o.push({ p: [b.x, this.g.w.ground(b.x, b.z) + h, b.z], n: q.mark ?? '', r: Math.max(b.w ?? 8, b.d ?? 8) / 2, spot: true }); } }
       else if (q.kind === 'arrive' && q.at) o.push({ p: this.at({ ...q, tag: undefined }), n: q.mark ?? '', r: 8, spot: true, friend: true });
       else if (q.kind === 'scan' || q.kind === 'deliver' || q.kind === 'reach' || q.kind === 'land') o.push({ p: this.at(q), n: q.mark ?? '', r: q.kind === 'scan' ? 8 : q.r ?? (q.kind === 'land' ? 3 : 10), spot: true, friend: q.kind === 'deliver' }); });
-    for (const u of this.g.units) if (u.def.friend && !u.out) add(u); for (const s of this.g.squad) if (s.squad.friend && s.alive) o.push({ p: s.chest, n: '', r: 0.8, friend: true, hurt: s.down }); return o;
+    for (const u of this.g.units) if (u.def.friend && !u.out) add(u); for (const s of this.g.squad) if (s.squad.friend && s.alive) o.push({ p: s.chest, n: '', r: 0.8, friend: true, hurt: s.down });
+    const squad = (men: Soldier[], n: string, friend: boolean) => { for (const b of bunches(men, friend ? 30 : 20)) { const at = (i: number) => b.reduce((a, s) => a + s.pos[i], 0) / b.length; o.push({ p: [at(0), Math.max(...b.map((s) => s.pos[1])) + 1.8, at(2)], n: `${n} ${b.length}`, r: 4, group: true, friend, hot: friend && b.filter((s) => s.supp > 0.35).length * 3 >= b.length }); } };
+    squad(this.g.squad.filter((s) => s.squad.friend && !s.out && !s.ride), 'OURS', true); const foes = new Set(this.stage.goals.flatMap((q, i) => q.kind === 'destroy' && !this.done[i] ? this.men(q.tag).filter((s) => !s.out) : [])); squad([...foes], 'ENEMY', false); return o;
   }
 }

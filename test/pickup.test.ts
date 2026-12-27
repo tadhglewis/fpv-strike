@@ -22,3 +22,21 @@ test('everybody climbs into the truck, rides to the field and flies out', async 
 test('when the truck is hit the survivors get out and walk the rest', async () => {
   const { D, seen, truck } = await play(true); assert.ok(truck.out); assert.deepEqual(seen.slice(0, 4), ['hold', 'truck', 'ride', 'walk']); assert.ok(seen.includes('air'), 'they never got there'); assert.notEqual(D.state, 'lose');
 });
+
+test('whoever is sent against our people is marked, so the player can see who to stop', () => {
+  for (const id of ['pickup', 'medevac', 'bird', 'patrol', 'push']) { const m = MISSIONS.find((x) => x.id === id)!;
+    for (const s of m.stages!) for (const t of s.spawn ?? []) { const men = m.squads.some((q) => q.tag === t && !q.friend); if (men) assert.ok(s.goals.some((q) => q.kind === 'destroy' && q.tag === t), `${id} ${s.id}: nobody marks ${t}`); } }
+});
+
+test('a launch pad put up near the fight stands on level, open ground', async () => {
+  const { realWorld } = await import('./realworld.ts'), worlds = new Map<string, Awaited<ReturnType<typeof realWorld>>>(); let n = 0;
+  for (const m of MISSIONS) { if (!m.pad) continue; n++; const w = worlds.get(m.map) ?? await realWorld(m.map); worlds.set(m.map, w); w.setOut(m.pad); assert.deepEqual([w.home[0], w.home[2]], [m.pad.x, m.pad.z]);
+    const h = [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].map(([a, b]) => w.ground(m.pad!.x + a, m.pad!.z + b)); assert.ok(Math.max(...h) - Math.min(...h) < 0.6, `${m.id}: the pad slopes`); assert.equal([...w.grid.near(m.pad.x, m.pad.z, 5)].length, 0, `${m.id}: something stands on the pad`);
+    w.setOut(null); assert.deepEqual([w.home[0], w.home[2]], [w.terrain.map.pad.x, w.terrain.map.pad.z]); }
+  assert.ok(n >= 7);
+});
+
+test('a squad is one mark however far off, and two squads are two', async () => {
+  const { bunches } = await import('../src/objectives.ts'), at = (x: number, z: number) => ({ pos: [x, 0, z] });
+  assert.deepEqual(bunches([at(0, 0), at(6, 3), at(12, 0), at(200, 0), at(204, 2)], 30).map((b) => b.length), [3, 2]);
+});

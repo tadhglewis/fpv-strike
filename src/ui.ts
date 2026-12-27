@@ -28,7 +28,7 @@ const CREDITS: Record<string, { osm?: boolean; text: string }> = {
 };
 /** The drones as the player knows them */
 const CRAFT: Record<string, { name: string; text: string }> = {
-  strike: { name: '7-inch strike', text: 'Fast and one-way. Fly it into the target.' }, dropper: { name: '10-inch dropper', text: 'Four munitions. Lands on the pad to rearm.' },
+  strike: { name: '7-inch strike', text: 'Fast and one-way. Fly it into the target.' }, dropper: { name: '10-inch dropper', text: 'Holds still and carries six munitions. Lands on the pad to rearm.' },
   reaper: { name: 'MQ-9 Reaper', text: 'Circles high overhead with missiles, bombs and thermal.' }, freestyle: { name: '5-inch freestyle', text: 'Light, quick and tough.' },
 };
 const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -141,7 +141,7 @@ export class Ui {
       if (region) on.forEach((m, i) => { if (!isDone(P, m.id) && held(front, spots[i])) drawPocket(g, at[i].ax, at[i].ay, Math.max(24, 105 * V.k)); });
       for (const p of at) if (Math.hypot(p.x - p.ax, p.y - p.ay) > 8) { g.strokeStyle = 'rgba(236,231,216,.75)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.ax, p.ay); g.stroke(); g.fillStyle = '#ece7d8'; g.beginPath(); g.arc(p.ax, p.ay, 2.6, 0, 7); g.fill(); }
       if (here.chapter) for (let i = 1; i < on.length; i++) { const a = at[i - 1], b = at[i], both = isDone(P, on[i - 1].id), L = Math.hypot(b.x - a.x, b.y - a.y) || 1, q = 20 / L; if (L < 44) continue; for (const [c, t] of [['rgba(16,18,13,.7)', 4.5], [both ? 'rgba(236,231,216,.9)' : 'rgba(236,231,216,.45)', 1.8]] as const) { g.strokeStyle = c; g.lineWidth = t; g.setLineDash(both ? [] : [2, 7]); g.beginPath(); g.moveTo(a.x + (b.x - a.x) * q, a.y + (b.y - a.y) * q); g.lineTo(b.x - (b.x - a.x) * q, b.y - (b.y - a.y) * q); g.stroke(); } g.setLineDash([]); }
-      const i = on.indexOf(this.sel), M = MAPS[this.sel.map], home = placeOf(M.id), pad = X(region ? toRegion(home!, [M.pad.x, M.pad.z]) : [M.pad.x, M.pad.z]); if (i >= 0) { const p = at[i], dx = p.x - pad[0], dy = p.y - pad[1], L = Math.hypot(dx, dy); if (L > 50) { g.strokeStyle = '#e9b44c'; g.lineWidth = 2; g.setLineDash([7, 6]); g.beginPath(); g.moveTo(pad[0] + dx / L * 14, pad[1] + dy / L * 14); g.lineTo(p.x - dx / L * 21, p.y - dy / L * 21); g.stroke(); g.setLineDash([]); } }
+      const i = on.indexOf(this.sel), M = MAPS[this.sel.map], base = this.sel.pad ?? M.pad, home = placeOf(M.id), pad = X(region ? toRegion(home!, [base.x, base.z]) : [base.x, base.z]); if (i >= 0) { const p = at[i], dx = p.x - pad[0], dy = p.y - pad[1], L = Math.hypot(dx, dy); if (L > 50) { g.strokeStyle = '#e9b44c'; g.lineWidth = 2; g.setLineDash([7, 6]); g.beginPath(); g.moveTo(pad[0] + dx / L * 14, pad[1] + dy / L * 14); g.lineTo(p.x - dx / L * 21, p.y - dy / L * 21); g.stroke(); g.setLineDash([]); } }
     };
     const draw = () => {
       const w = Math.round(map.clientWidth), h = Math.round(map.clientHeight); if (w < 40 || h < 40) return; const M = MAPS[this.sel.map], region = (here.chapter || plain) && !!placeOf(M.id), wide = region && (plain || this.wide), on = list.filter((m) => region ? !!placeOf(m.map) : m.map === M.id), pads = (region ? [...new Set(on.map((m) => m.map))] : [M.id]).map((id): P2 => { const q = MAPS[id].pad; return region ? toRegion(placeOf(id)!, [q.x, q.z]) : [q.x, q.z]; }), spots = on.map((m) => region ? regionSpot(m)! : spotOf(m));
