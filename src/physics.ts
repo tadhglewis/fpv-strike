@@ -1,4 +1,4 @@
-// FPV quad flight model. No rendering dependencies, so it runs in Node tests.
+// FPV multirotor flight model, for four or six rotors. No rendering dependencies, so it runs in Node tests.
 //
 // Frames: world is Y-up. Body is x = right, y = up (thrust axis), z = back (nose is -z).
 // Integrated at 1 kHz, the same rate as the simulated flight controller loop.
@@ -18,6 +18,7 @@ export interface Airframe {
   name: string; mass: number; payload: number; wheelbase: number; inertia: Vec3; payloadInertia: Vec3;
   kv: number; rMotor: number; iMax: number; propD: number; propP: number; ct: number; qRatio: number; jRotor: number;
   cells: number; capacity: number; rPack: number; cda: Vec3; h: number; radius: number; camTilt: number; propwash: number;
+  /** Rotors, 4 unless given, and how far the feet reach below the frame, m */ rotors?: 4 | 6; feet?: number;
 }
 export interface Tune { rates: Record<'roll' | 'pitch' | 'yaw', Vec3>; throttleMid: number; throttleExpo: number; angleLimit: number; airmode: boolean }
 export interface Contact { n: Vec3; depth: number; what?: string; ref?: unknown }
@@ -31,8 +32,8 @@ export interface Env {
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
-// Masses and motor/prop classes follow published 7" and 10" payload quads
-// (7": 2807 1300KV, ~1.2 kg + 1 kg payload; 10": 3115 900KV, ~2.5 kg + 2 kg payload).
+// The 7" strike quad follows published builds (2807 1300KV, ~1.2 kg + 1 kg payload). The dropper is a small heavy-lift
+// hexacopter: 13" props on low-KV motors, 8S, six munitions of 0.5 kg.
 export const AIRFRAMES: Record<AirframeId, Airframe> = {
   strike: {
     name: '7-inch strike', mass: 1.25, payload: 0.95, wheelbase: 0.295, inertia: [0.0088, 0.0150, 0.0098],
@@ -41,10 +42,11 @@ export const AIRFRAMES: Record<AirframeId, Airframe> = {
     cells: 6, capacity: 4.2, rPack: 0.017, cda: [0.026, 0.044, 0.016], h: 0.000052, radius: 0.17, camTilt: 28, propwash: 1,
   },
   dropper: {
-    name: '10-inch dropper', mass: 2.65, payload: 2.0, wheelbase: 0.430, inertia: [0.034, 0.058, 0.037],
-    payloadInertia: [0.009, 0.010, 0.006],
-    kv: 900, rMotor: 0.062, iMax: 70, propD: 0.254, propP: 0.127, ct: 0.108, qRatio: 0.0178, jRotor: 7.6e-5,
-    cells: 6, capacity: 8.4, rPack: 0.010, cda: [0.045, 0.085, 0.032], h: 0.00014, radius: 0.24, camTilt: 15, propwash: 0.8,
+    name: 'Six-rotor bomber', mass: 6.4, payload: 3.0, wheelbase: 0.780, inertia: [0.140, 0.225, 0.145],
+    payloadInertia: [0.022, 0.030, 0.020],
+    kv: 420, rMotor: 0.055, iMax: 65, propD: 0.3302, propP: 0.1397, ct: 0.108, qRatio: 0.0215, jRotor: 2.4e-4,
+    cells: 8, capacity: 16, rPack: 0.011, cda: [0.085, 0.170, 0.065], h: 0.00026, radius: 0.42, camTilt: 15, propwash: 0.7,
+    rotors: 6, feet: 0.2,
   },
   freestyle: {
     name: '5-inch freestyle', mass: 0.68, payload: 0, wheelbase: 0.225, inertia: [0.0028, 0.0049, 0.0032],
@@ -82,13 +84,13 @@ function rng(seed: number) { // mulberry32: deterministic, so tests repeat
 
 export class Drone {
   env: Env; tune: Tune; rand: () => number;
-  type!: AirframeId; air!: Airframe; arm!: number; mx!: Quad4; mz!: Quad4; spin!: Quad4;
+  type!: AirframeId; air!: Airframe; arm!: number; mx!: number[]; mz!: number[]; spin!: number[]; /** Rotors, and each one's share of a full roll or pitch command */ n!: number; private sx!: number[]; private sz!: number[];
   kvRad!: number; kt!: number; kT!: number; j0!: number; area!: number;
   payloadFrac!: number; m!: number; I!: Vec3; hoverThrottle!: number;
   kp!: number[]; ki!: number[]; kd!: number[]; kf!: number[];
   /** position, velocity (world), attitude quaternion xyzw, body rates */
   p!: Vec3; v!: Vec3; q!: Quad4; w!: Vec3;
-  om!: Quad4; eff!: Quad4; /** Slow random lurch of each damaged rotor, and the drift its shaking puts on the gyro and level */ limp!: Quad4; shake!: Vec3; u!: Quad4; wash!: Quad4; gustV!: Vec3;
+  om!: number[]; eff!: number[]; /** Slow random lurch of each damaged rotor, and the drift its shaking puts on the gyro and level */ limp!: number[]; shake!: Vec3; u!: number[]; wash!: number[]; gustV!: Vec3;
   iTerm!: Vec3; gLP!: Vec3; dLP!: Vec3; spLP!: Vec3;
   rc!: { roll: number; pitch: number; yaw: number; throttle: number }; rcS!: Quad4;
   soc!: number; vbat!: number; current!: number; mah!: number;
@@ -112,6 +114,9 @@ export class Drone {
     this.mx = [l, -l, l, -l];
     this.mz = [-l, -l, l, l];
     this.spin = [1, -1, -1, 1];
+    // Six: the same four, then right and left. Neighbours turn opposite ways.
+    if (a.rotors === 6) { const L = a.wheelbase / 2, s = L / 2, c = L * Math.sqrt(3) / 2; this.arm = c; this.mx = [s, -s, s, -s, L, -L]; this.mz = [-c, -c, c, c, 0, 0]; this.spin = [1, -1, 1, -1, -1, 1]; }
+    this.n = this.mx.length; const far = (m: number[]) => { const k = Math.max(...m.map(Math.abs)); return m.map((x) => x / k); }; this.sx = far(this.mx); this.sz = far(this.mz);
     this.kvRad = a.kv * TAU / 60;
     this.kt = 1 / this.kvRad;
     this.kT = a.ct * RHO * a.propD ** 4 / (TAU * TAU); // N per (rad/s)^2
@@ -126,11 +131,11 @@ export class Drone {
     this.m = a.mass + a.payload * frac;
     this.I = a.inertia.map((v, i) => v + a.payloadInertia[i] * frac) as Vec3;
     // The FC is tuned for each build: gains come from the control authority around hover.
-    const wHover = Math.sqrt(this.m * G / 4 / this.kT), vb = a.cells * 3.9;
+    const wHover = Math.sqrt(this.m * G / this.n / this.kT), vb = a.cells * 3.9;
     this.hoverThrottle = (wHover * this.kt + (this.kT * wHover ** 2 * a.qRatio / this.kt) * a.rMotor) / vb;
     const dTdu = 2 * this.kT * wHover * vb * this.kvRad * 0.8;
-    const auth = [4 * this.arm * dTdu / this.I[0], 0, 4 * this.arm * dTdu / this.I[2]];
-    auth[1] = 4 * (dTdu * a.qRatio + 0.35 * vb / a.rMotor * this.kt) / this.I[1];
+    const reach = (m: number[], s: number[]) => m.reduce((t, x, i) => t + x * s[i], 0), auth = [reach(this.mz, this.sz) * dTdu / this.I[0], 0, reach(this.mx, this.sx) * dTdu / this.I[2]];
+    auth[1] = this.n * (dTdu * a.qRatio + 0.35 * vb / a.rMotor * this.kt) / this.I[1];
     const wc = [30, 20, 32];
     this.kp = wc.map((w, i) => w / auth[i]);
     this.ki = this.kp.map((p, i) => p * [6, 1.8, 6][i]);
@@ -142,8 +147,8 @@ export class Drone {
     this.p = [...pos]; this.v = [0, 0, 0];
     this.q = [0, Math.sin(heading / 2), 0, Math.cos(heading / 2)]; // x y z w
     this.w = [0, 0, 0];
-    this.om = [0, 0, 0, 0]; this.eff = [1, 1, 1, 1]; this.limp = [0, 0, 0, 0]; this.shake = [0, 0, 0]; this.u = [0, 0, 0, 0];
-    this.wash = [0, 0, 0, 0]; this.gustV = [0, 0, 0];
+    const each = (v: number) => new Array<number>(this.n).fill(v); this.om = each(0); this.eff = each(1); this.limp = each(0); this.shake = [0, 0, 0]; this.u = each(0);
+    this.wash = each(0); this.gustV = [0, 0, 0];
     this.iTerm = [0, 0, 0]; this.gLP = [0, 0, 0]; this.dLP = [0, 0, 0]; this.spLP = [0, 0, 0];
     this.rc = { roll: 0, pitch: 0, yaw: 0, throttle: 0 };
     this.rcS = [0, 0, 0, 0];
@@ -169,7 +174,7 @@ export class Drone {
   /** An unbalanced prop shakes the frame: that rotor's pull surges and the motion sensors wander, so the drone will not hold still. */
   private wear() {
     let worst = 0; const k = DT / 0.22, n = Math.sqrt(2 * k) * 1.7;
-    for (let i = 0; i < 4; i++) { const b = this.broken(i); if (b > 0) this.limp[i] += -this.limp[i] * k + (this.rand() * 2 - 1) * n; else this.limp[i] = 0; worst = Math.max(worst, b * Math.min(1, this.om[i] / 900)); }
+    for (let i = 0; i < this.n; i++) { const b = this.broken(i); if (b > 0) this.limp[i] += -this.limp[i] * k + (this.rand() * 2 - 1) * n; else this.limp[i] = 0; worst = Math.max(worst, b * Math.min(1, this.om[i] / 900)); }
     const ks = DT / 0.6, ns = Math.sqrt(2 * ks) * 1.7; for (let i = 0; i < 3; i++) this.shake[i] = worst > 0 ? this.shake[i] * (1 - ks) + (this.rand() * 2 - 1) * ns * worst : 0;
   }
 
@@ -229,15 +234,15 @@ export class Drone {
     c[1] = clamp(c[1], -0.4, 0.4);
 
     // Mixer with airmode: keep the full differential and shift collective to fit.
-    const mix = [0, 1, 2, 3].map((i) => -Math.sign(this.mz[i]) * c[0] + Math.sign(this.mx[i]) * c[2] - this.spin[i] * c[1]);
+    const mix = this.spin.map((s, i) => -this.sz[i] * c[0] + this.sx[i] * c[2] - s * c[1]);
     let hi = Math.max(...mix), lo = Math.min(...mix);
     const range = hi - lo;
-    if (range > 1) { for (let i = 0; i < 4; i++) mix[i] /= range; hi /= range; lo /= range; }
+    if (range > 1) { for (let i = 0; i < this.n; i++) mix[i] /= range; hi /= range; lo /= range; }
     if (t.airmode || thr > 0.05) thr = clamp(thr, -lo, 1 - hi);
-    else for (let i = 0; i < 4; i++) mix[i] *= thr / 0.05;
+    else for (let i = 0; i < this.n; i++) mix[i] *= thr / 0.05;
     if (this.onGround && this.rcS[3] < 0.03) { mix.fill(0); thr = 0; }
     const idle = 0.055;
-    for (let i = 0; i < 4; i++) this.u[i] = clamp(idle + (thr + mix[i]) * (1 - idle), idle, 1 - 0.3 * this.broken(i)); // a shaking motor overheats and is held back
+    for (let i = 0; i < this.n; i++) this.u[i] = clamp(idle + (thr + mix[i]) * (1 - idle), idle, 1 - 0.3 * this.broken(i)); // a shaking motor overheats and is held back
   }
 
   step() {
@@ -257,7 +262,7 @@ export class Drone {
     const F: Vec3 = [0, 0, 0], T: Vec3 = [0, 0, 0];
     let amps = 0, vrsMax = 0;
     const kW = 1 - Math.exp(-DT * TAU * 14);
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < this.n; i++) {
       const o = om[i], n = o / TAU;
       // Local airflow at this rotor, including body rotation (gives natural rate damping)
       const lx = bx + w[1] * this.mz[i], ly = by + w[2] * this.mx[i] - w[0] * this.mz[i], lz = bz - w[1] * this.mx[i];
@@ -318,7 +323,7 @@ export class Drone {
     if (agl < 0.6) {
       const k = this.m * 550, c = this.m * 9;
       for (let j = 0; j < 8; j++) {
-        const i = j & 3, rx = this.mx[i] * 1.15, ry = j < 4 ? -0.045 : 0.06, rz = this.mz[i] * 1.15;
+        const i = j & 3, rx = this.mx[i] * 1.15, ry = j < 4 ? -(a.feet ?? 0.045) : 0.06, rz = this.mz[i] * 1.15;
         const wx = R[0] * rx + R[1] * ry + R[2] * rz, wy = R[3] * rx + R[4] * ry + R[5] * rz, wz = R[6] * rx + R[7] * ry + R[8] * rz;
         const pen = this.env.groundHeight(p[0] + wx, p[2] + wz) - (p[1] + wy);
         if (pen <= 0) continue;
@@ -375,6 +380,6 @@ export class Drone {
     if (speed > 1.2 && (!this.impact || speed > this.impact.speed)) this.impact = { speed, n, what, ref, p: [...this.p] };
     if (this.crashed) return;
     if (speed > 9) { this.crashed = true; this.armed = false; }
-    else if (speed > 4.5 && what !== 'ground') this.eff[Math.floor(this.rand() * 4)] *= 0.86; // chipped prop
+    else if (speed > 4.5 && what !== 'ground') this.eff[Math.floor(this.rand() * this.n)] *= 0.86; // chipped prop
   }
 }

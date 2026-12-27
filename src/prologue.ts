@@ -180,7 +180,7 @@ export class Guide {
   private back() {
     const { g } = this, { w } = g, d = g.drone, id = this.at, u = this.truck; if (id === 'arm' || (id === 'up' && !this.safe)) { const h = w.home; d.reset([h[0], h[1] + 0.09, h[2]], w.terrain.map.pad.yaw); d.armed = id !== 'arm'; return this.coming(); }
     let [x, , z] = this.safe ?? w.home, high = id === 'dive' ? HIGH : CRUISE; const q = this.goal.at; if (id === 'dive') [x, z] = NORTH; if (id === 'strike' && u) { const l = Math.hypot(u.pos[0] - NORTH[0], u.pos[2] - NORTH[1]) || 1; x = u.pos[0] + (NORTH[0] - u.pos[0]) / l * 115; z = u.pos[2] + (NORTH[1] - u.pos[2]) / l * 115; high = 22; } if (id === 'up') high = 6;
-    const to: ArrayLike<number> = id === 'strike' && u ? u.pos : q ? [q[0], 0, q[1]] : [x, 0, z - 1]; d.reset([x, w.ground(x, z) + high, z], Math.atan2(x - to[0], z - to[2])); d.armed = true; d.onGround = false; const hover = Math.sqrt(d.m * 9.80665 / 4 / d.kT); d.om = [hover, hover, hover, hover]; d.rcS[3] = 0.5; d.mode = 'assist'; g.flightT = 2; w.gather(x, z); this.coming();
+    const to: ArrayLike<number> = id === 'strike' && u ? u.pos : q ? [q[0], 0, q[1]] : [x, 0, z - 1]; d.reset([x, w.ground(x, z) + high, z], Math.atan2(x - to[0], z - to[2])); d.armed = true; d.onGround = false; const hover = Math.sqrt(d.m * 9.80665 / d.n / d.kT); d.om.fill(hover); d.rcS[3] = 0.5; d.mode = 'assist'; g.flightT = 2; w.gather(x, z); this.coming();
   }
   private coming() { this.grace = 0.8; this.idle = Math.min(this.idle, PATIENCE); this.best = this.near = Infinity; this.mem = { t: 0, n: 0 }; this.pace = 1; const l = this.coach.praise(this.crashes % 2 ? 'crashed' : 'another', this.input); if (l) this.g.director!.say({ ...l, rank: 'urgent' }); }
 

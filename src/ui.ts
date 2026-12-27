@@ -28,7 +28,7 @@ const CREDITS: Record<string, { osm?: boolean; text: string }> = {
 };
 /** The drones as the player knows them */
 const CRAFT: Record<string, { name: string; text: string }> = {
-  strike: { name: '7-inch strike', text: 'Fast and one-way. Fly it into the target.' }, dropper: { name: '10-inch dropper', text: 'Holds still and carries six munitions. Lands on the pad to rearm.' },
+  strike: { name: '7-inch strike', text: 'Fast and one-way. Fly it into the target.' }, dropper: { name: 'Six-rotor dropper', text: 'Big and steady. Carries six munitions. Lands on the pad to rearm.' },
   reaper: { name: 'MQ-9 Reaper', text: 'Circles high overhead with missiles, bombs and thermal.' }, freestyle: { name: '5-inch freestyle', text: 'Light, quick and tough.' },
 };
 const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };

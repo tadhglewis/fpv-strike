@@ -40,6 +40,8 @@ export class Soldier {
   arm(rockets: number) { this.rockets = rockets; this.body.launcher.visible = rockets > 0; }
   /** Empty hands, for crews who left everything behind */
   disarm() { this.armed = false; this.body.rifle.visible = false; }
+  /** Has given up: he puts his weapon down, does as he is told, and nobody shoots at him */ yielded = false;
+  yieldUp() { if (this.out || this.yielded) return; this.jump(); if (this.patient) { this.patient.helper = null; this.patient = null; } this.goal = this.aimAt = this.duel = this.post = this.toss = this.spot = this.target = null; this.exposed = false; this.tubeT = this.burst = this.rockets = this.supp = 0; this.body.tube = this.body.round.visible = false; this.drop(); this.disarm(); this.body.launcher.visible = false; this.stance = 'ready'; this.yielded = true; }
   get ours() { return !!this.squad.friend; }
   /** Dead or lying wounded, so no longer a target or a threat */
   get out() { return !this.alive || this.down; }
@@ -80,7 +82,7 @@ export class Soldier {
     if (this.v.lengthSq() > 0.001) { this.v.y -= 9.8 * dt; const nx = this.pos[0] + this.v.x * dt, nz = this.pos[2] + this.v.z * dt; this.near = [...this.w.grid.near(nx, nz, 1)]; let hit = false; for (const b of this.near) if (b.what !== 'wire' && sphereBox(b, nx, this.pos[1] + 0.8, nz, 0.25)) hit = true; if (hit) this.v.x = this.v.z = 0; else { this.pos[0] = nx; this.pos[2] = nz; } this.pos[1] += this.v.y * dt; const y = this.w.ground(this.pos[0], this.pos[2]); if (this.pos[1] <= y) { this.pos[1] = y; this.v.set(this.v.x * 0.35, 0, this.v.z * 0.35); if (this.v.lengthSq() < 0.3) this.v.set(0, 0, 0); } }
     if (!this.alive) { if ((this.fallen += dt) < 2.5) { B.legs('Idle'); B.update(dt); this.place(dt); } return; }
     if (this.ride) { this.seated(dt, far); return; }
-    if (this.down) this.wounded(dt); else if (this.duel || !this.drone(dt, g)) this.act(dt, g);
+    if (this.down) this.wounded(dt); else if (this.yielded) { B.pitch *= Math.exp(-dt * 5); if (this.goal) this.walk(dt, 'jog'); if (!this.goal) { B.legs('Idle'); B.pose = 'yield'; B.busy = ''; } } else if (this.duel || !this.drone(dt, g)) this.act(dt, g);
     B.detail(far / (this.w.focus?.m ?? 1)); if (this.root.visible) { if (far < 60 && !this.moving && B.lie < 0.5) { const s = Math.sin(this.yaw), c = Math.cos(this.yaw); for (const i of [0, 1]) { const k = i ? 1 : -1, x = this.pos[0] + c * 0.12 * k + s * 0.2 * k, z = this.pos[2] - s * 0.12 * k + c * 0.2 * k; B.feet[i] = this.w.ground(x, z) - this.pos[1]; } } else B.feet[0] = B.feet[1] = 0; B.update(dt, far > 420); } else B.snap(); this.place(dt);
   }
   /** On the roof, legs over the side, going where the vehicle goes. */
@@ -89,7 +91,7 @@ export class Soldier {
   jump() { const R = this.ride; if (!R) return; const { u } = R, seat = u.model.seats![R.i]; this.ride = null; const a = u.yaw + seat.yaw, x = -Math.sin(a), z = -Math.cos(a); this.pos[0] += x * 0.7; this.pos[2] += z * 0.7; this.v.set(x * 2.4, 0.8, z * 2.4); this.yaw = a; }
   /** Shoot at the player's drone, and scatter when it comes close. True while that is all he thinks about. */
   private drone(dt: number, g: Game): boolean {
-    const d = g.drone, live = !this.squad.friend && !g.reaper && g.phase === 'fly' && d.armed && !d.crashed, D = live ? dist3(d.p, this.pos) : 1e9; if (D < 85 && !g.mission.practice) this.alert = Math.min(8, this.alert + dt * (D < 45 ? 5 : 2)); else this.alert = Math.max(0, this.alert - dt); if (this.alert <= 1.5 || !live || this.supp > 0.9) { this.flee = null; return false; }
+    const d = g.drone, live = !this.squad.friend && !g.combat.over && !g.reaper && g.phase === 'fly' && d.armed && !d.crashed, D = live ? dist3(d.p, this.pos) : 1e9; if (D < 85 && !g.mission.practice) this.alert = Math.min(8, this.alert + dt * (D < 45 ? 5 : 2)); else this.alert = Math.max(0, this.alert - dt); if (this.alert <= 1.5 || !live || this.supp > 0.9) { this.flee = null; return false; }
     if (this.patient) { this.patient.helper = null; this.patient = null; } this.body.tube = false; this.cool -= dt;
     if (D < 26 && this.squad.r > 3) { if (!this.flee) { const a = Math.atan2(this.pos[0] - d.p[0], this.pos[2] - d.p[2]) + (this.r() - 0.5) * 1.6; this.flee = [this.pos[0] + Math.sin(a) * 14, this.pos[2] + Math.cos(a) * 14]; } this.goal = this.flee; this.spot = null; this.walk(dt, 'run'); if (!this.goal) this.flee = null; return true; }
     this.flee = this.goal = null; this.face(Math.atan2(d.p[0] - this.pos[0], d.p[2] - this.pos[2]) + Math.PI, dt, 7); this.body.legs('Idle'); const up = Math.atan2(d.p[1] - this.pos[1] - 1.4, Math.hypot(d.p[0] - this.pos[0], d.p[2] - this.pos[2])); this.body.pose = this.armed ? 'aim' : 'duck'; this.body.pitch += (up - this.body.pitch) * Math.min(1, dt * 8);

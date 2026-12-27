@@ -40,3 +40,16 @@ test('a squad is one mark however far off, and two squads are two', async () => 
   const { bunches } = await import('../src/objectives.ts'), at = (x: number, z: number) => ({ pos: [x, 0, z] });
   assert.deepEqual(bunches([at(0, 0), at(6, 3), at(12, 0), at(200, 0), at(204, 2)], 30).map((b) => b.length), [3, 2]);
 });
+
+test('The Colonel: nobody is left behind, and the shooting stops when he says so', async () => {
+  const m = MISSIONS.find((x) => x.id === 'colonel')!, { g, run } = await battle(m.map, m.units, m.squads, m), D = g.director! as unknown as { live: boolean; stage: { id: string }; stages: { id: string }[]; enter(i: number): void }, go = (id: string) => D.enter(D.stages.findIndex((s) => s.id === id));
+  g.units.filter((u) => u.def.tag === 'cars').forEach((u, i) => { u.real = i === 2; }); D.live = true; g.launch('reaper'); run(8); go('choose'); run(5); go('alive');
+  const van = g.units.find((u) => u.def.tag === 'snatch')!, ours = () => g.squad.filter((s) => s.squad.tag === 'grab' && s.ours && !s.out), T0 = g.time; let stranded = 0, next = 0;
+  // Somebody flying cover: whatever comes near the carrier goes, one at a time
+  const cover = () => { if (g.time < next) return; next = g.time + 3; const near = (p: ArrayLike<number>) => Math.hypot(p[0] - van.pos[0], p[2] - van.pos[2]) < 200, u = g.units.find((x) => !x.ours && !x.out && x.def.tag !== 'cars' && near(x.pos)); if (u) g.damage(u, 3); for (const s of g.squad) if (!s.ours && !s.out && !s.yielded && near(s.pos)) { s.hit([0, 0, 0], 1); break; } };
+  let gone = false; run(240, () => { if (g.time - T0 < 60) cover(); else if (!gone) { gone = true; for (const u of g.units) if (u.def.tag === 'free' && !u.out) g.damage(u, 3); for (const s of g.squad) if (!s.ours && !s.out && !s.yielded && s.squad.attack === 'real') s.hit([0, 0, 0], 1); } else if (D.stage.id === 'alive') cover(); if (!van.out && !van.arrived && van.speed > 2) stranded = Math.max(stranded, ours().filter((s) => !s.ride).length); });
+  assert.equal(stranded, 0, `${stranded} on foot while the carrier drives off`); assert.ok(van.hostage, 'the Colonel is aboard'); assert.ok(Math.hypot(van.pos[0] - 26, van.pos[2] + 376) < 30, `at the square: ${van.pos}`);
+  if (D.stage.id !== 'word' && D.stage.id !== 'end') go('word'); run(9); const C = g.combat as unknown as Record<'round' | 'shoot', (...a: unknown[]) => unknown>; let shots = 0; for (const k of ['round', 'shoot'] as const) { const f = C[k].bind(C); C[k] = (...a) => { shots++; return f(...a); }; } run(25);
+  const theirs = g.squad.filter((s) => !s.ours && !s.out); assert.equal(shots, 0); assert.ok(theirs.length > 5 && theirs.every((s) => s.yielded && !s.armed), 'all sitting down, empty-handed'); assert.ok(g.units.every((u) => u.ours || u.out || !u.crew), 'and out of their vehicles');
+  const score = g.score, man = theirs[0]; g.blast([man.pos[0], man.pos[1] + 0.2, man.pos[2]], 1, 3, null); assert.ok(g.score <= score - 200, 'hurting them costs points');
+});

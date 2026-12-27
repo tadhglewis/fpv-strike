@@ -65,10 +65,11 @@ function snap(whole: ArrayLike<number>, to: THREE.BufferAttribute, R: number, le
 }
 
 export class DroneModel {
-  group = new THREE.Group(); private props: { m: THREE.Mesh; blur: ReturnType<typeof sweep>; a: number; R: number; dir: number; eff: number; whole?: ArrayLike<number> }[] = []; private bells: THREE.Object3D[] = []; private blade: THREE.Material; private front: THREE.Group; bombs: THREE.Object3D[] = [];
+  group = new THREE.Group(); private props: { m: THREE.Mesh; blur: ReturnType<typeof sweep>; a: number; R: number; dir: number; turn: number; eff: number; whole?: ArrayLike<number> }[] = []; private bells: THREE.Object3D[] = []; private blade: THREE.Material; private front: THREE.Group; bombs: THREE.Object3D[] = [];
   constructor(mats: Mats, public type: AirframeId, wheelbase: number, propD: number, /** See-through, for the ghost of an earlier run */ faint = false) {
     this.blade = mats.prop; if (type === 'freestyle' && quad) { this.front = new THREE.Group(); this.modelled(quad, mats, propD / 2, faint); return; }
-    const big = type === 'dropper', k = new Kit(0.0012), fore = new Kit(0.0012), W = wheelbase / 2, a = W / Math.SQRT2, u = wheelbase / 0.295, mr = big ? 0.0225 : 0.0165;
+    if (type === 'dropper') { this.front = new THREE.Group(); this.bomber(mats, wheelbase / 2, propD / 2); return; }
+    const k = new Kit(0.0012), fore = new Kit(0.0012), W = wheelbase / 2, a = W / Math.SQRT2, u = wheelbase / 0.295, mr = 0.0165;
     // Frame: two carbon plates on standoffs, arms clamped between
     k.plan('carbon', ([[-0.022, -0.082], [0.022, -0.082], [0.027, -0.05], [0.021, 0], [0.027, 0.05], [0.022, 0.09], [-0.022, 0.09], [-0.027, 0.05], [-0.021, 0], [-0.027, -0.05]] as [number, number][]).map(([x, z]) => [x * u, z * u]), 0.0028, 0, 0.031, 0, 0.0005);
     k.plan('carbon', ([[-0.03, -0.045], [0.03, -0.045], [0.03, 0.045], [-0.03, 0.045]] as [number, number][]).map(([x, z]) => [x * u, z * u]), 0.003, 0, -0.0045, 0, 0.0005); k.box('carbon', 0.04 * u, 0.0025, 0.17 * u, 0, 0.006, 0);
@@ -85,10 +86,47 @@ export class DroneModel {
     const cz = -0.092 * u; for (const s of [-1, 1]) k.box('tpu', 0.0028, 0.027, 0.026, s * 0.0118, 0.0185, cz + 0.008); k.box('dark', 0.019, 0.019, 0.017, 0, 0.019, cz, { rx: -TILT }); { const g = new THREE.CylinderGeometry(0.0072, 0.0078, 0.014, 22); g.rotateX(Math.PI / 2); k.geo('dark', g, 0, 0.0235, cz - 0.0135, { rx: -TILT }); const l = new THREE.SphereGeometry(0.0062, 18, 10); l.scale(1, 1, 0.45); k.geo('glass', l, 0, 0.0258, cz - 0.0198, { rx: -TILT }); }
     // Antennas: circular-polarised video at the back, control-link dipole across the rear
     wire(k, 'dark', 0.0019, [0.004, 0.03, 0.085 * u], [0.006, 0.05, 0.105 * u], [0.006, 0.092 * u, 0.122 * u]); k.cyl('tpu', 0.0095, 0.016, 0.006, 0.099 * u, 0.125 * u, 'y', 20, 0.0082); wire(k, 'dark', 0.0011, [-0.05, 0.028, 0.093 * u], [0, 0.03, 0.095 * u], [0.05, 0.028, 0.093 * u]); k.box('tpu', 0.05, 0.007, 0.012, 0, 0.028, 0.089 * u);
-    if (big) { k.box('carbon', 0.2, 0.0025, 0.03, 0, -0.012, -0.03); k.box('carbon', 0.2, 0.0025, 0.03, 0, -0.012, 0.04); for (let i = 0; i < 6; i++) { const x = (i - 2.5) * 0.05; k.box('dark', 0.024, 0.012, 0.024, x, -0.018, 0.005); const b = new Kit(0.001); munition(b, x, -0.046, 0); const g = b.build(mats); this.bombs.push(g); this.group.add(g); } for (const x of [-1, 1]) { for (const z of [-1, 1]) wire(k, 'carbon', 0.003, [x * 0.07, -0.006, z * 0.055], [x * 0.105, -0.045, z * 0.062], [x * 0.125, -0.086, z * 0.068]); wire(k, 'tpu', 0.0042, [x * 0.125, -0.086, -0.1], [x * 0.125, -0.086, 0], [x * 0.125, -0.086, 0.1]); } }
-    else if (type === 'strike') { warhead(k, 0, -0.044, 0.075, 1.12); for (const z of [-0.022, 0.03]) { const g = new THREE.TorusGeometry(0.0315, 0.0013, 5, 28); k.geo('white', g, 0, -0.0405, z); } k.box('tpu', 0.026, 0.02, 0.09, 0, -0.016, 0); }
+    if (type === 'strike') { warhead(k, 0, -0.044, 0.075, 1.12); for (const z of [-0.022, 0.03]) { const g = new THREE.TorusGeometry(0.0315, 0.0013, 5, 28); k.geo('white', g, 0, -0.0405, z); } k.box('tpu', 0.026, 0.02, 0.09, 0, -0.016, 0); }
     this.group.add(k.build(mats), this.front = fore.build(mats));
-    for (const sz of [-1, 1]) for (const sx of [1, -1]) { const y = 0.0035 + mr * 1.5, geo = propeller(propD / 2, sx * sz), m = new THREE.Mesh(geo, mats.prop), blur = sweep(geo, mats.prop), a0 = sx * 0.7 + sz * 1.9; m.castShadow = m.receiveShadow = true; m.position.set(sx * a, y, sz * a); blur.mesh.position.copy(m.position); m.rotation.y = a0; blur.mesh.visible = false; this.group.add(m, blur.mesh); this.props.push({ m, blur, a: a0, R: propD / 2, dir: sx * sz, eff: 1 }); }
+    for (const sz of [-1, 1]) for (const sx of [1, -1]) { const y = 0.0035 + mr * 1.5, geo = propeller(propD / 2, sx * sz), m = new THREE.Mesh(geo, mats.prop), blur = sweep(geo, mats.prop), a0 = sx * 0.7 + sz * 1.9; m.castShadow = m.receiveShadow = true; m.position.set(sx * a, y, sz * a); blur.mesh.position.copy(m.position); m.rotation.y = a0; blur.mesh.visible = false; this.group.add(m, blur.mesh); this.props.push({ m, blur, a: a0, R: propD / 2, dir: sx * sz, turn: -sx * sz, eff: 1 }); }
+  }
+  /** Heavy six-rotor bomber: round booms off a stacked hub, two big packs on top, six munitions in a row underneath, tall skids. */
+  private bomber(mats: Mats, L: number, R: number) {
+    const k = new Kit(0.0014), fore = new Kit(0.0014), mr = 0.0265, y0 = 0.02, hub = (r: number, cut: number): [number, number][] => [30, 90, 150, 210, 270, 330].flatMap((d) => [d - cut, d + cut].map((e): [number, number] => [Math.sin(e * Math.PI / 180) * r, -Math.cos(e * Math.PI / 180) * r]));
+    k.plan('carbon', hub(0.142, 11), 0.003, 0, 0, 0, 0.0006); k.plan('carbon', hub(0.142, 11), 0.003, 0, 0.04, 0, 0.0006);
+    // Booms, in the order the physics has its rotors: front right, front left, back right, back left, right, left
+    [30, 330, 150, 210, 90, 270].forEach((deg, i) => {
+      const a = deg * Math.PI / 180, dx = Math.sin(a), dz = -Math.cos(a), n = i < 2 ? fore : k, yaw = Math.atan2(dx, dz), at = (r: number, side = 0): [number, number] => [dx * r + dz * side, dz * r - dx * side], turn = [1, -1, 1, -1, -1, 1][i];
+      const tube = new THREE.CylinderGeometry(0.0125, 0.0125, L - 0.06, 26); tube.rotateX(Math.PI / 2); const [mx, mz] = at((L + 0.06) / 2); n.geo('dark', tube, mx, y0, mz, { ry: yaw });
+      for (const r of [0.082, 0.128]) { const [x, z] = at(r); k.box('dark', 0.034, 0.036, 0.016, x, y0, z, { ry: yaw }); for (const s of [-1, 1]) { const [u, v] = at(r, s * 0.0125); k.cyl('zinc', 0.0029, 0.0026, u, 0.0428, v, 'y', 10); } }
+      // Folding joint, motor clamp with the speed controller slung below it, and a heat sink
+      const [jx, jz] = at(0.168); n.box('dark', 0.031, 0.031, 0.03, jx, y0, jz, { ry: yaw }); const [px, pz] = at(0.168, 0.0185); n.cyl('zinc', 0.0042, 0.012, px, y0, pz, 'y', 12);
+      const [ex, ez] = at(L); n.box('dark', 0.035, 0.03, 0.05, ex, y0, ez, { ry: yaw }); n.cyl('dark', mr * 1.04, 0.005, ex, y0 + 0.017, ez, 'y', 30); motor(n, ex, y0 + 0.0195, ez, mr);
+      const [cx, cz] = at(L - 0.062); n.box('dark', 0.03, 0.013, 0.058, cx, y0 - 0.02, cz, { ry: yaw }); for (let f = -3; f <= 3; f++) { const [u, v] = at(L - 0.062 + f * 0.0072); n.box('zinc', 0.027, 0.004, 0.0022, u, y0 - 0.0275, v, { ry: yaw }); }
+      // Supply and signal leads tied along the boom
+      for (const [mat, s] of [['red', -0.0058], ['dark', 0.0058]] as const) { const P = (r: number, y: number): [number, number, number] => { const [u, v] = at(r, s); return [u, y, v]; }; wire(n, mat, 0.0023, P(0.13, 0.012), P(0.19, y0 - 0.0135), P(L * 0.62, y0 - 0.0145), P(L - 0.095, y0 - 0.019)); }
+      for (const r of [0.21, 0.255]) { const g = new THREE.TorusGeometry(0.0146, 0.0012, 6, 22), [u, v] = at(r); n.geo('dark', g, u, y0 - 0.0015, v, { ry: yaw }); }
+      const y = y0 + 0.0195 + mr * 1.5, geo = propeller(R, -turn), m = new THREE.Mesh(geo, mats.prop), blur = sweep(geo, mats.prop), a0 = i * 1.37 + 0.4; m.castShadow = m.receiveShadow = true; m.position.set(ex, y, ez); blur.mesh.position.copy(m.position); m.rotation.y = a0; blur.mesh.visible = false; this.group.add(m, blur.mesh); this.props.push({ m, blur, a: a0, R, dir: -turn, turn, eff: 1 });
+    });
+    // Flight controller, power board and receivers between the plates
+    k.box('pcb', 0.07, 0.0018, 0.09, 0, 0.008, 0); for (let i = 0; i < 14; i++) k.box(i % 3 ? 'dark' : 'zinc', 0.008 + (i % 4) * 0.003, 0.004, 0.009, ((i % 4) - 1.5) * 0.016, 0.011, (Math.floor(i / 4) - 1.5) * 0.02); k.box('dark', 0.044, 0.016, 0.052, 0, 0.026, 0); k.box('zinc', 0.034, 0.012, 0.04, 0.03, 0.02, 0.085); k.box('dark', 0.03, 0.012, 0.045, -0.034, 0.02, 0.085);
+    // Two packs side by side, strapped down
+    const bw = 0.074, bh = 0.066, bl = 0.205, by = 0.046 + bh / 2; { const p = new Kit(0.007); for (const s of [-1, 1]) p.box('wrap', bw, bh, bl, s * (bw / 2 + 0.002), by, 0); for (const [m, g] of p.parts) g.forEach((q) => k.geo(m, q)); }
+    k.box('tpu', bw * 2 + 0.016, 0.004, bl * 0.96, 0, 0.0435, 0);
+    for (const s of [-1, 1]) { const x = s * (bw / 2 + 0.002); k.box('white', bw * 0.62, 0.0008, bl * 0.3, x, by + bh / 2 + 0.0001, 0.004); k.box('dark', bw * 0.46, 0.0009, 0.007, x, by + bh / 2 + 0.0002, -0.012); k.box('dark', bw * 0.36, 0.0009, 0.004, x, by + bh / 2 + 0.0002, 0.004); k.box('dark', bw * 0.9, bh * 0.88, 0.003, x, by, bl / 2);
+      wire(k, 'red', 0.0034, [x + 0.012, by + 0.008, bl / 2], [x + 0.014, by, bl / 2 + 0.028], [x * 0.6, 0.05, bl / 2 + 0.034], [x * 0.35, 0.026, 0.098]); wire(k, 'dark', 0.0034, [x - 0.006, by + 0.008, bl / 2], [x - 0.004, by - 0.004, bl / 2 + 0.033], [x * 0.5, 0.044, bl / 2 + 0.038], [x * 0.25, 0.02, 0.1]); wire(k, 'white', 0.0016, [x - 0.02, by + 0.014, bl / 2], [x - 0.024, by + 0.02, bl / 2 + 0.014], [x - 0.018, by + bh / 2 + 0.002, bl / 2 - 0.02]); k.box('dark', 0.02, 0.011, 0.024, x * 0.6, 0.052, bl / 2 + 0.034, { rx: 1.1 }); }
+    for (const z of [-0.062, 0.062]) { for (const s of [-1, 1]) k.box('tpu', 0.0018, bh + 0.008, 0.025, s * (bw + 0.0032), by - 0.002, z); k.box('tpu', bw * 2 + 0.008, 0.0018, 0.025, 0, by + bh / 2 + 0.0012, z); k.box('dark', 0.03, 0.0032, 0.027, 0.02, by + bh / 2 + 0.003, z); }
+    // Satellite receiver on a mast at the back, video and control antennas
+    k.cyl('carbon', 0.0036, 0.125, 0.052, 0.1, 0.118, 'y', 14); k.cyl('dark', 0.0105, 0.01, 0.052, 0.044, 0.118, 'y', 18); k.cyl('dark', 0.029, 0.007, 0.052, 0.163, 0.118, 'y', 34); k.cyl('white', 0.0285, 0.012, 0.052, 0.172, 0.118, 'y', 34, 0.024);
+    wire(k, 'dark', 0.0021, [-0.05, 0.03, 0.112], [-0.052, 0.07, 0.126], [-0.052, 0.14, 0.13]); k.cyl('tpu', 0.0105, 0.018, -0.052, 0.147, 0.131, 'y', 20, 0.009); for (const s of [-1, 1]) wire(k, 'dark', 0.0014, [s * 0.02, 0.03, 0.124], [s * 0.05, 0.022, 0.15], [s * 0.1, 0.004, 0.172]);
+    // Nose camera on a damped bracket below the front plate
+    k.box('carbon', 0.042, 0.003, 0.18, 0, -0.006, -0.19); for (const s of [-1, 1]) { k.box('dark', 0.003, 0.046, 0.032, s * 0.0165, -0.028, -0.262); k.cyl('tpu', 0.005, 0.009, s * 0.016, -0.001, -0.125, 'y', 14); } k.box('dark', 0.029, 0.029, 0.026, 0, -0.036, -0.266, { rx: 0.2 }); { const g = new THREE.CylinderGeometry(0.0105, 0.0112, 0.016, 26); g.rotateX(Math.PI / 2); k.geo('dark', g, 0, -0.033, -0.286, { rx: 0.2 }); const l = new THREE.SphereGeometry(0.009, 20, 12); l.scale(1, 1, 0.45); k.geo('glass', l, 0, -0.0315, -0.294, { rx: 0.2 }); }
+    // Release rail: two carbon bars, a servo and hook for each munition. The outer ones go first, side about side
+    for (const z of [-0.05, 0.05]) { k.box('carbon', 0.36, 0.014, 0.012, 0, -0.03, z); for (const x of [-0.05, 0.05]) k.cyl('red', 0.004, 0.024, x, -0.0125, z, 'y', 12); }
+    for (const p of [-0.5, 0.5, -1.5, 1.5, -2.5, 2.5]) { const x = p * 0.062; k.box('dark', 0.024, 0.022, 0.05, x, -0.033, 0); k.box('zinc', 0.008, 0.014, 0.014, x, -0.047, -0.012); k.box('zinc', 0.008, 0.014, 0.014, x, -0.047, 0.03); wire(k, 'dark', 0.0013, [x, -0.026, 0.024], [x * 0.9, -0.018, 0.045], [x * 0.4, -0.006, 0.07]); const b = new Kit(0.001); munition(b, 0, 0, 0); const g = b.build(mats); g.scale.setScalar(1.25); g.position.set(x, -0.08, 0); this.bombs.push(g); this.group.add(g); }
+    // Skids: splayed legs, a cross bar and foam-wrapped feet
+    for (const x of [-1, 1]) { for (const z of [-1, 1]) { const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.095, -0.004, 0.075], [0.19, -0.05, 0.088], [0.222, -0.12, 0.096], [0.235, -0.19, 0.1]].map(([a, b, c]) => new THREE.Vector3(a * x, b, c * z))), 20, 0.0078, 14); k.geo('carbon', g); k.box('dark', 0.034, 0.016, 0.03, x * 0.098, -0.008, z * 0.076); k.box('dark', 0.022, 0.022, 0.022, x * 0.235, -0.19, z * 0.1); } k.cyl('carbon', 0.0075, 0.4, x * 0.235, -0.192, 0, 'z', 18); for (const z of [-1, 1]) k.cyl('tpu', 0.0125, 0.07, x * 0.235, -0.192, z * 0.17, 'z', 18); }
+    this.group.add(k.build(mats), this.front = fore.build(mats));
   }
   /** Dress the Blender model in the world's own materials, so it sits in the light like everything else. */
   private modelled(src: THREE.Group, mats: Mats, R: number, faint: boolean) {
@@ -98,7 +136,7 @@ export class DroneModel {
     this.blade = of('blades'); const node = (n: string) => src.getObjectByName(n)!; this.group.add(dress(node('body')), this.front = dress(node('front')));
     for (let i = 0; i < 4; i++) {
       const bell = dress(node(`bell_${i}`)), hub = node(`prop_${i}`), geo = (dress(hub).children[0] as THREE.Mesh).geometry, m = new THREE.Mesh(geo, this.blade), blur = sweep(geo, own.blades); m.position.copy(hub.position); blur.mesh.position.copy(hub.position); m.castShadow = m.receiveShadow = !faint; blur.mesh.visible = false; m.rotation.y = i * 1.9 + 0.5; this.bells.push(bell); this.group.add(bell, m, blur.mesh);
-      this.props.push({ m, blur, a: i * 1.9 + 0.5, R, dir: i === 0 || i === 3 ? 1 : -1, eff: 1, whole: Float32Array.from(geo.getAttribute('position').array) });
+      this.props.push({ m, blur, a: i * 1.9 + 0.5, R, dir: i === 0 || i === 3 ? 1 : -1, turn: i === 0 || i === 3 ? 1 : -1, eff: 1, whole: Float32Array.from(geo.getAttribute('position').array) });
     }
   }
   private solid = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>(); private static unseen = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
@@ -112,7 +150,7 @@ export class DroneModel {
   /** Motor speeds in rad/s, in the order the physics uses. */
   spin(om: ArrayLike<number>, dt: number, mats: Mats) {
     this.props.forEach((p, i) => {
-      const w = om[i] ?? 0, dir = i === 0 || i === 3 ? 1 : -1, arc = w * SHUTTER, moving = arc > 0.03, { u, mesh } = p.blur; p.a = (p.a + w * dt * dir) % 6.2832; p.m.rotation.y = p.a; mesh.visible = moving; p.m.material = moving ? DroneModel.unseen : this.blade; if (this.bells[i]) this.bells[i].rotation.y = p.a; void mats;
+      const w = om[i] ?? 0, dir = p.turn, arc = w * SHUTTER, moving = arc > 0.03, { u, mesh } = p.blur; p.a = (p.a + w * dt * dir) % 6.2832; p.m.rotation.y = p.a; mesh.visible = moving; p.m.material = moving ? DroneModel.unseen : this.blade; if (this.bells[i]) this.bells[i].rotation.y = p.a; void mats;
       // Share of the exposure a blade spends over any one spot, split across the copies that land there
       const share = Math.min(0.985, 0.3 / Math.max(arc, 1e-3)), hits = COPIES * Math.min(1, 0.3 / Math.max(arc, 1e-3)); u.uAngle.value = p.a; u.uSweep.value = arc * dir; u.uBend.value = w * READOUT * dir; u.uFaint.value = 1 - (1 - share) ** (1 / Math.max(1, hits));
     });

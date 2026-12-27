@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Drone, actualRate, AIRFRAMES, DEFAULT_TUNE, type AirframeId, type Env } from '../src/physics.ts';
+import { LOAD } from '../src/game.ts';
 const DEG = 180 / Math.PI;
 const make = (type: AirframeId = 'strike', y = 200, env?: Partial<Env>) => { const d = new Drone(type, DEFAULT_TUNE, env); d.reset([0, y, 0]); d.armed = true; d.mode = 'acro'; d.rc.throttle = d.hoverThrottle; return d; };
 const run = (d: Drone, s: number, f?: (t: number) => void) => { for (let i = 0; i < s * 1000; i++) { f?.(i / 1000); d.step(); } };
@@ -32,7 +33,7 @@ for (const type of Object.keys(AIRFRAMES) as AirframeId[]) {
       const end = d.w[idx] * DEG / target; d.rc[ax] = 0; let under = 0;
       run(d, 0.5, (t) => { if (t > 0.15) under = Math.max(under, Math.abs(d.w[idx] * DEG)); });
       log(type, ax, 't90', t90, 'peak', peak.toFixed(2), 'end', end.toFixed(2), 'residual dps after 150ms', under.toFixed(1));
-      assert.ok(t90 !== null && t90 < (ax === 'yaw' ? 0.35 : 0.16), `${ax} t90 ${t90}`);
+      assert.ok(t90 !== null && t90 < (ax === 'yaw' ? type === 'dropper' ? 0.4 : 0.35 : 0.16), `${ax} t90 ${t90}`);
       assert.ok(peak < 1.22, `${ax} overshoot ${peak}`);
       assert.ok(Math.abs(end - 1) < 0.1, `${ax} end ${end}`);
     }
@@ -113,4 +114,10 @@ test('rotor damage: a chip is manageable, a broken rotor will not hold still, ne
   const chip = worst(0.86, 'angle').tilt, half = worst(0.5, 'angle'), acro = worst(0.5, 'acro').tilt; log('tilt chip', chip.toFixed(1), 'half', half.tilt.toFixed(1), 'acro', acro.toFixed(1));
   assert.ok(chip < 4, `chip ${chip}`); assert.ok(half.tilt > 10 && half.tilt < 60, `half ${half.tilt}`); assert.ok(acro > half.tilt);
   half.d.eff.fill(1); run(half.d, 2); assert.ok(half.d.matrix()[4] > 0.998);
+});
+
+test('the six-rotor dropper lifts all its bombs, and stays up with a rotor nearly gone', () => {
+  const a = AIRFRAMES.dropper; assert.equal(new Drone('dropper').n, 6); assert.ok(a.payload >= LOAD * 0.5, 'half a kilo each'); assert.equal(new Drone('strike').n, 4);
+  const d = make('dropper', 60); d.mode = 'assist'; d.rc.throttle = 0.5; run(d, 2); d.eff[4] = 0.2; let low = 60, tilt = 0; run(d, 8, () => { low = Math.min(low, d.p[1]); tilt = Math.max(tilt, Math.acos(Math.min(1, d.matrix()[4])) * DEG); }); log('one rotor nearly gone: lowest', low.toFixed(1), 'tilt', tilt.toFixed(1)); assert.ok(low > 45 && tilt < 45, `${low} ${tilt}`);
+  const e = make('dropper'), f = make('dropper'); f.setPayload(0); assert.ok(f.hoverThrottle < e.hoverThrottle - 0.03, 'lighter once they are gone');
 });

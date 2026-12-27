@@ -120,7 +120,7 @@ function camera(dt: number) {
     const d = game.drone, own = game.type as AirframeId, a = settings.tilt[own]; fov = settings.fov; lens = 0.16; cam.position.set(...d.p); qa.set(...d.q);
     const vib = (Math.max(...d.om) - Math.min(...d.om)) / 3000 + (1 - Math.min(...d.eff)) * 1.2 + d.vrs * 0.5; jello = Math.min(2, vib);
     if (game.camMode === 'belly' && game.flying) follow(d.p, d.v, d.matrix(), dt); else if (game.camMode === 'belly') { const R = d.matrix(), h = Math.atan2(-R[2], -R[8]); cam.up.set(Math.sin(h), 0, Math.cos(h)); cam.position.y -= 0.16; cam.lookAt(cam.position.x, cam.position.y - 1, cam.position.z); cam.up.set(0, 1, 0); fov = 70; lens = 0.08; }
-    else { cam.quaternion.copy(qa).multiply(qb.setFromAxisAngle(X, a * Math.PI / 180)); eye.set(0, own === 'freestyle' ? -0.018 : 0.048, own === 'dropper' ? -0.118 : own === 'freestyle' ? -0.1 : -0.066).applyQuaternion(qa); cam.position.add(eye); rig.visible = game.type === 'strike' && game.phase === 'fly'; }
+    else { cam.quaternion.copy(qa).multiply(qb.setFromAxisAngle(X, a * Math.PI / 180)); eye.set(0, own === 'freestyle' ? -0.018 : own === 'dropper' ? -0.045 : 0.048, own === 'dropper' ? -0.31 : own === 'freestyle' ? -0.1 : -0.066).applyQuaternion(qa); cam.position.add(eye); rig.visible = game.type === 'strike' && game.phase === 'fly'; }
     showCraft(game, paused ? 0 : dt); sig = game.video; if (game.phase === 'lost') dead = 1; else if (d.crashed) dead = Math.min(1, game.phaseT);
   } else {
     const h = w.home; const big = game?.phase === 'pick' && ui.pickSel === 'reaper'; if (big) plane.show([h[0], h[1] + ReaperModel.STAND, h[2] - 4], 0.5, 0, null, { agm: 8, gbu: 2 }, 0); else if (game?.phase === 'pick') park(h); let t: [number, number, number], r: number, y: number, a: number;
@@ -140,15 +140,15 @@ function camera(dt: number) {
 const trail = new THREE.Vector3(), back = new THREE.Vector3(0, 0, 1); let trailing = 0;
 function follow(p: readonly number[], v: readonly number[], R: number[], dt: number) {
   const fast = Math.hypot(v[0], v[2]), n = Math.hypot(R[2], R[8]) || 1; if (fast > 5) trail.set(-v[0] / fast, 0, -v[2] / fast); else if (R[4] > 0.4) trail.set(R[2] / n, 0, R[8] / n); if (clock - trailing > 0.5) back.copy(trail); trailing = clock; back.lerp(trail, 1 - Math.exp(-dt * 4)).normalize();
-  cam.position.set(p[0] + back.x * 1.05, p[1] + 0.3, p[2] + back.z * 1.05); cam.position.y = Math.max(cam.position.y, world!.ground(cam.position.x, cam.position.z) + 0.2); cam.lookAt(p[0], p[1] + 0.12, p[2]); lens = 0.05;
+  cam.position.set(p[0] + back.x * 1.7, p[1] + 0.5, p[2] + back.z * 1.7); cam.position.y = Math.max(cam.position.y, world!.ground(cam.position.x, cam.position.z) + 0.2); cam.lookAt(p[0], p[1] + 0.12, p[2]); lens = 0.05;
 }
 /** The drone being flown. Its own camera sits inside it, so in flight it only casts a shadow. */
 function showCraft(g: Game, dt: number) {
-  if (g.phase !== 'fly') return; const m = craft[g.type as AirframeId], d = g.drone; m.group.visible = true; m.group.position.set(...d.p); m.group.quaternion.set(...d.q); m.ghost(!(g.flying && g.camMode === 'belly')); m.damage(d.crashed ? d.eff.map((e, i) => e * [0.5, 0.75, 0.6, 0.85][i]) : d.eff); m.spin(d.om, dt, world!.mats); m.bombs.forEach((b, i) => { b.visible = i < g.bombsLeft; });
+  if (g.phase !== 'fly') return; const m = craft[g.type as AirframeId], d = g.drone; m.group.visible = true; m.group.position.set(...d.p); m.group.quaternion.set(...d.q); m.ghost(!(g.flying && g.camMode === 'belly')); m.damage(d.crashed ? d.eff.map((e, i) => e * [0.5, 0.75, 0.6, 0.85, 0.7, 1][i]) : d.eff); m.spin(d.om, dt, world!.mats); m.bombs.forEach((b, i) => { b.visible = i < g.bombsLeft; });
 }
 /** Both airframes waiting on the pad while you choose. The one you have picked sits in front. */
 function park([x, y, z]: readonly number[]) {
-  for (const t of ['strike', 'dropper'] as const) { const m = craft[t]; if (game!.stock[t] <= 0 && !game!.mission.practice) continue; const on = ui.pickSel === t, s = t === 'strike' ? -1 : 1; m.group.visible = true; m.group.position.set(x + s * 0.36, y + (t === 'strike' ? 0.105 : 0.12), z + (on ? 0.12 : -0.12)); m.group.rotation.set(0, s * 0.3, 0); m.ghost(false); m.damage([1, 1, 1, 1]); m.spin([0, 0, 0, 0], 0, world!.mats); m.bombs.forEach((b) => { b.visible = true; }); }
+  for (const t of ['strike', 'dropper'] as const) { const m = craft[t]; if (game!.stock[t] <= 0 && !game!.mission.practice) continue; const on = ui.pickSel === t, s = t === 'strike' ? -1 : 1; m.group.visible = true; m.group.position.set(x + (t === 'strike' ? -0.62 : 0.42), y + (t === 'strike' ? 0.105 : 0.225), z + (on ? 0.12 : -0.12)); m.group.rotation.set(0, s * 0.3, 0); m.ghost(false); m.damage([]); m.spin([], 0, world!.mats); m.bombs.forEach((b) => { b.visible = true; }); }
 }
 
 let frames = 0, acc = 0;

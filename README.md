@@ -87,10 +87,10 @@ Wrecking a house costs you points, not the mission, so keep flying.
 
 ## Pick your aircraft
 
-| 7-inch strike | 10-inch dropper | MQ-9 Reaper |
+| 7-inch strike | Six-rotor dropper | MQ-9 Reaper |
 | :---: | :---: | :---: |
 | ![The strike drone skimming a field with its warhead slung underneath](docs/media/drone-strike.webp) | ![The dropper hovering as it releases a munition](docs/media/drone-dropper.webp) | ![The Reaper firing Hellfires high over farmland](docs/media/drone-reaper.webp) |
-| Fast and one-way. **You are the missile.** | Hover, drop, fly home, rearm. | Hellfires, guided bombs and a thermal camera. |
+| Fast and one-way. **You are the missile.** | Heavy and steady. Six bombs, then home to rearm. | Hellfires, guided bombs and a thermal camera. |
 
 The fourth is a freestyle quad, for lessons, racing and tricks.
 

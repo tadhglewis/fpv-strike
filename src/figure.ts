@@ -48,6 +48,8 @@ export const POSES = {
   /** Arm back with a grenade, weapon hanging on its sling */
   windup: { ...STAND, hip: [0, 0.93, 0.1], hipR: [0, -0.7, 0], chest: [0.16, -0.95, -0.1], head: [-0.06, 0.1, 0], left: [-0.15, 0.13, -0.36, 0, 0.1], right: [0.14, 0.13, 0.32, -0.2, -0.6], gun: [0.04, -0.24, -0.24, -0.7, 1.1, 0.2], hold: 0, handL: [-0.22, 1.5, -0.46], handR: [0.44, 1.52, 0.36], legs: 0, drop: 0, lie: 0 },
   fling: { ...STAND, hip: [0, 0.9, -0.14], hipR: [0, 0.25, 0], chest: [-0.42, 0.4, 0], head: [-0.06, 0, 0], left: [-0.15, 0.13, -0.46, 0, 0.1], right: [0.14, 0.13, 0.4, -0.7, -0.3], gun: [0.04, -0.24, -0.24, -0.7, 1.1, 0.2], hold: 0, handL: [-0.34, 1.0, -0.1], handR: [0.1, 1.5, -0.68], legs: 0, drop: 0, lie: 0 },
+  /** Given up: sitting on the ground, arms round his knees, looking at his boots */
+  yield: { hip: [0, 0.1, 0.16], hipR: [0.75, 0, 0], chest: [-0.34, 0, 0], head: [-0.5, 0.08, 0], left: [-0.13, 0.1, -0.4, 0, 0.12], right: [0.14, 0.1, -0.44, 0, -0.16], gun: [0.02, -0.02, 0.34, 1.2, 1.2, 1.5], hold: 0, handL: [-0.05, 0.36, -0.3], handR: [0.06, 0.33, -0.3], legs: 0, drop: 0, lie: 0 },
 } satisfies Record<string, Pose>;
 export type PoseId = keyof typeof POSES;
 

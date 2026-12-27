@@ -3,7 +3,7 @@ const quad = (c = '') => `<path d="M7 7l3.6 3.6M17 7l-3.6 3.6M7 17l3.6-3.6M17 17
 const P = {
   freestyle: quad('<rect x="9.8" y="8.6" width="4.4" height="6.8" rx="1.2" fill="currentColor"/>'),
   strike: quad('<path d="M12 3.2l2.4 5.2v8h-4.8v-8z" fill="currentColor"/>'),
-  dropper: quad('<rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1" fill="currentColor"/><path d="M12 15.4v2.2"/><path d="M10.4 18h3.2v2.6L12 22.6l-1.6-2z" fill="currentColor"/>'),
+  dropper: '<path d="M12 12L7.8 4.8M12 12l4.2-7.2M12 12l4.2 7.2M12 12l-4.2 7.2M12 12h8.4M12 12H3.6"/><circle cx="7.6" cy="4.4" r="2.9"/><circle cx="16.4" cy="4.4" r="2.9"/><circle cx="7.6" cy="19.6" r="2.9"/><circle cx="16.4" cy="19.6" r="2.9"/><circle cx="3.9" cy="12" r="2.9"/><circle cx="20.1" cy="12" r="2.9"/><rect x="9" y="9" width="6" height="6" rx="1.2" fill="currentColor"/>',
   reaper: '<path d="M12 1.8c.9 0 1.3 1.2 1.3 2.6v5.2l9.7 1.6v1.6l-9.7-.4v6l2.9 2.6v1.2L12 21l-4.2 1.2V21l2.9-2.6v-6L1 12.8v-1.6l9.7-1.6V4.4c0-1.4.4-2.6 1.3-2.6z" fill="currentColor" stroke="none"/>',
   day: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/>',
   sunset: '<path d="M7.2 16a4.8 4.8 0 0 1 9.6 0M2.5 16h2M19.5 16h2M12 6v2.6M5 9l1.8 1.8M19 9l-1.8 1.8M4 20h16"/>',

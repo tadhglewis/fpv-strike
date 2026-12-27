@@ -44,6 +44,10 @@ export class Unit {
   held = false; real = false; falling = false; private leg = 0; private hover = 0; private vel = new THREE.Vector3(); private twist = 0; onCrash: (() => void) | null = null; /** Troops a helicopter has let out so far, and what it is doing about the rest */ landed = 0; private lots = { left: 0, t: 0 };
   model: VehicleModel; pos: Vec3 = [0, 0, 0]; yaw = 0; hp = 1; alive = true; boxes: Box[]; speed = 0; group: THREE.Group; toss: { v: THREE.Vector3; w: THREE.Vector3 } | null = null;
   /** People aboard: crew, and any troops riding along */ crew = 0; troops = 0; abandoned = false; /** Sunk in soft ground, wheels spinning */ bogged = false; /** Track or tyre gone, engine dead, or in too deep: it will not move again */ immobile = false; /** Called with how many people just got out, where each of them steps down, and who they are. Troops come one at a time, a crew all at once. */ onBail: ((n: number, exits: Exit[], who: 'troops' | 'crew' | 'hurt') => void) | null = null; /** The squad it has picked up, once somebody has climbed in, and whether it is still waiting for the rest */ riders: SquadDef | null = null; loading = false; /** Helicopter: leave now, whatever the plan says */ go = false; /** Where danger comes from, set by combat */ threat: Vec3 | null = null;
+  /** One of theirs sits in it, so they do not shoot at it */ hostage = false;
+  /** Where it was last told to go, and how long it has been standing */ bound: P2 | null = null; private idle = 0;
+  /** One of ours with somewhere to be: whoever rides along stays on, or it would drive off without them */
+  get passing() { const d = this.driver; return this.ours && !this.out && !this.immobile && !!d?.path && !d.arrived && (this.held || this.idle < 45); }
   driver: Driver | null = null; body: Body; private ride: Ride | null = null; private land: Land; private rand: Rand; private parts: Box[]; private route: { from: number; to: number } | null = null; private now = 0;
   private hpWas = 1; private hitAt = -99; private threatWas: Vec3 | null = null; private threatAt = -99; private outAt = Infinity; private dropAt = Infinity; private flats = 0; private torn = 0; private seen = new Set<Unit>(); private bearing = 0; private tilt = 0; private aimed = -99;
   constructor(public def: UnitDef, private w: World) {
@@ -74,6 +78,7 @@ export class Unit {
   }
   /** Head for the point of its road closest to p. Fresh arrivals start from whichever end is further off; anyone already on the move turns round if need be. */
   driveTo(p: Vec3) {
+    this.bound = [p[0], p[2]];
     const r = this.def.route; if (!this.driver) return; if (!r || !this.route) { this.driver.go(this.overland([[this.pos[0], this.pos[2]], [p[0], p[2]]], this.driver.shape)); this.held = false; return; } const pts = this.w.terrain.roads[r.road].pts, N = pts.length - 1, near = (x: number, z: number) => { let b = 1e9, k = 0; pts.forEach((q, i) => { const d = Math.hypot(q[0] - x, q[1] - z); if (d < b) { b = d; k = i / N; } }); return k; }; const to = near(p[0], p[2]);
     if (this.driver.odo > 1) { const from = near(this.pos[0], this.pos[2]); this.route = { from, to }; this.driver.go(streetsOf(this.w).gate(Path.road(pts, from, to))); } else { if (Math.abs(to - r.from) * N * 2 < 350) r.from = 1 - r.from; this.route = { from: r.from, to }; this.start(this.driver.shape, streetsOf(this.w).gate(Path.road(pts, r.from, to))); this.settle(0); } this.held = false;
   }
@@ -129,13 +134,13 @@ export class Unit {
   private people(units: Unit[], fx: Effects, dt: number) {
     const t = this.now, d = this.driver, r = this.rand; if (this.hp < this.hpWas - 0.02) { const lost = this.hpWas - this.hp; this.hpWas = this.hp; this.hitAt = t; this.breakdown(lost, fx); if (d?.path) d.alarm(this.threat && { x: this.threat[0], z: this.threat[2] }, this.pick(false)); }
     if (this.threat !== this.threatWas) { const fresh = !this.threatWas || t - this.threatAt > 20; this.threatWas = this.threat; if (this.threat) { this.threatAt = t; if (fresh && d?.path && this.speed > 0.2) d.alarm({ x: this.threat[0], z: this.threat[2] }, this.pick(false)); } }
-    if (this.out) return;
+    if (this.out) return; this.idle = this.speed < 0.3 ? this.idle + dt : 0;
     // Seeing one of their own go up just ahead
     if (d?.path && !this.held) for (const u of units) if (u !== this && u.out && !u.def.fly && !u.def.friend === !this.def.friend && !this.seen.has(u)) { this.seen.add(u); const dx = u.pos[0] - this.pos[0], dz = u.pos[2] - this.pos[2]; if (Math.hypot(dx, dz) < 150 && -dx * Math.sin(this.yaw) - dz * Math.cos(this.yaw) > -6) d.alarm(this.threat && { x: this.threat[0], z: this.threat[2] }, this.pick(true)); }
     const hot = t - this.hitAt < 14 || (!!this.threat && t - this.threatAt < 20), stuck = this.immobile, armed = !!GUNS[this.def.kind];
     const leave = this.crew > 0 && (this.hp < 0.4 || (stuck && hot) || (!!d?.beaten && !this.ours)); if (!leave) this.outAt = Infinity; else if (this.outAt === Infinity) this.outAt = t + (this.hp < 0.4 ? 0.8 + r() * 2.2 : !hot ? 9 + r() * 14 : armed && this.hp > 0.5 ? 9 + r() * 16 : 1 + r() * 2.5); if (t >= this.outAt && this.speed < 1.2) { this.outAt = Infinity; this.bail(); return; }
     this.letOut(dt);
-    const drop = this.troops > 0 && !this.dropping && !this.loading && !(this.riders && !this.arrived && !this.immobile) && !(this.ours && d?.path && !d.arrived && d.narrow) && ((hot || this.arrived) && this.speed < 0.3 || (hot && this.nearFight)); if (!drop) this.dropAt = Infinity; else if (this.dropAt === Infinity) this.dropAt = t + 0.5 + r() * 1.2; if (t >= this.dropAt) { this.dropAt = Infinity; this.unload(); }
+    const drop = this.troops > 0 && !this.dropping && !this.loading && !(this.riders && !this.arrived && !this.immobile) && !(this.ours && d?.path && !d.arrived && d.narrow) && !this.passing && ((hot || this.arrived) && this.speed < 0.3 || (hot && this.nearFight)); if (!drop) this.dropAt = Infinity; else if (this.dropAt === Infinity) this.dropAt = t + 0.5 + r() * 1.2; if (t >= this.dropAt) { this.dropAt = Infinity; this.unload(); }
   }
   /** Under fire close enough that armoured carriers put their men on the ground rather than drive on. Ours have orders to keep moving. */
   private get nearFight() { const T = this.threat, k = this.def.kind; return !!T && !this.ours && (k === 'carrier' || k === 'apc') && this.now - this.threatAt < 6 && Math.hypot(T[0] - this.pos[0], T[2] - this.pos[2]) < 130; }
