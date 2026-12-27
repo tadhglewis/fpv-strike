@@ -65,10 +65,11 @@ function snap(whole: ArrayLike<number>, to: THREE.BufferAttribute, R: number, le
 }
 
 export class DroneModel {
-  group = new THREE.Group(); private props: { m: THREE.Mesh; blur: ReturnType<typeof sweep>; a: number; R: number; dir: number; turn: number; eff: number; whole?: ArrayLike<number> }[] = []; private bells: THREE.Object3D[] = []; private blade: THREE.Material; private front: THREE.Group; bombs: THREE.Object3D[] = [];
+  group = new THREE.Group(); private props: { m: THREE.Mesh; blur: ReturnType<typeof sweep>; a: number; R: number; dir: number; turn: number; eff: number; whole?: ArrayLike<number> }[] = []; private bells: THREE.Object3D[] = []; private blade: THREE.Material; private front: THREE.Group; bombs: THREE.Object3D[] = []; private cannon: { mount: THREE.Group; barrels: THREE.Group } | null = null;
   constructor(mats: Mats, public type: AirframeId, wheelbase: number, propD: number, /** See-through, for the ghost of an earlier run */ faint = false) {
     this.blade = mats.prop; if (type === 'freestyle' && quad) { this.front = new THREE.Group(); this.modelled(quad, mats, propD / 2, faint); return; }
     if (type === 'dropper') { this.front = new THREE.Group(); this.bomber(mats, wheelbase / 2, propD / 2); return; }
+    if (type === 'tusker') { this.front = new THREE.Group(); this.gunship(mats, wheelbase / 2, propD / 2); return; }
     const k = new Kit(0.0012), fore = new Kit(0.0012), W = wheelbase / 2, a = W / Math.SQRT2, u = wheelbase / 0.295, mr = 0.0165;
     // Frame: two carbon plates on standoffs, arms clamped between
     k.plan('carbon', ([[-0.022, -0.082], [0.022, -0.082], [0.027, -0.05], [0.021, 0], [0.027, 0.05], [0.022, 0.09], [-0.022, 0.09], [-0.027, 0.05], [-0.021, 0], [-0.027, -0.05]] as [number, number][]).map(([x, z]) => [x * u, z * u]), 0.0028, 0, 0.031, 0, 0.0005);
@@ -128,6 +129,35 @@ export class DroneModel {
     for (const x of [-1, 1]) { for (const z of [-1, 1]) { const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.095, -0.004, 0.075], [0.19, -0.05, 0.088], [0.222, -0.12, 0.096], [0.235, -0.19, 0.1]].map(([a, b, c]) => new THREE.Vector3(a * x, b, c * z))), 20, 0.0078, 14); k.geo('carbon', g); k.box('dark', 0.034, 0.016, 0.03, x * 0.098, -0.008, z * 0.076); k.box('dark', 0.022, 0.022, 0.022, x * 0.235, -0.19, z * 0.1); } k.cyl('carbon', 0.0075, 0.4, x * 0.235, -0.192, 0, 'z', 18); for (const z of [-1, 1]) k.cyl('tpu', 0.0125, 0.07, x * 0.235, -0.192, z * 0.17, 'z', 18); }
     this.group.add(k.build(mats), this.front = fore.build(mats));
   }
+  /** Armoured gun drone: a slab-sided hull with straight wings, two round pods by the tail, twin fins, and a rotary cannon under the nose. A rotor stands on each wing tip and on four short booms. */
+  private gunship(mats: Mats, L: number, R: number) {
+    const k = new Kit(0.003), fore = new Kit(0.0014), mr = 0.031, y0 = 0.052;
+    // Hull: plated tub, raised spine, and a belly tray for the ammunition
+    k.profile('drab', [[-0.4, -0.05], [-0.33, 0.035], [-0.12, 0.062], [0.2, 0.055], [0.46, 0.02], [0.46, -0.012], [0.16, -0.082], [-0.3, -0.09]], 0.13, 0, 0, 0, 0.008); k.box('dark', 0.1, 0.035, 0.26, 0, -0.092, -0.08); k.box('zinc', 0.104, 0.006, 0.02, 0, -0.092, -0.12);
+    for (const s of [-1, 1]) { k.box('olive', 0.006, 0.075, 0.27, s * 0.068, -0.02, -0.17); for (const z of [-0.28, -0.17, -0.06]) for (const y of [-0.047, 0.008]) k.cyl('zinc', 0.004, 0.003, s * 0.072, y, z, 'x', 10); }
+    // Straight wings with square tips, and flaps along the back
+    k.box('drab', L * 2 - 0.05, 0.02, 0.15, 0, 0.03, 0.005); k.box('dark', L * 2 - 0.12, 0.012, 0.03, 0, 0.03, 0.094); for (const s of [-1, 1]) { k.box('white', 0.03, 0.0008, 0.15, s * 0.3, 0.0405, 0.005); k.box('olive', 0.05, 0.03, 0.17, s * (L - 0.02), 0.032, 0.005); }
+    // Battery pods where a bigger aircraft has its engines, and the tail with its two fins
+    for (const s of [-1, 1]) { k.cyl('drab', 0.048, 0.21, s * 0.115, 0.036, 0.235, 'z', 26); k.cyl('dark', 0.05, 0.018, s * 0.115, 0.036, 0.128, 'z', 26); k.cyl('dark', 0.036, 0.022, s * 0.115, 0.036, 0.35, 'z', 22); k.box('drab', 0.06, 0.016, 0.1, s * 0.07, 0.036, 0.23); k.box('drab', 0.012, 0.13, 0.1, s * 0.17, 0.015, 0.45); k.box('dark', 0.013, 0.11, 0.02, s * 0.17, 0.015, 0.508); } k.box('drab', 0.35, 0.012, 0.09, 0, 0.004, 0.45);
+    // Booms and motors, in the order the physics has its rotors: front right, front left, back right, back left, right, left
+    [30, 330, 150, 210, 90, 270].forEach((deg, i) => {
+      const a = deg * Math.PI / 180, dx = Math.sin(a), dz = -Math.cos(a), n = i < 2 ? fore : k, yaw = Math.atan2(dx, dz), ex = dx * L, ez = dz * L, turn = [1, -1, 1, -1, -1, 1][i];
+      if (i < 4) { const r = (L + 0.06) / 2, tube = new THREE.CylinderGeometry(0.0155, 0.0155, L - 0.06, 24); tube.rotateX(Math.PI / 2); n.geo('dark', tube, dx * r, y0, dz * r, { ry: yaw }); n.box('zinc', 0.026, 0.006, 0.07, dx * (L - 0.075), y0 - 0.018, dz * (L - 0.075), { ry: yaw }); }
+      n.box('dark', 0.042, 0.034, 0.056, ex, y0, ez, { ry: yaw }); motor(n, ex, y0 + 0.018, ez, mr);
+      const y = y0 + 0.018 + mr * 1.5, geo = propeller(R, -turn), m = new THREE.Mesh(geo, mats.prop), blur = sweep(geo, mats.prop), a0 = i * 1.21 + 0.3; m.castShadow = m.receiveShadow = true; m.position.set(ex, y, ez); blur.mesh.position.copy(m.position); m.rotation.y = a0; blur.mesh.visible = false; this.group.add(m, blur.mesh); this.props.push({ m, blur, a: a0, R, dir: -turn, turn, eff: 1 });
+    });
+    // Camera under a clear hood on the nose, antennas on the spine
+    k.box('dark', 0.05, 0.03, 0.05, 0, 0.032, -0.31); { const l = new THREE.SphereGeometry(0.02, 22, 14); k.geo('glass', l, 0, 0.036, -0.338); } for (const s of [-1, 1]) wire(k, 'dark', 0.002, [s * 0.03, 0.055, 0.16], [s * 0.034, 0.1, 0.18], [s * 0.034, 0.15, 0.185]);
+    // The cannon turns with the camera: seven barrels in a cluster, clamped in two rings
+    const body = new Kit(0.0014), tube = new Kit(0.0008), mount = new THREE.Group(), barrels = new THREE.Group(); body.cyl('dark', 0.034, 0.11, 0, 0, 0, 'z', 26); body.cyl('zinc', 0.036, 0.012, 0, 0, -0.05, 'z', 26);
+    for (let i = 0; i < 7; i++) { const a = i / 7 * 6.2832; tube.cyl('steel', 0.0062, 0.27, Math.cos(a) * 0.0195, Math.sin(a) * 0.0195, -0.18, 'z', 12); } for (const z of [-0.16, -0.29]) tube.cyl('dark', 0.029, 0.013, 0, 0, z, 'z', 24);
+    barrels.add(tube.build(mats)); mount.add(body.build(mats), barrels); mount.position.set(0, -0.072, -0.4); this.cannon = { mount, barrels };
+    // Skids
+    for (const x of [-1, 1]) { for (const z of [-0.14, 0.16]) k.geo('dark', new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.055, -0.07, z], [0.13, -0.12, z], [0.17, -0.192, z]].map(([a, b, c]) => new THREE.Vector3(a * x, b, c))), 14, 0.0085, 12)); k.cyl('dark', 0.009, 0.44, x * 0.17, -0.191, 0.01, 'z', 16); }
+    this.group.add(k.build(mats), this.front = fore.build(mats)); this.front.add(mount);
+  }
+  /** Lay the cannon along the camera, `tilt` radians up, and turn its barrels while it fires. */
+  aim(tilt: number, firing = 0) { if (this.cannon) { this.cannon.mount.rotation.x = tilt; this.cannon.barrels.rotation.z += firing * 38; } }
   /** Dress the Blender model in the world's own materials, so it sits in the light like everything else. */
   private modelled(src: THREE.Group, mats: Mats, R: number, faint: boolean) {
     const own: Record<string, THREE.Material> = { mount: new THREE.MeshStandardMaterial({ color: 0xe8480c, roughness: 0.62 }), anod: new THREE.MeshStandardMaterial({ color: 0xd8440e, roughness: 0.3, metalness: 0.85 }), yellow: new THREE.MeshStandardMaterial({ color: 0xd9a514, roughness: 0.5 }), rubber: new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.92 }), white: new THREE.MeshStandardMaterial({ color: 0xdedcd4, roughness: 0.55 }), blades: new THREE.MeshPhysicalMaterial({ color: 0x1f8fd6, roughness: 0.24, clearcoat: 0.6, clearcoatRoughness: 0.15, side: THREE.DoubleSide }) }, thin = new Map<string, THREE.Material>();

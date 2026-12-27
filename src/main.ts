@@ -36,7 +36,7 @@ const ui = new Ui({
 /** Sees the best moments again from outside. The game stands still meanwhile. */
 const replays = new Replays({ settings, input, canvas: () => renderer.domElement, hold: (on) => { paused = on; if (on) ui.hide(); else if (game) phase(game.phase); } });
 
-function apply() { snd.setVolume(settings.volume); snd.setVoice(settings.voice); post?.setStyle(settings.feed); if (game) { game.tune = settings.tune; game.drone.tune = settings.tune; game.infinite = settings.infinite; } }
+function apply() { snd.setVolume(settings.volume); snd.setVoice(settings.voice); post?.setStyle(settings.feed); if (game) { game.gunTilt = settings.tilt.tusker; game.tune = settings.tune; game.drone.tune = settings.tune; game.infinite = settings.infinite; } }
 function fit() { if (!post) return; const d = Math.min(devicePixelRatio, QUALITY[settings.quality].dpr) * scale; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; post.resize(innerWidth, innerHeight, d); osd.resize(); }
 
 /** Nothing saved yet: a new player, who is offered the first flight instead of the menu */
@@ -52,7 +52,7 @@ async function openMap(map: string, sky: SkyId, name: string, light: boolean) {
   world?.dispose(); world = null; const w = await World.open(map, sky, QUALITY[settings.quality].world); await w.load(renderer, prog, light);
   fx = new Effects(w.sunDir, w.sun.color.clone().multiplyScalar(w.sun.intensity), w.amb, w.ground, w.wind, w.scene.fog as THREE.FogExp2); w.scene.add(fx.group, cam);
   // The load that stays in frame, and the full airframes: seen on the pad, casting a shadow in flight
-  await Promise.all([loadQuad(), light || loadGear()]); cam.clear(); rig = makeNose(w.mats); cam.add(rig); const mk = (t: AirframeId) => { const a = AIRFRAMES[t], m = new DroneModel(w.mats, t, a.wheelbase, a.propD); w.scene.add(m.group); return m; }; craft = { strike: mk('strike'), dropper: mk('dropper'), freestyle: mk('freestyle') }; plane = new ReaperModel(w.mats); plane.group.visible = false; w.scene.add(plane.group);
+  await Promise.all([loadQuad(), light || loadGear()]); cam.clear(); rig = makeNose(w.mats); cam.add(rig); const mk = (t: AirframeId) => { const a = AIRFRAMES[t], m = new DroneModel(w.mats, t, a.wheelbase, a.propD); w.scene.add(m.group); return m; }; craft = { strike: mk('strike'), dropper: mk('dropper'), freestyle: mk('freestyle'), tusker: mk('tusker') }; plane = new ReaperModel(w.mats); plane.group.visible = false; w.scene.add(plane.group);
   replays.open(w, fx, craft, plane);
   world = w; worldQ = key;
   if (!post) post = new Post(renderer, w.scene, cam, QUALITY[settings.quality].samples); else { post.setScene(w.scene); post.setSamples(QUALITY[settings.quality].samples); }
@@ -60,7 +60,7 @@ async function openMap(map: string, sky: SkyId, name: string, light: boolean) {
 }
 async function start(m: MissionDef, sky: SkyId) {
   if (busy) return; busy = true; snd.start(); preloadVoices(m); paused = false;
-  try { game?.dispose(); game = null; tour = null; await loadWorld(m.map, sky, m.name, m === PROLOGUE); game = new Game(world!, fx, snd, m, settings.tune); await squeeze(renderer, [world!.scene, ...game.models()]); const T = world!.terrain; snd.scene({ map: m.map, sky, war: sideOf(m) === 'war', mud: (x, z) => (Math.max(Math.abs(x), Math.abs(z)) > 1020 ? 0 : T.splat[((Math.round(z) + 1024) * 2048 + Math.round(x) + 1024) * 4 + 1] / 255) }); game.infinite = settings.infinite; game.onPhase = phase; if (game.flying) takeOff(game); else if (game.guide) { void renderer.compileAsync(world!.scene, cam).catch(() => undefined); /* the truck's shaders now, not when it turns up */ game.launch('strike'); } else phase('pick'); } catch (e) { console.error(e); ui.error(e instanceof Error ? e.message : String(e)); } finally { busy = false; last = performance.now(); }
+  try { game?.dispose(); game = null; tour = null; await loadWorld(m.map, sky, m.name, m === PROLOGUE); game = new Game(world!, fx, snd, m, settings.tune); await squeeze(renderer, [world!.scene, ...game.models()]); const T = world!.terrain; snd.scene({ map: m.map, sky, war: sideOf(m) === 'war', mud: (x, z) => (Math.max(Math.abs(x), Math.abs(z)) > 1020 ? 0 : T.splat[((Math.round(z) + 1024) * 2048 + Math.round(x) + 1024) * 4 + 1] / 255) }); game.infinite = settings.infinite; game.gunTilt = settings.tilt.tusker; game.onPhase = phase; if (game.flying) takeOff(game); else if (game.guide) { void renderer.compileAsync(world!.scene, cam).catch(() => undefined); /* the truck's shaders now, not when it turns up */ game.launch('strike'); } else phase('pick'); } catch (e) { console.error(e); ui.error(e instanceof Error ? e.message : String(e)); } finally { busy = false; last = performance.now(); }
 }
 /** Flying round a map with nobody on it and nothing to do: only a camera. */
 let tour: LookAround | null = null;
@@ -83,7 +83,7 @@ input.on('key', (k) => {
   if (k === 'Escape' && game && game.phase !== 'over') { if (paused) { if (ui.screen === 'pause') { paused = false; ui.hide(); phase(game.phase); } } else { paused = true; ui.pause(!!game.mission.free && !!game.reaper); } return; }
   if (k === 'Escape' && tour && !replays.on) { if (paused && ui.screen === 'pause') { paused = false; ui.hide(); } else if (!paused) { paused = true; ui.pauseLook(() => { paused = false; ui.hide(); }); } return; }
   if (!game || paused) return;
-  if (game.phase === 'pick') { if (['Digit1', 'Digit2', 'Digit3'].includes(k)) { ui.pickSel = k === 'Digit1' ? 'strike' : k === 'Digit2' ? 'dropper' : 'reaper'; ui.pick(game); } if (k === 'Enter' && !(document.activeElement instanceof HTMLButtonElement)) { snd.start(); modeSet = false; game.launch(ui.pickSel); } return; }
+  if (game.phase === 'pick') { if (['Digit1', 'Digit2', 'Digit3'].includes(k) || (k === 'Digit4' && game.stock.tusker > 0)) { ui.pickSel = k === 'Digit1' ? 'strike' : k === 'Digit2' ? 'dropper' : k === 'Digit3' ? 'reaper' : 'tusker'; ui.pick(game); } if (k === 'Enter' && !(document.activeElement instanceof HTMLButtonElement)) { snd.start(); modeSet = false; game.launch(ui.pickSel); } return; }
   if (game.phase === 'review' && k === 'Enter' && game.phaseT > 0.4 && !(document.activeElement instanceof HTMLButtonElement)) { game.next(); return; }
   if (game.phase === 'over' && game.flying && k === 'KeyR') { void start(game.mission, world!.skyId as SkyId); return; }
   if (game.phase !== 'fly') return;
@@ -97,7 +97,8 @@ function drive(c: Controls) {
   if (!game || game.phase !== 'fly') return;
   if (game.reaper) { const R = game.reaper; for (const e of c.events) { if (e.name === 'fire' && e.on) game.fire(); if (e.name === 'arm' && e.on) game.fire(true); if (e.name === 'mode' && (e.on || !e.momentary)) R.thermal = !R.thermal; if (e.name === 'camera' && (e.on || !e.momentary)) R.chase = !R.chase; } return; }
   if (game.guide) { mode = 'assist'; game.guide.drive(c, input.hasSwitch('arm')); return; }
-  for (const e of c.events) { if (e.name === 'arm') { if (e.momentary) { if (e.on) toggleArm(c); } else game.tryArm(c, e.on); } if (e.name === 'fire' && e.on) game.fire(); if (e.name === 'camera' && (e.on || !e.momentary)) game.camMode = game.camMode === 'nose' ? 'belly' : 'nose'; if (e.name === 'mode') { if (e.momentary) { if (e.on) { mode = mode === 'assist' ? 'angle' : mode === 'angle' ? 'acro' : 'assist'; modeSet = true; } } else { mode = e.on ? 'angle' : 'acro'; modeSet = true; } } }
+  for (const e of c.events) { if (e.name === 'arm') { if (e.momentary) { if (e.on) toggleArm(c); } else game.tryArm(c, e.on); } if (e.name === 'fire') { if (e.on) game.fire(); game.held = e.on; } if (e.name === 'camera' && (e.on || !e.momentary)) game.camMode = game.camMode === 'nose' ? 'belly' : 'nose'; if (e.name === 'mode') { if (e.momentary) { if (e.on) { mode = mode === 'assist' ? 'angle' : mode === 'angle' ? 'acro' : 'assist'; modeSet = true; } } else { mode = e.on ? 'angle' : 'acro'; modeSet = true; } } }
+  game.trigger = game.held || input.keys.has('Space');
   // Self-centring throttles need altitude hold; a real radio defaults to acro or its mode switch.
   if (!modeSet) { const want = game.mission.mode; mode = c.centering ? want ?? 'assist' : want === 'assist' ? 'assist' : c.switches.mode || want === 'angle' ? 'angle' : 'acro'; } game.drone.mode = mode;
   // Let go of the sticks and the dropper hangs still over the spot, which is what it is for
@@ -120,7 +121,7 @@ function camera(dt: number) {
     const d = game.drone, own = game.type as AirframeId, a = settings.tilt[own]; fov = settings.fov; lens = 0.16; cam.position.set(...d.p); qa.set(...d.q);
     const vib = (Math.max(...d.om) - Math.min(...d.om)) / 3000 + (1 - Math.min(...d.eff)) * 1.2 + d.vrs * 0.5; jello = Math.min(2, vib);
     if (game.camMode === 'belly' && game.flying) follow(d.p, d.v, d.matrix(), dt); else if (game.camMode === 'belly') { const R = d.matrix(), h = Math.atan2(-R[2], -R[8]); cam.up.set(Math.sin(h), 0, Math.cos(h)); cam.position.y -= 0.16; cam.lookAt(cam.position.x, cam.position.y - 1, cam.position.z); cam.up.set(0, 1, 0); fov = 70; lens = 0.08; }
-    else { cam.quaternion.copy(qa).multiply(qb.setFromAxisAngle(X, a * Math.PI / 180)); eye.set(0, own === 'freestyle' ? -0.018 : own === 'dropper' ? -0.045 : 0.048, own === 'dropper' ? -0.31 : own === 'freestyle' ? -0.1 : -0.066).applyQuaternion(qa); cam.position.add(eye); rig.visible = game.type === 'strike' && game.phase === 'fly'; }
+    else { cam.quaternion.copy(qa).multiply(qb.setFromAxisAngle(X, a * Math.PI / 180)); eye.set(0, own === 'freestyle' ? -0.018 : own === 'dropper' ? -0.045 : own === 'tusker' ? 0.04 : 0.048, own === 'dropper' ? -0.31 : own === 'tusker' ? -0.35 : own === 'freestyle' ? -0.1 : -0.066).applyQuaternion(qa); cam.position.add(eye); rig.visible = game.type === 'strike' && game.phase === 'fly'; }
     showCraft(game, paused ? 0 : dt); sig = game.video; if (game.phase === 'lost') dead = 1; else if (d.crashed) dead = Math.min(1, game.phaseT);
   } else {
     const h = w.home; const big = game?.phase === 'pick' && ui.pickSel === 'reaper'; if (big) plane.show([h[0], h[1] + ReaperModel.STAND, h[2] - 4], 0.5, 0, null, { agm: 8, gbu: 2 }, 0); else if (game?.phase === 'pick') park(h); let t: [number, number, number], r: number, y: number, a: number;
@@ -144,11 +145,11 @@ function follow(p: readonly number[], v: readonly number[], R: number[], dt: num
 }
 /** The drone being flown. Its own camera sits inside it, so in flight it only casts a shadow. */
 function showCraft(g: Game, dt: number) {
-  if (g.phase !== 'fly') return; const m = craft[g.type as AirframeId], d = g.drone; m.group.visible = true; m.group.position.set(...d.p); m.group.quaternion.set(...d.q); m.ghost(!(g.flying && g.camMode === 'belly')); m.damage(d.crashed ? d.eff.map((e, i) => e * [0.5, 0.75, 0.6, 0.85, 0.7, 1][i]) : d.eff); m.spin(d.om, dt, world!.mats); m.bombs.forEach((b, i) => { b.visible = i < g.bombsLeft; });
+  if (g.phase !== 'fly') return; const m = craft[g.type as AirframeId], d = g.drone; m.group.visible = true; m.group.position.set(...d.p); m.group.quaternion.set(...d.q); m.ghost(!(g.flying && g.camMode === 'belly')); m.damage(d.crashed ? d.eff.map((e, i) => e * [0.5, 0.75, 0.6, 0.85, 0.7, 1][i]) : d.eff); m.spin(d.om, dt, world!.mats); m.bombs.forEach((b, i) => { b.visible = i < g.bombsLeft; }); m.aim(g.gunTilt * Math.PI / 180, g.firing ? dt : 0);
 }
-/** Both airframes waiting on the pad while you choose. The one you have picked sits in front. */
+/** The airframes waiting on the pad while you choose. The one you have picked sits in front. The Tusker is too big to stand beside the others, so it waits behind them, or they behind it. */
 function park([x, y, z]: readonly number[]) {
-  for (const t of ['strike', 'dropper'] as const) { const m = craft[t]; if (game!.stock[t] <= 0 && !game!.mission.practice) continue; const on = ui.pickSel === t, s = t === 'strike' ? -1 : 1; m.group.visible = true; m.group.position.set(x + (t === 'strike' ? -0.62 : 0.42), y + (t === 'strike' ? 0.105 : 0.225), z + (on ? 0.12 : -0.12)); m.group.rotation.set(0, s * 0.3, 0); m.ghost(false); m.damage([]); m.spin([], 0, world!.mats); m.bombs.forEach((b) => { b.visible = true; }); }
+  const big = ui.pickSel === 'tusker'; for (const t of ['strike', 'dropper', 'tusker'] as const) { const m = craft[t]; if (game!.stock[t] <= 0 && (t === 'tusker' || !game!.mission.practice)) continue; const on = ui.pickSel === t, s = t === 'strike' ? -1 : 1; m.group.visible = true; m.group.position.set(x + (t === 'strike' ? -0.62 : t === 'tusker' ? -0.05 : 0.42), y + (t === 'strike' ? 0.105 : 0.225), z + (t === 'tusker' ? on ? 0.05 : -1.2 : big ? -1.2 : on ? 0.12 : -0.12)); m.group.rotation.set(0, s * 0.3, 0); m.ghost(false); m.damage([]); m.spin([], 0, world!.mats); m.bombs.forEach((b) => { b.visible = true; }); }
 }
 
 let frames = 0, acc = 0;

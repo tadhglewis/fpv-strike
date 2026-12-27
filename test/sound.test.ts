@@ -61,7 +61,7 @@ test('the pool never goes over, and lets what matters in', () => {
   assert.ok(over <= 26, `${over} at once`); assert.ok(p.peak <= 26); assert.equal(tank, 30); assert.ok(p.refused > 0); assert.ok(p.list.length <= 52);
 });
 test('the drone: pitch follows the shaft, louder with power, a broken blade growls', () => {
-  for (const type of ['strike', 'dropper', 'freestyle'] as const) {
+  for (const type of ['strike', 'dropper', 'freestyle', 'tusker'] as const) {
     const d = new Drone(type); d.reset([0, 50, 0]); d.armed = true; d.mode = 'assist'; d.onGround = false; d.rc.throttle = 0.5; for (let i = 0; i < 3000; i++) d.step(); const hover = voicing(d, 'onboard'); assert.ok(Math.abs(hover.hz[0] * 6.2832 - d.om[0]) < 1e-3 * d.om[0] + 0.01);
     d.mode = 'acro'; d.rc.throttle = 1; for (let i = 0; i < 1500; i++) d.step(); const full = voicing(d, 'onboard'); assert.ok(full.gain[0] > hover.gain[0] * 1.3 && full.top > hover.top); assert.ok(full.gain[0] < 0.09); assert.ok(full.top < 4600, `${type} top ${full.top}`); assert.equal(hover.growl[1], 0); d.eff[1] = 0.5; assert.ok(voicing(d, 'onboard').growl[1] > 0.01); assert.ok(voicing(d, 'chase').wind < full.wind);
   }

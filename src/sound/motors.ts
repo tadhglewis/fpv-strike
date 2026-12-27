@@ -9,6 +9,7 @@ export const VOICING: Record<AirframeId, Voicing> = {
   strike: { hover: 1240, ranks: { 1: 0.2, 2: 0.13, 3: 1, 4: 0.1, 5: 0.07, 6: 0.42, 7: 0.05, 9: 0.2, 12: 0.1, 15: 0.05 }, top: 1500, weight: 5, level: 1 },
   dropper: { hover: 620, ranks: { 1: 0.32, 2: 0.2, 3: 1, 4: 0.14, 5: 0.09, 6: 0.5, 7: 0.07, 9: 0.26, 12: 0.13, 15: 0.07, 18: 0.04 }, top: 900, weight: 9, level: 0.92 },
   freestyle: { hover: 1230, ranks: { 1: 0.14, 2: 0.1, 3: 1, 4: 0.12, 5: 0.06, 6: 0.36, 7: 0.05, 9: 0.16, 12: 0.07 }, top: 1900, weight: 3, level: 0.85 },
+  tusker: { hover: 610, ranks: { 1: 0.36, 2: 0.24, 3: 1, 4: 0.16, 5: 0.1, 6: 0.54, 7: 0.08, 9: 0.28, 12: 0.14, 15: 0.07 }, top: 820, weight: 10, level: 0.95 },
 };
 const clamp = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 /** What the ear gets from the state of the drone. Pure, so it can be tested. */

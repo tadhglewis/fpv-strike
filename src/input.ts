@@ -142,7 +142,7 @@ const STEPS: Step[] = [
   { id: 'pitch', title: 'Push pitch fully forward', text: 'Forward means nose down, stick away from you.' },
   { id: 'roll', title: 'Push roll fully right', text: 'Hold it there for a moment.' },
   { id: 'arm', title: 'Flip your arm switch on', text: 'Skip this to arm with the Enter key.', sw: true },
-  { id: 'fire', title: 'Flip or press your release switch', text: 'It drops a munition, or detonates a strike drone by hand. Skip to use Space.', sw: true },
+  { id: 'fire', title: 'Flip or press your release switch', text: 'It drops a munition, detonates a strike drone by hand, or fires the Tusker\'s cannon while it is on. Skip to use Space.', sw: true },
   { id: 'mode', title: 'Flip your flight-mode switch', text: 'Off is acro, on is angle. Skip to use the M key.', sw: true },
   { id: 'camera', title: 'Flip a camera switch', text: 'Swaps between the nose and belly cameras. Skip to use the C key.', sw: true },
 ];

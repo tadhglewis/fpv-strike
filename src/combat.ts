@@ -37,6 +37,11 @@ export function vehicleHit(fire: Fire, kind: VehicleKind, along: number): number
   if (tank || kind === 'howitzer') return 0; if (kind === 'apc' || kind === 'carrier') return fire === 'cannon' ? 0.014 : fire === 'heavy' ? 0.004 : 0;
   return { cannon: 0.035, heavy: 0.045, mg: 0.004, rifle: 0.0015 }[fire];
 }
+/** What one round of the player's cannon does to a vehicle, 1 being all of it. `along` as above; `down`: 1 from straight overhead. Thin skins go in one good pass, a tank only from behind or above. */
+export function cannonHit(kind: VehicleKind, along: number, down: number): number {
+  if (kind === 'tank') return along > 0.55 ? 0.035 : down > 0.6 ? 0.03 : along < -0.55 ? 0.004 : 0.018;
+  return { apc: 0.06, carrier: 0.05, flak: 0.08, rockets: 0.09, jammer: 0.09, howitzer: 0.06, truck: 0.11, fueltank: 0.06, ammo: 0.07, heli: 0.08 }[kind];
+}
 const WORTH: Partial<Record<VehicleKind, number>> = { tank: 1, carrier: 0.85, apc: 0.8, flak: 0.8, rockets: 0.75, heli: 0.7, howitzer: 0.6, truck: 0.5, jammer: 0.4 };
 export interface Candidate { kind: VehicleKind | 'man'; dist: number; /** It is aiming back, or carries a launcher */ danger?: boolean; seen: boolean; current?: boolean; air?: boolean }
 /** Which of these a vehicle should shoot at, or -1. Armour first for a tank, thin skins and men for machine guns, aircraft for flak. */

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Game } from './game';
-import { LOAD } from './game';
+import { LOAD, ROUNDS } from './game';
 import type { Settings } from './settings';
 import type { FlightMode } from './physics';
 import { STORES, type Reaper } from './reaper';
@@ -98,7 +98,7 @@ export class Osd {
     if (g.reaper) { this.pod(g, g.reaper, cam, s, blink); return; }
     if (g.video < 0.12 && Math.sin(t * 31) > 0) return;
     this.targets(g, cam, lens, s); const amber = AMBER, war = sideOf(g.mission) === 'war';
-    if (g.camMode === 'nose') { this.line([[cx - 17 * k, cy], [cx - 6 * k, cy]]); this.line([[cx + 6 * k, cy], [cx + 17 * k, cy]]); this.line([[cx, cy + 6 * k], [cx, cy + 13 * k]]); }
+    if (g.camMode === 'nose') { this.line([[cx - 17 * k, cy], [cx - 6 * k, cy]]); this.line([[cx + 6 * k, cy], [cx + 17 * k, cy]]); this.line([[cx, cy + 6 * k], [cx, cy + 13 * k]]); if (g.type === 'tusker') { const c = this.g; for (const [col, w] of [['rgba(0,0,0,.75)', 4.6], [g.rounds ? AMBER : RED, 2]] as const) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(cx, cy, 30 * k, 0, 7); c.stroke(); } } }
     else if (!g.flying) { this.line([[cx - 60 * k, cy], [cx - 14 * k, cy]]); this.line([[cx + 14 * k, cy], [cx + 60 * k, cy]]); this.line([[cx, cy - 60 * k], [cx, cy - 14 * k]]); this.line([[cx, cy + 14 * k], [cx, cy + 60 * k]]); }
     if (s.dropAid && g.type === 'dropper' && g.bombsLeft > 0 && !d.onGround) { const p = g.predict(), q = this.project(new THREE.Vector3(...p), cam, lens); if (q) { const c = this.g; for (const [col, w] of [['rgba(0,0,0,.75)', 4.6], [amber, 2]] as const) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(q[0], q[1], 13 * k, 0, 7); c.moveTo(q[0] + 3, q[1]); c.arc(q[0], q[1], 3, 0, 7); c.stroke(); } } }
     const cell = d.vbat / d.air.cells, lq = Math.round(Math.min(1, g.link) * 100), low = cell < 3.4 || d.soc < 0.15, agl = d.p[1] - g.w.ground(d.p[0], d.p[2]);
@@ -107,7 +107,7 @@ export class Osd {
     this.text(`${(d.speed * 3.6).toFixed(0).padStart(3)} KM/H`, m, cy); this.text(`${agl.toFixed(agl < 10 ? 1 : 0)} M`, W - m, cy, 'right');
     this.text(`${cell.toFixed(2)}V`, m, H - m - L, 'left', 24, low && blink ? red : '#fff'); this.text(`${d.vbat.toFixed(1)}V  ${d.current.toFixed(0)}A  ${d.mah.toFixed(0)}mAh`, m, H - m, 'left', 17);
     this.text(`LQ ${lq}%`, W - m, H - m - L, 'right', 24, lq < 50 && blink ? red : '#fff'); this.text(`THR ${Math.round(d.rcS[3] * 100)}%`, W - m, H - m, 'right', 17); this.text(mode === 'acro' ? 'ACRO' : mode === 'angle' ? 'ANGL' : 'ASST', cx, H - m, 'center', 20);
-    if (g.type === 'dropper') this.text('\u25BC'.repeat(g.bombsLeft) + '\u25BD'.repeat(LOAD - g.bombsLeft), cx, H - m - L * 1.1, 'center', 24, amber); else if (d.armed && war) this.text('LIVE', cx, H - m - L * 1.1, 'center', 20, amber);
+    if (g.type === 'dropper') this.text('\u25BC'.repeat(g.bombsLeft) + '\u25BD'.repeat(LOAD - g.bombsLeft), cx, H - m - L * 1.1, 'center', 24, amber); else if (g.type === 'tusker') { this.text(`GUN ${g.rounds}`, cx, H - m - L * 1.1, 'center', 22, g.rounds > ROUNDS * 0.2 || blink ? amber : red); this.text(`HULL ${Math.max(1, Math.round(g.hull * 100))}%`, m, H - m - L * 2.1, 'left', 20, g.hull > 0.65 ? '#fff' : g.hull > 0.35 ? amber : red); if (g.flightT < 8) this.text('HOLD SPACE OR THE RELEASE SWITCH TO FIRE', cx, H - m - L * 2.2, 'center', 14); } else if (d.armed && war) this.text('LIVE', cx, H - m - L * 1.1, 'center', 20, amber);
     const h = g.flying?.pad.p ?? g.w.home, D = Math.hypot(h[0] - d.p[0], h[2] - d.p[2]), R = d.matrix(), hd = Math.atan2(-R[2], -R[8]), rel = Math.atan2(h[0] - d.p[0], h[2] - d.p[2]) - hd; if (D > 12) { this.arrow(cx, m, -rel - Math.PI / 2, 11 * k, '#fff'); this.text(`${Math.round(D)}m`, cx, m + 24 * k, 'center', 16); }
     const w = [...warn]; if (!d.armed && !d.crashed && !g.guide) w.push(rad ? 'DISARMED' : 'DISARMED  PRESS ENTER'); if (low && d.armed) w.push('LAND NOW'); if (g.jam > 0.25) w.push('JAMMING'); else if (g.video < 0.45 && !d.crashed) w.push('WEAK SIGNAL'); if (d.vrs > 0.45 && d.armed && !d.onGround) w.push('PROP WASH'); if (Math.min(...d.eff) < 0.9 && !d.crashed) w.push('ROTOR DAMAGE'); if (g.rearming > 0) w.push(`REARMING ${Math.round(g.rearming * 100)}%`);
     w.forEach((x, i) => { if (blink || x.startsWith('REARM') || x.startsWith('DISARMED')) this.text(x, cx, cy + (74 + i * 28) * k, 'center', 21, x === 'DISARMED' || x.startsWith('DISARMED ') ? '#fff' : red); });

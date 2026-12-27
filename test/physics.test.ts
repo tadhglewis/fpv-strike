@@ -93,7 +93,7 @@ test('long noisy flight stays finite', () => {
   assert.ok([...d.p, ...d.v, ...d.w, ...d.q].every(Number.isFinite));
 });
 
-for (const type of ['strike', 'dropper', 'freestyle'] as const) {
+for (const type of ['strike', 'dropper', 'freestyle', 'tusker'] as const) {
   test(`${type}: full stick takeoff in angle mode flies away instead of tipping over`, () => {
     const d = make(type, 0.09); d.mode = 'angle'; d.rc.throttle = 0; d.armed = true; run(d, 0.5);
     d.rc.throttle = 1; d.rc.pitch = 1; let minUp = 1; run(d, 2, () => { minUp = Math.min(minUp, d.matrix()[4]); });

@@ -12,13 +12,13 @@ export const DT = 1 / 1000;
 const G = 9.80665, RHO = 1.225, TAU = Math.PI * 2;
 export type Vec3 = [number, number, number];
 type Quad4 = [number, number, number, number];
-export type AirframeId = 'strike' | 'dropper' | 'freestyle';
+export type AirframeId = 'strike' | 'dropper' | 'freestyle' | 'tusker';
 export type FlightMode = 'acro' | 'angle' | 'assist';
 export interface Airframe {
   name: string; mass: number; payload: number; wheelbase: number; inertia: Vec3; payloadInertia: Vec3;
   kv: number; rMotor: number; iMax: number; propD: number; propP: number; ct: number; qRatio: number; jRotor: number;
   cells: number; capacity: number; rPack: number; cda: Vec3; h: number; radius: number; camTilt: number; propwash: number;
-  /** Rotors, 4 unless given, and how far the feet reach below the frame, m */ rotors?: 4 | 6; feet?: number;
+  /** Rotors, 4 unless given, and how far the feet reach below the frame, m */ rotors?: 4 | 6; feet?: number; /** Plated: hits wear it down instead of breaking it */ armoured?: boolean;
 }
 export interface Tune { rates: Record<'roll' | 'pitch' | 'yaw', Vec3>; throttleMid: number; throttleExpo: number; angleLimit: number; airmode: boolean }
 export interface Contact { n: Vec3; depth: number; what?: string; ref?: unknown }
@@ -33,7 +33,7 @@ const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 // The 7" strike quad follows published builds (2807 1300KV, ~1.2 kg + 1 kg payload). The dropper is a small heavy-lift
-// hexacopter: 13" props on low-KV motors, 8S, six munitions of 0.5 kg.
+// hexacopter: 13" props on low-KV motors, 8S, six munitions of 0.5 kg. The Tusker is a bigger one still, with plating and a cannon built in.
 export const AIRFRAMES: Record<AirframeId, Airframe> = {
   strike: {
     name: '7-inch strike', mass: 1.25, payload: 0.95, wheelbase: 0.295, inertia: [0.0088, 0.0150, 0.0098],
@@ -53,6 +53,13 @@ export const AIRFRAMES: Record<AirframeId, Airframe> = {
     payloadInertia: [0, 0, 0],
     kv: 1950, rMotor: 0.085, iMax: 48, propD: 0.1295, propP: 0.1092, ct: 0.125, qRatio: 0.0118, jRotor: 6.5e-6,
     cells: 6, capacity: 1.3, rPack: 0.019, cda: [0.013, 0.026, 0.009], h: 0.000024, radius: 0.13, camTilt: 30, propwash: 1,
+  },
+  tusker: {
+    name: 'Tusker attack drone', mass: 11.5, payload: 0, wheelbase: 0.920, inertia: [0.205, 0.240, 0.215],
+    payloadInertia: [0, 0, 0],
+    kv: 340, rMotor: 0.048, iMax: 80, propD: 0.3810, propP: 0.1397, ct: 0.108, qRatio: 0.0280, jRotor: 4.2e-4,
+    cells: 10, capacity: 24, rPack: 0.010, cda: [0.170, 0.260, 0.215], h: 0.00032, radius: 0.48, camTilt: 25, propwash: 0.6,
+    rotors: 6, feet: 0.2, armoured: true,
   },
 };
 

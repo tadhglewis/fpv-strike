@@ -10,7 +10,7 @@ A drone simulator and a full campaign, in your browser. Nothing to install.
 
 ![A strike drone chasing a car through city streets, a race through a warehouse, a tower block collapsing, a flip at sunset and a house being blown open](docs/media/hero.webp)
 
-**7 lessons · 8 race courses · 29 missions · 3 drones and a Reaper**<br>
+**7 lessons · 8 race courses · 29 missions · 4 drones and a Reaper**<br>
 Fly with your own EdgeTX or ELRS radio, a gamepad or the keyboard
 
 </div>
@@ -92,7 +92,7 @@ Wrecking a house costs you points, not the mission, so keep flying.
 | ![The strike drone skimming a field with its warhead slung underneath](docs/media/drone-strike.webp) | ![The dropper hovering as it releases a munition](docs/media/drone-dropper.webp) | ![The Reaper firing Hellfires high over farmland](docs/media/drone-reaper.webp) |
 | Fast and one-way. **You are the missile.** | Heavy and steady. Six bombs, then home to rearm. | Hellfires, guided bombs and a thermal camera. |
 
-The fourth is a freestyle quad, for lessons, racing and tricks.
+The fourth is the Tusker, a slow, armoured attack drone in three of the campaign missions. Fly it low at a target and hold the trigger to fire its cannon. Land on the pad for more rounds. The fifth is a freestyle quad, for lessons, racing and tricks.
 
 ## Everything comes down
 
@@ -125,7 +125,7 @@ Buildings break where you hit them and fall when nothing holds them up. For pure
 | A / D | Yaw | Bank |
 | Arrow keys | Pitch and roll | Aim the camera |
 | Enter | Arm / disarm | |
-| Space | Detonate / drop | Fire a Hellfire |
+| Space | Detonate / drop, or hold to fire the cannon | Fire a Hellfire |
 | B | | Drop a guided bomb |
 | M | Flight mode | Thermal view |
 | C | Change camera | See the aircraft |
