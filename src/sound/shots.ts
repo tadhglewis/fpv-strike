@@ -60,6 +60,8 @@ function collapse(at: Range, r: Rand) {
   for (let i = 0; i < 9; i++) { const a = 0.12 + (i + r()) * 0.21, g = 0.35 + r() * 0.65; t.bang(a, g, [['band', (1400 + r() * 1800) * k, 0.6, 0.018 + r() * 0.02], ['low', (420 + r() * 300) * k, 0.8, 0.05 + r() * 0.05], ['low', 120, 0.7, 0.1]], 0.001); }
   t.clip(1.8); if (!far) t.bits(0.1, 4.1, 260, 0.3, 500, 5200, 0.009, 0.6); t.hiss(0.6, 'band', { gain: 0.12, hz: 1700 * k, to: 700 * k, fall: 0.9, rise: 0.6, q: 0.6 }); return t.done();
 }
+/** The end of a long burst from the Warthog: the last rounds, then the growl rolling away over the fields */
+const strafeEnd = (r: Rand) => near(3, r, (t) => { for (let i = 0; i < 7; i++) t.bang(i / 66, 1 - i * 0.09, [['band', 480, 1, 0.006], ['band', 1700, 0.6, 0.004], ['low', 150, 0.8, 0.02]], 0.0006); t.clip(1.8).slaps(0.09, 0.6, 9, 0.3, 300, 1500, 0.03).roll(0.08, 2.4, 0.5, 900, 90); }, 32000);
 
 const near = (seconds: number, r: Rand, f: (t: Take) => void, sr = 44100) => { const t = new Take(seconds, sr, r); f(t); return t.done(); };
 /** Hits and knocks by what was struck */
@@ -102,6 +104,6 @@ const RANGES: Range[] = ['near', 'mid', 'far'], many = (key: string, n: number, 
 export const SHOTS: Job[] = [
   ...Object.entries(SMALL).flatMap(([k, [n, f]]) => many(k, n, ['whoosh', 'cough', 'gate', 'lap', 'finish', 'miss'].includes(k) ? 32000 : k === 'squelch' ? 22050 : 44100, f)),
   ...RANGES.flatMap((at) => [...Object.entries(GUNS).flatMap(([k, g]) => many(`${k}/${at}`, at === 'near' ? 6 : 3, RATE[at], (r) => gun(g, at, r))), ...(['small', 'mid', 'big'] as const).flatMap((s) => many(`${s}/${at}`, at === 'near' ? 3 : 2, RATE[at], (r) => blast(s, at, r))), ...(['launcher', 'rockets'] as const).flatMap((k) => many(`${k}/${at}`, 2, RATE[at], (r) => rush(k, at, r)))]),
-  ...many('hellfire', 1, 44100, (r) => rush('hellfire', 'near', r)), ...many('collapse/near', 2, 32000, (r) => collapse('near', r)), ...many('collapse/far', 1, 22050, (r) => collapse('far', r)),
+  ...many('hellfire', 1, 44100, (r) => rush('hellfire', 'near', r)), ...many('strafe/end', 2, 32000, strafeEnd), ...many('collapse/near', 2, 32000, (r) => collapse('near', r)), ...many('collapse/far', 1, 22050, (r) => collapse('far', r)),
   ...Object.entries(HITS).flatMap(([k, f]) => many(`hit/${k}`, 3, 44100, f)), ...[0, 1, 2, 3].flatMap((k) => many(`bird/${k}`, 2, 32000, (r) => chirp(r, k))),
 ];

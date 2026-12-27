@@ -29,7 +29,7 @@ const CREDITS: Record<string, { osm?: boolean; text: string }> = {
 /** The drones as the player knows them */
 const CRAFT: Record<string, { name: string; text: string }> = {
   strike: { name: '7-inch strike', text: 'Fast and one-way. Fly it into the target.' }, dropper: { name: 'Six-rotor dropper', text: 'Big and steady. Carries six munitions. Lands on the pad to rearm.' },
-  reaper: { name: 'MQ-9 Reaper', text: 'Circles high overhead with missiles, bombs and thermal.' }, freestyle: { name: '5-inch freestyle', text: 'Light, quick and tough.' },
+  reaper: { name: 'MQ-9 Reaper', text: 'Circles high overhead with missiles, bombs and thermal.' }, warthog: { name: 'Warthog', text: 'Attack plane. Slow and tough, with a gun for low strafing runs.' }, freestyle: { name: '5-inch freestyle', text: 'Light, quick and tough.' },
 };
 const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 /** Middle of the country at the front, which drifts east as it goes north */
@@ -192,8 +192,9 @@ export class Ui {
     const parts = [el('section', {}, el('h3', {}, 'Every drone'), keys([['W S', 'Climb and descend'], ['A D', 'Yaw'], ['↑ ↓', 'Pitch'], ['← →', 'Roll'], ['Enter', 'Arm or disarm'], ['M', 'Flight mode'], ['Esc', 'Pause']])),
       el('section', {}, el('h3', {}, 'Fly'), keys([['R', 'Back to the last gate or pad'], ['T', 'Start over'], ['C', 'View from behind']]), el('p', { className: 'dim' }, 'Assist holds height. Angle levels itself. Acro does what your sticks do and nothing else, and it is the one for flips.')),
       el('section', {}, el('h3', {}, 'War'), keys([['Space', 'Detonate, or drop'], ['C', 'Nose or belly camera'], ['R', 'Give up this drone']]), el('p', { className: 'dim' }, 'Strike drones go off on contact. Tanks are weak on the roof, the engine deck and square in the side.')),
-      el('section', {}, el('h3', {}, 'Reaper'), keys([['Arrows', 'Aim'], ['W S', 'Zoom'], ['A D', 'Bank'], ['Space', 'Hellfire'], ['B', 'Guided bomb'], ['M', 'Thermal'], ['C', 'Outside view'], ['R', 'Send it home']]))];
-    this.show('controls', el('div', { className: 'sheet wide' }, el('h2', {}, 'Controls'), el('p', {}, 'With a radio, the sticks fly and your switches arm, release and change mode. The keyboard always works.'), el('div', { className: 'cols' }, ...(war ? [el('div', { className: 'stack' }, parts[0], parts[2]), parts[3]] : [parts[0], parts[1]])), el('div', { className: 'row' }, el('button', { className: 'go', onclick: back }, 'Back'))));
+      el('section', {}, el('h3', {}, 'Reaper'), keys([['Arrows', 'Aim'], ['W S', 'Zoom'], ['A D', 'Bank'], ['Space', 'Hellfire'], ['B', 'Guided bomb'], ['M', 'Thermal'], ['C', 'Outside view'], ['R', 'Send it home']])),
+      el('section', {}, el('h3', {}, 'Warthog'), keys([['Arrows', 'Nose and bank'], ['W S', 'Speed'], ['A D', 'Rudder'], ['Space', 'Hold to fire'], ['C', 'Cockpit view'], ['R', 'Send it home']]))];
+    this.show('controls', el('div', { className: 'sheet wide' }, el('h2', {}, 'Controls'), el('p', {}, 'With a radio, the sticks fly and your switches arm, release and change mode. The keyboard always works.'), el('div', { className: 'cols' }, ...(war ? [el('div', { className: 'stack' }, parts[0], parts[2]), el('div', { className: 'stack' }, parts[3], parts[4])] : [parts[0], parts[1]])), el('div', { className: 'row' }, el('button', { className: 'go', onclick: back }, 'Back'))));
   }
   radio(back: () => void) {
     this.back = back; const inp = this.h.input, bars = el('div', { className: 'bars' }), rows = STICKS.map((k) => { const i = el('i'), v = el('span'); bars.append(el('span', {}, k[0].toUpperCase() + k.slice(1)), el('div', { className: 'bar' }, i), v); return { k, i, v }; }), sw = el('p', { className: 'dim' }), seen = el('p', { className: 'dim', style: 'white-space:pre-wrap;font-size:13px' }), line = el('div', {}, this.radioLine());

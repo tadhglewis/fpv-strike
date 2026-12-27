@@ -14,7 +14,7 @@ export const lap = (s: number) => `${Math.floor(s / 60)}:${(Math.floor(s % 60 * 
 
 /** What the world can keep count of. Medals for anything else stay hidden. */
 export const tracks = { homes: false };
-const stockOf = (m: MissionDef) => m.drones.strike + m.drones.dropper + (m.drones.reaper ?? 0);
+const stockOf = (m: MissionDef) => m.drones.strike + m.drones.dropper + (m.drones.reaper ?? 0) + (m.drones.warthog ?? 0);
 const hasFriends = (m: MissionDef) => m.units.some((u) => u.friend) || m.squads.some((s) => s.friend);
 const isWar = (m: MissionDef) => sideOf(m) === 'war';
 

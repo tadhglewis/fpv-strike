@@ -10,7 +10,7 @@ A drone simulator and a full campaign, in your browser. Nothing to install.
 
 ![A strike drone chasing a car through city streets, a race through a warehouse, a tower block collapsing, a flip at sunset and a house being blown open](docs/media/hero.webp)
 
-**7 lessons · 8 race courses · 29 missions · 3 drones and a Reaper**<br>
+**7 lessons · 8 race courses · 29 missions · 3 drones, a Reaper and a Warthog**<br>
 Fly with your own EdgeTX or ELRS radio, a gamepad or the keyboard
 
 </div>
@@ -92,7 +92,9 @@ Wrecking a house costs you points, not the mission, so keep flying.
 | ![The strike drone skimming a field with its warhead slung underneath](docs/media/drone-strike.webp) | ![The dropper hovering as it releases a munition](docs/media/drone-dropper.webp) | ![The Reaper firing Hellfires high over farmland](docs/media/drone-reaper.webp) |
 | Fast and one-way. **You are the missile.** | Heavy and steady. Six bombs, then home to rearm. | Hellfires, guided bombs and a thermal camera. |
 
-The fourth is a freestyle quad, for lessons, racing and tricks.
+Later in the campaign you also fly the **Warthog**, an attack plane. It is slower than the strike drone and far tougher, and its gun rakes the ground with exploding rounds on low strafing runs.
+
+For lessons, racing and tricks there is a freestyle quad.
 
 ## Everything comes down
 
@@ -133,6 +135,8 @@ Buildings break where you hit them and fall when nothing holds them up. For pure
 | V | Watch a replay, after you land or lose the drone | Watch a replay, after you leave |
 
 The Reaper flies itself. Let go of the arrows near a target and the camera locks on.
+
+The Warthog is flown with the arrows: left and right bank it, up and down move the nose. W and S set the speed and A and D the rudder. Dip the nose at a target and hold Space to fire. It levels out and pulls up by itself. C changes to the cockpit and R sends it home.
 
 </details>
 

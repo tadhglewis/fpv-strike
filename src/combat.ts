@@ -528,7 +528,7 @@ export class Combat {
   /** Flak shells reaching the place they were aimed at. */
   private burstPuffs(dt: number) {
     const g = this.g; for (let i = this.puffs.length - 1; i >= 0; i--) { const q = this.puffs[i]; if ((q.t -= dt) > 0) continue; this.puffs.splice(i, 1); if (g.phase !== 'fly') continue;
-      if (q.kind === 'drone' || q.kind === 'round') { const d = g.drone, m = flakMiss(d.p, q.at), shell = q.kind === 'drone'; /* a plain bullet has to touch it */ if (shell) { if (this.r() < 0.3) g.fx.puff(q.at, 0.45); if (m < 9) g.snd.flakBurst(q.at); } else if (m < 5) g.snd.nearMiss(d.p, m); if (g.reaper || d.crashed || m > flakReach(shell, this.jink) || this.now - this.flakT < 0.25) continue; this.flakT = this.now; g.flakHit(m, !shell); }
+      if (q.kind === 'drone' || q.kind === 'round') { const d = g.drone, m = flakMiss(d.p, q.at), shell = q.kind === 'drone'; /* a plain bullet has to touch it */ if (shell) { if (this.r() < 0.3) g.fx.puff(q.at, 0.45); if (m < 9) g.snd.flakBurst(q.at); } else if (m < 5) g.snd.nearMiss(d.p, m); if (g.reaper || d.crashed || m > flakReach(shell, this.jink) + (g.hog ? 2 : 0) /* a plane is a bigger thing to hit */ || this.now - this.flakT < 0.25) continue; this.flakT = this.now; g.flakHit(m, !shell); }
       else if (g.reaper) { if (q.kind === 'show') { g.fx.puff(q.at, 3.4); g.snd.flakBurst(q.at, true); } else g.reaperHit(0.07 + this.r() * 0.07); } }
   }
   /** Rocket truck: one long salvo at somewhere far off, then quiet while it reloads. */

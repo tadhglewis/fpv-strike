@@ -7,6 +7,7 @@ import type { World } from './world';
 import type { Effects } from './effects';
 import type { DroneModel } from './drone-model';
 import type { ReaperModel } from './reaper';
+import type { WarthogModel } from './warthog';
 import type { AirframeId } from './physics';
 import type { Clip } from './replay';
 import { Stage } from './replay-stage';
@@ -42,7 +43,7 @@ export class Replays {
   private get wanted() { return this.h.settings.replays !== false; }
 
   /** A new map has been loaded. */
-  open(w: World, fx: Effects, craft: Record<AirframeId, DroneModel>, plane: ReaperModel) { this.g = null; this.stage.open(w, fx, craft, plane); }
+  open(w: World, fx: Effects, craft: Record<AirframeId, DroneModel>, plane: ReaperModel, hog: WarthogModel) { this.g = null; this.stage.open(w, fx, craft, plane, hog); }
   /** Once a frame, before the game moves. Returns how much game time the replay moved on by. */
   frame(g: Game | null, paused: boolean, dt: number): number {
     if (g !== this.g) { this.g = g; this.row = null; this.stage.attach(g); } this.paused = paused; this.stage.off = !this.wanted; this.offer(); if (this.row) this.fill(this.row); if (!this.on) return 0;

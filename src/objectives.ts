@@ -41,7 +41,7 @@ export class Director {
   private enter(i: number) {
     const s = this.stages[this.i = i], g = this.g; this.t = 0; this.prog = s.goals.map(() => 0); this.done = s.goals.map(() => false); this.gate = 0; this.version++;
     for (const t of s.spawn ?? []) g.reveal(t); for (const t of s.go ?? []) for (const u of this.units(t)) u.held = false;
-    if (s.grant) { g.stock.strike += s.grant.strike ?? 0; g.stock.dropper += s.grant.dropper ?? 0; g.stock.reaper += s.grant.reaper ?? 0; }
+    if (s.grant) { g.stock.strike += s.grant.strike ?? 0; g.stock.dropper += s.grant.dropper ?? 0; g.stock.reaper += s.grant.reaper ?? 0; g.stock.warthog += s.grant.warthog ?? 0; }
     for (const t of s.move ?? []) for (const u of this.units(t)) if (!u.out) this.relocate(u);
     for (const c of s.chase ?? []) { const to = this.units(c.to)[0]; if (to) for (const u of this.units(c.tag)) if (!u.out) u.driveTo(to.pos); }
     for (const t of s.stop ?? []) for (const u of this.units(t)) u.held = true; if (s.truce) g.combat.truce(); for (const o of s.order ?? []) this.order(o.tag, o.to, o.via);

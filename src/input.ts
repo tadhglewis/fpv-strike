@@ -17,6 +17,7 @@ export interface Controls extends Record<Stick, number> {
   events: SwitchEvent[]; source: 'radio' | 'keyboard'; id?: string; centering: boolean;
   /** current position of latching switches; absent when unmapped or momentary */
   switches: Partial<Record<SwitchName, boolean>>;
+  /** The fire switch, or Space, is held down right now */ held?: boolean;
 }
 interface InputEvents { key: string; connect: Gamepad; disconnect: Gamepad }
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -104,7 +105,7 @@ export class Input {
 
   // Called once per frame. Returns stick state plus edge-triggered switch events.
   read(dt: number): Controls {
-    const pad = this.pad(), out: Controls = { switches: {}, events: [], source: 'keyboard', roll: 0, pitch: 0, yaw: 0, throttle: 0, centering: true };
+    const pad = this.pad(), out: Controls = { switches: {}, events: [], source: 'keyboard', roll: 0, pitch: 0, yaw: 0, throttle: 0, centering: true, held: this.keys.has('Space') };
     if (this.wizard) this.wizard.update(pad, dt);
     if (pad && !this.useKeyboard) {
       const c = this.config(pad)!;
@@ -116,7 +117,7 @@ export class Input {
       }
       for (const k of SWITCHES) {
         const s = c.switches[k]; if (!s) continue;
-        const on = Input.switchOn(pad, s), key = pad.id + k;
+        const on = Input.switchOn(pad, s), key = pad.id + k; if (k === 'fire' && on) out.held = true;
         if (this.swPrev[key] !== undefined && on !== this.swPrev[key]) out.events.push({ name: k, on, momentary: !!s.momentary });
         this.swPrev[key] = on; if (!s.momentary) out.switches[k] = on;
       }

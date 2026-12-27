@@ -26,6 +26,10 @@ const LOOPS: Record<string, [seconds: number, sr: number, f: (l: Loop) => void]>
   turbine: [2, 32000, (l) => { l.hiss('band', 2300, 0.4, 2.2).hiss('band', 620, 0.5, 1.1).tone(1760, 0.05).tone(2215, 0.035).tone(104, 0.16).tone(208, 0.09).tone(312, 0.05); }],
   /** Pusher propeller heard from the outside */
   turboprop: [2, 22050, (l) => { l.tone(106, 0.5).tone(212, 0.24).tone(318, 0.12).tone(107, 0.3).tone(424, 0.05).hiss('low', 700, 0.22).hiss('band', 1300, 0.08, 1.4); }],
+  /** Two fan engines, howling a little */
+  jet: [3, 32000, (l) => { l.hiss('low', 380, 1).hiss('band', 1500, 0.4, 0.8).hiss('band', 3400, 0.1, 1.4).tone(690, 0.09).tone(697, 0.07).tone(1385, 0.04); }],
+  /** The Warthog's gun: 66 rounds a second, too fast to tell apart, so what is left is one long tearing growl */
+  strafe: [2, 32000, (l) => { const n = 132, at = Array.from({ length: n }, (_, i) => ({ at: (i + (l.r() - 0.5) * 0.16) / n, gain: 0.75 + 0.5 * l.r(), fall: 0.0045 })); l.add(l.pushes(at.map((a) => ({ ...a, at: (a.at + 1) % 1, fall: 0.011 }))), 'low', 150, 1).add(l.knocks(at.map((a) => ({ ...a, at: (a.at + 1) % 1 }))), 'band', 480, 1.25, 0.7).add(l.knocks(at.map((a) => ({ ...a, at: (a.at + 1) % 1, fall: 0.0028 }))), 'band', 1700, 0.8, 0.6).hiss('band', 900, 0.22, 0.6); }],
   fire: [3.4, 32000, (l) => { const at = Array.from({ length: 74 }, () => ({ at: l.r(), gain: l.r() ** 2.4, fall: 0.0015 + l.r() * 0.005 })); l.add(l.knocks(at), 'band', 2200, 1.4, 0.8).add(l.knocks(at.filter((_, i) => i % 5 === 0).map((a) => ({ ...a, fall: 0.02 }))), 'low', 700, 0.9).hiss('low', 210, 0.6, 0.7, (u) => 0.7 + 0.3 * Math.sin(u * TAU * 3) * Math.sin(u * TAU * 5)).hiss('band', 900, 0.07, 0.6); }],
   /** Shell or bomb on its way down, and a rocket motor */
   fall: [1.6, 32000, (l) => { l.hiss('band', 1150, 1, 5).hiss('band', 620, 0.6, 2).hiss('high', 3200, 0.05); }], motor: [1.6, 32000, (l) => { l.hiss('low', 900, 1).hiss('band', 1500, 0.4, 1.2).hiss('low', 160, 0.9); }],

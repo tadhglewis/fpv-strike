@@ -11,12 +11,12 @@ export type Store = 'agm' | 'gbu';
 export const STORES: Record<Store, { name: string; load: number; size: number; lethal: number }> = { agm: { name: 'AGM-114', load: 8, size: 7, lethal: 11 }, gbu: { name: 'GBU-12', load: 2, size: 40, lethal: 34 } };
 
 /** A tapered wing or tail surface, root at the origin, running out along +x. The leading edge faces -z. */
-function foil(len: number, c0: number, c1: number, thick: number, sweep: number) {
+export function foil(len: number, c0: number, c1: number, thick: number, sweep: number) {
   const pos: number[] = [], ix: number[] = [], N = 10, U = [1, 0.7, 0.4, 0.18, 0.05, 0, 0.05, 0.18, 0.4, 0.7]; for (let i = 0; i <= N; i++) { const f = i / N, c = c0 + (c1 - c0) * f; U.forEach((u, j) => pos.push(len * f, (j < 5 ? 1 : j > 5 ? -0.55 : 0) * thick * c * 1.5 * (Math.sqrt(u) - u) * 1.35 + 0.004 * (j < 5 ? 1 : -1), sweep * f + (u - 0.3) * c)); }
   const n = U.length; for (let i = 0; i < N; i++) for (let j = 0; j < n; j++) { const a = i * n + j, b = i * n + (j + 1) % n; ix.push(a, a + n, b, b, a + n, b + n); } for (let j = 1; j < n - 1; j++) ix.push(N * n, N * n + j, N * n + j + 1);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); return g;
 }
-const mirror = (g: THREE.BufferGeometry) => { const m = g.toNonIndexed(), p = m.getAttribute('position'); for (let i = 0; i < p.count; i += 3) { const a = [0, 1, 2].map((k) => [-p.getX(i + k), p.getY(i + k), p.getZ(i + k)]); [a[0], a[2], a[1]].forEach((q, k) => p.setXYZ(i + k, q[0], q[1], q[2])); } m.computeVertexNormals(); return m; };
+export const mirror = (g: THREE.BufferGeometry) => { const m = g.toNonIndexed(), p = m.getAttribute('position'); for (let i = 0; i < p.count; i += 3) { const a = [0, 1, 2].map((k) => [-p.getX(i + k), p.getY(i + k), p.getZ(i + k)]); [a[0], a[2], a[1]].forEach((q, k) => p.setXYZ(i + k, q[0], q[1], q[2])); } m.computeVertexNormals(); return m; };
 /** Guided missile or bomb, nose along -z. */
 export function storeModel(mats: Mats, kind: Store): THREE.Group {
   const k = new Kit(); if (kind === 'agm') { k.cyl('olive', 0.09, 1.35, 0, 0, 0.05, 'z', 14); k.geo('glass', new THREE.SphereGeometry(0.088, 14, 8), 0, 0, -0.63); for (const z of [-0.2, 0.62]) for (let i = 0; i < 4; i++) k.box('dark', 0.34, 0.008, 0.16, 0, 0, z, { rz: i * Math.PI / 4 * 2 + 0.785 }); k.box('white', 0.183, 0.01, 0.03, 0, 0, -0.35); }

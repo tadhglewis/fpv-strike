@@ -55,15 +55,18 @@ export class Sound {
   private eye = [0, 0, 0];
   private dist(p: At) { const e = this.ear; return e.fixed ?? Math.hypot(p[0] - e.p[0], p[1] - e.p[1], p[2] - e.p[2]); }
 
-  /** Once a frame. `noise` 0..1 is how bad the video link is. `remote`: flown from a ground station, so there is no wind in the microphone */
-  update(d: Drone | null, noise: number, remote = false) { try { this.run(d, noise, remote); } catch (e) { /* the game goes on without sound */ if (!this.broken) { this.broken = true; console.error('sound', e); } } }
+  /** Once a frame. `noise` 0..1 is how bad the video link is. `remote`: flown from a ground station, so there is no wind in the microphone. `plane`: flying the Warthog instead of a drone, and whether its gun is going */
+  update(d: Drone | null, noise: number, remote = false, plane: { firing: boolean; power: number } | null = null) { try { this.run(d, noise, remote, plane); } catch (e) { /* the game goes on without sound */ if (!this.broken) { this.broken = true; console.error('sound', e); } } }
   private broken = false;
-  private run(d: Drone | null, noise: number, remote: boolean) {
+  private burst = false;
+  private run(d: Drone | null, noise: number, remote: boolean, plane: { firing: boolean; power: number } | null) {
     const c = this.ctx; if (!c) return; const t = c.currentTime, dt = clamp(t - this.t, 0, 0.1); this.t = t; this.jam = noise; if (t - this.seenAt > 1) this.view = remote ? 'station' : d ? 'onboard' : 'ground'; const station = remote || this.ears.from === 'station' || this.view === 'station', view: View = station ? 'station' : this.view, set = (p: AudioParam, v: number, k: number) => p.setTargetAtTime(v, t, k);
-    this.motors.update(station ? null : d, view); set(this.remote.frequency, station ? 1300 : 20000, 0.1); set(this.far.gain, station ? 0.42 : 1, 0.1); set(this.fx.gain, this.paused ? 0.3 : 1, 0.1); set(this.motorBus.gain, this.paused || this.menu ? 0 : this.at.war && !station ? 1.6 : 1, 0.1); set(this.own.gain, this.at.war ? 0.6 : 0.4, 0.1); // guns are loud, so on the war side motors and engines have to be too
+    this.motors.update(station || plane ? null : d, view); set(this.remote.frequency, station ? 1300 : 20000, 0.1); set(this.far.gain, station ? 0.42 : 1, 0.1); set(this.fx.gain, this.paused ? 0.3 : 1, 0.1); set(this.motorBus.gain, this.paused || this.menu ? 0 : this.at.war && !station ? 1.6 : 1, 0.1); set(this.own.gain, this.at.war ? 0.6 : 0.4, 0.1); // guns are loud, so on the war side motors and engines have to be too
     if (!this.paused) this.crowd.update(this.ear, dt); if (this.ear.m && this.ear.fixed === null) for (let i = this.moving.length - 1; i >= 0; i--) { const q = this.moving[i]; if (q.to < t) { this.moving[i] = this.moving[this.moving.length - 1]; this.moving.pop(); continue; } const b = bearing(this.ear.m, q.p, this.ear.p); if (Math.abs(b.pan - q.was) < 0.02) continue; q.was = b.pan; set(q.pan.pan, b.pan, 0.04); set(q.low.frequency, q.top * (1 - 0.45 * b.behind), 0.05); }
-    this.level('static', this.link, clamp(noise) * 0.085 + (station && d ? 0.008 : 0), 0.03); this.level('turboprop', this.link, station && d && !this.paused ? (this.view === 'chase' ? 0.12 : 0.022) : 0, 0.3); this.backdrop(t, dt, d, station);
+    this.level('static', this.link, clamp(noise) * 0.085 + (station && d ? 0.008 : 0), 0.03); this.level('turboprop', this.link, station && d && !this.paused ? (this.view === 'chase' ? 0.12 : 0.022) : 0, 0.3); this.level('jet', this.own, plane ? (view === 'chase' ? 0.2 : 0.13) * (0.75 + 0.5 * plane.power) : 0, 0.3); this.strafe(!!plane?.firing); this.backdrop(t, dt, d, station);
   }
+  /** The Warthog's gun, for as long as the trigger is held, and the growl rolling away when it is let go */
+  private strafe(on: boolean) { this.level('strafe', this.own, on ? 1.35 : 0, on ? 0.012 : 0.025); if (this.burst && !on && !this.paused) this.plain('strafe/end', 0.8, this.own); if (on) this.bangT = this.t; this.burst = on; }
   private level(key: string, out: AudioNode, v: number, k: number) { let l = this.loops.get(key); const c = this.ctx!; if (!l) { if (v < 0.0005) return; const b = bank.get(key); if (!b) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g).connect(out); s.start(c.currentTime, Math.random() * b.duration); l = { s, g }; this.loops.set(key, l); } l.g.gain.setTargetAtTime(v, c.currentTime, k); }
   /** Air, leaves, birds, insects, the hum of a city, and on the war side guns beyond the horizon */
   private backdrop(t: number, dt: number, d: Drone | null, station: boolean) {

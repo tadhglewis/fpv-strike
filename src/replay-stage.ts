@@ -9,6 +9,7 @@ import type { Unit } from './unit';
 import type { Soldier } from './soldier';
 import type { DroneModel } from './drone-model';
 import type { ReaperModel } from './reaper';
+import type { WarthogModel } from './warthog';
 import type { AirframeId } from './physics';
 import type { Node } from './destruction';
 import type { TreeInst } from './trees';
@@ -18,10 +19,10 @@ import { POSES, type PoseId } from './figure';
 import { rayBox, sphereBox, type Box } from './kit';
 import { AFTER, BEFORE, Best, Director, hit, pose, RATE, rate, SLOTS, tape, Timeline, type Clip, type Hit, type Solid, type View } from './replay';
 
-/** What sits where on the tape: the drone, the Reaper, the spot it looks at, things in flight, then two places for each vehicle (body, turret) and one for each man */
+/** What sits where on the tape: the drone, the Reaper or the Warthog, the spot it looks at, things in flight, then two places for each vehicle (body, turret) and one for each man */
 export const DRONE = 0, PLANE = 1, AIM = 2, SHOTS = 3, CAST = 35; const FLYING = CAST - SHOTS, STRIDE = 1024;
 const TYPES: AirframeId[] = ['strike', 'dropper', 'freestyle'], POSE = Object.keys(POSES) as PoseId[], BUSY = ['', 'wave', 'work', 'crawl'] as const;
-const enum K { explode = 1, dust, mud, rubble, trail, spark, tracer, flash, kick, gun, backblast, puff, cloud }
+const enum K { explode = 1, dust, mud, rubble, trail, spark, tracer, flash, kick, gun, backblast, puff, cloud, shell }
 const Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), V = new THREE.Vector3(), W = new THREE.Vector3(), M = new THREE.Matrix4(), ONE = new THREE.Matrix4(), NONE = new THREE.Matrix4().makeScale(0, 0, 0);
 const away = (a: ArrayLike<number>, x: number, y: number, z: number) => Math.hypot(a[0] - x, a[1] - y, a[2] - z);
 
@@ -61,7 +62,7 @@ interface Kept { units: { u: Unit; look: Look; up: THREE.Object3D | null; rolled
 
 export class Stage {
   tape = tape(); best = new Best(); /** The last hit worth seeing, until it is seen */ fresh: Clip | null = null; /** Turned off in the settings: nothing is written down */ off = false;
-  private g: Game | null = null; private w!: World; private fx!: Effects; private craft: Record<AirframeId, DroneModel> | null = null; private plane: ReaperModel | null = null; private raw!: Effects['update'];
+  private g: Game | null = null; private w!: World; private fx!: Effects; private craft: Record<AirframeId, DroneModel> | null = null; private plane: ReaperModel | null = null; private hog: WarthogModel | null = null; private raw!: Effects['update'];
   private last = -1; private deep = 0; private n = CAST; private tracks: Track[] = []; private slot = new Map<object, Track>();
   private shot = new Map<object, number>(); private who: (THREE.Object3D | null)[] = Array(SLOTS).fill(null); private seenAt = new Float64Array(FLYING); private from = new Float64Array(FLYING * 3); private mine = new Uint8Array(FLYING);
   private moments: Moment[] = Array.from({ length: 4 }, () => ({ open: false, hit: hit(), pts: 0 })); private kills = 0; private score = 0; private fast = 0; private resets = 0; private gate = 0; private trick: object | null = null;
@@ -71,15 +72,15 @@ export class Stage {
   get bytes() { return this.tape.bytes + this.best.bytes; }
 
   /** A new map: listen in on its effects, its ground and its buildings. They live as long as the map does. */
-  open(w: World, fx: Effects, craft: Record<AirframeId, DroneModel> | null = null, plane: ReaperModel | null = null) {
-    this.w = w; this.fx = fx; this.craft = craft; this.plane = plane; this.attach(null); this.listen(fx); const T = w.terrain, scorch = T.addScorch.bind(T); T.addScorch = (x, z, r) => { if (this.g && !this.on) { this.marks.push({ x, z, t: this.g.time }); if (this.marks.length > 24) this.marks.shift(); } scorch(x, z, r); };
+  open(w: World, fx: Effects, craft: Record<AirframeId, DroneModel> | null = null, plane: ReaperModel | null = null, hog: WarthogModel | null = null) {
+    this.w = w; this.fx = fx; this.craft = craft; this.plane = plane; this.hog = hog; this.attach(null); this.listen(fx); const T = w.terrain, scorch = T.addScorch.bind(T); T.addScorch = (x, z, r) => { if (this.g && !this.on) { this.marks.push({ x, z, t: this.g.time }); if (this.marks.length > 24) this.marks.shift(); } scorch(x, z, r); };
     const D = w.destruction; if (D) { D.onBreak = (n) => { if (this.g && !this.on) this.breaks.push({ n, t: this.g.time }); }; this.pools = [...D.pools.keys()]; this.born = new Float64Array(this.pools.length * STRIDE).fill(-1); this.stamp = new Uint32Array(this.pools.length * STRIDE); }
   }
   /** Start on a mission, or stop with null. */
   attach(g: Game | null) {
     if (g === this.g) return; if (this.on) this.end(); this.g = g; this.tape.clear(); this.best.clear(); this.fresh = null; this.last = -1; this.n = CAST; this.tracks = []; this.slot.clear(); this.shot.clear(); this.who.fill(null); this.seenAt.fill(-99); this.breaks = []; this.trees = []; this.marks = []; this.fires = []; this.born.fill(-1); this.stamp.fill(0); this.count = 0; for (const m of this.moments) m.open = false; if (!g) return;
     this.kills = g.kills; this.score = g.score; this.resets = g.flying?.resets ?? 0; this.gate = g.flying?.run?.gate ?? 0; this.trick = g.flying?.style?.last ?? null;
-    const blast = g.blast.bind(g); g.blast = (p, size, lethal, direct, by = 'you') => { if (by === 'you' && !this.on && !this.off) this.struck(p, size); blast(p, size, lethal, direct, by); };
+    const blast = g.blast.bind(g); g.blast = (p, size, lethal, direct, by = 'you') => { if (by === 'you' && !this.on && !this.off) this.struck(p, size); blast(p, size, lethal, direct, by); }; const land = g.shellLands.bind(g); g.shellLands = (h) => { if (!this.on && !this.off) this.raked(h.p); land(h); };
     const D = this.w.destruction; if (D) { const fall = D.onFall; D.onFall = (at, volume, id) => { const m = this.near(at[0], at[1], at[2], 45); if (m) m.hit.fell += volume; fall(at, volume, id); }; }
     const C = this.w.city; if (C) { const fall = C.onFall; C.onFall = (at, volume, r, within, o) => { const m = this.near(at[0], at[1], at[2], 45 + r); if (m) m.hit.fell += volume; fall(at, volume, r, within, o); }; }
   }
@@ -88,12 +89,13 @@ export class Stage {
 
   /** Every effect goes onto the tape on its way to the screen. Fires last longer, so they have a list of their own. */
   private listen(fx: Effects) {
-    const S = this, o = { explode: fx.explode, dust: fx.dust, mud: fx.mud, rubble: fx.rubble, trail: fx.trail, spark: fx.spark, tracer: fx.tracer, flash: fx.flash, kick: fx.kick, gun: fx.gun, backblast: fx.backblast, puff: fx.puff, cloud: fx.cloud, burn: fx.burn, update: fx.update }; this.raw = o.update.bind(fx);
+    const S = this, o = { explode: fx.explode, dust: fx.dust, mud: fx.mud, rubble: fx.rubble, trail: fx.trail, spark: fx.spark, tracer: fx.tracer, flash: fx.flash, kick: fx.kick, gun: fx.gun, backblast: fx.backblast, puff: fx.puff, cloud: fx.cloud, shell: fx.shell, burn: fx.burn, update: fx.update }; this.raw = o.update.bind(fx);
     const mark = (k: K, a = 0, b = 0, c = 0, d = 0, e = 0, f = 0, g = 0, h = 0) => { if (S.g && !S.on && !S.off && !S.deep) S.tape.mark(S.g.time, k, a, b, c, d, e, f, g, h); };
     fx.explode = (p, size, g = true) => { mark(K.explode, p[0], p[1], p[2], size, g ? 1 : 0); o.explode.call(fx, p, size, g); }; fx.dust = (x, y, z, k, vx = 0, vz = 0) => { mark(K.dust, x, y, z, k, vx, vz); o.dust.call(fx, x, y, z, k, vx, vz); }; fx.mud = (x, y, z, a, b, c) => { mark(K.mud, x, y, z, a, b, c); o.mud.call(fx, x, y, z, a, b, c); };
     fx.rubble = (p, k) => { mark(K.rubble, p[0], p[1], p[2], k); o.rubble.call(fx, p, k); }; fx.trail = (p, k = 1) => { mark(K.trail, p[0], p[1], p[2], k); o.trail.call(fx, p, k); }; fx.spark = (p, n = 8) => { mark(K.spark, p[0], p[1], p[2], n); o.spark.call(fx, p, n); }; fx.puff = (p, k) => { mark(K.puff, p[0], p[1], p[2], k); o.puff.call(fx, p, k); };
     fx.tracer = (a, d, l, ours = false, k = 1) => { mark(K.tracer, a[0], a[1], a[2], d[0], d[1], d[2], l, ours ? k : -k); o.tracer.call(fx, a, d, l, ours, k); }; fx.flash = (a, d, k) => { mark(K.flash, a[0], a[1], a[2], d[0], d[1], d[2], k); o.flash.call(fx, a, d, k); }; fx.kick = (x, y, z, k) => { mark(K.kick, x, y, z, k); o.kick.call(fx, x, y, z, k); };
     fx.cloud = (p, v, k) => { mark(K.cloud, p[0], p[1], p[2], v[0], v[1], v[2], k); o.cloud.call(fx, p, v, k); };
+    fx.shell = (p, g = true) => { mark(K.shell, p[0], p[1], p[2], g ? 1 : 0); o.shell.call(fx, p, g); };
     fx.gun = (a, d) => { mark(K.gun, a[0], a[1], a[2], d[0], d[1], d[2]); S.deep++; o.gun.call(fx, a, d); S.deep--; }; fx.backblast = (a, yaw, k = 1) => { mark(K.backblast, a[0], a[1], a[2], yaw, k); o.backblast.call(fx, a, yaw, k); };
     fx.burn = (x, y, z, size, fire, seconds = 1e9, follow) => { if (S.g && !S.on) { if (S.fires.length > 255) S.fires.shift(); S.fires.push({ x, y, z, size, fire, t: S.g.time, seconds, follow }); } return o.burn.call(fx, x, y, z, size, fire, seconds, follow); };
     fx.update = (dt, cam) => { o.update.call(fx, dt, cam); if (!S.on) S.tick(); }; // the last thing the game does each step, once everything has moved
@@ -101,7 +103,7 @@ export class Stage {
   /** Set off one effect from the tape */
   private play = (kind: number, A: Float32Array, i: number) => {
     const fx = this.fx, p: Vec3 = [A[i], A[i + 1], A[i + 2]], d: Vec3 = [A[i + 3], A[i + 4], A[i + 5]]; switch (kind as K) { case K.explode: fx.explode(p, d[0], d[1] > 0); break; case K.dust: fx.dust(...p, ...d); break; case K.mud: fx.mud(...p, ...d); break; case K.rubble: fx.rubble(p, d[0]); break; case K.trail: fx.trail(p, d[0]); break; case K.spark: fx.spark(p, d[0]); break;
-      case K.tracer: fx.tracer(p, d, A[i + 6], A[i + 7] > 0, Math.abs(A[i + 7])); break; case K.flash: fx.flash(p, d, A[i + 6]); break; case K.kick: fx.kick(...p, d[0]); break; case K.gun: fx.gun(p, d); break; case K.backblast: fx.backblast(p, d[0], d[1]); break; case K.puff: fx.puff(p, d[0]); break; case K.cloud: fx.cloud(p, d, A[i + 6]); break; }
+      case K.tracer: fx.tracer(p, d, A[i + 6], A[i + 7] > 0, Math.abs(A[i + 7])); break; case K.flash: fx.flash(p, d, A[i + 6]); break; case K.kick: fx.kick(...p, d[0]); break; case K.gun: fx.gun(p, d); break; case K.backblast: fx.backblast(p, d[0], d[1]); break; case K.puff: fx.puff(p, d[0]); break; case K.cloud: fx.cloud(p, d, A[i + 6]); break; case K.shell: fx.shell(p, d[0] > 0); break; }
   };
 
   private track(x: object, u: Unit | null, s: Soldier | null): Track | null {
@@ -113,7 +115,7 @@ export class Stage {
   }
   private tick() {
     const g = this.g; if (!g || this.off) return; const t = g.time; this.events(g, t); this.fast = g.drone.speed; if (t - this.last < 1 / RATE - 0.004) return; this.last = t; const F = this.tape; F.begin(t);
-    const d = g.drone, R = g.reaper; if (g.phase === 'fly') { if (R) { Q.setFromEuler(E.set(0, R.yaw, R.bank, 'YXZ')); F.put(PLANE, R.p[0], R.p[1], R.p[2], Q.x, Q.y, Q.z, Q.w, R.left.agm, R.left.gbu); F.put(AIM, R.aim[0], R.aim[1], R.aim[2], 0, 0, 0, 1); } else F.put(DRONE, d.p[0], d.p[1], d.p[2], d.q[0], d.q[1], d.q[2], d.q[3], TYPES.indexOf(g.type as AirframeId), g.bombsLeft, Math.min(255, d.om.reduce((a, b) => a + b, 0) / d.n / 16)); }
+    const d = g.drone, R = g.reaper; if (g.phase === 'fly') { if (R) { Q.setFromEuler(E.set(0, R.yaw, R.bank, 'YXZ')); F.put(PLANE, R.p[0], R.p[1], R.p[2], Q.x, Q.y, Q.z, Q.w, R.left.agm, R.left.gbu); F.put(AIM, R.aim[0], R.aim[1], R.aim[2], 0, 0, 0, 1); } else if (g.hog) { const { p, q, firing } = g.hog; F.put(PLANE, p[0], p[1], p[2], q.x, q.y, q.z, q.w, 0, 0, 1, firing ? 1 : 0); } else F.put(DRONE, d.p[0], d.p[1], d.p[2], d.q[0], d.q[1], d.q[2], d.q[3], TYPES.indexOf(g.type as AirframeId), g.bombsLeft, Math.min(255, d.om.reduce((a, b) => a + b, 0) / d.n / 16)); }
     for (let i = 0; i < g.bombs.length; i++) if (g.bombs[i].mesh) this.lane(g.bombs[i].mesh, t, true); if (R) for (let i = 0; i < R.shots.length; i++) this.lane(R.shots[i].mesh, t, true); const C = g.combat.rounds; for (let i = 0; i < C.length; i++) { const m = C[i].mesh; if (m) this.lane(m, t, false); }
     for (let i = 0; i < g.units.length; i++) {
       const u = g.units[i], k = this.track(u, u, null); if (!k) continue; const G = u.group, s = sign(u); if (s !== k.sig || (k.again && t > k.again)) { k.again = s !== k.sig ? t + 0.25 : 0; k.sig = s; if (k.looks.length > 11) k.looks.splice(1, 1); k.looks.push(lookOf(u, t)); } k.out = u.out; k.speed = u.speed; if (!G.visible) continue;
@@ -135,6 +137,8 @@ export class Stage {
     else { let r = 60; for (let i = 0; i < FLYING; i++) { const o = this.who[SHOTS + i]; if (!o || !this.mine[i] || t - this.seenAt[i] > 0.12) continue; const d = away(p, o.position.x, o.position.y, o.position.z); if (d < r) { r = d; by = SHOTS + i; how = g.reaper ? 'shot' : 'drop'; far = away(p, this.from[i * 3], this.from[i * 3 + 1], this.from[i * 3 + 2]); } } if (by > 0) this.seenAt[by - SHOTS] = Math.min(this.seenAt[by - SHOTS], t - 0.2); }
     const m = this.near(p[0], p[1], p[2], 30); if (m && t - m.hit.t < 1.5) { m.hit.size = Math.max(m.hit.size, size); return; } if (by < 0) return; const n = this.start(how, p, t, by, by === DRONE ? this.fast : 0); if (n) { n.hit.size = size; n.hit.far = far; }
   }
+  /** Rounds from the Warthog's gun landing. Those that follow close by belong to the same run. */
+  private raked(p: Vec3) { const g = this.g!, t = g.time, m = this.near(p[0], p[1], p[2], 30); if ((m && t - m.hit.t < 1.5) || !g.hog) return; const n = this.start('shot', p, t, PLANE, 0); if (n) { n.hit.size = 1; n.hit.far = away(p, ...g.hog.p); } }
   /** A trick, a gap or a gate. One straight after another belongs to the same moment. */
   private feat(how: Hit['how'], pts: number, t: number) { const d = this.g!.drone; for (const m of this.moments) if (m.open && Math.abs(t - m.hit.t) < 1.5) { m.hit.pts += pts; if (pts > m.pts || (how !== 'gate' && m.hit.how === 'gate')) { m.pts = pts; m.hit.how = how; m.hit.t = t; m.hit.at = [...d.p]; } return; } const m = this.start(how, d.p, t, DRONE, d.speed); if (m) m.hit.pts = m.pts = pts; }
   private events(g: Game, t: number) {
@@ -176,7 +180,7 @@ export class Stage {
     const roam = H.how === 'trick' || H.how === 'gap' || H.how === 'gate', L = this.line = new Timeline(before, after, !roam && (H.fell > 40 || H.size >= 6), F.pose(H.by, H.t - 0.6, P)); this.s = 0; this.u = L.first; this.shotT = 0; const t0 = this.at = H.t + L.first; this.kept = this.keep(g, t0);
     const path = (u: number, out: Vec3) => { if ((!roam && u > 0.001) || H.by < 0 || !F.pose(H.by, H.t + u, P)) return false; out[0] = P.p[0]; out[1] = P.p[1]; out[2] = P.p[2]; return true; }, avoid: Vec3[] = []; for (const k of this.tracks) if (k.u) for (const u of [-0.5, 0.5, 1.6]) if (F.pose(k.slot, H.t + u, P) && away(H.at, P.p[0], P.p[1], P.p[2]) > 4 && away(H.at, P.p[0], P.p[1], P.p[2]) < 60) avoid.push([P.p[0], P.p[1] + 1.2, P.p[2]]);
     this.w.dynamic = []; const solid = new Walls(this.w, this.fallen(H.t - 0.5)); // vehicles are kept clear of by where they were, not where they are now
-    this.director = new Director(solid, path, H.at, H.size, { roam, avoid, wind: this.fx.wind, behind: H.how === 'shot' ? 7 : H.how === 'drop' ? 1.3 : 1.7 }); this.director.frame(L.shot(this.u), this.u, 0, 0, this.view); this.eye.set(...this.view.p);
+    this.director = new Director(solid, path, H.at, H.size, { roam, avoid, wind: this.fx.wind, behind: H.by === PLANE ? 21 : H.how === 'shot' ? 7 : H.how === 'drop' ? 1.3 : 1.7 }); this.director.frame(L.shot(this.u), this.u, 0, 0, this.view); this.eye.set(...this.view.p);
     this.w.city?.falls.rewind(g.time - t0);
     // Let smoke that was already in the air rise first
     this.place(t0, 0); this.eye.set(...H.at); for (let i = 0; i < 60; i++) { const a = t0 - 6 + i * 0.1; for (const f of this.fires) if (f.t <= a + 0.1 && (!i || f.t > a) && f.t + f.seconds > a) this.fx.burn(f.x, f.y, f.z, f.size, f.fire, f.t + f.seconds - a, f.follow); F.between(a, a + 0.1, this.play); this.raw(0.1, this.eye); } this.eye.set(...this.view.p); return true;
@@ -229,7 +233,8 @@ export class Stage {
   shoot(cam: THREE.PerspectiveCamera, dt: number) {
     const c = this.clip!, L = this.line!, H = c.hit, F = c.frames, P = this.spot, shot = L.shot(this.u); this.shotT = shot === this.view.shot ? this.shotT + dt : 0; const v = this.director!.frame(shot, this.u, this.shotT, dt, this.view); cam.position.set(...v.p); cam.up.set(0, 1, 0); cam.lookAt(...v.look); cam.updateMatrixWorld(); this.eye.copy(cam.position);
     const t = H.t + this.u; if (this.craft) { for (const m of Object.values(this.craft)) m.group.visible = false; if (F.pose(DRONE, t, P) && !(H.by === DRONE && H.how === 'strike' && this.u > 0)) { const m = this.craft[TYPES[P.aux[0]] ?? 'strike'], w = P.aux[2] * 16; m.group.visible = true; m.group.position.set(P.p[0], P.p[1], P.p[2]); m.group.quaternion.set(P.q[0], P.q[1], P.q[2], P.q[3]); m.ghost(false); m.damage([]); m.spin(new Array(6).fill(w), dt * 0.25, this.w.mats); m.bombs.forEach((b, i) => { b.visible = i < P.aux[1]; }); } }
-    if (this.plane) { this.plane.group.visible = false; if (F.pose(PLANE, t, P)) { E.setFromQuaternion(Q.set(P.q[0], P.q[1], P.q[2], P.q[3]), 'YXZ'); const p: Vec3 = [P.p[0], P.p[1], P.p[2]], yaw = E.y, bank = E.z, left = { agm: P.aux[0], gbu: P.aux[1] }; F.pose(AIM, t, P); this.plane.show(p, yaw, bank, [P.p[0], P.p[1], P.p[2]], left, dt * 0.25); } } return v;
+    if (this.hog) { this.hog.group.visible = false; if (F.pose(PLANE, t, P) && P.aux[2]) this.hog.show(P.p, Q.set(P.q[0], P.q[1], P.q[2], P.q[3]), P.aux[3] > 0, dt * 0.25); }
+    if (this.plane) { this.plane.group.visible = false; if (F.pose(PLANE, t, P) && !P.aux[2]) { E.setFromQuaternion(Q.set(P.q[0], P.q[1], P.q[2], P.q[3]), 'YXZ'); const p: Vec3 = [P.p[0], P.p[1], P.p[2]], yaw = E.y, bank = E.z, left = { agm: P.aux[0], gbu: P.aux[1] }; F.pose(AIM, t, P); this.plane.show(p, yaw, bank, [P.p[0], P.p[1], P.p[2]], left, dt * 0.25); } } return v;
   }
 
   /** Put everything back exactly as it was. The game carries on from where it stopped. */
@@ -238,7 +243,7 @@ export class Stage {
     for (const { u, look, up, rolled } of K.units) { const T = u.model.turret; if (rolled) u.model.rig?.drive(u.driver!.steer, -rolled, -rolled, -rolled); if (T && up && T.parent !== up) up.add(T); dress(look, true); const k = this.slot.get(u); if (k) k.worn = null; }
     for (const m of K.men) { const { s } = m, B = s.body; s.root.position.copy(m.p); s.root.quaternion.copy(m.q); s.root.visible = m.seen; B.pose = m.pose; B.busy = m.busy; B.pitch = m.pitch; B.kick = m.kick; B.tube = m.tube; B.feet[0] = m.feet[0]; B.feet[1] = m.feet[1]; [B.rifle.visible, B.launcher.visible, B.round.visible] = m.hands; if (s.dropped) s.dropped.visible = m.lost; if (s.out) B.legs('Idle'); B.snap(); B.update(0); B.kick = m.kick; }
     for (const q of K.trees) { q.t.fall = q.fall; q.t.spin = q.spin; } for (const q of K.burns) q.v.z = q.r; for (const { o, up, p, q, seen } of K.shots) { if (!up) o.removeFromParent(); o.position.copy(p); o.quaternion.copy(q); o.visible = seen; } this.fx.swap(K.air); this.w.dynamic = K.dynamic;
-    if (this.craft) for (const m of Object.values(this.craft)) m.group.visible = false; if (this.plane) this.plane.group.visible = false; this.kept = null; this.director = null; this.line = null; this.clip = null; this.on = this.done = false;
+    if (this.craft) for (const m of Object.values(this.craft)) m.group.visible = false; if (this.plane) this.plane.group.visible = false; if (this.hog) this.hog.group.visible = false; this.kept = null; this.director = null; this.line = null; this.clip = null; this.on = this.done = false;
   }
 }
 /** Changes whenever a vehicle may look different */

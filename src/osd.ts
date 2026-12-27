@@ -4,6 +4,7 @@ import { LOAD } from './game';
 import type { Settings } from './settings';
 import type { FlightMode } from './physics';
 import { STORES, type Reaper } from './reaper';
+import type { Warthog } from './warthog';
 import { sideOf } from './missions';
 import { clock, lap } from './progress';
 import { CAST } from './radio';
@@ -92,10 +93,20 @@ export class Osd {
     R.shots.forEach((x, i) => this.text(`${x.kind === 'agm' ? 'HELLFIRE' : 'BOMB'} IMPACT ${Math.ceil(R.time(x))}`, cx, H - m - L * (i + 1.2), 'center', 20, blink ? red : '#fff')); if (g.flightT < 14) this.text('ARROWS AIM   W/S ZOOM   SPACE HELLFIRE   B BOMB   M THERMAL   C VIEW', cx, H - m, 'center', 14); this.say(g, dir ? 0.29 : 0.2);
     const n = Math.atan2(R.aim[0] - R.p[0], R.aim[2] - R.p[2]) + Math.PI, c = this.g; c.save(); c.translate(cx, m); c.rotate(n); c.beginPath(); c.moveTo(0, -12 * k); c.lineTo(6 * k, 9 * k); c.lineTo(-6 * k, 9 * k); c.closePath(); c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.8)'; c.stroke(); c.fillStyle = '#fff'; c.fill(); c.restore(); this.text('N', cx, m + 24 * k, 'center', 15);
   }
+  /** Gunsight of the Warthog: a cross for the nose, and a ring where the rounds will land. */
+  private sight(g: Game, P: Warthog, cam: THREE.PerspectiveCamera, s: Settings, blink: boolean) {
+    const { W, H, k } = this, m = 34 * k, L = 28 * k, cx = W / 2, c = this.g; this.targets(g, cam, 0, s);
+    const d = P.dir, n = this.project(this.v.set(P.p[0] + d[0] * 900, P.p[1] + d[1] * 900, P.p[2] + d[2] * 900), cam, 0); if (n) { const [x, y] = n; this.line([[x - 26 * k, y], [x - 9 * k, y]]); this.line([[x + 9 * k, y], [x + 26 * k, y]]); this.line([[x, y - 9 * k], [x, y - 22 * k]]); }
+    const q = P.mark && this.project(this.v.set(...P.mark), cam, 0), ours = !!P.mark && [...g.units, ...g.squad].some((u) => u.ours && !u.out && Math.hypot(u.pos[0] - P.mark![0], u.pos[2] - P.mark![2]) < 9);
+    if (q) { const hue = ours ? RED : P.lock ? GREEN : AMBER, r = 21 * k; for (const [col, w] of [['rgba(0,0,0,.6)', 3.6], [hue, 1.8]] as const) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.moveTo(q[0] + 1, q[1]); c.arc(q[0], q[1], 1, 0, 7); c.stroke(); } if (ours) this.text('FRIENDLY, HOLD FIRE', q[0], q[1] + r + 16 * k, 'center', 17, RED); }
+    this.text('WARTHOG', m, m); const dir = this.tasks(g, s, blink); this.text(dir ? `STAGE ${dir.i + 1}` : `${g.primaries.total - g.primaries.left}/${g.primaries.total} TGT`, W - m, m, 'right'); this.text(`${g.score} PTS`, W - m, m + L, 'right', 17);
+    if (P.hp < 1) this.text(`HULL ${Math.max(0, Math.round(P.hp * 100))}%`, m, H - m - L * 2, 'left', 20, P.hp < 0.4 ? blink ? RED : '#fff' : AMBER); this.text(`${Math.round(P.speed * 3.6)} KM/H`, m, H - m - L, 'left', 22); this.text(`ALT ${Math.round(P.p[1] - g.w.ground(P.p[0], P.p[2]))} M`, m, H - m, 'left', 17);
+    this.text(`GUN  ${Math.floor(P.rounds)}`, W - m, H - m, 'right', 24, P.rounds > 200 ? AMBER : blink ? RED : '#fff'); if (P.low) this.text('PULLING UP', cx, H * 0.7, 'center', 21, blink ? RED : '#fff'); if (g.flightT < 14) this.text('ARROWS FLY   W/S SPEED   HOLD SPACE TO FIRE   C VIEW   R GO HOME', cx, H - m, 'center', 14); this.say(g, dir ? 0.29 : 0.2);
+  }
 
   draw(g: Game, cam: THREE.PerspectiveCamera, lens: number, s: Settings, mode: FlightMode, warn: string[], t: number, rad: boolean) {
     this.clear(); if (g.phase !== 'fly') return; const { W, H, k } = this, d = g.drone, m = 34 * k, L = 28 * k, cx = W / 2, cy = H / 2, blink = t % 0.8 < 0.5, red = '#ff7a5c';
-    if (g.reaper) { this.pod(g, g.reaper, cam, s, blink); return; }
+    if (g.reaper) { this.pod(g, g.reaper, cam, s, blink); return; } if (g.hog) { this.sight(g, g.hog, cam, s, blink); return; }
     if (g.video < 0.12 && Math.sin(t * 31) > 0) return;
     this.targets(g, cam, lens, s); const amber = AMBER, war = sideOf(g.mission) === 'war';
     if (g.camMode === 'nose') { this.line([[cx - 17 * k, cy], [cx - 6 * k, cy]]); this.line([[cx + 6 * k, cy], [cx + 17 * k, cy]]); this.line([[cx, cy + 6 * k], [cx, cy + 13 * k]]); }
