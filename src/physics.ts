@@ -84,6 +84,7 @@ function rng(seed: number) { // mulberry32: deterministic, so tests repeat
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
+/** Extra yaw push to hold a turn against the air, as a share of the yaw gain */ const DRAG = 0.16;
 export class Drone {
   env: Env; tune: Tune; rand: () => number;
   type!: AirframeId; air!: Airframe; arm!: number; mx!: number[]; mz!: number[]; spin!: number[]; /** Rotors, and each one's share of a full roll or pitch command */ n!: number; private sx!: number[]; private sz!: number[];
@@ -228,10 +229,11 @@ export class Drone {
       const ff = (this.spLP[i] - spPrev) / DT;
       const err = sp[i] - this.gLP[i];
       // I-term relax: stop integrating while the setpoint is moving fast.
-      const relax = 1 - clamp(Math.abs(sp[i] - this.spLP[i]) / 0.7, 0, 1);
+      // Yaw is weak and slow, so it stores nothing through a whole turn: the nose would swing on, then back, once you let go. What the air takes from a turn is added ahead instead.
+      const relax = 1 - clamp(i === 1 ? Math.max(Math.abs(sp[1]), Math.abs(err)) / 0.6 : Math.abs(sp[i] - this.spLP[i]) / 0.7, 0, 1);
       const active = this.onGround ? 0 : 1;
       this.iTerm[i] = active * clamp(this.iTerm[i] + err * this.ki[i] * relax * DT, -0.35, 0.35);
-      c[i] = clamp(tpa * (err * this.kp[i] + this.dLP[i] * this.kd[i]) + this.iTerm[i] + ff * this.kf[i], -0.6, 0.6);
+      c[i] = clamp(tpa * (err * this.kp[i] + this.dLP[i] * this.kd[i]) + this.iTerm[i] + ff * this.kf[i] + (i === 1 ? sp[1] * this.kp[1] * DRAG : 0), -0.6, 0.6);
     }
     c[1] = clamp(c[1], -0.4, 0.4);
 

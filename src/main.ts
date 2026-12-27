@@ -8,7 +8,7 @@ import { connectVoices } from './voices';
 import { Game, type Phase } from './game';
 import { Osd } from './osd';
 import { PROLOGUE } from './prologue';
-import { steady } from './flying';
+import { HEAVY_YAW, steady } from './flying';
 import { Ui } from './ui';
 import { loadGear } from './gates';
 import { DroneModel, loadQuad, makeNose } from './drone-model';
@@ -100,6 +100,7 @@ function drive(c: Controls) {
   for (const e of c.events) { if (e.name === 'arm') { if (e.momentary) { if (e.on) toggleArm(c); } else game.tryArm(c, e.on); } if (e.name === 'fire' && e.on) game.fire(); if (e.name === 'camera' && (e.on || !e.momentary)) game.camMode = game.camMode === 'nose' ? 'belly' : 'nose'; if (e.name === 'mode') { if (e.momentary) { if (e.on) { mode = mode === 'assist' ? 'angle' : mode === 'angle' ? 'acro' : 'assist'; modeSet = true; } } else { mode = e.on ? 'angle' : 'acro'; modeSet = true; } } }
   // Self-centring throttles need altitude hold; a real radio defaults to acro or its mode switch.
   if (!modeSet) { const want = game.mission.mode; mode = c.centering ? want ?? 'assist' : want === 'assist' ? 'assist' : c.switches.mode || want === 'angle' ? 'angle' : 'acro'; } game.drone.mode = mode;
+  if (game.type === 'dropper' && c.source === 'keyboard') c.yaw *= HEAVY_YAW;
   // Let go of the sticks and the dropper hangs still over the spot, which is what it is for
   if (!game.flying && game.bomber && game.phase === 'fly' && !game.reaper && mode === 'assist' && !game.drone.onGround) steady(game.drone, c);
   if (!game.flying) return; const d = game.drone; game.flying.input = c.source === 'keyboard' ? 'keys' : c.centering ? 'pad' : 'radio';

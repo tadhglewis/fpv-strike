@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Drone, actualRate, AIRFRAMES, DEFAULT_TUNE, type AirframeId, type Env } from '../src/physics.ts';
 import { LOAD } from '../src/game.ts';
+import { HEAVY_YAW, steady } from '../src/flying.ts';
 const DEG = 180 / Math.PI;
 const make = (type: AirframeId = 'strike', y = 200, env?: Partial<Env>) => { const d = new Drone(type, DEFAULT_TUNE, env); d.reset([0, y, 0]); d.armed = true; d.mode = 'acro'; d.rc.throttle = d.hoverThrottle; return d; };
 const run = (d: Drone, s: number, f?: (t: number) => void) => { for (let i = 0; i < s * 1000; i++) { f?.(i / 1000); d.step(); } };
@@ -120,4 +121,13 @@ test('the six-rotor dropper lifts all its bombs, and stays up with a rotor nearl
   const a = AIRFRAMES.dropper; assert.equal(new Drone('dropper').n, 6); assert.ok(a.payload >= LOAD * 0.5, 'half a kilo each'); assert.equal(new Drone('strike').n, 4);
   const d = make('dropper', 60); d.mode = 'assist'; d.rc.throttle = 0.5; run(d, 2); d.eff[4] = 0.2; let low = 60, tilt = 0; run(d, 8, () => { low = Math.min(low, d.p[1]); tilt = Math.max(tilt, Math.acos(Math.min(1, d.matrix()[4])) * DEG); }); log('one rotor nearly gone: lowest', low.toFixed(1), 'tilt', tilt.toFixed(1)); assert.ok(low > 45 && tilt < 45, `${low} ${tilt}`);
   const e = make('dropper'), f = make('dropper'); f.setPayload(0); assert.ok(f.hoverThrottle < e.hoverThrottle - 0.03, 'lighter once they are gone');
+});
+
+test('let go of a turn and it stops turning and levels off, in every drone, hovering or flying on', () => {
+  for (const type of ['strike', 'dropper', 'freestyle'] as const) for (const on of [0, 1]) for (const hold of [0.4, 1.5, 6]) {
+    const d = new Drone(type); d.reset([0, 300, 0]); d.armed = true; d.mode = 'assist'; const stick = { roll: 0, pitch: 0, yaw: 0, throttle: 0.5 }; let back = 0, lean = 0, spin = 0;
+    const fly = (s: number, yaw: number, look?: (t: number) => void) => { for (let f = 0; f < s * 60; f++) { const y = yaw - stick.yaw; stick.yaw += Math.sign(y) * Math.min(Math.abs(y), 3 / 60); d.rc = { ...stick, pitch: on }; if (type !== 'strike') steady(d, d.rc); run(d, 0.016); look?.(f / 60); } };
+    const turn = 0.55 * (type === 'dropper' ? HEAVY_YAW : 1); fly(4, 0); fly(hold, turn); fly(4, 0, (t) => { const w = -d.w[1] * DEG; back = Math.max(back, -w); if (t > 1.1) { spin = Math.max(spin, Math.abs(w)); lean = Math.max(lean, Math.abs(Math.asin(d.matrix()[3])) * DEG); } });
+    log(type, on ? 'forward' : 'hover', hold, 'still turning', spin.toFixed(1), 'swings back', back.toFixed(1), 'lean', lean.toFixed(1)); assert.ok(spin < 6 && back < 6, `${type} ${on} ${hold}: turns on at ${spin}, back at ${back}`); assert.ok(lean < 10, `${type} ${on} ${hold}: leans ${lean}`);
+  }
 });

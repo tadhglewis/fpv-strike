@@ -20,7 +20,14 @@ export interface CourseResult { time: number; /** Best before this run */ best: 
 export interface GapDef extends Omit<GateDef, 'kind' | 'name'> { name: string; dive?: boolean; /** Marked from the start; the rest are for finding */ shown?: boolean }
 
 /** Assist brakes and holds its place against the wind once the sticks are let go. */
-export function steady(d: Game['drone'], c: { pitch: number; roll: number }) { const R = d.matrix(), n = Math.hypot(R[2], R[8]) || 1, x = -R[2] / n, z = -R[8] / n, f = d.v[0] * x + d.v[2] * z, s = d.v[2] * x - d.v[0] * z, k = (v: number) => Math.max(-0.45, Math.min(0.45, -v * 0.085)); if (Math.abs(c.pitch) < 0.05) c.pitch = k(f); if (Math.abs(c.roll) < 0.05) c.roll = k(s); }
+export function steady(d: Game['drone'], c: { pitch: number; roll: number }) {
+  const R = d.matrix(), n = Math.hypot(R[2], R[8]) || 1, x = -R[2] / n, z = -R[8] / n, f = d.v[0] * x + d.v[2] * z, s = d.v[2] * x - d.v[0] * z, k = (v: number, most: number) => Math.max(-most, Math.min(most, -v * 0.085));
+  // Flying on after a turn it only leans a little against the slide, so it comes out of the turn level
+  const on = Math.abs(c.pitch) >= 0.05; if (!on) c.pitch = k(f, 0.45); if (Math.abs(c.roll) < 0.05) c.roll = k(s, on ? SLIDE : 0.45);
+}
+const SLIDE = 0.11;
+/** The keys turn the heavy dropper more slowly: it takes longer to stop. */
+export const HEAVY_YAW = 0.7;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export class Flying {
   run: Run | null = null; style: Style | null = null; result: CourseResult | null = null; private coach = new Coach(); private ask: { say: LineId | null; now: boolean } = { say: null, now: false }; /** Called with each line as the instructor says it, for the voice */ onSay: (l: Line) => void = (l) => { voice.stop?.(); voice.speak?.(l); }; /** Where the drone comes from the input side, set each frame */ input: Eye['input'] = 'keys'; /** Told when a gap is flown, and when a combo is banked (session total, combo). main.ts saves them */ onGap: (name: string) => void = () => {}; onBank: (run: number, combo: number) => void = () => {};

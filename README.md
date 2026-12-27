@@ -8,7 +8,7 @@ A drone simulator and a full campaign, in your browser. Nothing to install.
 
 ### [▶ Play it now](https://fpv-strike.tadhglewis.workers.dev)
 
-![A strike drone chasing a car through city streets, a race through a warehouse, a tower block collapsing, a flip at sunset and a house being blown open](docs/media/hero.webp)
+![A strike drone chasing a car through city streets, a race through a warehouse, a tower block collapsing, a flip at sunset and a house being blown open](docs/media/hero.avif)
 
 **7 lessons · 8 race courses · 29 missions · 3 drones and a Reaper**<br>
 Fly with your own EdgeTX or ELRS radio, a gamepad or the keyboard
@@ -19,7 +19,7 @@ Fly with your own EdgeTX or ELRS radio, a gamepad or the keyboard
 
 | Lessons | Race courses | Free flight |
 | :---: | :---: | :---: |
-| ![A quad lifting off the pad, hovering and landing while the instructor talks](docs/media/train-lesson.webp) | ![Racing through the open door of a warehouse with the lap clock running](docs/media/train-race.webp) | ![A quad doing a roll and a back flip over a barn at sunset](docs/media/train-tricks.webp) |
+| ![A quad lifting off the pad, hovering and landing while the instructor talks](docs/media/train-lesson.avif) | ![Racing through the start gate and into a warehouse with the lap clock running](docs/media/train-race.avif) | ![A quad doing a roll and a back flip over a barn at sunset](docs/media/train-tricks.avif) |
 | From first hover to first flip, with an instructor talking you through it. | Gates against the clock, and against the ghost of your best run. | Chain tricks for points and find 30 hidden gaps. |
 
 Never flown before? Work up through the three flight modes:
@@ -34,7 +34,7 @@ Every rotor is simulated 1,000 times a second, with prop wash, wind, battery sag
 
 ## Use your own radio
 
-<img align="right" hspace="16" width="400" alt="The radio setup screen showing a RadioMaster Pocket recognised and ready, with live stick positions" src="docs/media/radio-setup.webp">
+<img align="right" hspace="16" width="400" alt="The radio setup screen showing a RadioMaster Pocket recognised and ready, with live stick positions" src="docs/media/radio-setup.avif">
 
 Practise with the sticks you fly with. EdgeTX and ELRS radios are recognised as soon as you move a stick, and the RadioMaster Pocket has its own preset.
 
@@ -75,12 +75,12 @@ Five chapters, from one village under attack to the streets of Kesten. Everyone 
 
 | The Colonel | Break the convoy | Reaper on station |
 | :---: | :---: | :---: |
-| ![Flying low down a city street into a command car](docs/media/mission-kesten.webp) | ![Diving on a truck in an armoured column](docs/media/mission-convoy.webp) | ![Hellfires hitting a column of vehicles from high above](docs/media/mission-column.webp) |
+| ![Flying low down a city street into a command car](docs/media/mission-kesten.avif) | ![Diving on a truck in an armoured column](docs/media/mission-convoy.avif) | ![Hellfires hitting a column of vehicles from high above](docs/media/mission-column.avif) |
 | Find the right car in the city and stop it. | Stop an armoured column before it takes the village. | Hold off a battalion coming from three sides. |
 
 | Troops on the ground | Jammers in the air |
 | :---: | :---: |
-| ![Soldiers firing from the grass, then running past a tank at sunset](docs/media/soldiers.webp) | ![The video feed breaking up on the way to a rooftop jammer at night](docs/media/jamming.webp) |
+| ![Soldiers firing from the grass beside a stopped convoy at sunset](docs/media/soldiers.avif) | ![The video feed breaking up on the way to a rooftop jammer at night](docs/media/jamming.avif) |
 | Ring of steel: protect a trapped convoy. | Lights out: your video falls apart as you close in. |
 
 Wrecking a house costs you points, not the mission, so keep flying.
@@ -89,7 +89,7 @@ Wrecking a house costs you points, not the mission, so keep flying.
 
 | 7-inch strike | Six-rotor dropper | MQ-9 Reaper |
 | :---: | :---: | :---: |
-| ![The strike drone skimming a field with its warhead slung underneath](docs/media/drone-strike.webp) | ![The dropper hovering as it releases a munition](docs/media/drone-dropper.webp) | ![The Reaper firing Hellfires high over farmland](docs/media/drone-reaper.webp) |
+| ![The strike drone skimming a field with its warhead slung underneath](docs/media/drone-strike.avif) | ![The dropper hovering as it releases its bombs](docs/media/drone-dropper.avif) | ![The Reaper firing Hellfires high over farmland](docs/media/drone-reaper.avif) |
 | Fast and one-way. **You are the missile.** | Heavy and steady. Six bombs, then home to rearm. | Hellfires, guided bombs and a thermal camera. |
 
 The fourth is a freestyle quad, for lessons, racing and tricks. And in every mission where you pick your aircraft, there is one Santa sleigh: it flies like the dropper, and its presents explode.
@@ -98,7 +98,7 @@ The fourth is a freestyle quad, for lessons, racing and tricks. And in every mis
 
 | Blow a hole in it | Bring the block down |
 | :---: | :---: |
-| ![A house losing a chunk of its front wall, then collapsing into rubble](docs/media/break-house.webp) | ![A tower block giving way and falling into a cloud of dust](docs/media/break-tower.webp) |
+| ![A house losing a chunk of its front wall, then collapsing into rubble](docs/media/break-house.avif) | ![A tower block giving way and falling into a cloud of dust](docs/media/break-tower.avif) |
 
 Buildings break where you hit them and fall when nothing holds them up. For pure demolition, start with **The tower blocks** in the side jobs. A retry puts everything back.
 
@@ -106,12 +106,12 @@ Buildings break where you hit them and fall when nothing holds them up. For pure
 
 | Kesten | Borova Lowlands | Kesten Works |
 | :---: | :---: | :---: |
-| ![The old town, river and skyscrapers of Kesten at sunset](docs/media/map-kesten.webp) | ![A village and road among green fields under a blue sky](docs/media/map-lowlands.webp) | ![An industrial yard among wooded hills at sunset](docs/media/map-works.webp) |
+| ![The old town, river and skyscrapers of Kesten at sunset](docs/media/map-kesten.avif) | ![A road through a battered village under a blue sky](docs/media/map-lowlands.avif) | ![An industrial yard among wooded hills at sunset](docs/media/map-works.avif) |
 | A city of nearly 4,000 buildings. | Villages, treelines and trenches. | Warehouses you can fly through. |
 
 | Euroa Township | Euroa Farmland |
 | :---: | :---: |
-| ![A country town of tin and tile roofs under a blue sky](docs/media/map-town.webp) | ![A farmhouse, water tank and woolshed on a dry grassy hill](docs/media/map-farm.webp) |
+| ![A country town of tin and tile roofs under a blue sky](docs/media/map-town.avif) | ![A farmhouse, water tank and woolshed on a dry grassy hill](docs/media/map-farm.avif) |
 | Real streets in Victoria, Australia. | Real hills, with an invented farm. |
 
 ## Controls

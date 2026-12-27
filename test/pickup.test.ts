@@ -41,7 +41,9 @@ test('a squad is one mark however far off, and two squads are two', async () => 
   assert.deepEqual(bunches([at(0, 0), at(6, 3), at(12, 0), at(200, 0), at(204, 2)], 30).map((b) => b.length), [3, 2]);
 });
 
-test('The Colonel: nobody is left behind, and the shooting stops when he says so', async () => {
+test('The Colonel: nobody is left behind, and the shooting stops when he says so', async (t) => {
+  // The same battle every time: seed 2 used to lose the carrier to a stray shell at the edge of the square
+  let z = 2; t.mock.method(Math, 'random', () => { z = (z + 0x6d2b79f5) | 0; let q = Math.imul(z ^ (z >>> 15), 1 | z); q = (q + Math.imul(q ^ (q >>> 7), 61 | q)) ^ q; return ((q ^ (q >>> 14)) >>> 0) / 4294967296; });
   const m = MISSIONS.find((x) => x.id === 'colonel')!, { g, run } = await battle(m.map, m.units, m.squads, m), D = g.director! as unknown as { live: boolean; stage: { id: string }; stages: { id: string }[]; enter(i: number): void }, go = (id: string) => D.enter(D.stages.findIndex((s) => s.id === id));
   g.units.filter((u) => u.def.tag === 'cars').forEach((u, i) => { u.real = i === 2; }); D.live = true; g.launch('reaper'); run(8); go('choose'); run(5); go('alive');
   const van = g.units.find((u) => u.def.tag === 'snatch')!, ours = () => g.squad.filter((s) => s.squad.tag === 'grab' && s.ours && !s.out), T0 = g.time; let stranded = 0, next = 0;
