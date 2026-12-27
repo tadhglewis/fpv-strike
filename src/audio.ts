@@ -137,6 +137,8 @@ export class Sound {
   radio() { this.keyT = this.ctx?.currentTime ?? 0; this.plain('squelch', 0.16, this.voiceBus); this.beep(1250, 0.05, 0.018); }
   /** Rocket motor lighting, heard over the crew's headset. */
   hellfire() { if (this.at.war) this.plain('hellfire', 0.42, this.link, 1, 0.1); }
+  /** Santa, pleased with a present that has just gone off. Late enough to be heard over the bang. */
+  hohoho() { if (this.may('hohoho', 1.4)) this.plain('hohoho', 0.7, this.voiceBus, 1, 0.45); }
   click() { this.plain('click', 0.3, this.uiBus, rand(0.95, 1.06)); }
   /** Play a recorded line through the radio (or clean), everything else stepping back while it lasts. Gives its length in seconds, 0 if there is nothing to play. A missing clip makes no sound and no fuss. */
   voice(clip: AudioBuffer | string, o: VoiceOptions = {}): number { const c = this.ctx; return c && clip ? this.radioVoice.say(clip, o, clamp(this.jam), c.currentTime - this.keyT < 0.3) : 0; }

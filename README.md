@@ -92,7 +92,7 @@ Wrecking a house costs you points, not the mission, so keep flying.
 | ![The strike drone skimming a field with its warhead slung underneath](docs/media/drone-strike.webp) | ![The dropper hovering as it releases a munition](docs/media/drone-dropper.webp) | ![The Reaper firing Hellfires high over farmland](docs/media/drone-reaper.webp) |
 | Fast and one-way. **You are the missile.** | Heavy and steady. Six bombs, then home to rearm. | Hellfires, guided bombs and a thermal camera. |
 
-The fourth is a freestyle quad, for lessons, racing and tricks.
+The fourth is a freestyle quad, for lessons, racing and tricks. And in every mission where you pick your aircraft, there is one Santa sleigh: it flies like the dropper, and its presents explode.
 
 ## Everything comes down
 

@@ -71,7 +71,7 @@ export class Director {
     s.goals.forEach((q, i) => { if (this.done[i] || !this.check(q, i, dt, fly)) return; this.done[i] = true; this.version++; then ??= q.then; if (q.radio) this.say(q.radio); if (q.kind !== 'destroy' && q.kind !== 'arrive' && q.kind !== 'board') { g.score += 100; g.snd.beep(1700, 0.12); } });
     const met = this.done.filter((x, i) => x && !s.goals[i].extra).length; if (need && (s.any ? met > 0 : met >= need)) return this.advance(then);
     if (s.limit && this.t >= s.limit.s) { if (s.limit.fail) this.finish('lose', s.limit.fail); else this.advance(s.limit.next); return; }
-    if (this.supply && g.stock.dropper <= 0 && !g.bombs.length && !(g.phase === 'fly' && g.type === 'dropper')) this.finish('lose', 'No droppers left to carry the supplies.');
+    if (this.supply && g.stock.dropper <= 0 && !(g.stock.sleigh > 0) && !g.bombs.length && !(g.phase === 'fly' && (g.type === 'dropper' || g.type === 'sleigh'))) this.finish('lose', 'No droppers left to carry the supplies.');
   }
   /** Homes the player has damaged and brought down. What the enemy hits is left out. They cost points and the medal, never the mission. */
   homes = { hit: 0, lost: 0 }; private seen = { hit: 0, lost: 0 }; private mine = false;

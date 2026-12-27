@@ -12,7 +12,7 @@ export const DT = 1 / 1000;
 const G = 9.80665, RHO = 1.225, TAU = Math.PI * 2;
 export type Vec3 = [number, number, number];
 type Quad4 = [number, number, number, number];
-export type AirframeId = 'strike' | 'dropper' | 'freestyle';
+export type AirframeId = 'strike' | 'dropper' | 'freestyle' | 'sleigh';
 export type FlightMode = 'acro' | 'angle' | 'assist';
 export interface Airframe {
   name: string; mass: number; payload: number; wheelbase: number; inertia: Vec3; payloadInertia: Vec3;
@@ -34,6 +34,13 @@ const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / 
 
 // The 7" strike quad follows published builds (2807 1300KV, ~1.2 kg + 1 kg payload). The dropper is a small heavy-lift
 // hexacopter: 13" props on low-KV motors, 8S, six munitions of 0.5 kg.
+const DROPPER: Airframe = {
+  name: 'Six-rotor bomber', mass: 6.4, payload: 3.0, wheelbase: 0.780, inertia: [0.140, 0.225, 0.145],
+  payloadInertia: [0.022, 0.030, 0.020],
+  kv: 420, rMotor: 0.055, iMax: 65, propD: 0.3302, propP: 0.1397, ct: 0.108, qRatio: 0.0215, jRotor: 2.4e-4,
+  cells: 8, capacity: 16, rPack: 0.011, cda: [0.085, 0.170, 0.065], h: 0.00026, radius: 0.42, camTilt: 15, propwash: 0.7,
+  rotors: 6, feet: 0.2,
+};
 export const AIRFRAMES: Record<AirframeId, Airframe> = {
   strike: {
     name: '7-inch strike', mass: 1.25, payload: 0.95, wheelbase: 0.295, inertia: [0.0088, 0.0150, 0.0098],
@@ -41,13 +48,8 @@ export const AIRFRAMES: Record<AirframeId, Airframe> = {
     kv: 1300, rMotor: 0.085, iMax: 58, propD: 0.1778, propP: 0.1016, ct: 0.112, qRatio: 0.0128, jRotor: 1.9e-5,
     cells: 6, capacity: 4.2, rPack: 0.017, cda: [0.026, 0.044, 0.016], h: 0.000052, radius: 0.17, camTilt: 28, propwash: 1,
   },
-  dropper: {
-    name: 'Six-rotor bomber', mass: 6.4, payload: 3.0, wheelbase: 0.780, inertia: [0.140, 0.225, 0.145],
-    payloadInertia: [0.022, 0.030, 0.020],
-    kv: 420, rMotor: 0.055, iMax: 65, propD: 0.3302, propP: 0.1397, ct: 0.108, qRatio: 0.0215, jRotor: 2.4e-4,
-    cells: 8, capacity: 16, rPack: 0.011, cda: [0.085, 0.170, 0.065], h: 0.00026, radius: 0.42, camTilt: 15, propwash: 0.7,
-    rotors: 6, feet: 0.2,
-  },
+  dropper: DROPPER,
+  sleigh: { ...DROPPER, name: 'Santa sleigh' }, // flies exactly like the dropper
   freestyle: {
     name: '5-inch freestyle', mass: 0.68, payload: 0, wheelbase: 0.225, inertia: [0.0028, 0.0049, 0.0032],
     payloadInertia: [0, 0, 0],

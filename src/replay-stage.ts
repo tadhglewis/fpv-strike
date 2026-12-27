@@ -20,7 +20,7 @@ import { AFTER, BEFORE, Best, Director, hit, pose, RATE, rate, SLOTS, tape, Time
 
 /** What sits where on the tape: the drone, the Reaper, the spot it looks at, things in flight, then two places for each vehicle (body, turret) and one for each man */
 export const DRONE = 0, PLANE = 1, AIM = 2, SHOTS = 3, CAST = 35; const FLYING = CAST - SHOTS, STRIDE = 1024;
-const TYPES: AirframeId[] = ['strike', 'dropper', 'freestyle'], POSE = Object.keys(POSES) as PoseId[], BUSY = ['', 'wave', 'work', 'crawl'] as const;
+const TYPES: AirframeId[] = ['strike', 'dropper', 'freestyle', 'sleigh'], POSE = Object.keys(POSES) as PoseId[], BUSY = ['', 'wave', 'work', 'crawl'] as const;
 const enum K { explode = 1, dust, mud, rubble, trail, spark, tracer, flash, kick, gun, backblast, puff, cloud }
 const Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), V = new THREE.Vector3(), W = new THREE.Vector3(), M = new THREE.Matrix4(), ONE = new THREE.Matrix4(), NONE = new THREE.Matrix4().makeScale(0, 0, 0);
 const away = (a: ArrayLike<number>, x: number, y: number, z: number) => Math.hypot(a[0] - x, a[1] - y, a[2] - z);

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { Kit, type MatId } from './kit';
+import { Kit, type MatId, type Opt } from './kit';
 import type { AirframeId } from './physics';
 
 type Mats = Record<MatId, THREE.Material>;
@@ -19,6 +19,26 @@ function warhead(k: Kit, x: number, y: number, z: number, s = 1) {
 export function munition(k: Kit, x: number, y: number, z: number) {
   const g = new THREE.LatheGeometry([[0.003, 0], [0.014, 0.012], [0.0205, 0.04], [0.021, 0.115], [0.013, 0.15], [0.0095, 0.155], [0.0095, 0.2]].map(([r, h]) => new THREE.Vector2(r, h)), 22); g.rotateX(Math.PI / 2); k.geo('olive', g, x, y, z - 0.1);
   k.cyl('zinc', 0.006, 0.014, x, y, z - 0.105, 'z', 12); k.cyl('dark', 0.0213, 0.005, x, y, z - 0.05, 'z', 22); for (let i = 0; i < 4; i++) k.box('dark', 0.0012, 0.05, 0.04, x, y, z + 0.082, { rz: i * Math.PI / 4 }); const r = new THREE.TorusGeometry(0.025, 0.0012, 5, 24); k.geo('dark', r, x, y, z + 0.095);
+}
+/** A squashed ball */
+const ball = (k: Kit, mat: MatId, rx: number, ry: number, rz: number, x: number, y: number, z: number, o: Opt = {}) => { const g = new THREE.SphereGeometry(1, 20, 14); g.scale(rx, ry, rz); k.geo(mat, g, x, y, z, o); };
+const WRAPS: [MatId, MatId][] = [['red', 'cloth'], ['hedge', 'red'], ['wrap', 'copper'], ['cloth', 'red']];
+/** A wrapped box with ribbons and a bow. `i` picks the paper. */
+export function present(k: Kit, x: number, y: number, z: number, i = 0) {
+  const [paper, ribbon] = WRAPS[i % WRAPS.length], s = 0.092; k.box(paper, s, s, s, x, y, z); k.box(ribbon, s * 1.03, s * 1.03, 0.016, x, y, z); k.box(ribbon, 0.016, s * 1.03, s * 1.03, x, y, z);
+  for (const d of [-1, 1]) { const g = new THREE.TorusGeometry(0.015, 0.0045, 6, 16); g.scale(1, 0.75, 1.6); k.geo(ribbon, g, x + d * 0.016, y + s / 2 + 0.011, z, { rz: d * 0.35 }); }
+}
+/** A reindeer at full gallop, nose along -z, about 0.4 m long. */
+function reindeer(mats: Mats, red: boolean) {
+  const k = new Kit(); ball(k, 'bark', 0.043, 0.048, 0.115, 0, -0.03, 0); ball(k, 'bark', 0.038, 0.05, 0.05, 0, -0.02, -0.085); ball(k, 'cloth', 0.017, 0.02, 0.022, 0, 0.004, 0.115);
+  k.geo('bark', new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, -0.01, -0.09], [0, 0.04, -0.125], [0, 0.085, -0.14]].map((q) => new THREE.Vector3(...q))), 8, 0.024, 12)); ball(k, 'bark', 0.025, 0.026, 0.045, 0, 0.098, -0.16, { rx: -0.25 }); ball(k, 'cloth', 0.017, 0.016, 0.022, 0, 0.086, -0.193); ball(k, red ? 'red' : 'dark', red ? 0.013 : 0.008, red ? 0.013 : 0.007, red ? 0.013 : 0.007, 0, 0.092, -0.214);
+  for (const s of [-1, 1]) {
+    ball(k, 'dark', 0.004, 0.005, 0.005, s * 0.022, 0.106, -0.172); ball(k, 'bark', 0.02, 0.006, 0.01, s * 0.036, 0.113, -0.135, { rz: s * 0.5 });
+    wire(k, 'bag', 0.0045, [s * 0.012, 0.118, -0.14], [s * 0.04, 0.155, -0.125], [s * 0.05, 0.2, -0.135], [s * 0.04, 0.235, -0.16]); wire(k, 'bag', 0.0035, [s * 0.036, 0.15, -0.127], [s * 0.05, 0.168, -0.155], [s * 0.052, 0.19, -0.175]); wire(k, 'bag', 0.0035, [s * 0.05, 0.195, -0.133], [s * 0.066, 0.215, -0.12], [s * 0.072, 0.24, -0.12]);
+    wire(k, 'bark', 0.0095, [s * 0.025, -0.05, -0.085], [s * 0.026, -0.1, -0.14], [s * 0.026, -0.155, -0.145 + s * 0.02]); wire(k, 'bark', 0.0095, [s * 0.025, -0.05, 0.075], [s * 0.026, -0.105, 0.11], [s * 0.026, -0.15, 0.165 + s * 0.02]); k.box('dark', 0.02, 0.018, 0.024, s * 0.026, -0.16, -0.147 + s * 0.02); k.box('dark', 0.02, 0.018, 0.024, s * 0.026, -0.156, 0.17 + s * 0.02);
+  }
+  for (const z of [-0.055, 0.04]) { const g = new THREE.TorusGeometry(0.049, 0.0055, 6, 24); k.geo('red', g, 0, -0.027, z); } for (const x of [-0.03, 0, 0.03]) ball(k, 'copper', 0.007, 0.007, 0.007, x, -0.072 + Math.abs(x) * 0.4, -0.062);
+  return k.build(mats);
 }
 
 function motor(k: Kit, x: number, y: number, z: number, r: number) {
@@ -65,10 +85,11 @@ function snap(whole: ArrayLike<number>, to: THREE.BufferAttribute, R: number, le
 }
 
 export class DroneModel {
-  group = new THREE.Group(); private props: { m: THREE.Mesh; blur: ReturnType<typeof sweep>; a: number; R: number; dir: number; turn: number; eff: number; whole?: ArrayLike<number> }[] = []; private bells: THREE.Object3D[] = []; private blade: THREE.Material; private front: THREE.Group; bombs: THREE.Object3D[] = [];
+  group = new THREE.Group(); private props: { m: THREE.Mesh; blur: ReturnType<typeof sweep>; a: number; R: number; dir: number; turn: number; eff: number; whole?: ArrayLike<number> }[] = []; private bells: THREE.Object3D[] = []; private blade: THREE.Material; private front: THREE.Group; bombs: THREE.Object3D[] = []; private team: THREE.Object3D[] = []; private stride = 0;
   constructor(mats: Mats, public type: AirframeId, wheelbase: number, propD: number, /** See-through, for the ghost of an earlier run */ faint = false) {
     this.blade = mats.prop; if (type === 'freestyle' && quad) { this.front = new THREE.Group(); this.modelled(quad, mats, propD / 2, faint); return; }
     if (type === 'dropper') { this.front = new THREE.Group(); this.bomber(mats, wheelbase / 2, propD / 2); return; }
+    if (type === 'sleigh') { this.front = new THREE.Group(); this.sleigh(mats); return; }
     const k = new Kit(0.0012), fore = new Kit(0.0012), W = wheelbase / 2, a = W / Math.SQRT2, u = wheelbase / 0.295, mr = 0.0165;
     // Frame: two carbon plates on standoffs, arms clamped between
     k.plan('carbon', ([[-0.022, -0.082], [0.022, -0.082], [0.027, -0.05], [0.021, 0], [0.027, 0.05], [0.022, 0.09], [-0.022, 0.09], [-0.027, 0.05], [-0.021, 0], [-0.027, -0.05]] as [number, number][]).map(([x, z]) => [x * u, z * u]), 0.0028, 0, 0.031, 0, 0.0005);
@@ -128,6 +149,26 @@ export class DroneModel {
     for (const x of [-1, 1]) { for (const z of [-1, 1]) { const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.095, -0.004, 0.075], [0.19, -0.05, 0.088], [0.222, -0.12, 0.096], [0.235, -0.19, 0.1]].map(([a, b, c]) => new THREE.Vector3(a * x, b, c * z))), 20, 0.0078, 14); k.geo('carbon', g); k.box('dark', 0.034, 0.016, 0.03, x * 0.098, -0.008, z * 0.076); k.box('dark', 0.022, 0.022, 0.022, x * 0.235, -0.19, z * 0.1); } k.cyl('carbon', 0.0075, 0.4, x * 0.235, -0.192, 0, 'z', 18); for (const z of [-1, 1]) k.cyl('tpu', 0.0125, 0.07, x * 0.235, -0.192, z * 0.17, 'z', 18); }
     this.group.add(k.build(mats), this.front = fore.build(mats));
   }
+  /** Santa's sleigh: he drives from the bench, six presents are piled behind him, and four reindeer pull. The team counts as the front, so he sees it in flight. No rotors. */
+  private sleigh(mats: Mats) {
+    const k = new Kit(0.004), reins = new Kit(), rim: [number, number][] = [[0.35, 0.17], [0.26, 0.08], [0.08, 0.045], [-0.12, 0.02], [-0.24, 0.06], [-0.35, 0.12]];
+    for (const s of [-1, 1]) {
+      const x = s * 0.17; k.profile('red', [[-0.3, -0.11], [0.29, -0.11], [0.36, 0.02], [0.375, 0.165], ...rim, [-0.39, 0.08], [-0.37, -0.02]], 0.02, x, 0, 0, 0.004); wire(k, 'copper', 0.008, ...rim.map(([z, y]): [number, number, number] => [x, y + 0.004, z]));
+      wire(k, 'copper', 0.009, [x, -0.19, 0.4], [x, -0.191, 0.1], [x, -0.191, -0.24], [x, -0.165, -0.4], [x, -0.09, -0.47], [x, -0.04, -0.43], [x, -0.06, -0.395]); for (const z of [-0.2, 0.2]) k.cyl('copper', 0.007, 0.09, x, -0.148, z, 'y', 10);
+    }
+    k.box('red', 0.34, 0.014, 0.62, 0, -0.105, 0); k.box('red', 0.34, 0.27, 0.016, 0, 0.03, 0.345, { rx: 0.2 }); k.box('red', 0.34, 0.2, 0.016, 0, 0.0, -0.36, { rx: -0.15 }); k.box('wood', 0.32, 0.07, 0.25, 0, -0.065, 0.2); k.box('wood', 0.32, 0.08, 0.12, 0, -0.045, -0.03);
+    // Santa
+    ball(k, 'red', 0.088, 0.1, 0.08, 0, 0.085, -0.035); k.cyl('dark', 0.0865, 0.02, 0, 0.06, -0.035, 'y', 28); k.box('copper', 0.03, 0.026, 0.008, 0, 0.06, -0.122); for (let i = 0; i < 3; i++) ball(k, 'cloth', 0.009, 0.009, 0.006, 0, 0.09 + i * 0.026, -0.114 + i * 0.006);
+    ball(k, 'cream', 0.045, 0.048, 0.044, 0, 0.215, -0.045); ball(k, 'cloth', 0.046, 0.055, 0.03, 0, 0.185, -0.075); for (const s of [-1, 1]) { ball(k, 'dark', 0.005, 0.006, 0.004, s * 0.016, 0.226, -0.087); ball(k, 'cloth', 0.02, 0.008, 0.01, s * 0.015, 0.204, -0.098, { rz: s * 0.3 }); } ball(k, 'red', 0.008, 0.008, 0.008, 0, 0.215, -0.094);
+    { const g = new THREE.TorusGeometry(0.043, 0.012, 8, 26); g.rotateX(Math.PI / 2); k.geo('cloth', g, 0, 0.246, -0.043); } k.geo('red', new THREE.ConeGeometry(0.044, 0.11, 24), 0, 0.297, -0.034, { rx: 0.25 }); ball(k, 'cloth', 0.016, 0.016, 0.016, 0, 0.35, -0.02);
+    for (const s of [-1, 1]) { wire(k, 'red', 0.024, [s * 0.075, 0.14, -0.04], [s * 0.105, 0.09, -0.085], [s * 0.06, 0.075, -0.155]); ball(k, 'cloth', 0.027, 0.027, 0.012, s * 0.06, 0.075, -0.158); ball(k, 'dark', 0.022, 0.022, 0.024, s * 0.058, 0.075, -0.182); wire(k, 'red', 0.03, [s * 0.04, 0.02, -0.06], [s * 0.05, 0.01, -0.15], [s * 0.052, -0.06, -0.19]); k.box('dark', 0.052, 0.035, 0.085, s * 0.052, -0.08, -0.205); }
+    // The load, dropped from the top of the pile down
+    [[-0.1, 0.17], [0.1, 0.17], [0, 0.17], [-0.1, 0.275], [0.1, 0.275], [0, 0.275]].forEach(([x, z], i) => { const p = new Kit(0.003); present(p, 0, 0, 0, i + 1); const g = p.build(mats); g.position.set(x, 0.018 + (x ? 0 : 0.02), z); g.rotation.y = i * 0.9 % 0.4 - 0.2; this.bombs.push(g); this.group.add(g); });
+    // Two pairs in harness, one with a nose to see by
+    for (const [x, z, red] of [[-0.12, -0.99, false], [0.12, -0.99, true], [-0.12, -0.61, false], [0.12, -0.61, false]] as [number, number, boolean][]) { const d = reindeer(mats, red); d.position.set(x, 0, z); this.team.push(d); this.front.add(d); }
+    for (const s of [-1, 1]) { wire(reins, 'dark', 0.0025, [s * 0.058, 0.078, -0.19], [s * 0.09, 0.05, -0.38], [s * 0.12, 0.028, -0.62], [s * 0.12, 0.028, -1.045]); for (const d of [-1, 1]) wire(reins, 'dark', 0.003, [s * 0.13, -0.05, -0.37], [s * 0.12 + d * 0.05, -0.035, -0.55], [s * 0.12 + d * 0.05, -0.035, -1.045]); }
+    this.front.add(reins.build(mats)); this.group.add(k.build(mats), this.front);
+  }
   /** Dress the Blender model in the world's own materials, so it sits in the light like everything else. */
   private modelled(src: THREE.Group, mats: Mats, R: number, faint: boolean) {
     const own: Record<string, THREE.Material> = { mount: new THREE.MeshStandardMaterial({ color: 0xe8480c, roughness: 0.62 }), anod: new THREE.MeshStandardMaterial({ color: 0xd8440e, roughness: 0.3, metalness: 0.85 }), yellow: new THREE.MeshStandardMaterial({ color: 0xd9a514, roughness: 0.5 }), rubber: new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.92 }), white: new THREE.MeshStandardMaterial({ color: 0xdedcd4, roughness: 0.55 }), blades: new THREE.MeshPhysicalMaterial({ color: 0x1f8fd6, roughness: 0.24, clearcoat: 0.6, clearcoatRoughness: 0.15, side: THREE.DoubleSide }) }, thin = new Map<string, THREE.Material>();
@@ -149,6 +190,7 @@ export class DroneModel {
   }
   /** Motor speeds in rad/s, in the order the physics uses. */
   spin(om: ArrayLike<number>, dt: number, mats: Mats) {
+    if (this.team.length) { this.stride += dt * Math.min(14, (om[0] ?? 0) / 45); this.team.forEach((d, i) => { d.rotation.x = Math.sin(this.stride + i * 1.8) * 0.1; }); }
     this.props.forEach((p, i) => {
       const w = om[i] ?? 0, dir = p.turn, arc = w * SHUTTER, moving = arc > 0.03, { u, mesh } = p.blur; p.a = (p.a + w * dt * dir) % 6.2832; p.m.rotation.y = p.a; mesh.visible = moving; p.m.material = moving ? DroneModel.unseen : this.blade; if (this.bells[i]) this.bells[i].rotation.y = p.a; void mats;
       // Share of the exposure a blade spends over any one spot, split across the copies that land there

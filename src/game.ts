@@ -11,7 +11,7 @@ import { Unit } from './unit';
 import { Soldier } from './soldier';
 import { Combat, type By } from './combat';
 import { Kit, rayBox } from './kit';
-import { munition } from './drone-model';
+import { munition, present } from './drone-model';
 import { clamp, lerp, rng, smooth } from './noise';
 import { Director, type Mark } from './objectives';
 import { Reaper, STORES, storeModel, type Store } from './reaper';
@@ -21,12 +21,12 @@ import { Guide, PROLOGUE } from './prologue';
 
 /** Munitions a dropper carries */
 export const LOAD = 6;
-export type Craft = 'strike' | 'dropper' | 'reaper' | 'freestyle';
+export type Craft = 'strike' | 'dropper' | 'reaper' | 'freestyle' | 'sleigh';
 
 const VALUE: Record<VehicleKind | 'carrier', number> = { tank: 500, apc: 350, truck: 150, jammer: 400, howitzer: 300, fueltank: 250, ammo: 200, heli: 1000, flak: 450, rockets: 600, carrier: 400 };
 const dist3 = (a: ArrayLike<number>, b: ArrayLike<number>) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
-export interface Bomb { p: Vec3; v: Vec3; mesh: THREE.Object3D; supply?: boolean }
+export interface Bomb { p: Vec3; v: Vec3; mesh: THREE.Object3D; supply?: boolean; /** Santa's: he laughs when it goes off */ gift?: boolean }
 export type Phase = 'pick' | 'fly' | 'lost' | 'review' | 'over';
 export interface Result { win: boolean; score: number; time: number; used: number; kills: number; text: string; /** Set after a timed course */ course?: CourseResult }
 export interface Note { text: string; t: number; bad?: boolean }
@@ -37,7 +37,7 @@ export class Game {
   /** Headlights and firelight, only after dark */ private lights: NightLights | null = null;
   constructor(public w: World, public fx: Effects, public snd: Sound, public mission: MissionDef, public tune: Tune) {
     w.setOut(mission.pad ?? null); if (w.gain > 1) { this.lights = new NightLights(w.ground); w.scene.add(this.lights.group); }
-    this.stock = { reaper: 0, freestyle: 0, ...mission.drones }; this.drone = new Drone('strike', tune, { groundHeight: (x, z) => w.floor(x, z, this.drone?.p[1] ?? 0), collide: w.collide, wind: w.wind, gust: w.gust });
+    this.stock = { reaper: 0, freestyle: 0, ...mission.drones, sleigh: mission.drones.freestyle || mission === PROLOGUE ? 0 : 1 /* one wherever there is a choice of drone */ }; this.drone = new Drone('strike', tune, { groundHeight: (x, z) => w.floor(x, z, this.drone?.p[1] ?? 0), collide: w.collide, wind: w.wind, gust: w.gust });
     for (const u of mission.units) { const x = new Unit({ ...u, route: u.route && { ...u.route } }, w); if (mission.practice) x.crew = 0; /* derelicts */ x.onCrash = () => this.crashed(x); if (u.wait) { x.group.visible = false; this.reserve.push(x); } else this.units.push(x); }
     for (const s of mission.squads) for (let i = 0; i < s.n; i++) { const m = new Soldier(w, s, this.r); if (s.wait) { m.root.visible = false; this.reserveMen.push(m); } else this.squad.push(m); }
     if (mission.shuffle) { const c = [...this.units, ...this.reserve].filter((u) => u.def.tag === mission.shuffle); c[Math.floor(Math.random() * c.length)].real = true; }
@@ -56,27 +56,29 @@ export class Game {
   private set(p: Phase) { this.phase = p; this.phaseT = 0; this.onPhase(p); }
   get primaries() { const u = this.units.filter((x) => x.def.primary), s = this.squad.filter((x) => x.squad.primary); return { total: u.length + s.length, left: u.filter((x) => !x.out).length + s.filter((x) => !x.out).length }; }
 
-  get spare() { return this.stock.strike + this.stock.dropper + this.stock.reaper + this.stock.freestyle; }
+  /** Flying something that drops its load and comes home for more */ get bomber() { return this.type === 'dropper' || this.type === 'sleigh'; }
+  /** Drones left in the box. The sleigh is an extra, so it earns no points and no medal, but nothing is over while it can still fly. */
+  get spare() { return this.stock.strike + this.stock.dropper + this.stock.reaper + this.stock.freestyle; } private get empty() { return this.spare <= 0 && this.stock.sleigh <= 0; }
   launch(type: Craft) {
     if (this.stock[type] <= 0) return; this.type = type; this.down = ''; this.struck = 0; this.dropShots(); this.reaper = null;
     if (type === 'reaper') { const m = this.marks.filter((x) => !x.friend), c: Vec3 = m.length ? [m.reduce((s, x) => s + x.p[0], 0) / m.length, 0, m.reduce((s, x) => s + x.p[2], 0) / m.length] : [0, 0, 0]; this.reaper = new Reaper(this.w, c); this.drone.reset([...this.reaper.p]); this.drone.onGround = false; this.link = this.video = 1; this.jam = 0; this.flightT = 0; if (!this.mission.practice) this.stock[type]--; this.used++; this.director?.launched(); this.set('fly'); return; }
     if (this.flying) { this.drone.setAirframe('freestyle'); this.type = 'freestyle'; this.camMode = 'nose'; this.flightT = 0; this.director?.launched(); this.flying.reset(); this.set('fly'); return; }
     if (type === 'freestyle') return; const h = this.w.home; this.drone.setAirframe(type); this.drone.reset([h[0], h[1] + 0.045 + (this.drone.air.feet ?? 0.045), h[2]], this.w.heading); this.w.gather(h[0], h[2]);
-    this.bombsLeft = type === 'dropper' ? LOAD : 0; this.camMode = 'nose'; this.link = this.video = 1; this.lostT = 0; this.flightT = 0; this.rearm = 0; if (!this.mission.practice) this.stock[type]--; this.used++; this.director?.launched(); this.set('fly');
+    this.bombsLeft = this.bomber ? LOAD : 0; this.camMode = 'nose'; this.link = this.video = 1; this.lostT = 0; this.flightT = 0; this.rearm = 0; if (!this.mission.practice) this.stock[type]--; this.used++; this.director?.launched(); this.set('fly');
   }
   tryArm(c: Controls, on = true): void {
     const d = this.drone; if (this.phase !== 'fly' || this.reaper) return; if (!on) { d.armed = false; return; } if (d.armed || d.crashed) return;
     if (!c.centering && c.throttle > 0.08) { this.say('Throttle must be down to arm', true); return; } d.armed = true; this.armedAt = this.time; this.snd.beep(1500, 0.08); 
   }
-  /** Strike: detonate by hand. Dropper: release one munition. */
+  /** Strike: detonate by hand. Dropper and sleigh: release one munition or present. */
   fire(bomb = false) {
     if (this.flying) return;
     if (this.reaper && this.phase === 'fly') { this.release(bomb ? 'gbu' : 'agm'); return; }
     const d = this.drone; if (this.phase !== 'fly' || d.crashed || bomb) return;
     if (this.type === 'strike') { if (d.armed && this.flightT > 1) this.detonate(null); return; }
-    if (this.bombsLeft <= 0) { this.say('No munitions left. Land on the pad to rearm', true); return; }
-    this.bombsLeft--; const supply = !!this.director?.supply, k = new Kit(); if (supply) { k.box('wrap', 0.2, 0.15, 0.26, 0, 0, 0); k.box('white', 0.205, 0.155, 0.04, 0, 0, 0); k.box('white', 0.04, 0.155, 0.265, 0, 0, 0); } else { k.base.makeRotationX(-Math.PI / 2).scale(new THREE.Vector3(1.25, 1.25, 1.25)); munition(k, 0, 0, 0); }
-    const mesh = k.build(this.w.mats), R = d.matrix(), p: Vec3 = [d.p[0] - R[1] * 0.22, d.p[1] - R[4] * 0.22, d.p[2] - R[7] * 0.22]; this.w.scene.add(mesh); this.bombs.push({ p, v: [d.v[0] - R[1] * 0.4, d.v[1] - R[4] * 0.4, d.v[2] - R[7] * 0.4], mesh, supply }); d.setPayload(this.bombsLeft / LOAD); this.snd.click();
+    if (this.bombsLeft <= 0) { this.say(`No ${this.type === 'sleigh' ? 'presents' : 'munitions'} left. Land on the pad to rearm`, true); return; }
+    this.bombsLeft--; const supply = !!this.director?.supply, gift = !supply && this.type === 'sleigh', k = new Kit(); if (supply) { k.box('wrap', 0.2, 0.15, 0.26, 0, 0, 0); k.box('white', 0.205, 0.155, 0.04, 0, 0, 0); k.box('white', 0.04, 0.155, 0.265, 0, 0, 0); } else if (gift) present(k, 0, 0, 0, this.bombsLeft); else { k.base.makeRotationX(-Math.PI / 2).scale(new THREE.Vector3(1.25, 1.25, 1.25)); munition(k, 0, 0, 0); }
+    const mesh = k.build(this.w.mats), R = d.matrix(), p: Vec3 = [d.p[0] - R[1] * 0.22, d.p[1] - R[4] * 0.22, d.p[2] - R[7] * 0.22]; this.w.scene.add(mesh); this.bombs.push({ p, v: [d.v[0] - R[1] * 0.4, d.v[1] - R[4] * 0.4, d.v[2] - R[7] * 0.4], mesh, supply, gift }); d.setPayload(this.bombsLeft / LOAD); this.snd.click();
   }
   private release(kind: Store) {
     const R = this.reaper!; if (R.cool > 0) return; if (R.left[kind] <= 0) { this.say(kind === 'agm' ? 'No Hellfires left' : 'No bombs left', true); return; }
@@ -187,7 +189,7 @@ export class Game {
     } else if (this.guide) this.guide.after(dt); else if (this.phase === 'lost' && this.phaseT > 0.75) this.set('review');
     else if (this.phase === 'review' && this.phaseT > 5 && !this.bombs.length) this.next();
     for (const s of this.secondary) s.t -= dt; const due = this.secondary.filter((s) => s.t <= 0); this.secondary = this.secondary.filter((s) => s.t > 0); due.forEach((s) => s.f());
-    for (const b of this.bombs) { const steps = Math.ceil(dt / 0.008); for (let i = 0; i < steps; i++) { const a: Vec3 = [...b.p]; Game.bombStep(b.p, b.v, this.w.wind, dt / steps); const h = this.trace(a, b.p); if (h && b.supply) { this.parcels.push(b.mesh); b.mesh.position.set(h.p[0], h.p[1] + 0.07, h.p[2]); b.mesh = null as unknown as THREE.Object3D; this.fx.dust(h.p[0], h.p[1], h.p[2], 0.7); this.director?.landed(h.p); break; } if (h) { this.w.scene.remove(b.mesh); b.mesh = null as unknown as THREE.Object3D; const k0 = this.kills; this.reviewText = ''; if (h.unit) this.strikeUnit(h.unit, b.v, h.part, false); this.blast(h.p, 1.5, 6, h.unit ?? null); if (this.kills > k0 && !this.reviewText) this.say(`${this.kills - k0} down`); break; } } if (b.mesh) { b.mesh.position.set(...b.p); b.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(...b.v).normalize()); } }
+    for (const b of this.bombs) { const steps = Math.ceil(dt / 0.008); for (let i = 0; i < steps; i++) { const a: Vec3 = [...b.p]; Game.bombStep(b.p, b.v, this.w.wind, dt / steps); const h = this.trace(a, b.p); if (h && b.supply) { this.parcels.push(b.mesh); b.mesh.position.set(h.p[0], h.p[1] + 0.07, h.p[2]); b.mesh = null as unknown as THREE.Object3D; this.fx.dust(h.p[0], h.p[1], h.p[2], 0.7); this.director?.landed(h.p); break; } if (h) { this.w.scene.remove(b.mesh); b.mesh = null as unknown as THREE.Object3D; const k0 = this.kills; this.reviewText = ''; if (h.unit) this.strikeUnit(h.unit, b.v, h.part, false); this.blast(h.p, 1.5, 6, h.unit ?? null); if (b.gift) { this.say('Santa: Ho ho ho!'); this.snd.hohoho(); } if (this.kills > k0 && !this.reviewText) this.say(`${this.kills - k0} down`); break; } } if (b.mesh) { b.mesh.position.set(...b.p); b.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(...b.v).normalize()); } }
     this.bombs = this.bombs.filter((b) => b.mesh);
     let moved = false; if (!this.director || this.director.live) for (const u of this.units) { u.update(dt, this.time, this.units, this.fx); moved ||= u.speed > 0.05; if (u.falling && this.phase !== 'fly') this.reviewAt = [...u.pos]; if (u.def.fly && u.alive && !u.arrived && (this.chopT -= dt) < 0) { this.chopT = 0.062; const D = this.ear(u.pos); if (D < 900) this.snd.rotor(u.pos); } } if (moved) this.syncBoxes(); this.engines(); for (const s of this.squad) s.update(dt, this, this.w.focus ? this.w.eye : cam);
     if (!this.director || this.director.live) this.combat.update(dt); this.w.collapse(dt); this.fx.update(dt, this.w.focus ? this.w.eye : cam); this.director?.update(dt); this.checkEnd();
@@ -204,7 +206,7 @@ export class Game {
     if (d.crashed) { this.lostT += dt; const t = this.pendingWhat; this.reviewText = t === 'tree' ? 'Crashed into a tree' : t === 'wire' ? 'Caught a power line' : this.down || 'Drone lost'; if (this.type === 'strike' && this.flightT > 1.5) { this.detonate(null); return; } if ((this.crashT += dt) > 1.6) { this.crashT = 0; this.say(this.reviewText, true); this.phaseEnd([...d.p]); } return; } this.crashT = 0;
     if (d.vbat / d.air.cells < 3.05 && d.soc < 0.06) { d.armed = false; this.say('Battery empty', true); }
     // Rearm on the pad
-    if (this.type === 'dropper' && d.onGround && Math.hypot(d.p[0] - h[0], d.p[2] - h[2]) < 4 && (this.bombsLeft < LOAD || d.soc < 0.9 || Math.min(...d.eff) < 1) && this.flightT > 3) { this.rearm += dt; if (this.rearm > 3) { this.rearm = 0; this.bombsLeft = LOAD; d.setPayload(1); d.soc = 1; const fixed = Math.min(...d.eff) < 1; d.eff.fill(1); this.struck = 0; this.say(fixed ? 'Rearmed, fresh battery and new props' : 'Rearmed, fresh battery'); this.snd.beep(1200, 0.15); } } else this.rearm = 0;
+    if (this.bomber && d.onGround && Math.hypot(d.p[0] - h[0], d.p[2] - h[2]) < 4 && (this.bombsLeft < LOAD || d.soc < 0.9 || Math.min(...d.eff) < 1) && this.flightT > 3) { this.rearm += dt; if (this.rearm > 3) { this.rearm = 0; this.bombsLeft = LOAD; d.setPayload(1); d.soc = 1; const fixed = Math.min(...d.eff) < 1; d.eff.fill(1); this.struck = 0; this.say(fixed ? 'Rearmed, fresh battery and new props' : 'Rearmed, fresh battery'); this.snd.beep(1200, 0.15); } } else this.rearm = 0;
   }
   /** Tell the sound which engines run, and how hard */
   private engines() { this.snd.fires(this.fx.burning); for (const b of this.bombs) this.snd.flyer(b, b.p, 'bomb'); for (const u of this.units) { if (u.def.fly) { if ((u.alive && !u.arrived && !u.held) || u.falling) this.snd.engine(u, u.pos, 'heli', u.falling ? 1 : 0.5, u.speed); else this.snd.engineOff(u); continue; } if (u.out || !u.crew || u.held) this.snd.engineOff(u, u.out); else if (u.def.route || u.def.track) this.snd.engine(u, u.pos, u.def.kind, Math.min(1, 0.15 + u.speed / 9), u.speed, Math.max(u.driver?.spin ?? 0, u.bogged && !u.immobile ? 0.5 : 0)); } }
@@ -221,10 +223,10 @@ export class Game {
     if (this.flying) { const o = this.phase === 'fly' ? this.flying.over : null; if (o) { const c = this.flying.result; this.end(true, '', { text: o.text, ...(c ? { course: c, time: c.time } : {}) }); } return this.phase === 'over'; }
     if (this.guide) { if (this.guide.over && this.phase === 'lost') this.end(true, '', { time: this.guide.flown }); return this.phase === 'over'; }
     if (this.phase === 'over' || (this.mission.practice && !force)) return this.phase === 'over'; const D = this.director; if (D) { if ((this.phase === 'lost' || this.phase === 'review' || this.secondary.length > 0 || this.units.some((u) => u.falling)) && !force) return false; if (D.state && !force && this.watching(D.state === 'win', D.why)) return false;
-      if (D.state) { this.end(D.state === 'win', D.why); return true; } if (this.phase !== 'fly' && this.spare <= 0 && !this.bombs.length) { if (D.resupply()) return false; this.end(D.safe, D.safe ? '' : 'You are out of drones.'); return true; } return false; }
+      if (D.state) { this.end(D.state === 'win', D.why); return true; } if (this.phase !== 'fly' && this.empty && !this.bombs.length) { if (D.resupply()) return false; this.end(D.safe, D.safe ? '' : 'You are out of drones.'); return true; } return false; }
     const p = this.primaries, busy = this.phase === 'lost' || this.phase === 'review' || this.secondary.length > 0; if (this.mission.practice) { if (p.left === 0) { this.end(true); return true; } return false; }
     if (busy && !force) return false; if (p.left === 0) { if (!force && this.watching(true)) return false; this.end(true); return true; } if (this.mission.id === 'convoy' && this.units.some((u) => u.def.route && u.alive && u.arrived)) { if (!force && this.watching(false, 'The column got through')) return false; this.end(false); return true; }
-    if (this.phase !== 'fly' && this.spare <= 0 && !this.bombs.length) { this.end(false); return true; } return false;
+    if (this.phase !== 'fly' && this.empty && !this.bombs.length) { this.end(false); return true; } return false;
   }
   private end(win: boolean, why = '', more: Partial<Result> = {}) { const left = this.spare; this.result = { win, score: this.score + (win && !this.mission.practice ? left * 150 : 0), time: this.clock, used: this.used, kills: this.kills, text: win ? (this.director?.won ?? this.mission.won) ?? 'Every objective is down.' : why || (this.primaries.left ? `${this.primaries.left} of ${this.primaries.total} targets are still standing.` : ''), ...more }; this.drone.armed = false; this.set('over'); }
   /** Headlights and firelight, for replays; null by day */ get glow() { return this.lights; }

@@ -33,7 +33,7 @@ for (const type of Object.keys(AIRFRAMES) as AirframeId[]) {
       const end = d.w[idx] * DEG / target; d.rc[ax] = 0; let under = 0;
       run(d, 0.5, (t) => { if (t > 0.15) under = Math.max(under, Math.abs(d.w[idx] * DEG)); });
       log(type, ax, 't90', t90, 'peak', peak.toFixed(2), 'end', end.toFixed(2), 'residual dps after 150ms', under.toFixed(1));
-      assert.ok(t90 !== null && t90 < (ax === 'yaw' ? type === 'dropper' ? 0.4 : 0.35 : 0.16), `${ax} t90 ${t90}`);
+      assert.ok(t90 !== null && t90 < (ax === 'yaw' ? type === 'dropper' || type === 'sleigh' ? 0.4 : 0.35 : 0.16), `${ax} t90 ${t90}`);
       assert.ok(peak < 1.22, `${ax} overshoot ${peak}`);
       assert.ok(Math.abs(end - 1) < 0.1, `${ax} end ${end}`);
     }

@@ -52,7 +52,7 @@ async function openMap(map: string, sky: SkyId, name: string, light: boolean) {
   world?.dispose(); world = null; const w = await World.open(map, sky, QUALITY[settings.quality].world); await w.load(renderer, prog, light);
   fx = new Effects(w.sunDir, w.sun.color.clone().multiplyScalar(w.sun.intensity), w.amb, w.ground, w.wind, w.scene.fog as THREE.FogExp2); w.scene.add(fx.group, cam);
   // The load that stays in frame, and the full airframes: seen on the pad, casting a shadow in flight
-  await Promise.all([loadQuad(), light || loadGear()]); cam.clear(); rig = makeNose(w.mats); cam.add(rig); const mk = (t: AirframeId) => { const a = AIRFRAMES[t], m = new DroneModel(w.mats, t, a.wheelbase, a.propD); w.scene.add(m.group); return m; }; craft = { strike: mk('strike'), dropper: mk('dropper'), freestyle: mk('freestyle') }; plane = new ReaperModel(w.mats); plane.group.visible = false; w.scene.add(plane.group);
+  await Promise.all([loadQuad(), light || loadGear()]); cam.clear(); rig = makeNose(w.mats); cam.add(rig); const mk = (t: AirframeId) => { const a = AIRFRAMES[t], m = new DroneModel(w.mats, t, a.wheelbase, a.propD); w.scene.add(m.group); return m; }; craft = { strike: mk('strike'), dropper: mk('dropper'), freestyle: mk('freestyle'), sleigh: mk('sleigh') }; plane = new ReaperModel(w.mats); plane.group.visible = false; w.scene.add(plane.group);
   replays.open(w, fx, craft, plane);
   world = w; worldQ = key;
   if (!post) post = new Post(renderer, w.scene, cam, QUALITY[settings.quality].samples); else { post.setScene(w.scene); post.setSamples(QUALITY[settings.quality].samples); }
@@ -83,7 +83,7 @@ input.on('key', (k) => {
   if (k === 'Escape' && game && game.phase !== 'over') { if (paused) { if (ui.screen === 'pause') { paused = false; ui.hide(); phase(game.phase); } } else { paused = true; ui.pause(!!game.mission.free && !!game.reaper); } return; }
   if (k === 'Escape' && tour && !replays.on) { if (paused && ui.screen === 'pause') { paused = false; ui.hide(); } else if (!paused) { paused = true; ui.pauseLook(() => { paused = false; ui.hide(); }); } return; }
   if (!game || paused) return;
-  if (game.phase === 'pick') { if (['Digit1', 'Digit2', 'Digit3'].includes(k)) { ui.pickSel = k === 'Digit1' ? 'strike' : k === 'Digit2' ? 'dropper' : 'reaper'; ui.pick(game); } if (k === 'Enter' && !(document.activeElement instanceof HTMLButtonElement)) { snd.start(); modeSet = false; game.launch(ui.pickSel); } return; }
+  if (game.phase === 'pick') { if (['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(k)) { ui.pickSel = k === 'Digit1' ? 'strike' : k === 'Digit2' ? 'dropper' : k === 'Digit3' ? 'reaper' : 'sleigh'; ui.pick(game); } if (k === 'Enter' && !(document.activeElement instanceof HTMLButtonElement)) { snd.start(); modeSet = false; game.launch(ui.pickSel); } return; }
   if (game.phase === 'review' && k === 'Enter' && game.phaseT > 0.4 && !(document.activeElement instanceof HTMLButtonElement)) { game.next(); return; }
   if (game.phase === 'over' && game.flying && k === 'KeyR') { void start(game.mission, world!.skyId as SkyId); return; }
   if (game.phase !== 'fly') return;
@@ -101,7 +101,7 @@ function drive(c: Controls) {
   // Self-centring throttles need altitude hold; a real radio defaults to acro or its mode switch.
   if (!modeSet) { const want = game.mission.mode; mode = c.centering ? want ?? 'assist' : want === 'assist' ? 'assist' : c.switches.mode || want === 'angle' ? 'angle' : 'acro'; } game.drone.mode = mode;
   // Let go of the sticks and the dropper hangs still over the spot, which is what it is for
-  if (!game.flying && game.type === 'dropper' && game.phase === 'fly' && !game.reaper && mode === 'assist' && !game.drone.onGround) steady(game.drone, c);
+  if (!game.flying && game.bomber && game.phase === 'fly' && !game.reaper && mode === 'assist' && !game.drone.onGround) steady(game.drone, c);
   if (!game.flying) return; const d = game.drone; game.flying.input = c.source === 'keyboard' ? 'keys' : c.centering ? 'pad' : 'radio';
   // Assist on this side brakes and holds its place against the wind once the sticks are let go, and climbs gently in lessons
   if (mode === 'assist' && !d.onGround) { steady(d, c); if (game.mission.group === 'lessons') c.throttle = 0.5 + (c.throttle - 0.5) * 0.42; }
@@ -117,14 +117,14 @@ function camera(dt: number) {
     lens = 0; near = R.chase ? 0.5 : 15; if (R.chase) { plane.show(R.p, R.yaw, R.bank, R.aim, R.left, paused ? 0 : dt); const s = Math.sin(R.yaw), c = Math.cos(R.yaw); cam.position.set(R.p[0] + s * 17 + c * 7, R.p[1] + 4.5, R.p[2] + c * 17 - s * 7); cam.lookAt(R.p[0] - s * 6, R.p[1] - 1, R.p[2] - c * 6); fov = 58; }
     else { cam.position.set(R.p[0], R.p[1] - 1.5, R.p[2]); cam.lookAt(...R.aim); fov = R.fov; w.focus = { at: R.aim, m: Math.max(1, 0.6 / Math.tan(R.fov * Math.PI / 360)) }; }
   } else if (game && (game.phase === 'fly' || game.phase === 'lost')) {
-    const d = game.drone, own = game.type as AirframeId, a = settings.tilt[own]; fov = settings.fov; lens = 0.16; cam.position.set(...d.p); qa.set(...d.q);
+    const d = game.drone, own = game.type as AirframeId, a = settings.tilt[own === 'sleigh' ? 'dropper' : own]; fov = settings.fov; lens = 0.16; cam.position.set(...d.p); qa.set(...d.q);
     const vib = (Math.max(...d.om) - Math.min(...d.om)) / 3000 + (1 - Math.min(...d.eff)) * 1.2 + d.vrs * 0.5; jello = Math.min(2, vib);
     if (game.camMode === 'belly' && game.flying) follow(d.p, d.v, d.matrix(), dt); else if (game.camMode === 'belly') { const R = d.matrix(), h = Math.atan2(-R[2], -R[8]); cam.up.set(Math.sin(h), 0, Math.cos(h)); cam.position.y -= 0.16; cam.lookAt(cam.position.x, cam.position.y - 1, cam.position.z); cam.up.set(0, 1, 0); fov = 70; lens = 0.08; }
-    else { cam.quaternion.copy(qa).multiply(qb.setFromAxisAngle(X, a * Math.PI / 180)); eye.set(0, own === 'freestyle' ? -0.018 : own === 'dropper' ? -0.045 : 0.048, own === 'dropper' ? -0.31 : own === 'freestyle' ? -0.1 : -0.066).applyQuaternion(qa); cam.position.add(eye); rig.visible = game.type === 'strike' && game.phase === 'fly'; }
+    else { cam.quaternion.copy(qa).multiply(qb.setFromAxisAngle(X, a * Math.PI / 180)); if (own === 'sleigh') eye.set(0, 0.24, -0.1); /* Santa's own eyes, over the reindeer */ else eye.set(0, own === 'freestyle' ? -0.018 : own === 'dropper' ? -0.045 : 0.048, own === 'dropper' ? -0.31 : own === 'freestyle' ? -0.1 : -0.066); cam.position.add(eye.applyQuaternion(qa)); rig.visible = game.type === 'strike' && game.phase === 'fly'; }
     showCraft(game, paused ? 0 : dt); sig = game.video; if (game.phase === 'lost') dead = 1; else if (d.crashed) dead = Math.min(1, game.phaseT);
   } else {
     const h = w.home; const big = game?.phase === 'pick' && ui.pickSel === 'reaper'; if (big) plane.show([h[0], h[1] + ReaperModel.STAND, h[2] - 4], 0.5, 0, null, { agm: 8, gbu: 2 }, 0); else if (game?.phase === 'pick') park(h); let t: [number, number, number], r: number, y: number, a: number;
-    if (game && game.phase === 'review') { t = game.reviewAt; r = 24 + game.phaseT * 1.5; y = 10; a = game.reviewAt[0] + game.phaseT * 0.12; } else if (big) { t = [h[0], h[1] + 1.6, h[2] - 4]; r = 13.5; y = 2.4; a = 2.7 + Math.sin(clock * 0.1) * 0.35; } else if (game) { t = [h[0], h[1], h[2]]; r = 1.75; y = 0.72; a = 0.5 + Math.sin(clock * 0.1) * 0.35; } else { t = [0, w.ground(0, 0) + 6, 0]; r = 190; y = 42; a = clock * 0.018 + 0.7; }
+    if (game && game.phase === 'review') { t = game.reviewAt; r = 24 + game.phaseT * 1.5; y = 10; a = game.reviewAt[0] + game.phaseT * 0.12; } else if (big) { t = [h[0], h[1] + 1.6, h[2] - 4]; r = 13.5; y = 2.4; a = 2.7 + Math.sin(clock * 0.1) * 0.35; } else if (game?.phase === 'pick' && ui.pickSel === 'sleigh') { t = [h[0], h[1] + 0.1, h[2]]; r = 2.3; y = 0.75; a = 0.5 + Math.sin(clock * 0.1) * 0.35; } else if (game) { t = [h[0], h[1], h[2]]; r = 1.75; y = 0.72; a = 0.5 + Math.sin(clock * 0.1) * 0.35; } else { t = [0, w.ground(0, 0) + 6, 0]; r = 190; y = 42; a = clock * 0.018 + 0.7; }
     cam.position.set(t[0] + Math.sin(a) * r, 0, t[2] + Math.cos(a) * r); cam.position.y = Math.max(t[1] + y, w.ground(cam.position.x, cam.position.z) + (game?.phase === 'pick' ? 0.5 : 2)); cam.lookAt(t[0], t[1] + (game && game.phase !== 'review' ? -0.34 : 0), t[2]); 
   }
   if (tour) { fov = 70; near = 0.1; lens = 0; cam.position.set(...tour.p); cam.rotation.set(tour.pitch, tour.yaw, 0, 'YXZ'); }
@@ -146,8 +146,9 @@ function follow(p: readonly number[], v: readonly number[], R: number[], dt: num
 function showCraft(g: Game, dt: number) {
   if (g.phase !== 'fly') return; const m = craft[g.type as AirframeId], d = g.drone; m.group.visible = true; m.group.position.set(...d.p); m.group.quaternion.set(...d.q); m.ghost(!(g.flying && g.camMode === 'belly')); m.damage(d.crashed ? d.eff.map((e, i) => e * [0.5, 0.75, 0.6, 0.85, 0.7, 1][i]) : d.eff); m.spin(d.om, dt, world!.mats); m.bombs.forEach((b, i) => { b.visible = i < g.bombsLeft; });
 }
-/** Both airframes waiting on the pad while you choose. The one you have picked sits in front. */
+/** Both airframes waiting on the pad while you choose. The one you have picked sits in front. The sleigh and its team take up the whole pad. */
 function park([x, y, z]: readonly number[]) {
+  if (ui.pickSel === 'sleigh') { const m = craft.sleigh; m.group.visible = true; m.group.position.set(x + 0.18, y + 0.225, z - 0.3); m.group.rotation.set(0, 2.6, 0); m.ghost(false); m.bombs.forEach((b) => { b.visible = true; }); return; }
   for (const t of ['strike', 'dropper'] as const) { const m = craft[t]; if (game!.stock[t] <= 0 && !game!.mission.practice) continue; const on = ui.pickSel === t, s = t === 'strike' ? -1 : 1; m.group.visible = true; m.group.position.set(x + (t === 'strike' ? -0.62 : 0.42), y + (t === 'strike' ? 0.105 : 0.225), z + (on ? 0.12 : -0.12)); m.group.rotation.set(0, s * 0.3, 0); m.ghost(false); m.damage([]); m.spin([], 0, world!.mats); m.bombs.forEach((b) => { b.visible = true; }); }
 }
 

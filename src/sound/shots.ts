@@ -1,5 +1,5 @@
 import type { Rand } from '../noise';
-import { Take } from './dsp';
+import { Filter, Take } from './dsp';
 import type { Range } from './place';
 
 // Every sound that happens once. Each is laid up from a few layers, several times over with different noise, and in up to three distances.
@@ -97,11 +97,19 @@ const SMALL: Record<string, [number, (r: Rand) => Float32Array]> = {
   click: [3, (r) => near(0.09, r, (t) => t.hiss(0, 'band', { gain: 1, hz: 2100, to: 900, fall: 0.006, q: 0.9 }).ring(0.001, 0.4, [[640, 0.012, 1], [1420, 0.008, 0.6]], 0.08).hiss(0.032, 'band', { gain: 0.4, hz: 1500, fall: 0.005, q: 1 }))],
   squelch: [2, (r) => near(0.3, r, (t) => t.hiss(0, 'band', { gain: 1, hz: 1700, fall: 0.05, dur: 0.12, rise: 0.003, q: 0.8 }).ring(0.0, 0.3, [[900, 0.006, 1]]), 22050)],
 };
+/** Three deep "ho"s: a breath, then a buzz at the pitch of a big man's voice through the hollows of a round mouth. [hertz, how narrow, loudness] */
+const laugh = (r: Rand) => near(1.7, r, (t) => {
+  const { d, sr } = t, k = 0.93 + r() * 0.14; [0, 0.42, 0.84].forEach((a, i) => {
+    t.hiss(a, 'band', { gain: 0.16, hz: 620, fall: 0.035, rise: 0.04, q: 1.2 }).hiss(a, 'band', { gain: 0.05, hz: 1500, fall: 0.03, rise: 0.04, q: 1 });
+    const mouth = ([[430, 5, 1], [820, 7, 0.75], [2350, 9, 0.12]] as const).map(([hz, q, g]) => ({ f: new Filter('band', sr, hz * k, q), g })), body = new Filter('low', sr, 260), len = i === 2 ? 0.42 : 0.25, from = Math.round((a + 0.05) * sr), n = Math.round((len + 0.1) * sr); let p = 0;
+    for (let j = 0; j < n && from + j < d.length; j++) { const u = j / sr; p = (p + (92 + 38 * Math.exp(-u / 0.13) - i * 5) * k * (1 + 0.012 * Math.sin(u * 34)) / sr) % 1; const buzz = 1 - 2 * p, e = Math.min(1, u / 0.035) * Math.min(1, (len + 0.1 - u) / 0.12); let v = body.run(buzz) * 0.14; for (const m of mouth) v += m.f.run(buzz) * m.g; d[from + j] += v * e * (1 - i * 0.06); }
+  });
+}, 32000);
 const RANGES: Range[] = ['near', 'mid', 'far'], many = (key: string, n: number, sr: number, f: (r: Rand) => Float32Array): Job[] => Array.from({ length: n }, () => ({ key, make: (r) => ({ sr, ch: [f(r)] }) }));
 /** Most wanted first, since they arrive in this order. */
 export const SHOTS: Job[] = [
   ...Object.entries(SMALL).flatMap(([k, [n, f]]) => many(k, n, ['whoosh', 'cough', 'gate', 'lap', 'finish', 'miss'].includes(k) ? 32000 : k === 'squelch' ? 22050 : 44100, f)),
   ...RANGES.flatMap((at) => [...Object.entries(GUNS).flatMap(([k, g]) => many(`${k}/${at}`, at === 'near' ? 6 : 3, RATE[at], (r) => gun(g, at, r))), ...(['small', 'mid', 'big'] as const).flatMap((s) => many(`${s}/${at}`, at === 'near' ? 3 : 2, RATE[at], (r) => blast(s, at, r))), ...(['launcher', 'rockets'] as const).flatMap((k) => many(`${k}/${at}`, 2, RATE[at], (r) => rush(k, at, r)))]),
   ...many('hellfire', 1, 44100, (r) => rush('hellfire', 'near', r)), ...many('collapse/near', 2, 32000, (r) => collapse('near', r)), ...many('collapse/far', 1, 22050, (r) => collapse('far', r)),
-  ...Object.entries(HITS).flatMap(([k, f]) => many(`hit/${k}`, 3, 44100, f)), ...[0, 1, 2, 3].flatMap((k) => many(`bird/${k}`, 2, 32000, (r) => chirp(r, k))),
+  ...Object.entries(HITS).flatMap(([k, f]) => many(`hit/${k}`, 3, 44100, f)), ...[0, 1, 2, 3].flatMap((k) => many(`bird/${k}`, 2, 32000, (r) => chirp(r, k))), ...many('hohoho', 3, 32000, laugh),
 ];
