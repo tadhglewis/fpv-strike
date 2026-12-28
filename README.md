@@ -8,7 +8,7 @@ A drone simulator and a full campaign, in your browser. Nothing to install.
 
 ### [▶ Play it now](https://fpv-strike.tadhglewis.workers.dev)
 
-![A strike drone chasing a car through city streets, a race through a warehouse, a tower block collapsing, a flip at sunset and a house being blown open](docs/media/hero.avif)
+![A strike drone chasing a tank down a country road at sunset, a flight through a shed with a back flip, a chase through city streets, a building being blown open and a tower block collapsing](docs/media/hero.avif)
 
 **7 lessons · 8 race courses · 29 missions · 3 drones and a Reaper**<br>
 Fly with your own EdgeTX or ELRS radio, a gamepad or the keyboard
