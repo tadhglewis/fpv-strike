@@ -85,12 +85,6 @@ class Paints:
 static func paints(w: BakedMap) -> Paints:
 	if not w.has_meta("vehicle_paints"): w.set_meta("vehicle_paints", Paints.new(w))
 	return w.get_meta("vehicle_paints")
-## What need not be downloaded again: names as in Store.fetch
-static func kept() -> Dictionary:
-	var out := {}
-	if book.size(): out["war/vehicles"] = true
-	for id: String in pictures: out[id] = true
-	return out
 static func name_of(k: String, v := 0, ours := false, up := false) -> String:
 	var n := "%s%d%s" % [k, absi(v) % 2, "f" if ours else ""]; if not book.index.has(n): n = "%s0%s" % [k, "f" if ours else ""]
 	return book.index.get(n + "r", book.index[n]) if up else book.index[n]
