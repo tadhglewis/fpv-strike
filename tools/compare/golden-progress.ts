@@ -1,0 +1,10 @@
+// Records how flights are kept and what they win in the original: npx tsx tools/compare/golden-progress.ts
+import { writeFileSync } from 'node:fs'; import { rng } from '../../src/noise'; import { GROUPS, MISSIONS, sideOf, type Side } from '../../src/missions'; import { blank, clock, foundGap, freestyle, lap, medalsOf, next, parse, record, total, tracks, type Outcome } from '../../src/progress'; import { levelOf } from '../../src/region';
+tracks.homes = true; const r = rng(7), n = (k: number) => Math.floor(r() * k), p = blank(), steps: unknown[] = [];
+for (let i = 0; i < 400; i++) {
+  const m = MISSIONS[n(MISSIONS.length)], par = m.par ?? 100, o: Outcome = { win: r() < 0.6, score: n(4000) + (r() < 0.2 ? 0.5 : 0), time: r() < 0.2 ? Math.round(par * [1.6, 1.25, 1][n(3)]) : par * (0.6 + r() * 1.4), used: n(6), lost: n(3), left: n(5), homes: n(4), early: r() < 0.1, burst: n(6), fell: n(6) };
+  const R = record(p, m, o), side: Side = sideOf(m), map = m.map, gap = foundGap(p, map, `gap ${n(5)}`), run = r() * 9000, combo = r() * 3000, up = freestyle(p, map, run, combo);
+  steps.push({ id: m.id, o, got: R.medals.map((x) => [x.medal.id, x.got, x.fresh]), best: [R.bestScore, R.bestTime, R.first], gap: [`gap ${p.gaps[map].at(-1)!.slice(4)}`, gap], run, combo, up, next: next(p, side, MISSIONS, m.id)?.id ?? '', first: next(p, side, MISSIONS)?.id ?? '', level: levelOf(p), total: Object.values(total(p, MISSIONS.filter((x) => x.group === m.group))) });
+}
+const odd = ['', '{', '[]', '{"v":2}', '{"v":1,"side":"x","missions":{"a":{"done":-1,"time":null,"medals":[1,"done","done"]},"b":3},"gaps":{"m":["q",2,"q"]},"tricks":{"m":{"run":"9"}}}', JSON.stringify(p)];
+writeFileSync(new URL('../../godot/test/golden-progress.json', import.meta.url), JSON.stringify({ groups: GROUPS.map(({ id, side, chapter }) => ({ id, side, chapter: !!chapter })), ids: MISSIONS.map((m) => [m.id, medalsOf(m).map((x) => [x.id, x.icon, x.text])]), steps, end: p, odd: odd.map((s) => [s, parse(s)]), clocks: [0, 59.99, 60, 61.94, 61.95, 3599.96].map((s) => [s, clock(s), lap(s)]) })); console.log(steps.length, 'flights');

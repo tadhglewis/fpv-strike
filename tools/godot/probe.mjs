@@ -1,0 +1,4 @@
+// What the browser tests look through and push with: the page is opened with ?test, and the game then keeps window.fpvNow up to date and listens to window.fpvDo (godot/game/probe.gd)
+export const PROBE = `{const now=()=>window.fpvNow?JSON.parse(window.fpvNow):null,ask=(w,q={})=>window.fpvDo(w,JSON.stringify(q));
+window.fpv={get up(){return now()?.up},get phase(){return now()?.phase},get war(){return now()?.war},get state(){return now()},ui:{get screen(){return now()?.screen},h:{menu:()=>ask('menu')}},start:(id,sky='')=>ask('start',{id,sky}),fell:(i)=>ask('fell',{i}),watch:(who,i,L)=>ask('watch',{...L,who,i}),set:(q)=>ask('set',q)};
+window.logs=[];for(const k of ['log','warn','error']){const o=console[k];console[k]=(...a)=>{logs.push((performance.now()/1000).toFixed(1)+'s '+k+': '+a.join(' ').slice(0,500));o(...a)}}addEventListener('error',e=>logs.push('error: '+e.message))}`;

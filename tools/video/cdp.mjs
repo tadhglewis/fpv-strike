@@ -20,7 +20,7 @@ function getJson(url) {
   });
 }
 
-export async function launch({ port = 9333, profile, url = 'about:blank', width = 1920, height = 1080, fresh = true } = {}) {
+export async function launch({ port = 9333, profile, url = 'about:blank', width = 1920, height = 1080, fresh = true, secure = false } = {}) {
   profile = profile ?? path.resolve('.tmp/chrome-profile');
   if (fresh) rmSync(profile, { recursive: true, force: true });
   mkdirSync(profile, { recursive: true });
@@ -32,7 +32,7 @@ export async function launch({ port = 9333, profile, url = 'about:blank', width 
     '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
     '--autoplay-policy=no-user-gesture-required', '--use-angle=metal', '--enable-gpu',
     '--ignore-gpu-blocklist', '--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessRespectPreflightResults',
-    '--disable-web-security', '--mute-audio', 'about:blank',
+    ...(secure ? [] : ['--disable-web-security']), '--mute-audio', 'about:blank',
   ];
   const proc = spawn(chromePath, args, { stdio: ['ignore', 'ignore', 'pipe'] });
   let stderr = '';

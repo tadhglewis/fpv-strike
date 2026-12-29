@@ -1,0 +1,431 @@
+{
+ "icons": {
+  "freestyle": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 7l3.6 3.6M17 7l-3.6 3.6M7 17l3.6-3.6M17 17l-3.6-3.6\"></path><circle cx=\"5.4\" cy=\"5.4\" r=\"3.4\"></circle><circle cx=\"18.6\" cy=\"5.4\" r=\"3.4\"></circle><circle cx=\"5.4\" cy=\"18.6\" r=\"3.4\"></circle><circle cx=\"18.6\" cy=\"18.6\" r=\"3.4\"></circle><rect x=\"9.8\" y=\"8.6\" width=\"4.4\" height=\"6.8\" rx=\"1.2\" fill=\"currentColor\"></rect></svg>",
+  "strike": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 7l3.6 3.6M17 7l-3.6 3.6M7 17l3.6-3.6M17 17l-3.6-3.6\"></path><circle cx=\"5.4\" cy=\"5.4\" r=\"3.4\"></circle><circle cx=\"18.6\" cy=\"5.4\" r=\"3.4\"></circle><circle cx=\"5.4\" cy=\"18.6\" r=\"3.4\"></circle><circle cx=\"18.6\" cy=\"18.6\" r=\"3.4\"></circle><path d=\"M12 3.2l2.4 5.2v8h-4.8v-8z\" fill=\"currentColor\"></path></svg>",
+  "dropper": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 12L7.8 4.8M12 12l4.2-7.2M12 12l4.2 7.2M12 12l-4.2 7.2M12 12h8.4M12 12H3.6\"></path><circle cx=\"7.6\" cy=\"4.4\" r=\"2.9\"></circle><circle cx=\"16.4\" cy=\"4.4\" r=\"2.9\"></circle><circle cx=\"7.6\" cy=\"19.6\" r=\"2.9\"></circle><circle cx=\"16.4\" cy=\"19.6\" r=\"2.9\"></circle><circle cx=\"3.9\" cy=\"12\" r=\"2.9\"></circle><circle cx=\"20.1\" cy=\"12\" r=\"2.9\"></circle><rect x=\"9\" y=\"9\" width=\"6\" height=\"6\" rx=\"1.2\" fill=\"currentColor\"></rect></svg>",
+  "reaper": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 1.8c.9 0 1.3 1.2 1.3 2.6v5.2l9.7 1.6v1.6l-9.7-.4v6l2.9 2.6v1.2L12 21l-4.2 1.2V21l2.9-2.6v-6L1 12.8v-1.6l9.7-1.6V4.4c0-1.4.4-2.6 1.3-2.6z\" fill=\"currentColor\" stroke=\"none\"></path></svg>",
+  "day": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4.2\"></circle><path d=\"M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8\"></path></svg>",
+  "sunset": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7.2 16a4.8 4.8 0 0 1 9.6 0M2.5 16h2M19.5 16h2M12 6v2.6M5 9l1.8 1.8M19 9l-1.8 1.8M4 20h16\"></path></svg>",
+  "overcast": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 18.5a4.2 4.2 0 0 1-.3-8.4 5.6 5.6 0 0 1 10.7 1.3A3.6 3.6 0 0 1 17 18.5z\"></path></svg>",
+  "night": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z\"></path></svg>",
+  "done": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5.5 12.8l4.2 4.2 8.8-9.6\" stroke-width=\"2.6\"></path></svg>",
+  "clock": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"13.5\" r=\"7\"></circle><path d=\"M12 13.5V9.5M9.8 2.8h4.4M12 3v3.5\" stroke-width=\"2\"></path></svg>",
+  "shield": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3.2l7 2.6v5.4c0 4.6-2.9 7.9-7 9.6-4.1-1.7-7-5-7-9.6V5.8z\" stroke-width=\"2\"></path></svg>",
+  "house": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 11.5L12 4.5l8 7M6.5 10v9.5h11V10M10.2 19.5v-5h3.6v5\" stroke-width=\"2\"></path></svg>",
+  "drone": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 7l3.6 3.6M17 7l-3.6 3.6M7 17l3.6-3.6M17 17l-3.6-3.6\"></path><circle cx=\"5.4\" cy=\"5.4\" r=\"3.4\"></circle><circle cx=\"18.6\" cy=\"5.4\" r=\"3.4\"></circle><circle cx=\"5.4\" cy=\"18.6\" r=\"3.4\"></circle><circle cx=\"18.6\" cy=\"18.6\" r=\"3.4\"></circle></svg>",
+  "star": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3.6l2.5 5.5 6 .7-4.4 4.1 1.2 5.9L12 16.9l-5.3 2.9 1.2-5.9L3.5 9.8l6-.7z\" fill=\"currentColor\"></path></svg>",
+  "next": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h13M12.5 6l6 6-6 6\" stroke-width=\"2.2\"></path></svg>",
+  "sound": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z\" fill=\"currentColor\"></path><path d=\"M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11\"></path></svg>",
+  "gap": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20V5h16v15M8.5 20v-9.5h7V20\"></path></svg>"
+ },
+ "bounds": [
+  [
+   -1250,
+   980
+  ],
+  [
+   1750,
+   -4260
+  ]
+ ],
+ "sights": [
+  {
+   "map": "kesten",
+   "name": "Kesten",
+   "text": "The city as the war has left it",
+   "from": [
+    -452,
+    12,
+    -5,
+    69
+   ]
+  },
+  {
+   "map": "downtown",
+   "name": "Kesten before the war",
+   "text": "The same streets, undamaged",
+   "from": [
+    -452,
+    12,
+    -5,
+    69
+   ]
+  },
+  {
+   "map": "lowlands",
+   "name": "Borova",
+   "text": "Village, fields and trenches",
+   "from": [
+    20,
+    14,
+    640,
+    0
+   ]
+  },
+  {
+   "map": "works",
+   "name": "Kesten Works",
+   "text": "The factory in the hills",
+   "from": [
+    -60,
+    24,
+    200,
+    0
+   ]
+  },
+  {
+   "map": "euroa",
+   "name": "Euroa farm",
+   "text": "Hills, gums and a woolshed",
+   "from": [
+    20,
+    16,
+    -400,
+    0
+   ]
+  },
+  {
+   "map": "home",
+   "name": "Euroa town",
+   "text": "Streets and rooftops",
+   "from": [
+    80,
+    16,
+    180,
+    330
+   ]
+  }
+ ],
+ "skies": {
+  "day": "Midday, broken cloud",
+  "sunset": "Low sun",
+  "overcast": "Overcast",
+  "night": "Moonlit night"
+ },
+ "levels": [
+  [
+   [
+    -6000,
+    420
+   ],
+   [
+    -2600,
+    356.25
+   ],
+   [
+    -1900,
+    343.125
+   ],
+   [
+    -1200,
+    330
+   ],
+   [
+    -500,
+    240
+   ],
+   [
+    -180,
+    60
+   ],
+   [
+    20,
+    -90
+   ],
+   [
+    220,
+    20
+   ],
+   [
+    480,
+    190
+   ],
+   [
+    1100,
+    330
+   ],
+   [
+    1800,
+    342.85714285714283
+   ],
+   [
+    2500,
+    355.7142857142857
+   ],
+   [
+    6000,
+    420
+   ]
+  ],
+  [
+   [
+    -6000,
+    -40
+   ],
+   [
+    -2600,
+    -68.33333333333333
+   ],
+   [
+    -1900,
+    -74.16666666666667
+   ],
+   [
+    -1200,
+    -80
+   ],
+   [
+    -500,
+    -150
+   ],
+   [
+    -180,
+    -185
+   ],
+   [
+    20,
+    -312
+   ],
+   [
+    220,
+    -190
+   ],
+   [
+    480,
+    -90
+   ],
+   [
+    1100,
+    -60
+   ],
+   [
+    1800,
+    -57.142857142857146
+   ],
+   [
+    2500,
+    -54.285714285714285
+   ],
+   [
+    6000,
+    -40
+   ]
+  ],
+  [
+   [
+    -6000,
+    -540
+   ],
+   [
+    -2600,
+    -596.6666666666666
+   ],
+   [
+    -1900,
+    -608.3333333333334
+   ],
+   [
+    -1200,
+    -620
+   ],
+   [
+    -500,
+    -690
+   ],
+   [
+    -180,
+    -715
+   ],
+   [
+    20,
+    -700
+   ],
+   [
+    220,
+    -660
+   ],
+   [
+    480,
+    -630
+   ],
+   [
+    1100,
+    -640
+   ],
+   [
+    1800,
+    -631.4285714285714
+   ],
+   [
+    2500,
+    -622.8571428571429
+   ],
+   [
+    6000,
+    -580
+   ]
+  ],
+  [
+   [
+    -6000,
+    -1690
+   ],
+   [
+    -2600,
+    -1782.0833333333333
+   ],
+   [
+    -1900,
+    -1801.0416666666667
+   ],
+   [
+    -1200,
+    -1820
+   ],
+   [
+    -500,
+    -1950
+   ],
+   [
+    -180,
+    -2020
+   ],
+   [
+    20,
+    -2050
+   ],
+   [
+    220,
+    -2075
+   ],
+   [
+    480,
+    -2040
+   ],
+   [
+    1100,
+    -1950
+   ],
+   [
+    1800,
+    -1941.4285714285713
+   ],
+   [
+    2500,
+    -1932.857142857143
+   ],
+   [
+    6000,
+    -1890
+   ]
+  ],
+  [
+   [
+    -6000,
+    -2060
+   ],
+   [
+    -2600,
+    -2109.5833333333335
+   ],
+   [
+    -1900,
+    -2119.7916666666665
+   ],
+   [
+    -1200,
+    -2130
+   ],
+   [
+    -500,
+    -2230
+   ],
+   [
+    -180,
+    -2280
+   ],
+   [
+    20,
+    -2310
+   ],
+   [
+    220,
+    -2330
+   ],
+   [
+    480,
+    -2320
+   ],
+   [
+    1100,
+    -2250
+   ],
+   [
+    1800,
+    -2237.1428571428573
+   ],
+   [
+    2500,
+    -2224.285714285714
+   ],
+   [
+    6000,
+    -2160
+   ]
+  ],
+  [
+   [
+    -6000,
+    -3640
+   ],
+   [
+    -2600,
+    -3739.1666666666665
+   ],
+   [
+    -1900,
+    -3759.5833333333335
+   ],
+   [
+    -1200,
+    -3780
+   ],
+   [
+    -500,
+    -3900
+   ],
+   [
+    -180,
+    -3950
+   ],
+   [
+    20,
+    -3980
+   ],
+   [
+    220,
+    -3990
+   ],
+   [
+    480,
+    -3980
+   ],
+   [
+    1100,
+    -3900
+   ],
+   [
+    1800,
+    -3888.5714285714284
+   ],
+   [
+    2500,
+    -3877.1428571428573
+   ],
+   [
+    6000,
+    -3820
+   ]
+  ]
+ ]
+}

@@ -1,0 +1,22 @@
+{
+"id": "kesten",
+"name": "Kesten",
+"seed": 83,
+"hills": 5,
+"rim": 120,
+"forest": 0.4,
+"pine": 0.2,
+"dryness": 0.35,
+"pad": {"x":-48,"z":925,"yaw":0},
+"trenches": [],
+"buildings": [],
+"flats": [
+  {"x":-48,"z":930,"r":16,"gravel":true}
+],
+"craters": [
+  {"x":60,"z":760,"r":304,"n":46}
+],
+"poles": [],
+"city": {"war":[{"x":60,"z":760,"r":380,"k":0.9},{"x":-260,"z":560,"r":260,"k":0.5},{"x":330,"z":540,"r":260,"k":0.45},{"x":60,"z":300,"r":240,"k":0.25}]},
+"about": "A river city of towers and tree-lined streets, with its battered southern edge."
+}

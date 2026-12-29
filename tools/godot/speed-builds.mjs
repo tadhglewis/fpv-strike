@@ -1,0 +1,15 @@
+// How fast two builds of the web version are in the same mission, one after the other: node tools/godot/speed-builds.mjs <mission> <folder> [folder ...]. Works on builds from before the menus were Godot's too.
+import { existsSync, readFileSync, readdirSync } from 'node:fs'; import { tmpdir } from 'node:os'; import path from 'node:path'; import { launch, sleep } from '../video/cdp.mjs'; import { PROBE } from './probe.mjs';
+const [id, ...dirs] = process.argv.slice(2);
+for (const dir of dirs) {
+  process.env.WEB = dir; const { serve } = await import(`./serve.mjs?${Math.random()}`), srv = await serve(), b = await launch({ port: 9518, profile: path.join(tmpdir(), 'fpv-speed-builds'), width: +(process.env.W ?? 1280), height: +(process.env.H ?? 720), secure: true }), native = readdirSync(path.join(dir, 'assets')).some((f) => f.endsWith('.js') && readFileSync(path.join(dir, 'assets', f), 'utf8').includes('fpvShell'));
+  const js = (x) => b.evaluate(x).catch(() => null), key = (type, k, vk) => b.send('Input.dispatchKeyEvent', { type, code: k, key: k, windowsVirtualKeyCode: vk }), press = async (k, vk) => { await key('keyDown', k, vk); await sleep(70); await key('keyUp', k, vk); }, until = async (x, s) => { const t = Date.now(); while (Date.now() - t < s * 1000) { if (await js(x)) return ((Date.now() - t) / 1000).toFixed(1); await sleep(100); } throw new Error(`waited ${s} s for ${x}`); };
+  const speed = async (n, s) => { await js('busy=[]'); const f = await b.evaluate(`new Promise(ok=>{const t=[];let l=performance.now();const a=l;(function f(){requestAnimationFrame(()=>{const n=performance.now();t.push(n-l);l=n;n-a<${s * 1000}?f():ok(t)})})()})`), w = await js('busy.sort((a,b)=>a-b);[busy[busy.length>>1],busy[Math.floor(busy.length*.95)]]'); f.sort((x, y) => x - y); console.log(`${path.basename(dir)} ${n}: ${(f.length / s).toFixed(0)} fps, frame ${f[f.length >> 1].toFixed(1)} ms, slowest 5% ${f[Math.floor(f.length * 0.95)].toFixed(0)}, script ${w?.map((x) => x.toFixed(1)).join(' / ')} ms, scale ${await js('fpv.state.scale')}`); };
+  try {
+    await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `{const o=requestAnimationFrame.bind(window);window.busy=[];window.requestAnimationFrame=(f)=>o((t)=>{const a=performance.now();f(t);const d=performance.now()-a;if(d>.5)busy.push(d)})}${native ? PROBE : ''}` });
+    await b.send('Page.navigate', { url: srv.url + (native ? '?test' : '') }); const up = await until('fpv?.up', 60); await sleep(500); await js(`fpv.start('${id}')`); await sleep(400); const load = await until(`fpv.war?.phase === 'pick'`, 60); console.log(`${path.basename(dir)}: menu ${up} s, mission ${load} s`);
+    await sleep(4500); await speed('pick', 4); if (!native) await js('document.activeElement?.blur()'); await press('Enter', 13); await until(`fpv.war.phase === 'fly'`, 8); await sleep(400); await press('Enter', 13); await key('keyDown', 'KeyW', 87); await sleep(2500); await key('keyUp', 'KeyW', 87); await sleep(500); await speed('fly', 6);
+  } catch (e) { console.error(dir, String(e)); }
+  await Promise.race([b.close(), sleep(2000)]); srv.close();
+}
+process.exit();

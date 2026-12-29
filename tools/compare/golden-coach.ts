@@ -1,0 +1,31 @@
+// Records lessons and tricks judged by the original rules, for the Godot port to replay: npx tsx tools/compare/golden-coach.ts
+import { writeFileSync } from 'node:fs';
+import { Coach, SKILLS, type Eye, type Input } from '../../src/coach';
+import { layGates, type Run } from '../../src/course';
+import { FLY_MISSIONS } from '../../src/missions-fly';
+import { Style, type Sample } from '../../src/freestyle';
+import { rng } from '../../src/noise';
+const r3 = (v: number) => Math.round(v * 1e4) / 1e4, ground = (x: number, z: number) => Math.sin(x * 0.11) * 1.5 + Math.cos(z * 0.07) * 2, r = rng(4242), one = <T,>(l: readonly T[]): T => l[Math.floor(r() * l.length)], dt = 1 / 30, lessons: object[] = [], said = new Set<string>();
+for (const m of FLY_MISSIONS) for (const st of m.stages ?? []) for (const q of st.goals) for (const input of ['keys', 'pad', 'radio'] as Input[]) {
+  const coach = new Coach(), mem = { t: 0, n: 0 }, gates = m.course ? layGates(m.course, ground) : [], home = [20, r3(ground(20, 600)), 600] as [number, number, number], steps: unknown[] = []; let e: Record<string, any> = {}, was: unknown = null, left = 0;
+  for (let i = 0; i < 1100; i++) {
+    if ((left -= dt) <= 0) { // stay a while in each situation, near what the step is about
+      left = r() < 0.5 ? r() : 1 + r() * 4; const g = gates.length ? one(gates) : null, c = q.at ?? (g ? [g.p[0], g.p[2]] : [home[0], home[2]]), far = one([0.5, 3, 5, 8, 15, 30, 60]), a = r() * 6.283, x = c[0] + Math.cos(a) * far, z = c[1] + Math.sin(a) * far, agl = one([0, 0.8, 2, 3, 4.5, 6, 9, 14, 22, 36, 40]), n = r() * 6.283, k = one([0, 0.4, 1.7, 4, 11]), w = r() * 6.283;
+      e = { p: [x, ground(x, z) + agl, z].map(r3), v: [Math.cos(w) * k, one([0, 0, 0.5, 1.5, 3, 5, -2, -3, -5.5, -9]), Math.sin(w) * k].map(r3), agl, up: r3(one([1, 0.95, 0.5, -0.4])), nose: [Math.sin(n), 0, Math.cos(n)].map(r3), mode: one(['assist', 'angle', 'acro']), armed: r() > 0.1, grounded: agl === 0 || r() < 0.08, tricks: r() < 0.06 ? [one(['Roll', '2 Back flip', 'Power loop', 'Dive', 'Yaw spin'])] : [], run: gates.length ? { gate: Math.floor(r() * (gates.length + 1)), of: gates.length, missed: r() < 0.15, back: r() < 0.1, since: r3(r() * 4) } : null };
+    }
+    const u = e.run, run = u ? { ...u, done: u.gate >= u.of, target: gates[u.gate] ?? null } as unknown as Run : null, eye = { ...e, input, home, run, tricks: e.tricks.map((k: string) => ({ kind: k, name: k, pts: 1 })), ground } as unknown as Eye, l = SKILLS[q.skill!](eye, q, mem, dt), praise = !!l.say && l.done >= 1 && r() < 0.3, s = praise ? coach.praise(l.say!, input) : coach.step(l.say, !!l.now, input, dt); if (l.say) said.add(l.say);
+    steps.push([was === e ? 0 : e, l.done, l.say ?? '', l.now ? 1 : 0, praise ? 1 : 0, s?.text ?? '', coach.line]); was = e;
+  }
+  lessons.push({ id: `${m.id} ${st.id} ${input}`, course: m.course ?? null, q, input, home, steps });
+}
+/** Turn the body: rows of R are world axes, columns the drone's own */
+const spin = (R: number[], w: number[], h: number) => { const a = Math.hypot(...w) * h; if (a < 1e-9) return R; const [x, y, z] = w.map((v) => v / Math.hypot(...w)), c = Math.cos(a), s = Math.sin(a), t = 1 - c, Q = [t * x * x + c, t * x * y - s * z, t * x * z + s * y, t * x * y + s * z, t * y * y + c, t * y * z - s * x, t * x * z - s * y, t * y * z + s * x, t * z * z + c]; return [0, 1, 2].flatMap((i) => [0, 1, 2].map((j) => R[i * 3] * Q[j] + R[i * 3 + 1] * Q[3 + j] + R[i * 3 + 2] * Q[6 + j])); };
+const h = 1 / 60, flights: object[] = [], names = new Set<string>();
+for (let f = 0; f < 5; f++) {
+  const st = new Style(f * 500), rows: unknown[] = []; let R = [1, 0, 0, 0, 1, 0, 0, 0, 1], p = [0, 60, 0], v = [0, 0, -10], near = 9, what = '', agl = 60, touch = false; st.onBank = (n) => banks.push(n); const banks: number[] = [];
+  const fly = (sec: number, w: number[], o: { v?: number[]; near?: number; what?: string; agl?: number; touch?: boolean } = {}) => { near = o.near ?? 9; what = o.what ?? ''; touch = !!o.touch; if (o.v) v = [...o.v]; for (let i = 0; i < Math.round(sec / h); i++) { R = spin(R, w, h).map(r3); p = p.map((x, k) => r3(x + v[k] * h)); agl = r3(o.agl ?? Math.max(0.5, p[1])); const s: Sample = { p, v: v.map(r3), R, w, agl, near, what, touch }; st.step(s, h); if (st.last) names.add(st.last.name.replace(/[\d.]+/g, '#')); rows.push([p, s.v, R, w, agl, near, what, touch ? 1 : 0, st.total, st.points, st.mult, r3(st.hold), st.chain.length, st.last?.name ?? '', st.lost?.pts ?? 0, st.best]); } };
+  const level = (sec: number, vv = [0, 0, -10]) => { R = [1, 0, 0, 0, 1, 0, 0, 0, 1]; fly(sec, [0, 0, 0], { v: vv }); }, T = 6.2832;
+  const acts: (() => void)[] = [() => fly(0.5, [0, 0, T * 2]), () => fly(1, [0, 0, -T * 2]), () => fly(0.6, [T / 0.6, 0, 0]), () => fly(0.6, [-T / 0.6, 0, 0]), () => fly(1.5, [0, 0, T * 2]), () => { fly(0.5, [0, 0, Math.PI * 2]); fly(1.6, [0, 0, 0]); fly(0.5, [0, 0, Math.PI * 2]); }, () => { fly(0.4, [0, 0, Math.PI / 0.4]); fly(0.7, [Math.PI / 0.7, 0, 0], { v: [0, -8, -4] }); }, () => { fly(0.7, [Math.PI / 0.7, 0, 0], { v: [0, 9, -4] }); fly(0.4, [0, 0, Math.PI / 0.4], { v: [0, 2, 6] }); }, () => { fly(0.5, [T / 2, 0, 0], { v: [0, 8, -8] }); fly(1.0, [T / 2, 0, 0], { v: [0, 3, 6] }); fly(0.5, [T / 2, 0, 0], { v: [0, -6, 2] }); }, () => fly(1.4, [0, T * 1.6, 0], { v: [0, 0, 0] }), () => { fly(1.5, [0, 0, 0], { v: [0, -14, -3] }); fly(0.3, [0, 0, 0], { v: [0, 0, -6] }); p[1] = 60; }, () => fly(1.2, [0, 0, 0], { near: 0.9, what: one(['tree', 'wire', 'pole', 'wall', 'mast']), v: [0, 0, -12] }), () => fly(0.3, [0, 0, 0], { near: 0.6, what: one(['tree', 'house']), v: [0, 0, -12] }), () => fly(2, [0, 0, 0], { agl: 0.8, v: [0, 0, -14] }), () => fly(0.2, [2, 3, 1], { touch: true }), () => { if (r() < 0.5) { st.crash(); rows.push('crash'); } else { st.add({ name: 'East barn', kind: 'gap East barn', pts: 500 }); rows.push('gap'); } }];
+  level(1); for (let i = 0; i < 34; i++) { one(acts)(); level(one([0.1, 0.5, 0.5, 1, 2.8]), one([[0, 0, -10], [5, 0, -5], [0, 1, 3]])); } flights.push({ best: f * 500, rows, banks });
+}
+writeFileSync(new URL('../../godot/test/golden-coach.json', import.meta.url), JSON.stringify({ lessons, flights })); console.log(lessons.length, 'lesson steps,', said.size, 'different things to say,', flights.length, 'flights,', [...names].join(', '));

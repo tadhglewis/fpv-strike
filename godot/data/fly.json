@@ -1,0 +1,2151 @@
+{
+ "groups": [
+  {
+   "id": "lessons",
+   "side": "fly",
+   "name": "Lessons",
+   "text": "From first hover to first flip."
+  },
+  {
+   "id": "courses",
+   "side": "fly",
+   "name": "Courses",
+   "text": "Gates against the clock, and against your own ghost."
+  },
+  {
+   "id": "roam",
+   "side": "fly",
+   "name": "Free flight",
+   "text": "No clock, no goals. Tricks score, gaps are for finding."
+  }
+ ],
+ "missions": [
+  {
+   "units": [],
+   "squads": [],
+   "drones": {
+    "strike": 0,
+    "dropper": 0,
+    "freestyle": 1
+   },
+   "id": "fly-hover",
+   "group": "lessons",
+   "map": "fields",
+   "name": "Hover and land",
+   "sky": "day",
+   "brief": "Up three metres, hold it there, and come back down on the pad.",
+   "hint": "Small moves. Let go and it stops by itself.",
+   "won": "Up, still, and down again. That's most of flying.",
+   "mode": "assist",
+   "stages": [
+    {
+     "id": "arm",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Start the motors",
+       "skill": "arm"
+      }
+     ]
+    },
+    {
+     "id": "up",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Climb to 3 metres",
+       "skill": "climb",
+       "up": 3
+      }
+     ]
+    },
+    {
+     "id": "still",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Hold still",
+       "skill": "still",
+       "hold": 4,
+       "up": 3,
+       "r": 5
+      }
+     ]
+    },
+    {
+     "id": "down",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Land on the pad",
+       "skill": "land",
+       "mark": "Pad"
+      }
+     ]
+    }
+   ],
+   "medals": [
+    {
+     "id": "done",
+     "icon": "done",
+     "text": "Finish it"
+    }
+   ]
+  },
+  {
+   "units": [],
+   "squads": [],
+   "drones": {
+    "strike": 0,
+    "dropper": 0,
+    "freestyle": 1
+   },
+   "id": "fly-move",
+   "group": "lessons",
+   "map": "fields",
+   "name": "Move and turn",
+   "sky": "day",
+   "brief": "Fly out to three markers, turn round, and come home.",
+   "hint": "Turn first, then go forward.",
+   "won": "You can go anywhere now.",
+   "mode": "assist",
+   "stages": [
+    {
+     "id": "up",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Take off",
+       "skill": "climb",
+       "up": 3
+      }
+     ]
+    },
+    {
+     "id": "a",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Fly to the marker",
+       "skill": "goto",
+       "at": [
+        20,
+        608
+       ],
+       "up": 3,
+       "r": 5,
+       "mark": "1"
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Turn, and on to the next",
+       "skill": "goto",
+       "at": [
+        46,
+        588
+       ],
+       "up": 5,
+       "r": 5,
+       "mark": "2"
+      }
+     ]
+    },
+    {
+     "id": "c",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "And the third",
+       "skill": "goto",
+       "at": [
+        22,
+        566
+       ],
+       "up": 3,
+       "r": 5,
+       "mark": "3"
+      }
+     ]
+    },
+    {
+     "id": "turn",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Turn to face home",
+       "skill": "face",
+       "to": 180
+      }
+     ]
+    },
+    {
+     "id": "down",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Land on the pad",
+       "skill": "land",
+       "mark": "Pad"
+      }
+     ]
+    }
+   ],
+   "medals": [
+    {
+     "id": "done",
+     "icon": "done",
+     "text": "Finish it"
+    }
+   ]
+  },
+  {
+   "units": [],
+   "squads": [],
+   "drones": {
+    "strike": 0,
+    "dropper": 0,
+    "freestyle": 1
+   },
+   "id": "fly-gates",
+   "group": "lessons",
+   "map": "fields",
+   "name": "First gates",
+   "sky": "day",
+   "brief": "Six big gates in a gentle curve. No clock.",
+   "hint": "Line up early and look through the gate, not at it.",
+   "won": "Six from six. The courses are open to you.",
+   "mode": "assist",
+   "course": {
+    "start": {
+     "x": 66,
+     "z": 560,
+     "dir": 70
+    },
+    "gates": [
+     {
+      "kind": "gate",
+      "x": 84,
+      "z": 553,
+      "w": 4.4,
+      "tall": 3.4,
+      "h": 2.3
+     },
+     {
+      "kind": "gate",
+      "x": 108,
+      "z": 543,
+      "w": 4.4,
+      "tall": 3.4,
+      "h": 2.3
+     },
+     {
+      "kind": "hoop",
+      "x": 134,
+      "z": 530,
+      "w": 4.4,
+      "tall": 4.4,
+      "h": 3.3
+     },
+     {
+      "kind": "gate",
+      "x": 150,
+      "z": 508,
+      "w": 4.4,
+      "tall": 3.4,
+      "h": 2.3
+     },
+     {
+      "kind": "hoop",
+      "x": 144,
+      "z": 482,
+      "w": 4.4,
+      "tall": 4.4,
+      "h": 5
+     },
+     {
+      "kind": "gate",
+      "x": 116,
+      "z": 474,
+      "w": 4.4,
+      "tall": 3.4,
+      "h": 2.3
+     }
+    ]
+   },
+   "stages": [
+    {
+     "id": "gates",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Fly through all six gates",
+       "skill": "gates"
+      }
+     ]
+    }
+   ],
+   "medals": [
+    {
+     "id": "done",
+     "icon": "done",
+     "text": "Finish it"
+    }
+   ]
+  },
+  {
+   "units": [],
+   "squads": [],
+   "drones": {
+    "strike": 0,
+    "dropper": 0,
+    "freestyle": 1
+   },
+   "id": "fly-angle",
+   "group": "lessons",
+   "map": "fields",
+   "name": "Angle mode",
+   "sky": "day",
+   "brief": "The drone stops holding its own height. That job is yours now.",
+   "hint": "Watch the height number and keep your throttle hand busy.",
+   "won": "That's real throttle control.",
+   "mode": "assist",
+   "stages": [
+    {
+     "id": "mode",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Switch to angle mode",
+       "skill": "mode",
+       "tag": "angle"
+      }
+     ]
+    },
+    {
+     "id": "up",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Climb to 6 metres",
+       "skill": "climb",
+       "up": 6
+      }
+     ]
+    },
+    {
+     "id": "hold",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Hold 6 metres",
+       "skill": "height",
+       "up": 6,
+       "hold": 6,
+       "r": 2.5
+      }
+     ]
+    },
+    {
+     "id": "go",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Fly to the marker",
+       "skill": "goto",
+       "at": [
+        22,
+        566
+       ],
+       "up": 5,
+       "r": 7,
+       "mark": "1"
+      }
+     ]
+    },
+    {
+     "id": "home",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "And back",
+       "skill": "goto",
+       "at": [
+        20,
+        625
+       ],
+       "up": 4,
+       "r": 7,
+       "mark": "2"
+      }
+     ]
+    },
+    {
+     "id": "down",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Land on the pad",
+       "skill": "land",
+       "mark": "Pad"
+      }
+     ]
+    }
+   ],
+   "medals": [
+    {
+     "id": "done",
+     "icon": "done",
+     "text": "Finish it"
+    }
+   ]
+  },
+  {
+   "units": [],
+   "squads": [],
+   "drones": {
+    "strike": 0,
+    "dropper": 0,
+    "freestyle": 1
+   },
+   "id": "fly-acro",
+   "group": "lessons",
+   "map": "fields",
+   "name": "Roll and flip",
+   "sky": "day",
+   "brief": "Acro mode: nothing levels you out. First a roll, then a flip.",
+   "hint": "Go high. Height is time.",
+   "won": "Your first tricks. Free flight scores them.",
+   "mode": "assist",
+   "stages": [
+    {
+     "id": "mode",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Switch to acro mode",
+       "skill": "mode",
+       "tag": "acro"
+      }
+     ]
+    },
+    {
+     "id": "up",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Climb to 20 metres",
+       "skill": "climb",
+       "up": 20
+      }
+     ]
+    },
+    {
+     "id": "roll",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Do a roll",
+       "skill": "roll"
+      }
+     ]
+    },
+    {
+     "id": "flip",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Do a flip",
+       "skill": "flip"
+      }
+     ]
+    }
+   ],
+   "medals": [
+    {
+     "id": "done",
+     "icon": "done",
+     "text": "Finish it"
+    }
+   ]
+  },
+  {
+   "units": [],
+   "squads": [],
+   "drones": {
+    "strike": 0,
+    "dropper": 0,
+    "freestyle": 1
+   },
+   "id": "fly-gap",
+   "group": "lessons",
+   "map": "fields",
+   "name": "Through the barn",
+   "sky": "day",
+   "brief": "In one side of a barn and out of the other.",
+   "hint": "Slow is fine. Lined up is what counts.",
+   "won": "Straight through. Try it faster in free flight.",
+   "mode": "assist",
+   "course": {
+    "start": {
+     "x": 105,
+     "z": 90,
+     "dir": 345
+    },
+    "gates": [
+     {
+      "kind": "gate",
+      "x": 100,
+      "z": 72,
+      "w": 4,
+      "tall": 3.2,
+      "h": 2.2,
+      "dir": 347
+     },
+     {
+      "kind": "hoop",
+      "x": 92,
+      "z": 38,
+      "w": 4,
+      "tall": 4,
+      "h": 2.6,
+      "dir": 356
+     },
+     {
+      "kind": "gap",
+      "x": 88.3,
+      "z": 18.5,
+      "w": 4.2,
+      "tall": 3.3,
+      "h": 1.75,
+      "dir": 356
+     },
+     {
+      "kind": "gap",
+      "x": 87.7,
+      "z": 9.5,
+      "w": 4.2,
+      "tall": 3.3,
+      "h": 1.75,
+      "dir": 356
+     },
+     {
+      "kind": "gate",
+      "x": 86,
+      "z": -14,
+      "w": 4,
+      "tall": 3.2,
+      "h": 2.2,
+      "dir": 356
+     }
+    ]
+   },
+   "stages": [
+    {
+     "id": "gates",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Fly right through the barn",
+       "skill": "gates"
+      }
+     ]
+    }
+   ],
+   "medals": [
+    {
+     "id": "done",
+     "icon": "done",
+     "text": "Finish it"
+    }
+   ]
+  },
+  {
+   "units": [],
+   "squads": [],
+   "drones": {
+    "strike": 0,
+    "dropper": 0,
+    "freestyle": 1
+   },
+   "id": "fly-dive",
+   "group": "lessons",
+   "map": "yard",
+   "name": "The long drop",
+   "sky": "day",
+   "brief": "Climb above the mast, tip it over, and fall.",
+   "hint": "Pull out early. Falling is quicker than it looks.",
+   "won": "That feeling is why people do this.",
+   "mode": "angle",
+   "course": {
+    "start": {
+     "x": 128,
+     "z": -58,
+     "dir": 0
+    },
+    "gates": [
+     {
+      "kind": "dive",
+      "x": 131,
+      "z": -84,
+      "h": 9,
+      "w": 5,
+      "tall": 5,
+      "dir": 0
+     }
+    ]
+   },
+   "stages": [
+    {
+     "id": "mode",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Switch to angle mode",
+       "skill": "mode",
+       "tag": "angle"
+      }
+     ]
+    },
+    {
+     "id": "up",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Climb to 38 metres",
+       "skill": "climb",
+       "up": 38
+      }
+     ]
+    },
+    {
+     "id": "dive",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Dive, and pull out",
+       "skill": "dive",
+       "up": 34
+      }
+     ]
+    },
+    {
+     "id": "drop",
+     "goals": [
+      {
+       "kind": "skill",
+       "text": "Now drop down through the flat gate",
+       "skill": "gates"
+      }
+     ]
+    }
+   ],
+   "medals": [
+    {
+     "id": "done",
+     "icon": "done",
+     "text": "Finish it"
+    }
+   ]
+  },
+  {
+   "units": [],
+   "squads": [],
+   "drones": {
+    "strike": 0,
+    "dropper": 0,
+    "freestyle": 1
+   },
+   "id": "race-paddock",
+   "group": "courses",
+   "map": "fields",
+   "name": "Paddock",
+   "sky": "day",
+   "par": 76,
+   "brief": "A wide loop on open grass, three times round.",
+   "hint": "Cut the flags close.",
+   "course": {
+    "laps": 3,
+    "start": {
+     "x": 76,
+     "z": 556,
+     "dir": 84
+    },
+    "gates": [
+     {
+      "kind": "gate",
+      "x": 100,
+      "z": 554,
+      "dir": 74
+     },
+     {
+      "kind": "flag",
+      "x": 128,
+      "z": 553,
+      "keep": "left"
+     },
+     {
+      "kind": "gate",
+      "x": 158,
+      "z": 543,
+      "dir": 52
+     },
+     {
+      "kind": "pylon",
+      "x": 174,
+      "z": 520,
+      "keep": "left"
+     },
+     {
+      "kind": "hoop",
+      "x": 156,
+      "z": 496,
+      "dir": 296
+     },
+     {
+      "kind": "flag",
+      "x": 124,
+      "z": 488,
+      "keep": "left"
+     },
+     {
+      "kind": "gate",
+      "x": 92,
+      "z": 496,
+      "dir": 240
+     },
+     {
+      "kind": "pylon",
+      "x": 72,
+      "z": 522,
+      "keep": "left"
+     }
+    ]
+   },
+   "medals": [
+    {
+     "id": "bronze",
+     "icon": "bronze",
+     "text": "Under 2:02"
+    },
+    {
+     "id": "silver",
+     "icon": "silver",
+     "text": "Under 1:35"
+    },
+    {
+     "id": "gold",
+     "icon": "gold",
+     "text": "Under 1:16"
+    }
+   ]
+  },
+  {
+   "units": [],
+   "squads": [],
+   "drones": {
+    "strike": 0,
+    "dropper": 0,
+    "freestyle": 1
+   },
+   "id": "race-barns",
+   "group": "courses",
+   "map": "fields",
+   "name": "Barn to barn",
+   "sky": "sunset",
+   "par": 66,
+   "brief": "Through one barn, across the village, through the other and home.",
+   "hint": "Under the wires is quicker than over.",
+   "course": {
+    "start": {
+     "x": 112,
+     "z": 98,
+     "dir": 345
+    },
+    "gates": [
+     {
+      "kind": "gate",
+      "x": 104,
+      "z": 76,
+      "dir": 340
+     },
+     {
+      "kind": "hoop",
+      "x": 93,
+      "z": 40,
+      "dir": 350
+     },
+     {
+      "kind": "gap",
+      "x": 88.3,
+      "z": 18.5,
+      "w": 4.2,
+      "tall": 3.3,
+      "h": 1.75,
+      "dir": 356
+     },
+     {
+      "kind": "gate",
+      "x": 84,
+      "z": -14,
+      "dir": 345
+     },
+     {
+      "kind": "pylon",
+      "x": 66,
+      "z": -42,
+      "keep": "left"
+     },
+     {
+      "kind": "hoop",
+      "x": 30,
+      "z": -45,
+      "dir": 268
+     },
+     {
+      "kind": "gate",
+      "x": -14,
+      "z": -65,
+      "h": 2.2,
+      "dir": 264
+     },
+     {
+      "kind": "flag",
+      "x": -72,
+      "z": -58,
+      "keep": "left"
+     },
+     {
+      "kind": "gate",
+      "x": -128,
+      "z": -34,
+      "dir": 250
+     },
+     {
+      "kind": "pylon",
+      "x": -182,
+      "z": -14,
+      "keep": "left"
+     },
+     {
+      "kind": "gap",
+      "x": -190,
+      "z": 19.5,
+      "w": 4.2,
+      "tall": 3.3,
+      "h": 1.75,
+      "dir": 180
+     },
+     {
+      "kind": "gate",
+      "x": -186,
+      "z": 46,
+      "h": 1.9,
+      "dir": 165
+     },
+     {
+      "kind": "pylon",
+      "x": -158,
+      "z": 88,
+      "keep": "left"
+     },
+     {
+      "kind": "hoop",
+      "x": -110,
+      "z": 104,
+      "dir": 88
+     },
+     {
+      "kind": "gate",
+      "x": -50,
+      "z": 112,
+      "dir": 92
+     },
+     {
+      "kind": "hoop",
+      "x": 12,
+      "z": 126,
+      "dir": 92
+     },
+     {
+      "kind": "gate",
+      "x": 70,
+      "z": 122,
+      "dir": 80
+     }
+    ]
+   },
+   "medals": [
+    {
+     "id": "bronze",
+     "icon": "bronze",
+     "text": "Under 1:46"
+    },
+    {
+     "id": "silver",
+     "icon": "silver",
+     "text": "Under 1:23"
+    },
+    {
+     "id": "gold",
+     "icon": "gold",
+     "text": "Under 1:06"
+    }
+   ]
+  },
+  {
+   "units": [],
+   "squads": [],
+   "drones": {
+    "strike": 0,
+    "dropper": 0,
+    "freestyle": 1
+   },
+   "id": "race-sheds",
+   "group": "courses",
+   "map": "yard",
+   "name": "Two sheds",
+   "sky": "overcast",
+   "par": 54,
+   "brief": "North through one shed, south through the next. Twice round.",
+   "hint": "Out of the door, count one, then turn.",
+   "course": {
+    "laps": 2,
+    "start": {
+     "x": -62,
+     "z": 44,
+     "dir": 0
+    },
+    "gates": [
+     {
+      "kind": "gate",
+      "x": -62,
+      "z": 27,
+      "dir": 0
+     },
+     {
+      "kind": "gap",
+      "x": -62,
+      "z": 9,
+      "w": 5.6,
+      "tall": 5.2,
+      "h": 2.7,
+      "dir": 0
+     },
+     {
+      "kind": "gap",
+      "x": -62,
+      "z": -49,
+      "w": 5.6,
+      "tall": 5.2,
+      "h": 2.7,
+      "dir": 0
+     },
+     {
+      "kind": "hoop",
+      "x": -84,
+      "z": -80,
+      "dir": 270,
+      "w": 5,
+      "tall": 5,
+      "h": 3.4
+     },
+     {
+      "kind": "gap",
+      "x": -108,
+      "z": -49,
+      "w": 5.6,
+      "tall": 4.6,
+      "h": 2.4,
+      "dir": 180
+     },
+     {
+      "kind": "gap",
+      "x": -108,
+      "z": -3,
+      "w": 5.6,
+      "tall": 4.6,
+      "h": 2.4,
+      "dir": 180
+     },
+     {
+      "kind": "pylon",
+      "x": -96,
+      "z": 16,
+      "keep": "left"
+     }
+    ]
+   },
+   "medals": [
+    {
+     "id": "bronze",
+     "icon": "bronze",
+     "text": "Under 1:26"
+    },
+    {
+     "id": "silver",
+     "icon": "silver",
+     "text": "Under 1:08"
+    },
+    {
+     "id": "gold",
+     "icon": "gold",
+     "text": "Under 0:54"
+    }
+   ]
+  },
+  {
+   "units": [],
+   "squads": [],
+   "drones": {
+    "strike": 0,
+    "dropper": 0,
+    "freestyle": 1
+   },
+   "id": "race-works",
+   "group": "courses",
+   "map": "yard",
+   "name": "Four sheds",
+   "sky": "sunset",
+   "par": 61,
+   "brief": "The whole works: four buildings, one lap.",
+   "hint": "The big shed is long. Use it to build speed.",
+   "course": {
+    "start": {
+     "x": 22,
+     "z": 34,
+     "dir": 60
+    },
+    "gates": [
+     {
+      "kind": "gate",
+      "x": 38,
+      "z": 22,
+      "dir": 58
+     },
+     {
+      "kind": "gap",
+      "x": 58,
+      "z": -8,
+      "w": 5.6,
+      "tall": 5.6,
+      "h": 3.1,
+      "dir": 0
+     },
+     {
+      "kind": "gap",
+      "x": 58,
+      "z": -72,
+      "w": 5.6,
+      "tall": 5.6,
+      "h": 3.1,
+      "dir": 0
+     },
+     {
+      "kind": "pylon",
+      "x": 92,
+      "z": -98,
+      "keep": "left"
+     },
+     {
+      "kind": "gap",
+      "x": 66.5,
+      "z": -118,
+      "w": 4.2,
+      "tall": 3.3,
+      "h": 1.75,
+      "dir": 270
+     },
+     {
+      "kind": "gate",
+      "x": 22,
+      "z": -118,
+      "dir": 270
+     },
+     {
+      "kind": "gap",
+      "x": -39,
+      "z": -112,
+      "w": 5.6,
+      "tall": 4.6,
+      "h": 2.4,
+      "dir": 270
+     },
+     {
+      "kind": "gap",
+      "x": -89,
+      "z": -112,
+      "w": 5.6,
+      "tall": 4.6,
+      "h": 2.4,
+      "dir": 270
+     },
+     {
+      "kind": "dive",
+      "x": -122,
+      "z": -96,
+      "h": 7,
+      "w": 5,
+      "tall": 5,
+      "dir": 200
+     },
+     {
+      "kind": "hoop",
+      "x": -136,
+      "z": -52,
+      "dir": 184
+     },
+     {
+      "kind": "pylon",
+      "x": -138,
+      "z": 12,
+      "keep": "left"
+     },
+     {
+      "kind": "gate",
+      "x": -98,
+      "z": 14,
+      "dir": 85
+     },
+     {
+      "kind": "hoop",
+      "x": -40,
+      "z": 26,
+      "dir": 85
+     }
+    ]
+   },
+   "medals": [
+    {
+     "id": "bronze",
+     "icon": "bronze",
+     "text": "Under 1:38"
+    },
+    {
+     "id": "silver",
+     "icon": "silver",
+     "text": "Under 1:16"
+    },
+    {
+     "id": "gold",
+     "icon": "gold",
+     "text": "Under 1:01"
+    }
+   ]
+  },
+  {
+   "units": [],
+   "squads": [],
+   "drones": {
+    "strike": 0,
+    "dropper": 0,
+    "freestyle": 1
+   },
+   "id": "race-woolshed",
+   "group": "courses",
+   "map": "euroa",
+   "name": "Woolshed",
+   "sky": "day",
+   "par": 67,
+   "brief": "Round the homestead and through the woolshed. Two laps.",
+   "hint": "Mind the floor inside. It's a step up.",
+   "course": {
+    "laps": 2,
+    "start": {
+     "x": 14,
+     "z": -436,
+     "dir": 352
+    },
+    "gates": [
+     {
+      "kind": "gate",
+      "x": 12,
+      "z": -452,
+      "dir": 352
+     },
+     {
+      "kind": "hoop",
+      "x": 9,
+      "z": -482,
+      "dir": 0
+     },
+     {
+      "kind": "gate",
+      "x": 17,
+      "z": -522,
+      "dir": 55
+     },
+     {
+      "kind": "hoop",
+      "x": 62,
+      "z": -515,
+      "dir": 88
+     },
+     {
+      "kind": "pylon",
+      "x": 110,
+      "z": -512,
+      "keep": "right"
+     },
+     {
+      "kind": "gap",
+      "x": 84,
+      "z": -494.3,
+      "w": 3.2,
+      "tall": 2.6,
+      "h": 2.65,
+      "dir": 250
+     },
+     {
+      "kind": "gap",
+      "x": 66,
+      "z": -487.7,
+      "w": 3.2,
+      "tall": 2.6,
+      "h": 2.65,
+      "dir": 250
+     },
+     {
+      "kind": "gate",
+      "x": 48,
+      "z": -462,
+      "dir": 200
+     },
+     {
+      "kind": "pylon",
+      "x": 34,
+      "z": -430,
+      "keep": "right"
+     }
+    ]
+   },
+   "medals": [
+    {
+     "id": "bronze",
+     "icon": "bronze",
+     "text": "Under 1:47"
+    },
+    {
+     "id": "silver",
+     "icon": "silver",
+     "text": "Under 1:24"
+    },
+    {
+     "id": "gold",
+     "icon": "gold",
+     "text": "Under 1:07"
+    }
+   ]
+  },
+  {
+   "units": [],
+   "squads": [],
+   "drones": {
+    "strike": 0,
+    "dropper": 0,
+    "freestyle": 1
+   },
+   "id": "race-driveway",
+   "group": "courses",
+   "map": "euroa",
+   "name": "Driveway",
+   "sky": "sunset",
+   "par": 46,
+   "brief": "From the front gate to the house, the way the track goes.",
+   "hint": "The ground drops away. Stay down with it.",
+   "course": {
+    "start": {
+     "x": 236,
+     "z": -112,
+     "dir": 300
+    },
+    "gates": [
+     {
+      "kind": "gate",
+      "x": 218,
+      "z": -124,
+      "dir": 295
+     },
+     {
+      "kind": "hoop",
+      "x": 178,
+      "z": -146,
+      "dir": 285
+     },
+     {
+      "kind": "flag",
+      "x": 135,
+      "z": -161,
+      "keep": "left"
+     },
+     {
+      "kind": "gate",
+      "x": 100,
+      "z": -206,
+      "dir": 318
+     },
+     {
+      "kind": "hoop",
+      "x": 66,
+      "z": -246,
+      "dir": 325
+     },
+     {
+      "kind": "gate",
+      "x": 38,
+      "z": -300,
+      "dir": 340
+     },
+     {
+      "kind": "hoop",
+      "x": 14,
+      "z": -356,
+      "dir": 345
+     },
+     {
+      "kind": "gate",
+      "x": 25,
+      "z": -418,
+      "dir": 5
+     },
+     {
+      "kind": "flag",
+      "x": 38,
+      "z": -462,
+      "keep": "right"
+     },
+     {
+      "kind": "gap",
+      "x": 66,
+      "z": -487.7,
+      "w": 3.2,
+      "tall": 2.6,
+      "h": 2.65,
+      "dir": 70
+     },
+     {
+      "kind": "gap",
+      "x": 84,
+      "z": -494.3,
+      "w": 3.2,
+      "tall": 2.6,
+      "h": 2.65,
+      "dir": 70
+     },
+     {
+      "kind": "gate",
+      "x": 112,
+      "z": -504,
+      "dir": 70
+     }
+    ]
+   },
+   "medals": [
+    {
+     "id": "bronze",
+     "icon": "bronze",
+     "text": "Under 1:14"
+    },
+    {
+     "id": "silver",
+     "icon": "silver",
+     "text": "Under 0:58"
+    },
+    {
+     "id": "gold",
+     "icon": "gold",
+     "text": "Under 0:46"
+    }
+   ]
+  },
+  {
+   "units": [],
+   "squads": [],
+   "drones": {
+    "strike": 0,
+    "dropper": 0,
+    "freestyle": 1
+   },
+   "id": "race-block",
+   "group": "courses",
+   "map": "home",
+   "name": "Round the block",
+   "sky": "day",
+   "par": 60,
+   "brief": "One lap of a town block, street to street.",
+   "hint": "Wide in, tight out.",
+   "course": {
+    "laps": 1,
+    "start": {
+     "x": 88,
+     "z": 176,
+     "dir": 329
+    },
+    "gates": [
+     {
+      "kind": "gate",
+      "x": 76,
+      "z": 157,
+      "dir": 329
+     },
+     {
+      "kind": "hoop",
+      "x": 44,
+      "z": 104,
+      "dir": 329
+     },
+     {
+      "kind": "gate",
+      "x": 16,
+      "z": 57,
+      "dir": 329
+     },
+     {
+      "kind": "flag",
+      "x": 6,
+      "z": 34,
+      "keep": "right"
+     },
+     {
+      "kind": "gate",
+      "x": 40,
+      "z": 7,
+      "dir": 59
+     },
+     {
+      "kind": "hoop",
+      "x": 76,
+      "z": -15,
+      "dir": 59
+     },
+     {
+      "kind": "pylon",
+      "x": 105,
+      "z": -26,
+      "keep": "right"
+     },
+     {
+      "kind": "gate",
+      "x": 138,
+      "z": 19,
+      "dir": 149
+     },
+     {
+      "kind": "hoop",
+      "x": 172,
+      "z": 76,
+      "dir": 149
+     },
+     {
+      "kind": "gate",
+      "x": 206,
+      "z": 132,
+      "dir": 149
+     },
+     {
+      "kind": "flag",
+      "x": 224,
+      "z": 156,
+      "keep": "right"
+     },
+     {
+      "kind": "hoop",
+      "x": 176,
+      "z": 190,
+      "dir": 239
+     },
+     {
+      "kind": "pylon",
+      "x": 118,
+      "z": 218,
+      "keep": "right"
+     }
+    ]
+   },
+   "medals": [
+    {
+     "id": "bronze",
+     "icon": "bronze",
+     "text": "Under 1:36"
+    },
+    {
+     "id": "silver",
+     "icon": "silver",
+     "text": "Under 1:15"
+    },
+    {
+     "id": "gold",
+     "icon": "gold",
+     "text": "Under 1:00"
+    }
+   ]
+  },
+  {
+   "units": [],
+   "squads": [],
+   "drones": {
+    "strike": 0,
+    "dropper": 0,
+    "freestyle": 1
+   },
+   "id": "race-lots",
+   "group": "courses",
+   "map": "home",
+   "name": "Back lots",
+   "sky": "overcast",
+   "par": 71,
+   "brief": "Down the street, over the fences, up the lane. Two laps.",
+   "hint": "Keep it low across the grass, but not too low.",
+   "course": {
+    "laps": 2,
+    "start": {
+     "x": -60,
+     "z": 68,
+     "dir": 59
+    },
+    "gates": [
+     {
+      "kind": "gate",
+      "x": -42,
+      "z": 57,
+      "dir": 59
+     },
+     {
+      "kind": "hoop",
+      "x": -16,
+      "z": 41,
+      "dir": 59
+     },
+     {
+      "kind": "pylon",
+      "x": 2,
+      "z": 40,
+      "keep": "right"
+     },
+     {
+      "kind": "gate",
+      "x": 24,
+      "z": 71,
+      "dir": 149
+     },
+     {
+      "kind": "flag",
+      "x": 44,
+      "z": 108,
+      "keep": "right"
+     },
+     {
+      "kind": "gate",
+      "x": 16,
+      "z": 119,
+      "h": 3,
+      "dir": 241
+     },
+     {
+      "kind": "hoop",
+      "x": -24,
+      "z": 141,
+      "h": 3.4,
+      "dir": 239
+     },
+     {
+      "kind": "pylon",
+      "x": -56,
+      "z": 164,
+      "keep": "right"
+     },
+     {
+      "kind": "gate",
+      "x": -72,
+      "z": 118,
+      "dir": 342
+     }
+    ]
+   },
+   "medals": [
+    {
+     "id": "bronze",
+     "icon": "bronze",
+     "text": "Under 1:54"
+    },
+    {
+     "id": "silver",
+     "icon": "silver",
+     "text": "Under 1:29"
+    },
+    {
+     "id": "gold",
+     "icon": "gold",
+     "text": "Under 1:11"
+    }
+   ]
+  },
+  {
+   "units": [],
+   "squads": [],
+   "drones": {
+    "strike": 0,
+    "dropper": 0,
+    "freestyle": 1
+   },
+   "id": "roam-fields",
+   "group": "roam",
+   "map": "fields",
+   "name": "Borova",
+   "sky": "sunset",
+   "practice": true,
+   "brief": "Open fields, a village, two barns and a lot of trees.",
+   "hint": "Tricks in a row multiply. Land the last one.",
+   "medals": []
+  },
+  {
+   "units": [],
+   "squads": [],
+   "drones": {
+    "strike": 0,
+    "dropper": 0,
+    "freestyle": 1
+   },
+   "id": "roam-yard",
+   "group": "roam",
+   "map": "yard",
+   "name": "Kesten Works",
+   "sky": "overcast",
+   "practice": true,
+   "brief": "Big empty sheds with holes in their roofs.",
+   "hint": "If it is open, it can be flown through.",
+   "medals": []
+  },
+  {
+   "units": [],
+   "squads": [],
+   "drones": {
+    "strike": 0,
+    "dropper": 0,
+    "freestyle": 1
+   },
+   "id": "roam-farm",
+   "group": "roam",
+   "map": "euroa",
+   "name": "Euroa farm",
+   "sky": "day",
+   "practice": true,
+   "brief": "Hills, gum trees, a woolshed and a windmill.",
+   "hint": "Follow the slope down.",
+   "medals": []
+  },
+  {
+   "units": [],
+   "squads": [],
+   "drones": {
+    "strike": 0,
+    "dropper": 0,
+    "freestyle": 1
+   },
+   "id": "roam-town",
+   "group": "roam",
+   "map": "home",
+   "name": "Euroa town",
+   "sky": "day",
+   "practice": true,
+   "brief": "Streets, back lanes and rooftops.",
+   "hint": "The narrow ways between houses are worth a look.",
+   "medals": []
+  }
+ ],
+ "gaps": {
+  "fields": [
+   {
+    "name": "East barn",
+    "x": 88,
+    "z": 14,
+    "dir": 356,
+    "w": 4.4,
+    "tall": 3.5,
+    "h": 1.75,
+    "shown": true
+   },
+   {
+    "name": "West barn",
+    "x": -190,
+    "z": 24,
+    "dir": 0,
+    "w": 4.4,
+    "tall": 3.5,
+    "h": 1.75,
+    "shown": true
+   },
+   {
+    "name": "Hill barn",
+    "x": 540,
+    "z": -392,
+    "dir": 340,
+    "w": 4.4,
+    "tall": 3.5,
+    "h": 1.75
+   },
+   {
+    "name": "Under the wires",
+    "x": -67,
+    "z": 315,
+    "dir": 96,
+    "w": 24,
+    "tall": 5,
+    "h": 2.7,
+    "shown": true
+   },
+   {
+    "name": "Pole and wall",
+    "x": -16.1,
+    "z": -45.4,
+    "dir": 165,
+    "w": 4,
+    "tall": 5,
+    "h": 2.6
+   },
+   {
+    "name": "Two trees",
+    "x": -177.6,
+    "z": -102.7,
+    "dir": 75,
+    "w": 3,
+    "tall": 4,
+    "h": 2.2
+   },
+   {
+    "name": "Hedge hole",
+    "x": 107.3,
+    "z": -119.4,
+    "dir": 105,
+    "w": 5,
+    "tall": 4,
+    "h": 2.2
+   },
+   {
+    "name": "Mast drop",
+    "x": 510,
+    "z": -360,
+    "dir": 0,
+    "w": 8,
+    "tall": 8,
+    "h": 10,
+    "dive": true
+   }
+  ],
+  "yard": [
+   {
+    "name": "Long shed",
+    "x": -62,
+    "z": -20,
+    "dir": 0,
+    "w": 8,
+    "tall": 5.6,
+    "h": 2.8,
+    "shown": true
+   },
+   {
+    "name": "Short shed",
+    "x": -108,
+    "z": -26,
+    "dir": 0,
+    "w": 8,
+    "tall": 5,
+    "h": 2.5
+   },
+   {
+    "name": "North shed",
+    "x": -64,
+    "z": -112,
+    "dir": 90,
+    "w": 8,
+    "tall": 5,
+    "h": 2.5
+   },
+   {
+    "name": "Cross draught",
+    "x": 58,
+    "z": -40,
+    "dir": 90,
+    "w": 4.8,
+    "tall": 4.4,
+    "h": 2.2,
+    "shown": true
+   },
+   {
+    "name": "Works barn",
+    "x": 62,
+    "z": -118,
+    "dir": 90,
+    "w": 4.4,
+    "tall": 3.5,
+    "h": 1.75
+   },
+   {
+    "name": "Skylight",
+    "x": 50.7,
+    "z": -57.3,
+    "dir": 0,
+    "w": 12,
+    "tall": 5,
+    "h": 12.6,
+    "dive": true,
+    "shown": true
+   },
+   {
+    "name": "Hole in the roof",
+    "x": -70,
+    "z": -106,
+    "dir": 0,
+    "w": 11,
+    "tall": 10,
+    "h": 9.2,
+    "dive": true
+   },
+   {
+    "name": "Mast drop",
+    "x": 123,
+    "z": -92,
+    "dir": 0,
+    "w": 8,
+    "tall": 8,
+    "h": 10,
+    "dive": true
+   }
+  ],
+  "euroa": [
+   {
+    "name": "Woolshed",
+    "x": 75,
+    "z": -491,
+    "dir": 70,
+    "w": 3.4,
+    "tall": 3,
+    "h": 2.65,
+    "shown": true
+   },
+   {
+    "name": "Tank stand",
+    "x": 38,
+    "z": -488,
+    "dir": 6,
+    "w": 3.2,
+    "tall": 2.4,
+    "h": 2.5,
+    "shown": true
+   },
+   {
+    "name": "Verandah",
+    "x": 31.5,
+    "z": -481,
+    "dir": 90,
+    "w": 2.2,
+    "tall": 1.9,
+    "h": 1.5
+   },
+   {
+    "name": "Front steps",
+    "x": 25,
+    "z": -471,
+    "dir": 0,
+    "w": 1.9,
+    "tall": 1.9,
+    "h": 1.5
+   },
+   {
+    "name": "Two gums",
+    "x": -100,
+    "z": -409,
+    "dir": 0,
+    "w": 14,
+    "tall": 7,
+    "h": 3.7,
+    "shown": true
+   },
+   {
+    "name": "Machine shed",
+    "x": -9,
+    "z": -469,
+    "dir": 30,
+    "w": 3,
+    "tall": 2.6,
+    "h": 1.5
+   }
+  ],
+  "home": [
+   {
+    "name": "Side gate",
+    "x": -0.1,
+    "z": -48,
+    "dir": 150,
+    "w": 2.7,
+    "tall": 4,
+    "h": 2.1
+   },
+   {
+    "name": "Long squeeze",
+    "x": 32.8,
+    "z": -20.9,
+    "dir": 150,
+    "w": 4.5,
+    "tall": 4,
+    "h": 2.1,
+    "shown": true
+   },
+   {
+    "name": "Corner cut",
+    "x": 38.7,
+    "z": -60.3,
+    "dir": 45,
+    "w": 3.3,
+    "tall": 4,
+    "h": 2.1
+   },
+   {
+    "name": "Letterbox",
+    "x": 74.5,
+    "z": 54.3,
+    "dir": 150,
+    "w": 2.5,
+    "tall": 4,
+    "h": 2.1
+   },
+   {
+    "name": "Needle",
+    "x": 102,
+    "z": 150,
+    "dir": 60,
+    "w": 2.5,
+    "tall": 4,
+    "h": 2.1
+   },
+   {
+    "name": "Bin lane",
+    "x": 141.3,
+    "z": 78.6,
+    "dir": 60,
+    "w": 4.3,
+    "tall": 4,
+    "h": 2.1,
+    "shown": true
+   },
+   {
+    "name": "Back way",
+    "x": 147.3,
+    "z": 170.8,
+    "dir": 150,
+    "w": 3.3,
+    "tall": 4,
+    "h": 2.1
+   },
+   {
+    "name": "Carport",
+    "x": 208.1,
+    "z": -21.6,
+    "dir": 150,
+    "w": 4.2,
+    "tall": 2.6,
+    "h": 1.5,
+    "shown": true
+   }
+  ]
+ },
+ "lines": {
+  "arm": [
+   "Press Enter to start the motors.",
+   "Press the arm button to start the motors.",
+   "Pull the throttle all the way down, then flip the arm switch."
+  ],
+  "lift": [
+   "Hold W to lift off.",
+   "Push the throttle up to lift off."
+  ],
+  "climb3": [
+   "Hold W, and climb to three metres.",
+   "Raise the throttle, and climb to three metres."
+  ],
+  "climb6": [
+   "Hold W, and climb to six metres.",
+   "Raise the throttle, and climb to six metres."
+  ],
+  "climb20": [
+   "Hold W, and climb to twenty metres. Height is time.",
+   "Raise the throttle, and climb to twenty metres. Height is time."
+  ],
+  "climb38": [
+   "Hold W, and keep climbing until you're above the mast.",
+   "Raise the throttle, and keep climbing until you're above the mast."
+  ],
+  "gently": [
+   "Gently. Let go of W for a moment.",
+   "Gently. Ease off the throttle."
+  ],
+  "low": [
+   "You're too low. Hold W for a moment.",
+   "You're too low. Add a little throttle."
+  ],
+  "high": [
+   "You're too high. Hold S for a moment.",
+   "You're too high. Ease off the throttle."
+  ],
+  "nearGround": [
+   "Watch the ground. Hold W.",
+   "Watch the ground. More throttle."
+  ],
+  "sinking": [
+   "You're sinking. Tap W.",
+   "You're sinking. Add some throttle."
+  ],
+  "climbing": [
+   "You're climbing. Tap S.",
+   "You're climbing. Take some throttle off."
+  ],
+  "slideForward": [
+   "You're sliding forward. Tap the Down arrow.",
+   "You're sliding forward. Bring the stick back a touch."
+  ],
+  "slideBack": [
+   "You're sliding backwards. Tap the Up arrow.",
+   "You're sliding backwards. Push the stick forward a touch."
+  ],
+  "slideRight": [
+   "You're sliding to the right. Tap the Left arrow.",
+   "You're sliding to the right. A touch of left stick."
+  ],
+  "slideLeft": [
+   "You're sliding to the left. Tap the Right arrow.",
+   "You're sliding to the left. A touch of right stick."
+  ],
+  "backForward": [
+   "It's just ahead of you. Tap the Up arrow.",
+   "It's just ahead of you. A touch of forward stick."
+  ],
+  "backBack": [
+   "It's just behind you. Tap the Down arrow.",
+   "It's just behind you. A touch of back stick."
+  ],
+  "backRight": [
+   "It's just to your right. Tap the Right arrow.",
+   "It's just to your right. A touch of right stick."
+  ],
+  "backLeft": [
+   "It's just to your left. Tap the Left arrow.",
+   "It's just to your left. A touch of left stick."
+  ],
+  "steady": [
+   "That's it. Hands off, and let it sit.",
+   "That's it. Tiny moves, and let it sit."
+  ],
+  "turnRight": [
+   "Turn right. Hold D.",
+   "Turn right with the left stick."
+  ],
+  "turnLeft": [
+   "Turn left. Hold A.",
+   "Turn left with the left stick."
+  ],
+  "slow": [
+   "Slow down. Tap the Down arrow.",
+   "Slow down. Ease the stick back."
+  ],
+  "onward": [
+   "Straight ahead. Hold the Up arrow.",
+   "Straight ahead. Push the stick forward."
+  ],
+  "faceHome": [
+   "Turn round until the marker for home is dead ahead.",
+   "Turn round until the marker for home is dead ahead."
+  ],
+  "overPad": [
+   "You're over the pad. Tap S, a little at a time.",
+   "You're over the pad. Lower the throttle slowly."
+  ],
+  "tooFast": [
+   "Too fast. Let go of S for a moment.",
+   "Too fast. Give it a touch more throttle."
+  ],
+  "settle": "Stop sliding before you go down.",
+  "offPad": "You're down, but not on the pad. Hop back over to it.",
+  "landed": "And you're down. Lovely.",
+  "angle": [
+   "Press M until you're in angle mode.",
+   "Press the mode button until you're in angle mode.",
+   "Flip the mode switch to angle."
+  ],
+  "acro": [
+   "Press M until you're in acro mode.",
+   "Press the mode button until you're in acro mode.",
+   "Flip the mode switch to acro."
+  ],
+  "hover": "That's your hover throttle. Remember how it feels.",
+  "round": "Keep it coming round.",
+  "higher": [
+   "Too low for this. Climb a bit higher first.",
+   "Too low for this. Climb a bit higher first."
+  ],
+  "falling": [
+   "You're falling. Hold W.",
+   "You're falling. More throttle."
+  ],
+  "level": "Level out, then try again.",
+  "roll": [
+   "Give it a burst of W, then hold the Right arrow until you're level again.",
+   "Punch the throttle, then hold full right stick until you're level again."
+  ],
+  "flip": [
+   "Give it a burst of W, then hold the Down arrow all the way round.",
+   "Punch the throttle, then pull the stick right back, all the way round."
+  ],
+  "gotIt": "That was it. Nicely done.",
+  "there": "Good. That's the spot.",
+  "through": "You're through. Look for the next one.",
+  "clean": "Lovely line. Keep going.",
+  "allGates": "That's all of them. Well flown.",
+  "wentPast": "You went past it. Come round and try again.",
+  "wrongWay": "That was the wrong way through. Come round to the other side.",
+  "above": "Get above the gate first.",
+  "drop": [
+   "You're right over it. Hold S, and drop through.",
+   "You're right over it. Throttle down, and drop through."
+  ],
+  "tip": [
+   "Now hold S and the Up arrow. Point it at the ground.",
+   "Now throttle down, and push the stick forward. Point it at the ground."
+  ],
+  "fall": "Let it fall.",
+  "pull": [
+   "Pull out now. Hold W and the Down arrow.",
+   "Pull out now. Throttle up, and stick back."
+  ],
+  "whatADrop": "What a drop.",
+  "crashed": "No harm done. You go straight back up."
+ },
+ "coach": "Wren",
+ "maps": {
+  "fields": {
+   "name": "Borova",
+   "blurb": "A farming village between long treelines."
+  },
+  "yard": {
+   "name": "Kesten Works",
+   "blurb": "An empty factory in the pine hills."
+  },
+  "euroa": {
+   "name": "Euroa Farmland",
+   "blurb": "Paddocks and scattered gums in north-east Victoria, from survey data. The farm on it is invented."
+  },
+  "home": {
+   "name": "Euroa Township",
+   "blurb": "Real streets, outlines and hills in a country town in north-east Victoria."
+  }
+ },
+ "skies": {
+  "day": "Midday, broken cloud",
+  "sunset": "Low sun",
+  "overcast": "Overcast",
+  "night": "Moonlit night"
+ }
+}

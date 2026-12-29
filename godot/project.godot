@@ -1,0 +1,52 @@
+config_version=5
+
+[application]
+
+config/name="FPV Strike"
+run/main_scene="res://game/flight.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[audio]
+
+general/default_playback_type.web=0
+
+[shader_globals]
+
+uTime={
+"type": "float",
+"value": 0.0
+}
+uLook={
+"type": "vec2",
+"value": Vector2(0, 0)
+}
+uEye={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+shadowM={
+"type": "mat4",
+"value": Projection(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+}
+uFlash0={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+uFlash1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+driver/depth_prepass/enable.web=false
+textures/vram_compression/import_etc2_astc=true
+textures/vram_compression/import_s3tc_bptc=true
+textures/default_filters/anisotropic_filtering_level=3
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
