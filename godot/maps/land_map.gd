@@ -3,8 +3,14 @@ extends Resource
 ## One finished map, made ahead of time by maps/make.gd and read by the game as it is
 @export var id := ""
 @export var layout: Dictionary ## maps/<id>.json, as it was when this was made
-@export var height: PackedFloat32Array ## 2049 each way, a metre apart
-@export var cover: PackedByteArray ## dirt track, mud, dry grass, forest floor for every metre
+@export var height_tight: PackedByteArray
+@export var cover_tight: PackedByteArray
+var height: PackedFloat32Array: ## 2049 each way, a metre apart
+	get: return Tight.unpack(height_tight).to_float32_array()
+	set(f): height_tight = Tight.pack(f.to_byte_array(), 2049)
+var cover: PackedByteArray: ## dirt track, mud, dry grass, forest floor for every metre
+	get: return Tight.unpack(cover_tight)
+	set(b): cover_tight = Tight.pack(b, 2048)
 @export var horizon: ArrayMesh ## the land past the edge
 @export var trees: PackedFloat64Array ## eight numbers each, see MapTrees
 @export var roads: Array ## {pts, width, paved}, a point about every 2 m

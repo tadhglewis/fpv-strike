@@ -23,7 +23,7 @@ const script = (s, ...a) => ['--headless', '-s', `maps/${s}.gd`, '--', ...a];
 for (const d of ['sky', 'city', 'gear', ...MAPS]) mkdirSync(path.join(baked, d), { recursive: true }); writeFileSync(path.join(baked, '.gdignore'), '');
 for (const f of readdirSync(from, { recursive: true }).map(String)) { const a = path.join(from, f), b = path.join(baked, f); if (statSync(a).isDirectory()) mkdirSync(b, { recursive: true }); else if (!existsSync(b) || !readFileSync(a).equals(readFileSync(b))) { mkdirSync(path.dirname(b), { recursive: true }); copyFileSync(a, b, constants.COPYFILE_FICLONE); made++; } }
 await run('Godot has read the project', ['--headless', '--import']);
-const skies = SKIES.flatMap((s) => [s, `${s}-low`]); await get('sky', skies.map((s) => `sky/${s}.res`), skies.map((s) => [`sky: ${s}`, script('make', `sky-${s}`)]));
+const skies = SKIES.flatMap((s) => [s, `${s}-low`]); await get('sky', [...skies, ...skies.filter((s) => !s.startsWith('night')).map((s) => `${s}-photo`)].map((s) => `sky/${s}.res`), skies.map((s) => [`sky: ${s}`, script('make', `sky-${s}`)]));
 if (again.has('prints')) { await run('what is printed on the course gear', ['-s', 'maps/prints.gd']); keep('gear/prints.res'); }
 await get('town', ['city/town.res'], [['the city: ground and large buildings', script('make', 'town')]]);
 await get('street', ['city/street.res'], [['the city: houses', script('make', 'street')]]);

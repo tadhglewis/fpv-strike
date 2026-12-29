@@ -52,6 +52,8 @@ Making every map takes 13 minutes on an M3 and 24 on a small build machine, so f
 - Points used in rules are `PackedFloat64Array`: `Vector3` has 32 bits and drifts. `Vector3` is fine for drawing.
 - Chance comes from `Rand`, so that a battle can be played again exactly. `sort_custom` is not stable: use the index as the last key.
 - Materials are `unshaded` and light themselves (`world/shaders`, `world/mats.gd`). No `discard` before a texture is read.
+- Large squares of numbers (ground heights, cover, shade, the city's lines) are saved as lossless WebP pictures, which are far smaller than Godot's own packing (`maps/tight.gd`). Reading one gives back the same bytes. A sky's photograph and reflections are their own file, `sky/<sky>-photo.res`, because day and night share one.
+- A map's list only has the shared materials that can be seen on it. If the game starts to show another one by name, add it to `_surfaces` in `maps/make.gd`, or it will be missing in the browser and nowhere else.
 - `npm run bake` ends with `tools/godot/pack.mjs`, which makes the files a quarter smaller to download, with the same contents. After changing materials, run `tools/godot/bake-shaders.mjs` for each map and then `pack`.
 - To see how long a new player waits, use `FRESH=1 node tools/godot/load.mjs 50 homes`. Without `FRESH` the Mac remembers finished shaders and the wait looks far shorter.
 - In a browser everything is drawn once, without a first round for depth only (`depth_prepass` in `project.godot`), and starts at 1.1 pixels per point, going up only when there is time to spare. The first round and 1.5 pixels cost Safari a good part of its speed.
@@ -61,8 +63,11 @@ Making every map takes 13 minutes on an M3 and 24 on a small build machine, so f
 ## The page round the web version
 `tools/godot/page` holds what Godot cannot do itself in a browser: start the engine, fetch files quickly, save a clip, send WebGL no order twice, draw straight to the page rather than through two copies, and build shaders ahead: while a mission downloads, everything its map is drawn with is built and drawn with once out of sight (`ahead.ts`, `warm.ts`).
 
+## Sound in a browser
+The browser's own mixer plays it, beside the game, so a slow frame can't stop what is playing. `sound/` decides everything as on a desktop, and `sound/page.gd` tells the page once a frame what has changed. `tools/godot/page/sound.ts` has the same buses, filters and limiter as `sound/mixer.gd`: **change both together.** If the page has no sound to offer, Godot plays it after all. `node tools/godot/sound-gaps.mjs convoy` flies a mission and counts the silences.
+
 ## Tried and measured (M3)
-- **Threads are off.** With them, browsers only run the game on pages sent with two special headers, and Safari and Firefox not at all inside another site's frame. They saved about a second when loading the city and nothing in flight. Without them sound is mixed between frames, so its buffer is 100 ms (`output_latency.web`): at 50 it ran dry now and then.
+- **Threads are off.** With them, browsers only run the game on pages sent with two special headers, and Safari and Firefox not at all inside another site's frame. They saved about a second when loading the city and nothing in flight. Without them Godot mixes sound between frames, and any frame longer than its buffer of 100 ms (`output_latency.web`) left a hole in it. So in a browser Godot doesn't play the sound: see below.
 - **Godot's own lights and shadows** (`test/lights.tscn`), milliseconds a frame. In browsers, city: ours 17.8, Godot's 18.3 with one shadow and 20.9 with four; countryside: ours 17.4, Godot's 20.6 and 19.2. On the desktop renderer: ours 25, Godot's 31 to 199. Ours stays.
 - **Metal** draws the same picture but was slower than OpenGL (22 to 27 against 21 in the city) and took a third more graphics memory.
 - Drawing depth first made no difference. What limits the frame rate is the graphics card: `test/gpu.tscn` says what each part costs.

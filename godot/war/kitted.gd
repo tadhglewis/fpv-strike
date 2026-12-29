@@ -75,8 +75,8 @@ static var _d := {}
 static func data() -> Dictionary:
 	if _d.is_empty(): _d = Store.res("war/soldiers.res").all
 	return _d
-## True once the files are in memory. On the web `Store.fetch(host, "war", ["soldiers"])` comes first.
-static func ready() -> bool: return not _d.is_empty()
+## True once the pictures are kept as well, which is when the first soldier is drawn: a mission can have none. On the web `Store.fetch(host, "war", ["soldiers"])` comes first.
+static func ready() -> bool: return not _pictures.is_empty()
 
 # ---------------------------------------------------------------- putting them together
 static var _made := {}

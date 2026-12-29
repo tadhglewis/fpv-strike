@@ -1,7 +1,7 @@
 // Makes the baked files smaller to download without changing what is in them: node tools/godot/pack.mjs, after baking anything.
-// Godot squeezes a file in pieces of 4 KB, too small to find much that repeats. This does it again in pieces of 1 MB, which Godot reads just the same. Files done before are left alone.
+// Godot squeezes a file in pieces of 4 KB, too small to find much that repeats. This does it again in pieces of 8 MB, which Godot reads just the same. Files done before are left alone.
 import { closeSync, openSync, readFileSync, readSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs'; import path from 'node:path'; import { constants as C, zstdCompressSync, zstdDecompressSync } from 'node:zlib';
-const root = path.resolve(import.meta.dirname, '../../godot/baked'), PIECE = 1 << 20, ZSTD = 2;
+const root = path.resolve(import.meta.dirname, '../../godot/baked'), PIECE = 8 << 20, ZSTD = 2;
 /** What a file holds. Layout: RSCC, method, piece size, full size, the size of each piece, the pieces, RSCC */
 export function unpack(b) {
   if (b.toString('latin1', 0, 4) !== 'RSCC' || b.readUInt32LE(4) !== ZSTD) throw new Error('not packed by Godot'); const piece = b.readUInt32LE(8), full = b.readUInt32LE(12), n = Math.floor(full / piece) + 1, out = []; let at = 16 + n * 4;

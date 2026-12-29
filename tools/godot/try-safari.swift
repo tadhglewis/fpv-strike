@@ -33,7 +33,7 @@ final class Run: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
 }
 // a covered window is otherwise slowed down by macOS, which would spoil the numbers
 let awake = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .latencyCritical, .idleDisplaySleepDisabled], reason: "measuring")
-let app = NSApplication.shared; app.setActivationPolicy(.accessory)
+let app = NSApplication.shared; app.setActivationPolicy(.prohibited)
 let run = Run(URL(string: CommandLine.arguments[1])!)
 let steps = try! String(contentsOfFile: CommandLine.arguments[2], encoding: .utf8).components(separatedBy: "\n")
 Task { @MainActor in await run.go(steps) }

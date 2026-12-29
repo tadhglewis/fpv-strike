@@ -9,5 +9,11 @@ extends Resource
 @export var hung: PackedFloat64Array ## walls that go with one bay of a building
 @export var hung_kinds: PackedStringArray
 @export var tops: PackedFloat32Array ## how high the town stands, every 2 m
-@export var lines: PackedByteArray ## where the kerbs and lines of the streets are, a dot a metre
-@export var paving: PackedByteArray ## what the ground is paved with
+@export var lines_tight: PackedByteArray
+@export var paving_tight: PackedByteArray
+var lines: PackedByteArray: ## where the kerbs and lines of the streets are, a dot a metre
+	get: return Tight.unpack(lines_tight)
+	set(b): lines_tight = Tight.pack(b, 2048)
+var paving: PackedByteArray: ## what the ground is paved with
+	get: return Tight.unpack(paving_tight)
+	set(b): paving_tight = Tight.pack(b, 2048)

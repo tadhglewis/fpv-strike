@@ -365,7 +365,7 @@ func _light(dir: String) -> void:
 	if w.plain_glass: # the pictures are about to be taken
 		shown = CityMirror.new(); shown.strip = Image.create_empty(8, 8, false, Image.FORMAT_RGBAH)
 		for i in 6: shown.sides.append(Image.create_empty(8, 8, false, Image.FORMAT_RGBAH))
-	else: shown = Store.res("city/mirror-%s.res" % w.sky_name)
+	else: shown = (Store.res("city/mirror-%s.res" % w.sky_name) as CityMirror).unpack()
 	show_glass(shown.sides); _strip = ImageTexture.create_from_image(shown.strip); _im = Image.create_empty(int(look.wide), int(look.rows), false, Image.FORMAT_RG8); _tex = ImageTexture.create_from_image(_im)
 func _draw(rooms: Dictionary) -> void:
 	w.add_child(group)
