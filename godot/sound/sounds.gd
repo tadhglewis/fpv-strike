@@ -18,7 +18,7 @@ class Ear:
 		var a: float = p[0] - x; var b: float = p[1] - y; var c: float = p[2] - z; return sqrt(a * a + b * b + c * c)
 ## A background sound that is only ever turned up and down
 class Bed:
-	var p: AudioStreamPlayer
+	var p: SoundPlayer
 	var g := SoundMixer.Glide.new(0.0, 0.5)
 
 var dice := Rand.Rng.new(int(Time.get_unix_time_from_system() * 1000.0)) # its own chance, so that sound never changes what happens in the game
@@ -91,6 +91,7 @@ func advance(dt: float) -> void:
 		if b.p.stream_paused: continue
 		b.p.volume_linear = b.g.go(dt)
 		if b.g.to == 0.0 and b.g.v < 1e-4: b.p.stream_paused = true
+	if mix.page: mix.page.send(mix)
 ## Highest pitch that ears still ringing let through
 func ringing(at: float) -> float:
 	if at >= _numb + 0.2 or at < _numb_from + 0.05: return 20000.0
@@ -139,7 +140,7 @@ func _level(key: String, on: String, v: float, k: float) -> void:
 		if v < 0.0005: return
 		var s := bank.take(key)
 		if s == null: return
-		b = Bed.new(); b.p = mix.player(on); b.p.stream = s; b.p.volume_linear = 0.0; beds[key] = b; b.p.play(dice.next() * s.get_length())
+		b = Bed.new(); b.p = mix.player(on); b.p.stream = s; b.p.volume_linear = 0.0; beds[key] = b; b.p.start(dice.next() * s.get_length())
 	b.g.aim(v, k)
 	if v > 0.0 and b.p.stream_paused: b.p.stream_paused = false
 ## Air, leaves, birds, insects, the hum of a city, and on the war side guns beyond the horizon
@@ -196,12 +197,12 @@ func _told(_key: String, _v: SoundPlace.Voice, _how: String) -> void: pass
 func _begin(v: SoundPlace.Voice, from: Array[SoundMixer.Channel]) -> void:
 	var c: SoundMixer.Channel = null
 	for q in from: # a free one, or else the one nearest its end
-		if q.voice == null or t > q.voice.to or not q.players[0].playing: c = q; break
+		if q.voice == null or t > q.voice.to or not q.players[0].busy: c = q; break
 		if c == null or q.voice.to < c.voice.to: c = q
 	c.voice = v; v.channel = c; c.cutoff.v = v.top * (1 - 0.45 * v.behind); c.cutoff.to = c.cutoff.v; c.low.cutoff_hz = c.cutoff.v; c.turn.v = v.pan; c.turn.to = v.pan
-	var p := c.players[0]; p.stream = v.stream; p.pitch_scale = v.rate; p.volume_linear = v.gain * (c.side(v.pan) if c.pan else 1.0); p.play()
+	var p := c.players[0]; p.stream = v.stream; p.pitch_scale = v.rate; p.volume_linear = v.gain * (c.side(v.pan) if c.pan else 1.0); p.start()
 func _cut(v: SoundPlace.Voice) -> void:
-	if v.channel and v.channel.voice == v: v.channel.players[0].stop(); v.channel.voice = null
+	if v.channel and v.channel.voice == v: v.channel.players[0].halt(); v.channel.voice = null
 func _muddy(p: Variant) -> bool: return mud.is_valid() and float(mud.call(p[0], p[2])) > 0.5
 
 ## A building coming down
@@ -309,8 +310,8 @@ static func coach_seconds(text: String) -> float: return seconds({"who": "coach"
 func speak(l: Dictionary) -> bool:
 	var id := SoundBank.clip_id(l.who, l.text); var v := SoundBank.voice(id)
 	if v == null: return false
-	stop_voice(); var p := mix.voice; p.stream = v; p.volume_linear = SoundBank.even(id); p.play(); _said_until = t + p.stream.get_length(); return true
-func stop_voice() -> void: mix.voice.stop(); mix.voice.stream_paused = false; _said_until = -1.0; _said_left = -1.0
+	stop_voice(); var p := mix.voice; p.stream = v; p.volume_linear = SoundBank.even(id); p.start(); _said_until = t + p.stream.get_length(); return true
+func stop_voice() -> void: mix.voice.halt(); mix.voice.stream_paused = false; _said_until = -1.0; _said_left = -1.0
 var talking: bool:
 	get: return t < _said_until
 ## The game is paused: stop in mid-word, and go on from there afterwards. hear() does this by itself.

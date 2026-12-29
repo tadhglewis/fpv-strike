@@ -99,9 +99,9 @@ func _wake(e: Entry) -> void:
 	if l == null: return
 	_free(l); l.parts = parts.size(); l.ends = INF; l.gain.v = 0.0; l.gain.aim(0.0, 0.07); l.low.v = 350.0; l.pan.v = 0.0; e.live = l; e.was = NAN
 	for i in parts.size(): l.ch.players[i].stream = bank.take(parts[i][0])
-	for i in parts.size(): var p := l.ch.players[i]; l.part[i * 2].v = e.part_gain(parts[i]); l.part[i * 2 + 1].v = maxf(0.05, e.part_rate(parts[i])); p.volume_linear = 0.0; p.pitch_scale = l.part[i * 2 + 1].v; p.play(bank.dice.next() * p.stream.get_length() if p.stream else 0.0)
+	for i in parts.size(): var p := l.ch.players[i]; l.part[i * 2].v = e.part_gain(parts[i]); l.part[i * 2 + 1].v = maxf(0.05, e.part_rate(parts[i])); p.volume_linear = 0.0; p.pitch_scale = l.part[i * 2 + 1].v; p.start(bank.dice.next() * p.stream.get_length() if p.stream else 0.0)
 func _free(l: Live) -> void:
-	for i in l.parts: l.ch.players[i].stop()
+	for i in l.parts: l.ch.players[i].halt()
 	l.parts = 0
 ## Which are worth hearing from here, and what each is doing. `ear` is the player's: see Sounds.Ear.
 func update(ear: Sounds.Ear, dt: float) -> void:
