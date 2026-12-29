@@ -138,7 +138,7 @@ A plugged-in gamepad works too. Desktop Chrome or Edge with a decent graphics ca
 
 ## Run it yourself
 
-Everything the game is made from is in this repository. You need Node 22.12 or newer and [Godot 4.7.2](https://godotengine.org/download). On Linux the build fetches Godot by itself.
+Everything the game is made from is in this repository. You need Node 22.12 or newer and [Godot 4.8](https://godotengine.org/download). On Linux the build fetches Godot by itself.
 
 ```bash
 npm install

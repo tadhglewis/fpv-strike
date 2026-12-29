@@ -1,7 +1,7 @@
 // For every material Godot first builds a version with all lights, reflections and fog, and only then the one that is drawn. Ours light themselves, so the first is never drawn: here it is built as lean as the second.
 // That makes most of the text the browser is given the same as text it has seen. Each is translated once and used again, which takes seconds off starting a mission.
 const G = WebGL2RenderingContext.prototype, { createShader, shaderSource, compileShader, attachShader, detachShader, deleteShader, getShaderParameter, getShaderInfoLog } = G;
-const OFF = ['LIGHTMAP', 'LIGHT_DIRECTIONAL', 'LIGHT_OMNI', 'LIGHT_SPOT', 'LIGHT_AREA', 'REFLECTION_PROBE'].map((x) => `#define DISABLE_${x}`), NO_FOG = '#define DISABLE_FOG', LOOK = ['#define BASE_PASS', '#define APPLY_TONEMAPPING'], REST = '#define MAX_GLOBAL_SHADER_UNIFORMS';
+const OFF = ['LIGHTMAP', 'LIGHT_DIRECTIONAL', 'LIGHT_OMNI', 'LIGHT_SPOT', 'LIGHT_AREA', 'REFLECTION_PROBE'].map((x) => `#define DISABLE_${x}`), NO_FOG = '#define DISABLE_FOG', LOOK = ['#define BASE_PASS', '#define APPLY_TONEMAPPING'], REST = '#define GLOBAL_SHADER_UNIFORM_TEXTURE_WIDTH_SHIFT';
 // It also builds one of each that only measures depth, for a first round this game goes without in a browser (depth_prepass in project.godot) and for shadows of its own, which are not used either. That was half of all the building. These stand in for it.
 const DEPTH = /^#define MODE_RENDER_DEPTH\s*$/m, NOTHING = ['#version 300 es\nvoid main(){ gl_Position = vec4(2., 2., 2., 1.); }\n', '#version 300 es\nprecision mediump float;\nvoid main(){}\n'];
 /** The same shader with its switches in one fixed order, without those that change nothing for a material that lights itself */
