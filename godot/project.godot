@@ -13,7 +13,7 @@ general/default_playback_type.web=0
 
 [compression]
 
-formats/zstd/compression_level=19
+formats/zstd/compression_level=16
 
 [shader_globals]
 

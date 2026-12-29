@@ -9,5 +9,5 @@ var photo: Image: ## without its sun, top row first
 	get: return Tight.lit(photo_tight, photo_wide)
 	set(i): photo_wide = i.get_width(); photo_tight = Tight.light(i)
 var mirror: Image: ## what surfaces reflect, sharp to blurred
-	get: return Tight.lit(mirror_tight, mirror_wide)
-	set(i): mirror_wide = i.get_width(); mirror_tight = Tight.light(i)
+	get: return Tight.whole(mirror_tight, mirror_wide)
+	set(i): mirror_wide = i.get_width(); mirror_tight = Tight.halves(i)
