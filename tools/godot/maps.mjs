@@ -3,7 +3,7 @@
 // The workflow in .github/workflows/maps.yml adds new ones after a change on main. bake.mjs downloads those that fit, and makes the others.
 // node tools/godot/maps.mjs             what isn't on GitHub yet
 // node tools/godot/maps.mjs <folder>    puts those parts in a folder, ready to upload
-import { execFileSync } from 'node:child_process'; import { createHash } from 'node:crypto'; import { createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs'; import path from 'node:path'; import { Readable } from 'node:stream'; import { pipeline } from 'node:stream/promises'; import { VERSION } from './engine.mjs';
+import { execFileSync } from 'node:child_process'; import { createHash } from 'node:crypto'; import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'; import path from 'node:path'; import { VERSION } from './engine.mjs';
 const root = path.resolve(import.meta.dirname, '../..'), godot = path.join(root, 'godot'), baked = path.join(godot, 'baked'), from = process.env.MAPS_FROM ?? 'https://github.com/tadhglewis/fpv-strike/releases/download/maps';
 export const MAPS = ['lowlands', 'works', 'yard', 'fields', 'euroa', 'home', 'kesten', 'station', 'oldtown', 'downtown'], PARTS = ['sky', 'town', 'street', ...MAPS, 'courses'];
 /** Raise this when the same sources should give other files, such as after a change in pack.mjs */
@@ -37,9 +37,9 @@ const name = (part) => `${part}-${mark(part)}.tar`;
 export async function download(part) {
   const to = path.join(root, '.engine', name(part)); mkdirSync(path.dirname(to), { recursive: true });
   for (let n = 1; ; n++) {
-    try {
+    try { // taken in whole: written to disk as it comes, a connection that closes early can stop Node itself, which nothing here could catch
       const r = await fetch(`${from}/${name(part)}`); if (r.status === 404) { await r.body?.cancel(); return false; } if (!r.ok) throw new Error(`GitHub answered ${r.status}`);
-      await pipeline(Readable.fromWeb(r.body), createWriteStream(to)); execFileSync('tar', ['-xf', to, '-C', baked]); return true;
+      writeFileSync(to, Buffer.from(await r.arrayBuffer())); execFileSync('tar', ['-xf', to, '-C', baked]); return true;
     } catch (e) { if (n === 3) { console.log(`${part} could not be downloaded: ${e.cause?.message ?? e.message}`); return false; } await new Promise((ok) => setTimeout(ok, 2000 * n)); } finally { rmSync(to, { force: true }); }
   }
 }
