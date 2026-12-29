@@ -1,11 +1,13 @@
-// Small dependency-free (apart from ws) Chrome DevTools Protocol helper for the offline video pipeline.
+// Small dependency-free Chrome DevTools Protocol helper for the offline video pipeline.
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import WebSocket from 'ws';
 
-const chromePath = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+/** CHROME=<path> uses another. Without a Mac there is no graphics card to count on either, so there it is drawn by the processor: right, but slow. */
+const mac = process.platform === 'darwin', chromePath = process.env.CHROME ?? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/opt/pw-browsers/chromium', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((f) => existsSync(f));
+/** How many times longer to wait for anything than on a Mac */
+export const PATIENCE = mac ? 1 : 8;
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function getJson(url) {
@@ -21,6 +23,7 @@ function getJson(url) {
 }
 
 export async function launch({ port = 9333, profile, url = 'about:blank', width = 1920, height = 1080, fresh = true, secure = false } = {}) {
+  if (!mac) { width >>= 1; height >>= 1; } // a quarter of the work
   profile = profile ?? path.resolve('.tmp/chrome-profile');
   if (fresh) rmSync(profile, { recursive: true, force: true });
   mkdirSync(profile, { recursive: true });
@@ -30,10 +33,11 @@ export async function launch({ port = 9333, profile, url = 'about:blank', width 
     `--window-size=${width},${height}`, '--force-device-scale-factor=1', '--hide-scrollbars',
     '--no-first-run', '--no-default-browser-check', '--disable-background-timer-throttling',
     '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
-    '--autoplay-policy=no-user-gesture-required', '--use-angle=metal', '--enable-gpu',
+    '--autoplay-policy=no-user-gesture-required', ...(mac ? ['--use-angle=metal', '--enable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
     '--ignore-gpu-blocklist', '--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessRespectPreflightResults',
     ...(secure ? [] : ['--disable-web-security']), '--mute-audio', 'about:blank',
   ];
+  if (!chromePath) throw new Error('No Chrome was found. Say where it is with CHROME=<path>');
   const proc = spawn(chromePath, args, { stdio: ['ignore', 'ignore', 'pipe'] });
   let stderr = '';
   proc.stderr.on('data', (c) => (stderr += c));
@@ -50,13 +54,13 @@ export async function launch({ port = 9333, profile, url = 'about:blank', width 
     proc.kill('SIGKILL');
     throw new Error(`Chrome did not expose a page on ${port}:\n${stderr.slice(-2000)}`);
   }
-  const ws = new WebSocket(target.webSocketDebuggerUrl, { perMessageDeflate: false, maxPayload: 512 * 1024 * 1024 });
-  await new Promise((resolve, reject) => { ws.once('open', resolve); ws.once('error', reject); });
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = () => reject(new Error('Chrome did not answer')); });
   let nextId = 0;
   const pending = new Map();
   const events = [];
-  ws.on('message', (raw) => {
-    const msg = JSON.parse(raw.toString());
+  ws.onmessage = ({ data }) => {
+    const msg = JSON.parse(data);
     if (msg.id) {
       const p = pending.get(msg.id);
       if (!p) return;
@@ -64,11 +68,11 @@ export async function launch({ port = 9333, profile, url = 'about:blank', width 
       if (msg.error) p.reject(new Error(JSON.stringify(msg.error)));
       else p.resolve(msg.result);
     } else events.push(msg);
-  });
-  ws.on('close', () => {
+  };
+  ws.onclose = () => {
     for (const p of pending.values()) p.reject(new Error('Chrome connection closed'));
     pending.clear();
-  });
+  };
   function send(method, params = {}) {
     const id = ++nextId;
     return new Promise((resolve, reject) => {

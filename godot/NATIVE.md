@@ -31,11 +31,19 @@ All with `python3 tools/godot/gd.py <seconds> --path godot ...`, which stops God
 | The Mac app | `node tools/godot/build-mac.mjs` |
 | The list of shaders the page builds ahead, after changing materials | `node tools/godot/bake-shaders.mjs`, then `... pack` |
 
-`npm run build` does all of it from a fresh copy: it makes whatever is missing in `baked`, builds the page and fills `dist`. After changing a layout, it makes that map again by itself, or use `npm run bake -- <map>`.
+`npm run build` does all of it from a fresh copy: it makes whatever is missing in `baked`, builds the page and fills `dist`. `npm run assets` is `bake` under its old name, for a build command that still calls it. After changing a layout, it makes that map again by itself, or use `npm run bake -- <map>`.
 
 Making every map takes 13 minutes on an M3 and 24 on a small build machine, so finished ones are kept in the GitHub release `maps`. Each part (the skies, the city's two halves, each map, the race courses) has a file named after a checksum of what it is made from, worked out in `tools/godot/maps.mjs`. A build downloads what fits and makes only the rest. After a change on `main`, the workflow `Maps` makes what is new and adds it. Until it is done, builds make those parts themselves, which is slower. If a script outside `maps/`, `sim/`, `war/` and `world/` ever changes what a map looks like, raise `FORMAT` in `maps.mjs`.
 
 **Anything that cannot be made by a script belongs in `source/`, in git.** If you change what is printed on course gear, the city or its skies, run `npm run bake -- prints` or `-- mirrors` on a computer with a screen: build machines have none, so those two are kept in `source/` as well.
+
+## Adding a mission or a drone
+- **A mission on a map that exists** is one line in `missions` in `data/war.json`, beside the others of its group. Then run `python3 tools/godot/gd.py 300 --path godot --headless -s maps/chart.gd`, which takes a minute: the menu can't show a mission that isn't in `data/menu/chart.json`. No map is made again.
+- **A drone** can be built in code, as `world/airframes.gd` does. That makes no map again either.
+- **A changed layout** (`maps/<map>.json`) makes that one map again in the next build, in a minute or two, and a city map in longer. A change to a script that `scripts()` in `tools/godot/maps.mjs` lists makes all of them again, which takes 13 to 24 minutes, so avoid that for a small change.
+- Don't add `.res` or `.scn` files for a player's request. They can hold code that nobody can read in a review.
+- To see a mission: `npm run build`, then `node tools/godot/try-map.mjs <folder for the picture> <mission>`. It works without a graphics card, only slowly. On Linux it uses the Chromium in `/opt/pw-browsers`, or the one in `CHROME`.
+- On Linux, `combat` differs from its recording in 1 of 90,207 answers, with or without your change.
 
 ## Rules for changes
 - `npm test` holds the rules against recordings of the first version. If you change a rule on purpose, its check will fail and its recording has to be made again from this game. Three checks are known to differ: `battle pickup` and `battle pickup-fine`, where a soldier who turns exactly halfway round goes the other way, and `city`, by a hair in 2 of 17,506 answers. The scripts that made the old ones are in commit `3236492`, in `tools/compare`.

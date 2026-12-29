@@ -92,7 +92,7 @@ func _init() -> void:
 				if g.id == "roam" and place_of(id): continue
 				var n := "%s-%s" % [g.id, id]; var p := points(list.filter(func(m: Dictionary) -> bool: return m.map == id), false, g.side == "fly", 0); out.views[n] = p; var v := Paper.frame(p, 900, 680, 70); _keep(n, one(id, BIG, v, g.side == "fly", 2), v, BIG)
 	for m: Dictionary in fly.missions: _picture("tile-" + m.id, tile(m))
-	var f := FileAccess.open("res://data/menu/chart.json", FileAccess.WRITE); f.store_string(JSON.stringify(out)); f.close(); print("%d maps, %d tiles in %.0f s" % [out.sheets.size(), fly.missions.size(), (Time.get_ticks_msec() - t) / 1000.0]); quit()
+	var f := FileAccess.open("res://data/menu/chart.json", FileAccess.WRITE); f.store_string(_lines()); f.close(); print("%d maps, %d tiles in %.0f s" % [out.sheets.size(), fly.missions.size(), (Time.get_ticks_msec() - t) / 1000.0]); quit()
 static func _data(n: String) -> Dictionary: return JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % n))
 static func _two(v: Vector2) -> Array: return [snappedf(v.x, 0.01), snappedf(v.y, 0.01)]
 func _picture(n: String, im: Image) -> void: im.convert(Image.FORMAT_RGB8); im.save_jpg("res://data/menu/%s.jpg" % n, 0.93)
@@ -401,3 +401,12 @@ func _track(m: Dictionary, size: Vector2) -> Image:
 	for i in n:
 		var way: Vector2 = (at.call(i + 1) - at.call(i - 1)).normalized().orthogonal() * (4 if i else 8); var bar := Pen.line([P[i] - way, P[i] + way]); var t := 2.0 if i else 3.4; pen.stroke(bar, "#0c0e0a", t + 2.6, 0.8); pen.stroke(bar, INK, t)
 	pen.onto(im, 3); return im
+## One entry a line, so that two changes only meet where they touch the same thing
+func _lines() -> String:
+	var parts: Array = []; var keys := out.keys(); keys.sort()
+	for k: String in keys:
+		var v: Variant = out[k]; var list: Array = []
+		if v is Dictionary: var ids: Array = v.keys(); ids.sort(); for id: String in ids: list.append("  %s:%s" % [JSON.stringify(id), JSON.stringify(v[id])])
+		else: for e: Variant in v: list.append("  " + JSON.stringify(e))
+		parts.append(" %s:%s\n%s\n %s" % [JSON.stringify(k), "{" if v is Dictionary else "[", ",\n".join(list), "}" if v is Dictionary else "]"])
+	return "{\n%s\n}\n" % ",\n".join(parts)

@@ -1,6 +1,8 @@
 # runs Godot, stops at the first script error or when it says done; prints distinct problem lines
-import os,subprocess,sys,time,re,threading
-lim=float(sys.argv[1]); p=subprocess.Popen([os.environ.get('GODOT','/Applications/Godot.app/Contents/MacOS/Godot')]+sys.argv[2:],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,errors='replace')
+import glob,os,subprocess,sys,time,re,threading
+here=glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../.engine/Godot_*[0-9a-z]')) # what the build fetched on Linux
+here=[f for f in here if os.access(f,os.X_OK)]
+lim=float(sys.argv[1]); p=subprocess.Popen([os.environ.get('GODOT') or (here[0] if here else '/Applications/Godot.app/Contents/MacOS/Godot')]+sys.argv[2:],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,errors='replace')
 cut=[]; threading.Timer(lim,lambda:(cut.append(1),p.kill())).start(); seen=set(); n=0; stop=None
 for l in p.stdout:
   l=l.rstrip(); 
