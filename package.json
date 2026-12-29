@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node tools/godot/serve.mjs 5210",
     "bake": "node tools/godot/bake.mjs",
+    "assets": "npm run bake",
     "build": "node tools/godot/bake.mjs && node tools/godot/build.mjs",
     "test": "sh tools/godot/test.sh",
     "typecheck": "tsc"
