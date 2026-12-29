@@ -8,6 +8,6 @@ console.log(readdirSync(out).filter((f) => /^(game\.(js|wasm|pck)|index\.html)$/
 if (!process.argv[2]) {
   const dist = path.join(root, 'dist'), baked = path.join(root, 'godot/baked'), put = (a, b) => { mkdirSync(path.dirname(b), { recursive: true }); copyFileSync(a, b, constants.COPYFILE_FICLONE); }; rmSync(dist, { recursive: true, force: true }); let n = 0, size = 0;
   for (const f of readdirSync(out, { recursive: true }).map(String)) if (/^(game\.|index\.html$|assets\/)/.test(f) && f !== 'game.html' && statSync(path.join(out, f)).isFile()) put(path.join(out, f), path.join(dist, f));
-  for (const f of readdirSync(baked, { recursive: true }).map(String)) if (!/^shots|\.gdignore$|^city\/traced\.res$/.test(f) && statSync(path.join(baked, f)).isFile()) { put(path.join(baked, f), path.join(dist, 'baked', f)); n++; size += statSync(path.join(baked, f)).size; }
+  for (const f of readdirSync(baked, { recursive: true }).map(String)) if (!/^shots|^\.|^city\/traced\.res$/.test(f) && statSync(path.join(baked, f)).isFile()) { put(path.join(baked, f), path.join(dist, 'baked', f)); n++; size += statSync(path.join(baked, f)).size; }
   console.log(`dist is ready to host, with ${n} files of maps, models and sounds, ${(size / 1e6).toFixed(0)} MB`);
 }

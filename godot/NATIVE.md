@@ -31,7 +31,9 @@ All with `python3 tools/godot/gd.py <seconds> --path godot ...`, which stops God
 | The Mac app | `node tools/godot/build-mac.mjs` |
 | The list of shaders the page builds ahead, after changing materials | `node tools/godot/bake-shaders.mjs`, then `... pack` |
 
-`npm run build` does all of it from a fresh copy: it makes whatever is missing in `baked`, builds the page and fills `dist`. After changing a layout, make that map again with `npm run bake -- <map>`.
+`npm run build` does all of it from a fresh copy: it makes whatever is missing in `baked`, builds the page and fills `dist`. After changing a layout, it makes that map again by itself, or use `npm run bake -- <map>`.
+
+Making every map takes 13 minutes on an M3 and 24 on a small build machine, so finished ones are kept in the GitHub release `maps`. Each part (the skies, the city's two halves, each map, the race courses) has a file named after a checksum of what it is made from, worked out in `tools/godot/maps.mjs`. A build downloads what fits and makes only the rest. After a change on `main`, the workflow `Maps` makes what is new and adds it. Until it is done, builds make those parts themselves, which is slower. If a script outside `maps/`, `sim/`, `war/` and `world/` ever changes what a map looks like, raise `FORMAT` in `maps.mjs`.
 
 **Anything that cannot be made by a script belongs in `source/`, in git.** If you change what is printed on course gear, the city or its skies, run `npm run bake -- prints` or `-- mirrors` on a computer with a screen: build machines have none, so those two are kept in `source/` as well.
 

@@ -77,7 +77,10 @@ func _ready() -> void:
 		_sound_on(); add_child(Desk.new(self))
 		if Probe.wanted(): add_child(Probe.new(self))
 		if a.size() and find(a[0]): menu.fresh = false; menu.start(find(a[0]), a[1] if a.size() > 1 and a[1] in data.skies else "")
-		else: await backdrop("lowlands", "day"); Browser.settled(); Browser.gently(false); SoundBank.fetch_voices(self)
+		else:
+			if Store.web(): _still()
+			else: await backdrop("lowlands", "day")
+			Browser.gently(false); SoundBank.fetch_voices(self)
 ## The sounds come down together with the first map. On a desktop they are already there.
 var deaf := false
 func _sound_on() -> void:
@@ -126,11 +129,17 @@ func open(map: String, sky: String, courses: Array, fight := false) -> bool:
 	tell("loading", [0.02, "Downloading"])
 	if fight or courses: Browser.hurry(map)
 	if not await Store.fetch(self, map, courses if same else [sky + ("" if settings.quality == "medium" else "-" + settings.quality)] + courses, func(f: float) -> void: tell("loading", [0.02 + f * 0.68, "Downloading"]), had, ["vehicles", "soldiers"] if fight and not (VehicleModel.book.size() and Kitted.ready()) else []): tell("error", "Part of the map could not be downloaded. Check the connection and try again."); return false
+	if Store.web() and menu: # a mission can be picked before the sounds are here
+		if deaf: deaf = false; _sound_on()
+		while not snd and not deaf: await get_tree().process_frame
+		if deaf: tell("error", "The sounds could not be downloaded. Check the connection and try again."); return false
 	if same: return true
 	world_key = ""
 	if post: post.queue_free(); post = null; w = null; craft = null; await get_tree().process_frame
 	tell("loading", [0.75, "Building the map"]); await _breath(); var q: Array = QUALITY[settings.quality]; w = BakedMap.new(); w.shadow_px = q[2]; w.grass = q[3]; w.quality = settings.quality; w.fight = fight; w.open(map, sky)
-	await _shaders("menu"); await _breath(); post = Post.new(); add_child(post); move_child(post, 0); post.setup(w, q[1]); craft = Craft.new(); w.add_child(craft); craft.build(w, "freestyle"); craft.visible = false; fx = ReplayStage.Fx.new(w); replays.open(w, fx); w.mats.share_again(); world_key = key; fit(); return true
+	await _shaders("menu"); await _breath(); post = Post.new(); add_child(post); move_child(post, 0); post.setup(w, q[1]); craft = Craft.new(); w.add_child(craft); craft.build(w, "freestyle"); craft.visible = false; fx = ReplayStage.Fx.new(w); replays.open(w, fx); w.mats.share_again(); world_key = key; fit(); Browser.settled()
+	if still: still.queue_free(); still = null
+	return true
 ## Draws one of everything the mission may show, hidden parts too, while the loading screen is still up: the browser prepares a shader the first time it is used, and that takes long enough to feel
 func _shaders(set_: String) -> void:
 	tell("loading", [0.92, "Compiling shaders"])
@@ -192,6 +201,11 @@ func start(id: String, sky := "") -> void:
 		if menu: flying.remember(remembered[0], remembered[1])
 		mode_set = false; view = "nose"; flight_t = 0.0; result_text = ""; score = 0; flying.reset(); _phase("fly"); replays.attach(null, self, {"freestyle": craft}); shoot(0.0); await _rehearse(); tell("ready", {"id": id, "sky": sky})
 	busy = false
+## A photograph of that map instead. In a browser the map would have to be downloaded first, so the menu would take half a minute to come up; now it is only fetched for a mission. The first map that is opened takes its place.
+var still: CanvasLayer
+func _still() -> void:
+	var r := TextureRect.new(); r.texture = Paper.sheet("lowlands"); r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; r.set_anchors_preset(Control.PRESET_FULL_RECT); r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	still = CanvasLayer.new(); still.layer = -1; still.add_child(r); add_child(still); tell("up", "lowlands")
 ## A map with nobody on it, turning slowly behind the menu
 func backdrop(map: String, sky: String) -> void:
 	if busy: return
