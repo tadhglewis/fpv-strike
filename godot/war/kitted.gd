@@ -77,6 +77,12 @@ static func data() -> Dictionary:
 	return _d
 ## True once the files are in memory. On the web `Store.fetch(host, "war", ["soldiers"])` comes first.
 static func ready() -> bool: return not _d.is_empty()
+## What need not be downloaded again: names as in Store.fetch
+static func kept() -> Dictionary:
+	var out := {}
+	if ready(): out["war/soldiers"] = true
+	if _pictures.size(): for t: String in _d.pictures.sheet + _d.pictures.normal + _d.pictures.print: out[t] = true
+	return out
 
 # ---------------------------------------------------------------- putting them together
 static var _made := {}

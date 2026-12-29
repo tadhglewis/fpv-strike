@@ -125,10 +125,11 @@ func find(id: String) -> Dictionary:
 static func is_war(m: Dictionary) -> bool: return not m.drones.get("freestyle", 0)
 ## Opens a map, unless it is the one already up. parts are the courses to fetch with it.
 func open(map: String, sky: String, courses: Array, fight := false) -> bool:
-	var key: String = map + sky + settings.quality; var same := key == world_key; var had := w.mats.tex if same else {}
+	var key: String = map + sky + settings.quality; var same := key == world_key; var had: Dictionary = w.mats.tex.duplicate() if same else {}
+	if fight: had.merge(VehicleModel.kept()); had.merge(Kitted.kept()) # these outlive a map, but only those that a mission has shown
 	tell("loading", [0.02, "Downloading"])
 	if fight or courses: Browser.hurry(map)
-	if not await Store.fetch(self, map, courses if same else [sky + ("" if settings.quality == "medium" else "-" + settings.quality)] + courses, func(f: float) -> void: tell("loading", [0.02 + f * 0.68, "Downloading"]), had, [] if not fight else ["surfaces"] if VehicleModel.book.size() and Kitted.ready() else ["surfaces", "vehicles", "soldiers"]): tell("error", "Part of the map could not be downloaded. Check the connection and try again."); return false
+	if not await Store.fetch(self, map, courses if same else [sky + ("" if settings.quality == "medium" else "-" + settings.quality)] + courses, func(f: float) -> void: tell("loading", [0.02 + f * 0.68, "Downloading"]), had, ["surfaces", "vehicles", "soldiers"] if fight else []): tell("error", "Part of the map could not be downloaded. Check the connection and try again."); return false
 	if Store.web() and menu: # a mission can be picked before the sounds are here
 		if deaf: deaf = false; _sound_on()
 		while not snd and not deaf: await get_tree().process_frame
