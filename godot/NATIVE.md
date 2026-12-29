@@ -44,6 +44,8 @@ Making every map takes 13 minutes on an M3 and 24 on a small build machine, so f
 - Points used in rules are `PackedFloat64Array`: `Vector3` has 32 bits and drifts. `Vector3` is fine for drawing.
 - Chance comes from `Rand`, so that a battle can be played again exactly. `sort_custom` is not stable: use the index as the last key.
 - Materials are `unshaded` and light themselves (`world/shaders`, `world/mats.gd`). No `discard` before a texture is read.
+- Large squares of numbers (ground heights, cover, shade, the city's lines) are saved as lossless WebP pictures, which are far smaller than Godot's own packing (`maps/tight.gd`). Reading one gives back the same bytes. A sky's photograph and reflections are their own file, `sky/<sky>-photo.res`, because day and night share one.
+- A map's list only has the shared materials that can be seen on it. If the game starts to show another one by name, add it to `_surfaces` in `maps/make.gd`, or it will be missing in the browser and nowhere else.
 - `npm run bake` ends with `tools/godot/pack.mjs`, which makes the files a quarter smaller to download, with the same contents. After changing materials, run `tools/godot/bake-shaders.mjs` for each map and then `pack`.
 - To see how long a new player waits, use `FRESH=1 node tools/godot/load.mjs 50 homes`. Without `FRESH` the Mac remembers finished shaders and the wait looks far shorter.
 - In a browser everything is drawn once, without a first round for depth only (`depth_prepass` in `project.godot`), and starts at 1.1 pixels per point, going up only when there is time to spare. The first round and 1.5 pixels cost Safari a good part of its speed.

@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process'; import { createHash } from 'n
 const root = path.resolve(import.meta.dirname, '../..'), godot = path.join(root, 'godot'), baked = path.join(godot, 'baked'), from = process.env.MAPS_FROM ?? 'https://github.com/tadhglewis/fpv-strike/releases/download/maps';
 export const MAPS = ['lowlands', 'works', 'yard', 'fields', 'euroa', 'home', 'kesten', 'station', 'oldtown', 'downtown'], PARTS = ['sky', 'town', 'street', ...MAPS, 'courses'];
 /** Raise this when the same sources should give other files, such as after a change in pack.mjs */
-const FORMAT = 1;
+const FORMAT = 2;
 const text = (f) => readFileSync(path.join(godot, f), 'utf8'), list = (d) => readdirSync(path.join(godot, d)).sort().map((f) => `${d}/${f}`);
 export const courses = JSON.parse(text('data/fly.json')).missions.filter((m) => m.course);
 /** The scripts that make maps, and the game's own classes that they use. Store only finds files, and the other three aren't used here. */

@@ -34,8 +34,8 @@ func _one(map: String, sky: String) -> void:
 	for s: int in [1, -1]:
 		var look := Vector3(-along.z, 0, along.x) * s; var from := c - look * 100 + Vector3.UP * HIGH / 2; p.cam.look_at_from_position(from, from + look); await _frames(3, false); var im := _taken(); im.flip_y(); im.resize(2048, 256, Image.INTERPOLATE_BILINEAR); out.strip.blit_rect(im, Rect2i(0, 0, 2048, 256), Vector2i(0, 0 if s > 0 else 256))
 	var to := "res://baked/city/mirror-%s.res" % sky
-	if OS.has_environment("COMPARE"): _compare(out, load(to))
-	else: ResourceSaver.save(out, to, ResourceSaver.FLAG_COMPRESS); print("  %s %s: %.1f MB, %.1f s" % [map, sky, FileAccess.get_size(to) / 1e6, (Time.get_ticks_msec() - t) / 1000.0])
+	if OS.has_environment("COMPARE"): _compare(out, (load(to) as CityMirror).unpack())
+	else: out.pack(); ResourceSaver.save(out, to, ResourceSaver.FLAG_COMPRESS); print("  %s %s: %.1f MB, %.1f s" % [map, sky, FileAccess.get_size(to) / 1e6, (Time.get_ticks_msec() - t) / 1000.0])
 	p.queue_free(); w = null; await process_frame; await process_frame; Store.forget()
 ## How far off each picture is from the one there was, whichever way up
 func _compare(a: CityMirror, b: CityMirror) -> void:

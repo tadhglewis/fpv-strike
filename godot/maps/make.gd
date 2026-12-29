@@ -6,7 +6,9 @@ func _init() -> void:
 	var t := Time.get_ticks_msec()
 	for id in OS.get_cmdline_user_args():
 		if id.begins_with("sky"): # sky-day, or sky-day-low
-			var q := id.split("-"); _save(MapSky.made(q[1], q.size() > 2), "res://baked/sky/%s.res" % id.trim_prefix("sky-")); print("%s: %.1f s" % [id, (Time.get_ticks_msec() - t) / 1000.0]); t = Time.get_ticks_msec(); continue
+			var q := id.split("-"); var sky := MapSky.new(); _save(sky.made(q[1], q.size() > 2), "res://baked/sky/%s.res" % id.trim_prefix("sky-"))
+			if sky.pictures: _save(sky.pictures, "res://baked/sky/%s-photo.res" % id.trim_prefix("sky-"))
+			print("%s: %.1f s" % [id, (Time.get_ticks_msec() - t) / 1000.0]); t = Time.get_ticks_msec(); continue
 		if id == "lists": # only what has to be downloaded, after changing models or pictures
 			for f in DirAccess.get_directories_at("res://baked"):
 				if FileAccess.file_exists("res://baked/%s/land.res" % f): var l: LandMap = load("res://baked/%s/land.res" % f); l.id = f; print(f); _lists(l)
@@ -21,8 +23,9 @@ func _init() -> void:
 		for p: String in loose.spots: m.props[p] = loose.spots[p].map(func(q: Array) -> Transform3D: return loose.spot(p, q))
 		var dir := "res://baked/%s/" % id; DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir)); _save(m, dir + "land.res")
 		for sky: String in SKIES:
-			var s := LandShade.new(); var L: SkyLight = Store.res("sky/" + sky + ".res"); var q := MapTrees.shade(m.trees, L.sun_dir, b.shades); s.ground = g.growth.duplicate()
-			for i in q.size(): s.ground[i * 4] = q[i]
+			var s := LandShade.new(); var L: SkyLight = Store.res("sky/" + sky + ".res"); var q := MapTrees.shade(m.trees, L.sun_dir, b.shades); var ground := g.growth.duplicate()
+			for i in q.size(): ground[i * 4] = q[i]
+			s.ground = ground
 			_save(s, dir + "shade-%s.res" % sky)
 		if m.layout.has("city"): _city(m, MapBlocks.new(g), dir)
 		_lists(m)
@@ -49,12 +52,12 @@ func _city(m: LandMap, b: MapBlocks, dir: String) -> void:
 ## What has to be downloaded for a map under each sky, at each graphics setting that needs other files, with sizes
 func _lists(m: LandMap) -> void:
 	var look: Dictionary = Store.res(m.id + "/look.res").all; var common: Dictionary = Store.res("models/common.res").all; var wood := "models/%s.res" % look.woods; var tex := {}
-	for v: Variant in [common.materials, common.puff, common.drones, common.nose, common.stand, m.props.keys().map(func(p: String) -> Array: return common.props[p]), Store.res(wood).all, look.outerMat if look.has("outerMat") else null, look.get("photo"), look.cover]: _pictures(v, tex)
+	for v: Variant in [_surfaces(common, m.built.keys() + ["brick", "concrete", "wood", "steel"] + _named(common.stand) + _named(common.drones) + _named(common.nose)), common.puff, common.drones, common.nose, common.stand, m.props.keys().map(func(p: String) -> Array: return common.props[p]), Store.res(wood).all, look.outerMat if look.has("outerMat") else null, look.get("photo"), look.cover]: _pictures(v, tex)
 	var ground := {}; for t: String in look.albedo + look.detail: ground["tex/%s.res" % t] = true
 	for sky: String in SKIES:
 		for level: String in ["", "-low", "-high"]:
 			var up := "sky/" + sky + ("-low" if level == "-low" else ""); if not Store.has(up + ".res") or (level == "-high" and not look.has("high")): continue
-			var all := [m.id + "/land.res", m.id + "/shade-%s.res" % sky, m.id + "/look.res", "models/common.res", wood, up + ".res"] + tex.keys()
+			var all := [m.id + "/land.res", m.id + "/shade-%s.res" % sky, m.id + "/look.res", "models/common.res", wood, up + ".res", "sky/%s.res" % (Store.res(up + ".res") as SkyLight).pictures] + tex.keys()
 			if m.layout.has("city"): all.append_array(["city/town.res", "city/street.res", m.id + "/war.res", m.id + "/city-%s.res" % sky, "city/mirror-%s.res" % sky]); var T: Dictionary = Store.res("city/parts.res").all.look.tex; all.append_array(([T.sign.id, T.boards.id] + T.surf + T.bump).map(func(p: String) -> String: return "tex/%s.res" % p))
 			if level == "-high": all.append_array((look.high.albedo + look.high.detail).map(func(t: String) -> String: return "tex/%s.res" % t))
 			else: all.append_array(ground.keys())
@@ -62,7 +65,21 @@ func _lists(m: LandMap) -> void:
 			for f: String in all: sizes[f] = FileAccess.get_size(Store.home() + f)
 			var o := FileAccess.open("res://baked/%s/%s%s.list.json" % [m.id, sky, level], FileAccess.WRITE); o.store_string(JSON.stringify(sizes)); o.close()
 			if level == "": print("  %s: %.0f MB to download" % [sky, sizes.values().reduce(func(a: int, b: int) -> int: return a + b) / 1e6])
+## Some of the shared materials: only what can be seen is downloaded. Pieces come loose in brick, concrete, wood and steel whatever the map is built of.
+func _surfaces(common: Dictionary, names: Array) -> Array: return names.map(func(n: String) -> Dictionary: return common.materials[n])
+## The shared materials that saved pieces ask for by name
+func _named(v: Variant) -> Array:
+	var out := []
+	if v is Array:
+		for x: Variant in v: out.append_array(_named(x))
+	elif v is Dictionary:
+		for k: Variant in v:
+			if k is String and k == "mat" and v[k] is String: out.append(v[k])
+			else: out.append_array(_named(v[k]))
+	return out
 func _war_lists() -> void:
+	# the shared materials of vehicles, wrecks and tracks in the mud
+	var worn := {}; _pictures(_surfaces(load("res://baked/models/common.res").all, ["burnt", "earth"] + load("res://baked/war/vehicles.res").all.materials.filter(func(d: Dictionary) -> bool: return d.has("name")).map(func(d: Dictionary) -> String: return d.name)), worn); _list("war/surfaces", worn.keys())
 	var tex := {}; _pictures(load("res://baked/war/vehicles.res").all.materials, tex); _list("war/vehicles", ["war/vehicles.res"] + tex.keys())
 	var p: Dictionary = load("res://baked/war/soldiers.res").all.pictures; _list("war/soldiers", ["war/soldiers.res"] + (p.sheet + p.normal + p.print).map(func(t: String) -> String: return "tex/%s.res" % t))
 func _list(to: String, files: Array) -> void:
@@ -78,6 +95,6 @@ func _pictures(v: Variant, to: Dictionary) -> void:
 			for x: Variant in v.values(): _pictures(x, to)
 func _save(r: Resource, path: String) -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
-	var e := ResourceSaver.save(r, path, ResourceSaver.FLAG_COMPRESS)
+	var e := ResourceSaver.save(r, path) # tools/godot/pack.mjs packs it, better than Godot would
 	if e: push_error("Could not save %s: %s" % [path, error_string(e)])
 	else: print("  %s %.1f MB" % [path.get_file(), FileAccess.get_size(path) / 1e6])

@@ -45,8 +45,8 @@ func _sun_rows(path: String) -> void:
 			for x in W:
 				var k := pow(2.0, row[W * 3 + x] - 128) / 255.0
 				for c in 3: px[(y * W + x) * 3 + c] = row[W * c + x] * k
-static func made(id: String, low := false) -> SkyLight: return MapSky.new()._make(id, low)
-func _make(id: String, low: bool) -> SkyLight:
+var pictures: SkyPhoto ## none if another sky has the same ones
+func made(id: String, low := false) -> SkyLight:
 	var s: Dictionary = ALL[id]; var im := Image.load_from_file(ProjectSettings.globalize_path("res://source/sky/%s%s.hdr" % [s.file, "" if low else "_4k"])); im.convert(Image.FORMAT_RGBF); W = im.get_width(); H = im.get_height(); px = im.get_data().to_float32_array(); var o := SkyLight.new()
 	for i in px.size(): px[i] *= 256.0 / 255.0 # full in a photo is 255; Godot reads it as 256
 	_sun_rows(ProjectSettings.globalize_path("res://source/sky/%s%s.hdr" % [s.file, "" if low else "_4k"]))
@@ -76,7 +76,8 @@ func _make(id: String, low: bool) -> SkyLight:
 	var E := [0.0, 0.0, 0.0]; px = PackedFloat32Array()
 	for q: Array in parts:
 		px.append_array(q[0]); for c in 3: E[c] += q[1 + c]
-	parts.clear(); o.photo = Image.create_from_data(W, H, false, Image.FORMAT_RGBF, px.to_byte_array()); o.photo.convert(Image.FORMAT_RGBE9995)
+	parts.clear(); var from: String = ALL.keys().filter(func(k: String) -> bool: return ALL[k].file == s.file)[0]; o.pictures = from + ("-low" if low else "") + "-photo"
+	if from == id: pictures = SkyPhoto.new(); pictures.photo = Image.create_from_data(W, H, false, Image.FORMAT_RGBF, px.to_byte_array()); pictures.mirror = _blurred()
 	var I: float = maxf(maxf(E[0], E[1]), E[2]); var e := I if I > 1e-4 else 0.0; var dir := seen; var el := asin(dir.y); var dim: float = s.get("dim", 1.0)
 	if el < 0.16: var f := cos(0.16) / cos(el); dir = Vector3(dir.x * f, sin(0.16), dir.z * f).normalized()
 	if id == "overcast": dir = Vector3(dir.x, maxf(dir.y, 0.7), dir.z).normalized()
@@ -86,7 +87,7 @@ func _make(id: String, low: bool) -> SkyLight:
 	o.exposure = s.exposure * 1.75 * PI / (avg * PI * 0.75 * s.fill + o.sun_power * maxf(0.35, dir.y) * 0.8)
 	if id != "overcast": o.disc_dir = seen; o.disc_color = o.sun_color * avg * 6 * dim
 	o.fog = Vector3(hor[0], hor[1], hor[2]) / hw * s.back; o.haze = s.fog; o.ambient = Vector3(avg, avg, avg * 1.05) * 0.8 * dim
-	o.mirror = _blurred(); return o
+	return o
 
 # ---------------------------------------------------------------- what surfaces reflect
 ## Six faces of a cube side by side, sharp at the bottom of the sheet and more blurred the higher up, as world/shaders/common.gdshaderinc reads it

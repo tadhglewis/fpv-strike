@@ -128,12 +128,14 @@ func open(map: String, sky: String, courses: Array, fight := false) -> bool:
 	var key: String = map + sky + settings.quality; var same := key == world_key; var had := w.mats.tex if same else {}
 	tell("loading", [0.02, "Downloading"])
 	if fight or courses: Browser.hurry(map)
-	if not await Store.fetch(self, map, courses if same else [sky + ("" if settings.quality == "medium" else "-" + settings.quality)] + courses, func(f: float) -> void: tell("loading", [0.02 + f * 0.68, "Downloading"]), had, ["vehicles", "soldiers"] if fight and not (VehicleModel.book.size() and Kitted.ready()) else []): tell("error", "Part of the map could not be downloaded. Check the connection and try again."); return false
+	if not await Store.fetch(self, map, courses if same else [sky + ("" if settings.quality == "medium" else "-" + settings.quality)] + courses, func(f: float) -> void: tell("loading", [0.02 + f * 0.68, "Downloading"]), had, [] if not fight else ["surfaces"] if VehicleModel.book.size() and Kitted.ready() else ["surfaces", "vehicles", "soldiers"]): tell("error", "Part of the map could not be downloaded. Check the connection and try again."); return false
 	if Store.web() and menu: # a mission can be picked before the sounds are here
 		if deaf: deaf = false; _sound_on()
 		while not snd and not deaf: await get_tree().process_frame
 		if deaf: tell("error", "The sounds could not be downloaded. Check the connection and try again."); return false
-	if same: return true
+	if same:
+		if fight: w.dress() # a war shows more materials than a race
+		return true
 	world_key = ""
 	if post: post.queue_free(); post = null; w = null; craft = null; await get_tree().process_frame
 	tell("loading", [0.75, "Building the map"]); await _breath(); var q: Array = QUALITY[settings.quality]; w = BakedMap.new(); w.shadow_px = q[2]; w.grass = q[3]; w.quality = settings.quality; w.fight = fight; w.open(map, sky)
