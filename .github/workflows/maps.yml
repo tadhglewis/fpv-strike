@@ -1,0 +1,38 @@
+# Makes the maps that changed and keeps them in the release "maps", so that no build has to. See tools/godot/maps.mjs.
+name: Maps
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: maps
+jobs:
+  maps:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write # to add files to the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - id: look
+        run: |
+          node tools/godot/maps.mjs | tee new.txt
+          if [ -s new.txt ]; then echo "new=yes" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.look.outputs.new
+        run: |
+          node tools/godot/bake.mjs
+          node tools/godot/maps.mjs new-maps
+      - if: steps.look.outputs.new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view maps > /dev/null 2>&1 || gh release create maps --latest=false --title "Finished maps" --notes "Made by the Maps workflow for builds to download. Each file is named after a checksum of what it was made from. A file that is deleted here is made again when it is needed."
+          gh release upload maps new-maps/*.tar --clobber

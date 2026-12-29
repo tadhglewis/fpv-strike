@@ -142,7 +142,7 @@ Everything the game is made from is in this repository. You need Node 22.12 or n
 
 ```bash
 npm install
-npm run build    # makes the maps, then the game; slow the first time
+npm run build    # downloads the finished maps, makes any that changed, then builds the game
 npm run dev      # http://localhost:5210
 ```
 
