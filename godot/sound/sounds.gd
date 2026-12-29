@@ -88,9 +88,9 @@ func advance(dt: float) -> void:
 		if v.moves and not v.gone: c.players[0].volume_linear = v.gain * c.side(c.turn.go(dt)); c.low.cutoff_hz = c.cutoff.go(dt)
 	for n: String in beds:
 		var b: Bed = beds[n]
-		if b.p.stream_paused: continue
+		if b.p.held: continue
 		b.p.volume_linear = b.g.go(dt)
-		if b.g.to == 0.0 and b.g.v < 1e-4: b.p.stream_paused = true
+		if b.g.to == 0.0 and b.g.v < 1e-4: b.p.held = true
 	if mix.page: mix.page.send(mix)
 ## Highest pitch that ears still ringing let through
 func ringing(at: float) -> float:
@@ -142,7 +142,7 @@ func _level(key: String, on: String, v: float, k: float) -> void:
 		if s == null: return
 		b = Bed.new(); b.p = mix.player(on); b.p.stream = s; b.p.volume_linear = 0.0; beds[key] = b; b.p.start(dice.next() * s.get_length())
 	b.g.aim(v, k)
-	if v > 0.0 and b.p.stream_paused: b.p.stream_paused = false
+	if v > 0.0 and b.p.held: b.p.held = false
 ## Air, leaves, birds, insects, the hum of a city, and on the war side guns beyond the horizon
 func _backdrop(dt: float, d: Object, station: bool) -> void:
 	var night := sky == "night"; var flying := d != null and not station and view != "ground"; var near := clampf(1 - agl / 70, 0, 1) if flying else 1.0; var k := 0.0 if station else (0.6 if menu else 1.0) * (0.45 if flying else 1.0); var town := SoundPlace.place_of(map) == "city"; var hush := 0.15 if t - _bang_t < 7 else 1.0; var few := 0.3 if town else 1.0
@@ -311,10 +311,10 @@ func speak(l: Dictionary) -> bool:
 	var id := SoundBank.clip_id(l.who, l.text); var v := SoundBank.voice(id)
 	if v == null: return false
 	stop_voice(); var p := mix.voice; p.stream = v; p.volume_linear = SoundBank.even(id); p.start(); _said_until = t + p.stream.get_length(); return true
-func stop_voice() -> void: mix.voice.halt(); mix.voice.stream_paused = false; _said_until = -1.0; _said_left = -1.0
+func stop_voice() -> void: mix.voice.halt(); mix.voice.held = false; _said_until = -1.0; _said_left = -1.0
 var talking: bool:
 	get: return t < _said_until
 ## The game is paused: stop in mid-word, and go on from there afterwards. hear() does this by itself.
 func hold(on: bool) -> void:
-	if on and talking: _said_left = _said_until - t; _said_until = -1.0; mix.voice.stream_paused = true
-	elif not on and _said_left > 0: _said_until = t + _said_left; _said_left = -1.0; mix.voice.stream_paused = false
+	if on and talking: _said_left = _said_until - t; _said_until = -1.0; mix.voice.held = true
+	elif not on and _said_left > 0: _said_until = t + _said_left; _said_left = -1.0; mix.voice.held = false

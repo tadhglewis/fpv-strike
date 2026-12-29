@@ -9,6 +9,11 @@ var until := -1.0 ## when it ends, on the page's clock
 var sent_gain := -1.0
 var sent_rate := -1.0
 var sent_held := false
+## Stopped in the middle, to go on from there. Godot forgets this by itself for one it isn't playing
+var held := false:
+	set(v):
+		held = v
+		if page == null: stream_paused = v
 func start(from := 0.0) -> void:
 	if page == null: play(from)
 	elif stream: page.start(self, from)

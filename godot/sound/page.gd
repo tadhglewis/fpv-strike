@@ -24,7 +24,7 @@ func player(p: SoundPlayer) -> void: p.page = self; p.id = _ids; _ids += 1
 func start(p: SoundPlayer, from: float) -> void:
 	var s: AudioStreamWAV = p.stream; var n: int = _known.get(s, -1); var loop := s.loop_mode != AudioStreamWAV.LOOP_DISABLED; var rate := maxf(0.01, p.pitch_scale)
 	if n < 0: n = _next; _next += 1; _known[s] = n; js.load(n, Marshalls.raw_to_base64(s.data), s.mix_rate, loop)
-	p.until = INF if loop else now() + (s.get_length() - from) / rate; p.sent_gain = p.volume_linear; p.sent_rate = rate; p.sent_held = p.stream_paused; live[p] = true
+	p.until = INF if loop else now() + (s.get_length() - from) / rate; p.sent_gain = p.volume_linear; p.sent_rate = rate; p.sent_held = p.held; live[p] = true
 	if p.strip >= 0: fresh[p.strip] = true
 	said.append([PLAY, p.id, n, p.into, p.strip, p.sent_gain, rate, from, p.sent_held])
 func halt(p: SoundPlayer) -> void:
@@ -35,7 +35,7 @@ func bus(n: int, gain: float) -> void: said.append([BUS, n, gain])
 func send(mix: SoundMixer) -> void:
 	var t := now(); var moved := {}
 	for p: SoundPlayer in live.keys():
-		var held := p.stream_paused
+		var held := p.held
 		if held != p.sent_held:
 			p.sent_held = held; said.append([HOLD, p.id, held])
 		if held:
