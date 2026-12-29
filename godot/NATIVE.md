@@ -1,6 +1,6 @@
 # FPV Strike in Godot
 
-Godot 4.7, for browsers first (Compatibility renderer, WebGL 2, no threads) and as a Mac app. Everything in here is made, stored and drawn by Godot. The first version of the game was written with three.js; it was removed after commit `da3e8e9`, where it can still be found.
+Godot 4.8, for browsers first (Compatibility renderer, WebGL 2, no threads) and as a Mac app. Everything in here is made, stored and drawn by Godot. The first version of the game was written with three.js; it was removed after commit `da3e8e9`, where it can still be found.
 
 ## Where things are
 | Folder | What |

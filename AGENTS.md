@@ -1,6 +1,6 @@
 # Working on this game
 
-A Godot 4.7 game that is exported for browsers. [godot/NATIVE.md](godot/NATIVE.md) says where things are, how to add a mission or a drone, and the rules for changes.
+A Godot 4.8 game that is exported for browsers. [godot/NATIVE.md](godot/NATIVE.md) says where things are, how to add a mission or a drone, and the rules for changes.
 
 ## Check a change quickly
 - `npm run build` takes about a minute. It uses the Godot in `.engine` and the finished maps in `godot/baked`, and makes again only what changed.

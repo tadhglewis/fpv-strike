@@ -3,11 +3,13 @@
 // The workflow in .github/workflows/maps.yml adds new ones after a change on main. bake.mjs downloads those that fit, and makes the others.
 // node tools/godot/maps.mjs             what isn't on GitHub yet
 // node tools/godot/maps.mjs <folder>    puts those parts in a folder, ready to upload
-import { execFileSync } from 'node:child_process'; import { createHash } from 'node:crypto'; import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'; import path from 'node:path'; import { VERSION } from './engine.mjs';
+import { execFileSync } from 'node:child_process'; import { createHash } from 'node:crypto'; import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'; import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '../..'), godot = path.join(root, 'godot'), baked = path.join(godot, 'baked'), from = process.env.MAPS_FROM ?? 'https://github.com/tadhglewis/fpv-strike/releases/download/maps';
 export const MAPS = ['lowlands', 'works', 'yard', 'fields', 'euroa', 'home', 'kesten', 'station', 'oldtown', 'downtown'], PARTS = ['sky', 'town', 'street', ...MAPS, 'courses'];
 /** Raise this when the same sources should give other files, such as after a change in pack.mjs */
 const FORMAT = 2;
+/** The Godot whose maps these are. 4.8 makes the same ones, checked value by value, so they weren't made again for it. Set this to the new version when one makes them differently. */
+const MADE_BY = '4.7.2';
 const text = (f) => readFileSync(path.join(godot, f), 'utf8'), list = (d) => readdirSync(path.join(godot, d)).sort().map((f) => `${d}/${f}`);
 export const courses = JSON.parse(text('data/fly.json')).missions.filter((m) => m.course);
 /** The scripts that make maps, and the game's own classes that they use. Store only finds files, and the other three aren't used here. */
@@ -24,7 +26,7 @@ function sources(part) {
 }
 const sums = new Map(), sum = (f) => { if (!sums.has(f)) sums.set(f, createHash('sha256').update(readFileSync(path.join(godot, f))).digest('hex')); return sums.get(f); }; let made;
 export function mark(part) {
-  made ??= scripts(); const h = createHash('sha256').update(JSON.stringify([FORMAT, VERSION, part, part === 'courses' ? courses.map((m) => [m.map, m.id, m.course]) : 0]));
+  made ??= scripts(); const h = createHash('sha256').update(JSON.stringify([FORMAT, MADE_BY, part, part === 'courses' ? courses.map((m) => [m.map, m.id, m.course]) : 0]));
   for (const f of [...made, ...sources(part)]) if (existsSync(path.join(godot, f))) h.update(`\n${f} ${sum(f)}`); return h.digest('hex').slice(0, 16);
 }
 /** The files of a part that are in godot/baked now */
