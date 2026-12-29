@@ -1,6 +1,6 @@
 # runs Godot, stops at the first script error or when it says done; prints distinct problem lines
-import subprocess,sys,time,re,threading
-lim=float(sys.argv[1]); p=subprocess.Popen(['/Applications/Godot.app/Contents/MacOS/Godot']+sys.argv[2:],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,errors='replace')
+import os,subprocess,sys,time,re,threading
+lim=float(sys.argv[1]); p=subprocess.Popen([os.environ.get('GODOT','/Applications/Godot.app/Contents/MacOS/Godot')]+sys.argv[2:],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,errors='replace')
 cut=[]; threading.Timer(lim,lambda:(cut.append(1),p.kill())).start(); seen=set(); n=0; stop=None
 for l in p.stdout:
   l=l.rstrip(); 
@@ -8,6 +8,6 @@ for l in p.stdout:
   seen.add(l); n+=1
   if n<70: print(l[:260],flush=True)
   if 'SCRIPT ERROR' in l and stop is None: stop=time.time()+1; threading.Timer(1,p.kill).start()
-import os; p.wait()
+p.wait()
 if cut: print(f'CUT SHORT after {lim:.0f} s, so this run says nothing',flush=True)
-os._exit(0)
+os._exit(1 if cut or stop else p.returncode)

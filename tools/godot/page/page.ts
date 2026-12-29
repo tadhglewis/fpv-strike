@@ -32,8 +32,8 @@ void start(canvas);
 declare const Engine: { new (c: object): { startGame(o: object): Promise<void> }; getMissingFeatures(o: object): string[] };
 const tag = document.createElement('script'); tag.src = 'game.js'; tag.onerror = () => fail('The game could not be downloaded. Check the connection and load the page again.');
 tag.onload = () => {
-  const missing = Engine.getMissingFeatures({ threads: true }); if (missing.length) { console.error(missing.join('\n')); fail('This browser cannot run the game. A recent Safari, Chrome, Edge or Firefox can.'); return; }
-  new Engine({ args: [], canvas, canvasResizePolicy: 2, executable: 'game', mainPack: 'game.pck', focusCanvas: true, gdextensionLibs: [], unloadAfterInit: false, emscriptenPoolSize: 8, godotPoolSize: 4 })
+  const missing = Engine.getMissingFeatures({ threads: false }); if (missing.length) { console.error(missing.join('\n')); fail('This browser cannot run the game. A recent Safari, Chrome, Edge or Firefox can.'); return; }
+  new Engine({ args: [], canvas, canvasResizePolicy: 2, executable: 'game', mainPack: 'game.pck', focusCanvas: true, gdextensionLibs: [], unloadAfterInit: false })
     .startGame({ onProgress: (n: number, of: number) => { fill.style.width = `${of ? 100 * n / of : 5}%`; } }).catch((e: unknown) => { console.error(e); fail(e instanceof Error ? e.message : String(e)); });
 };
 document.head.append(tag);

@@ -1,6 +1,6 @@
 extends SceneTree
-## Photographs Kesten from its middle for its windows to reflect: Godot --path godot -s maps/photograph.gd -- <map> <sky> [<map> <sky> ...]
-## It needs a graphics card, so not --headless. Run it after changing buildings or skies; it writes baked/<map>/mirror-<sky>.res.
+## Photographs Kesten from its middle for its windows to reflect: Godot --path godot -s maps/photograph.gd -- kesten day [kesten sunset ...]
+## It needs a graphics card, so not --headless. Run it after changing buildings or skies; it writes baked/city/mirror-<sky>.res, which all four city maps share: from up there they look the same.
 const N := 512
 const LONG := 230.0; const HIGH := 25.0 # metres of street in the picture of its two sides
 ## What each side of a cube looks along, and which way is up in its picture
@@ -33,7 +33,7 @@ func _one(map: String, sky: String) -> void:
 	p.scene.size = Vector2i(roundi(256 * LONG / HIGH), 256); p.cam.projection = Camera3D.PROJECTION_ORTHOGONAL; p.cam.size = HIGH; p.cam.near = 100; p.cam.far = 150; out.strip = Image.create_empty(2048, 512, false, Image.FORMAT_RGBAH)
 	for s: int in [1, -1]:
 		var look := Vector3(-along.z, 0, along.x) * s; var from := c - look * 100 + Vector3.UP * HIGH / 2; p.cam.look_at_from_position(from, from + look); await _frames(3, false); var im := _taken(); im.flip_y(); im.resize(2048, 256, Image.INTERPOLATE_BILINEAR); out.strip.blit_rect(im, Rect2i(0, 0, 2048, 256), Vector2i(0, 0 if s > 0 else 256))
-	var to := "res://baked/%s/mirror-%s.res" % [map, sky]
+	var to := "res://baked/city/mirror-%s.res" % sky
 	if OS.has_environment("COMPARE"): _compare(out, load(to))
 	else: ResourceSaver.save(out, to, ResourceSaver.FLAG_COMPRESS); print("  %s %s: %.1f MB, %.1f s" % [map, sky, FileAccess.get_size(to) / 1e6, (Time.get_ticks_msec() - t) / 1000.0])
 	p.queue_free(); w = null; await process_frame; await process_frame; Store.forget()

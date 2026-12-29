@@ -5,15 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "node tools/godot/serve.mjs 5210",
-    "build": "node tools/godot/build.mjs",
-    "typecheck": "tsc",
-    "test": "sh tools/godot/test.sh"
+    "bake": "node tools/godot/bake.mjs",
+    "build": "node tools/godot/bake.mjs && node tools/godot/build.mjs",
+    "test": "sh tools/godot/test.sh",
+    "typecheck": "tsc"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",
     "typescript": "^5.9.3",
-    "vite": "^8.4.5",
-    "wrangler": "4.177.0"
+    "vite": "^8.4.5"
   },
   "engines": {
     "node": ">=22.12"

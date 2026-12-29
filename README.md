@@ -6,8 +6,6 @@
 
 A drone simulator and a full campaign, in your browser. Nothing to install.
 
-### [▶ Play it now](https://fpv-strike.tadhglewis.workers.dev)
-
 ![A strike drone chasing a tank down a country road at sunset, a back flip over a rusty shed, a dropper bombing a fuel truck in a convoy, a chase through city streets, a building being blown open and a tower block collapsing](docs/media/hero.avif)
 
 **7 lessons · 8 race courses · 29 missions · 3 drones and a Reaper**<br>
@@ -140,15 +138,15 @@ A plugged-in gamepad works too. Desktop Chrome or Edge with a decent graphics ca
 
 ## Run it yourself
 
-The finished maps, models, pictures and sounds are too big for git, so **a fresh clone can't run the game yet**. The code, map layouts, missions and tests are all here.
-
-With those files in `godot/baked`, you need [Godot 4.7](https://godotengine.org) with its web export templates, and Node 22.12 or newer.
+Everything the game is made from is in this repository. You need Node 22.12 or newer and [Godot 4.7.2](https://godotengine.org/download). On Linux the build fetches Godot by itself.
 
 ```bash
 npm install
-npm run build    # exports the web version
+npm run build    # makes the maps, then the game; slow the first time
 npm run dev      # http://localhost:5210
 ```
+
+**To host it**, serve the `dist` folder. It is plain files and needs nothing special from the host.
 
 <details>
 <summary><b>For developers</b></summary>
@@ -163,7 +161,8 @@ Built with [Godot](https://godotengine.org) for the web, with a small TypeScript
 | Radio presets and calibration | [`godot/game`](godot/game) |
 | The web page and its speed-ups | [`tools/godot/page`](tools/godot/page) |
 
-- `npm test` holds the rules against recorded flights and battles. It needs the finished maps too.
+- `npm test` holds the rules against recorded flights and battles, once the game is built. It expects Godot in `/Applications` or in `GODOT`.
+- `npm run bake -- kesten` makes one map again after you change it.
 - [`art`](art) has the source models and voice recordings, and `tools/build-*.py` makes the models in Blender.
 - [`tools/euroa`](tools/euroa/README.md) lists the survey data behind the Euroa maps.
 

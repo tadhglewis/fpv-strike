@@ -55,7 +55,7 @@ func _lists(m: LandMap) -> void:
 		for level: String in ["", "-low", "-high"]:
 			var up := "sky/" + sky + ("-low" if level == "-low" else ""); if not Store.has(up + ".res") or (level == "-high" and not look.has("high")): continue
 			var all := [m.id + "/land.res", m.id + "/shade-%s.res" % sky, m.id + "/look.res", "models/common.res", wood, up + ".res"] + tex.keys()
-			if m.layout.has("city"): all.append_array(["city/town.res", "city/street.res", m.id + "/war.res", m.id + "/city-%s.res" % sky, m.id + "/mirror-%s.res" % sky]); var T: Dictionary = Store.res("city/parts.res").all.look.tex; all.append_array(([T.sign.id, T.boards.id] + T.surf + T.bump).map(func(p: String) -> String: return "tex/%s.res" % p))
+			if m.layout.has("city"): all.append_array(["city/town.res", "city/street.res", m.id + "/war.res", m.id + "/city-%s.res" % sky, "city/mirror-%s.res" % sky]); var T: Dictionary = Store.res("city/parts.res").all.look.tex; all.append_array(([T.sign.id, T.boards.id] + T.surf + T.bump).map(func(p: String) -> String: return "tex/%s.res" % p))
 			if level == "-high": all.append_array((look.high.albedo + look.high.detail).map(func(t: String) -> String: return "tex/%s.res" % t))
 			else: all.append_array(ground.keys())
 			var sizes := {}
@@ -77,6 +77,7 @@ func _pictures(v: Variant, to: Dictionary) -> void:
 		else:
 			for x: Variant in v.values(): _pictures(x, to)
 func _save(r: Resource, path: String) -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
 	var e := ResourceSaver.save(r, path, ResourceSaver.FLAG_COMPRESS)
 	if e: push_error("Could not save %s: %s" % [path, error_string(e)])
 	else: print("  %s %.1f MB" % [path.get_file(), FileAccess.get_size(path) / 1e6])

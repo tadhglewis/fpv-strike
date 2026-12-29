@@ -8,6 +8,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [audio]
 
+driver/output_latency.web=100
 general/default_playback_type.web=0
 
 [shader_globals]

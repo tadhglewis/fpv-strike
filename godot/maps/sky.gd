@@ -47,9 +47,9 @@ func _sun_rows(path: String) -> void:
 				for c in 3: px[(y * W + x) * 3 + c] = row[W * c + x] * k
 static func made(id: String, low := false) -> SkyLight: return MapSky.new()._make(id, low)
 func _make(id: String, low: bool) -> SkyLight:
-	var s: Dictionary = ALL[id]; var im := Image.load_from_file(ProjectSettings.globalize_path("res://assets/sky/%s%s.hdr" % [s.file, "" if low else "_4k"])); im.convert(Image.FORMAT_RGBF); W = im.get_width(); H = im.get_height(); px = im.get_data().to_float32_array(); var o := SkyLight.new()
+	var s: Dictionary = ALL[id]; var im := Image.load_from_file(ProjectSettings.globalize_path("res://source/sky/%s%s.hdr" % [s.file, "" if low else "_4k"])); im.convert(Image.FORMAT_RGBF); W = im.get_width(); H = im.get_height(); px = im.get_data().to_float32_array(); var o := SkyLight.new()
 	for i in px.size(): px[i] *= 256.0 / 255.0 # full in a photo is 255; Godot reads it as 256
-	_sun_rows(ProjectSettings.globalize_path("res://assets/sky/%s%s.hdr" % [s.file, "" if low else "_4k"]))
+	_sun_rows(ProjectSettings.globalize_path("res://source/sky/%s%s.hdr" % [s.file, "" if low else "_4k"]))
 	# The brightest spot, the average of the upper half, and the colour just over the horizon
 	var top := rows(H / 2, func(y: int) -> Array:
 		var best := 0.0; var at := 0; var sum := 0.0; var el := (0.5 - (y + 0.5) / H) * 180; var low_ := el > 0.5 and el < 7; var r := 0.0; var g := 0.0; var b := 0.0; var i := y * W * 3
