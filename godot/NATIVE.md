@@ -1,6 +1,6 @@
 # FPV Strike in Godot
 
-Godot 4.7, for browsers first (Compatibility renderer, WebGL 2, no threads) and as a Mac app. Everything in here is made, stored and drawn by Godot. The first version of the game was written with three.js; it was removed after commit `da3e8e9`, where it can still be found.
+Godot 4.8, for browsers first (Compatibility renderer, WebGL 2, no threads) and as a Mac app. Everything in here is made, stored and drawn by Godot. The first version of the game was written with three.js; it was removed after commit `da3e8e9`, where it can still be found.
 
 ## Where things are
 | Folder | What |
@@ -38,12 +38,13 @@ Making every map takes 13 minutes on an M3 and 24 on a small build machine, so f
 **Anything that cannot be made by a script belongs in `source/`, in git.** If you change what is printed on course gear, the city or its skies, run `npm run bake -- prints` or `-- mirrors` on a computer with a screen: build machines have none, so those two are kept in `source/` as well.
 
 ## Adding a mission or a drone
+- **Which checks to run:** first only those your change touches, such as `sh tools/godot/test.sh progress` for a mission, or `golden "driving 1/4"` for how something flies. All of them once, at the end: several run at the same time, and it takes about two minutes on four processors. What a drone weighs, and its motors, props and drag, are in `sim/airframes.gd`.
 - **A mission on a map that exists** is one line in `missions` in `data/war.json`, beside the others of its group. Then run `python3 tools/godot/gd.py 300 --path godot --headless -s maps/chart.gd`, which takes a minute: the menu can't show a mission that isn't in `data/menu/chart.json`. No map is made again.
 - **A drone** can be built in code, as `world/airframes.gd` does. That makes no map again either.
 - **A changed layout** (`maps/<map>.json`) makes that one map again in the next build, in a minute or two, and a city map in longer. A change to a script that `scripts()` in `tools/godot/maps.mjs` lists makes all of them again, which takes 13 to 24 minutes, so avoid that for a small change.
 - Don't add `.res` or `.scn` files for a player's request. They can hold code that nobody can read in a review.
 - To see a mission: `npm run build`, then `node tools/godot/try-map.mjs <folder for the picture> <mission>`. It works without a graphics card, only slowly. On Linux it uses the Chromium in `/opt/pw-browsers`, or the one in `CHROME`.
-- On Linux, `combat` differs from its recording in 1 of 90,207 answers, with or without your change.
+- On Linux, `combat` differs from its recording in 1 of 90,207 answers. The check says so and passes.
 
 ## Rules for changes
 - `npm test` holds the rules against recordings of the first version. If you change a rule on purpose, its check will fail and its recording has to be made again from this game. Three checks are known to differ: `battle pickup` and `battle pickup-fine`, where a soldier who turns exactly halfway round goes the other way, and `city`, by a hair in 2 of 17,506 answers. The scripts that made the old ones are in commit `3236492`, in `tools/compare`.

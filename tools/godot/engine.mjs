@@ -1,8 +1,8 @@
 // Finds the Godot this game is built with, and fetches it on a Linux build machine that has none. GODOT=<path> uses another.
 import { execFileSync } from 'node:child_process'; import { createHash } from 'node:crypto'; import { chmodSync, existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs'; import path from 'node:path'; import { inflateRawSync } from 'node:zlib';
-export const VERSION = '4.7.2'; const from = `https://github.com/godotengine/godot/releases/download/${VERSION}-stable/`, dir = path.resolve(import.meta.dirname, '../../.engine');
+export const VERSION = '4.8'; const from = `https://github.com/godotengine/godot/releases/download/${VERSION}-stable/`, dir = path.resolve(import.meta.dirname, '../../.engine');
 /** The official builds, and the sha256 GitHub lists for each */
-const BUILDS = { x64: [`Godot_v${VERSION}-stable_linux.x86_64`, 'cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4'], arm64: [`Godot_v${VERSION}-stable_linux.arm64`, '5dd0d86405cf7e8adf79fb6377b38ba682a2846cb378ffe5364f38c01ad29b9d'] };
+const BUILDS = { x64: [`Godot_v${VERSION}-stable_linux.x86_64`, 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893'], arm64: [`Godot_v${VERSION}-stable_linux.arm64`, '0d9b5588338eec74d190e0b48f2c5667a67dbfc6571be2ef1372a1363fdda8eb'] };
 const right = (f) => { try { return execFileSync(f, ['--headless', '--version'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).startsWith(`${VERSION}.stable`); } catch { return false; } };
 /** The one file with this name in a zip */
 function unzip(b, name) {
