@@ -83,6 +83,9 @@ var _cells: float
 var _capacity: float
 var _r_pack: float
 var _cda: PackedFloat64Array
+var _fast: float
+var _fast_lean: float
+var _slip: float
 var _k_rc := 1.0 - exp(-DT / 0.008)
 var _k_g := 1.0 - exp(-DT * TAU * 110.0)
 var _k_d := 1.0 - exp(-DT * TAU * 65.0)
@@ -179,6 +182,9 @@ func set_airframe(t: String) -> void:
 	_capacity = air.capacity
 	_r_pack = air.rPack
 	_cda = PackedFloat64Array(air.cda)
+	_fast = air.get("fast", INF)
+	_fast_lean = air.get("fastLean", INF)
+	_slip = air.get("slip", 1.0)
 	kv_rad = float(air.kv) * TAU / 60.0
 	kt = 1.0 / kv_rad
 	kT = float(air.ct) * RHO * pow(_prop_d, 4.0) / (TAU * TAU)
@@ -453,6 +459,14 @@ func step() -> void:
 	var by := R1 * ax + R4 * ay + R7 * az
 	var bz := R2 * ax + R5 * ay + R8 * az
 
+	# How much of the usual drag is left: all of it, except on an airframe crossing the ground above its "fast"
+	var ease := 1.0
+	if _fast < INF:
+		var fast := _fast if mode == "acro" else minf(_fast, _fast_lean * sqrt(tan(float(tune.angleLimit) * PI / 180.0)))
+		var flat := sqrt(ax * ax + az * az)
+		if flat > fast:
+			ease = (fast + (flat - fast) * _slip) / flat
+
 	var F0 := 0.0
 	var F1 := 0.0
 	var F2 := 0.0
@@ -506,7 +520,7 @@ func step() -> void:
 		amps += maxf(0.0, u[i] * cur)
 
 		F1 += thrust
-		var hf := _h * o # rotor drag, linear in lateral airspeed
+		var hf := _h * o * ease # rotor drag, linear in lateral airspeed
 		F0 -= hf * lx
 		F2 -= hf * lz
 		T0 += -zi * thrust
@@ -529,7 +543,7 @@ func step() -> void:
 	vbat = maxf(_cells * 2.4, _cells * ocv - current * _r_pack)
 
 	# Body drag, per axis
-	var dyn := 0.5 * RHO
+	var dyn := 0.5 * RHO * ease * ease
 	var spd := sqrt(bx * bx + by * by + bz * bz)
 	F0 -= dyn * _cda[0] * spd * bx
 	F1 -= dyn * _cda[1] * spd * by

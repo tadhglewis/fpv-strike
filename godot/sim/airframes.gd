@@ -22,6 +22,9 @@ const ALL := {
 		"kv": 1950.0, "rMotor": 0.085, "iMax": 48.0, "propD": 0.1295, "propP": 0.1092, "ct": 0.125, "qRatio": 0.0118, "jRotor": 6.5e-6,
 		"cells": 6.0, "capacity": 1.3, "rPack": 0.019, "cda": [0.013, 0.026, 0.009], "h": 0.000024, "radius": 0.13, "camTilt": 30.0, "propwash": 1.0,
 		"rotors": 4, "feet": 0.045,
+		# Above "fast" m/s of level airspeed drag grows at only "slip" of its usual rate, so the top speed is higher and everything slower flies the same.
+		# Angle and assist modes top out sooner, at a speed set by the angle limit, so there it starts at "fastLean" times the root of its tangent.
+		"fast": 30.0, "fastLean": 19.0, "slip": 0.4,
 	},
 }
 
