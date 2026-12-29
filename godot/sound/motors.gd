@@ -25,9 +25,9 @@ var wind_rate := 1.0
 var mix: SoundMixer
 var bank: SoundBank
 var waves := {}
-var tones: Array[AudioStreamPlayer] = [] # six clean, then six rough
+var tones: Array[SoundPlayer] = [] # six clean, then six rough
 var glides: Array[SoundMixer.Glide] = [] # speed and loudness of each of those
-var loops: Array[AudioStreamPlayer] = [null, null, null]
+var loops: Array[SoundPlayer] = [null, null, null]
 var loop_gain: Array[SoundMixer.Glide] = []
 var loop_rate: Array[SoundMixer.Glide] = []
 var low := SoundMixer.Glide.new(1500.0, 0.03)
@@ -54,7 +54,7 @@ func update(d: Object, view: String, dt: float) -> void:
 		type = d.type; filters_shelf(VOICING[type].weight)
 		for i in 6:
 			tones[i].stream = waves[type][0]
-			if not asleep: tones[i].play()
+			if not asleep: tones[i].start()
 	if d:
 		voicing(d, view)
 		if asleep: _wake()
@@ -70,17 +70,17 @@ func update(d: Object, view: String, dt: float) -> void:
 	if d: low.to = top
 	for i in 3:
 		if loops[i] == null: # started once and left running
-			var s := bank.take(LOOPS[i]); var p := mix.player("Own"); p.stream = s; p.volume_linear = 0; loops[i] = p; p.play(); p.stream_paused = asleep
+			var s := bank.take(LOOPS[i]); var p := mix.player("Own"); p.stream = s; p.volume_linear = 0; loops[i] = p; p.start(); p.held = asleep
 	loop_gain[0].to = air * ease_ if d else 0.0; loop_gain[1].to = rattle if d else 0.0; loop_gain[2].to = wind if d else 0.0
 	if d: loop_rate[0].to = air_hz; loop_rate[2].to = wind_rate
 func filters_shelf(db: float) -> void: mix.filters.shelf.gain = db_to_linear(db / 2) # Godot squares it
 func _wake() -> void:
 	asleep = false
 	for p in tones:
-		p.stream_paused = false
-		if not p.playing: p.play()
+		p.held = false
+		if not p.busy: p.start()
 	for p in loops:
-		if p: p.stream_paused = false
+		if p: p.held = false
 func advance(dt: float) -> void:
 	if asleep: return
 	var heard := 0.0
@@ -91,6 +91,6 @@ func advance(dt: float) -> void:
 		if loops[i]: var g := loop_gain[i]; g.go(dt); heard = maxf(heard, maxf(g.v, g.to)); loops[i].volume_linear = g.v; loops[i].pitch_scale = maxf(0.05, loop_rate[i].go(dt))
 	if heard < 1e-4: # nothing left to hear, so nothing is mixed
 		asleep = true
-		for p in tones: p.stream_paused = true
+		for p in tones: p.held = true
 		for p in loops:
-			if p: p.stream_paused = true
+			if p: p.held = true

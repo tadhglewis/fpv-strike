@@ -1,0 +1,21 @@
+// How often the sound stops in one flight of the built web version: node tools/godot/sound-gaps.mjs <mission> [strike|dropper|reaper] [seconds]. Nothing is heard and Chrome stays out of sight.
+// SAFARI=1 flies it in Safari's engine instead, in a small window (on a Mac, with Xcode's tools). AT=<address> looks at a build that is hosted somewhere.
+import { execFileSync, spawn } from 'node:child_process'; import { writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import path from 'node:path'; import { launch, PATIENCE, sleep } from '../video/cdp.mjs'; import { EAR } from './ear.mjs'; import { serve } from './serve.mjs'; import { PROBE } from './probe.mjs';
+const [id, craft = 'strike', secs = '30'] = process.argv.slice(2), srv = process.env.AT ? { url: process.env.AT, close() {} } : await serve(), CRAFT = { strike: ['Digit1', 49], dropper: ['Digit2', 50], reaper: ['Digit3', 51] }[craft], parts = Array.from({ length: Math.ceil(+secs / 10) }, (_, i) => `flying ${i * 10}`); let code = 0;
+if (process.env.SAFARI) {
+  const bin = path.join(tmpdir(), 'fpv-try-safari'), steps = path.join(tmpdir(), 'fpv-sound-steps'), first = path.join(tmpdir(), 'fpv-sound-first.js'); execFileSync('swiftc', ['-O', path.join(import.meta.dirname, 'try-safari.swift'), '-o', bin], { stdio: 'ignore' });
+  writeFileSync(first, `${EAR(true)}\n${PROBE}\nwindow.press=(code,keyCode,up=90)=>{const c=document.getElementById('game'),k=(t)=>c.dispatchEvent(new KeyboardEvent(t,{code,key:code,keyCode,bubbles:true,cancelable:true}));c.focus();k('keydown');if(up)setTimeout(()=>k('keyup'),up);return ''}`);
+  const press = (k, up) => `js press('${k[0]}',${k[1]}${up === undefined ? '' : `,${up}`})`, listen = (n, s) => ['js ear.start()', `wait ${s}`, `js ear.told('${n}')`], enter = press(['Enter', 13]);
+  writeFileSync(steps, ['until 60 window.fpv?.up', 'wait 1', `js (fpv.start('${id}'),'')`, `until 60 fpv.war?.phase==='pick'`, ...listen('choosing', 5), press(CRAFT), 'wait 0.6', enter, `until 15 fpv.war?.phase==='fly'`, 'wait 0.5', enter, press(['KeyW', 87], 1500), 'wait 1.5', ...(craft === 'reaper' ? [] : [press(['ArrowUp', 38], 0)]), ...parts.flatMap((n) => [...(craft === 'reaper' ? [press(['Space', 32])] : []), ...listen(n, 10)])].join('\n'));
+  await new Promise((ok) => { const p = spawn(bin, [`${srv.url}?test`, steps], { stdio: 'inherit', env: { ...process.env, FIRST: first } }), t = setTimeout(() => { console.log('CUT SHORT'); p.kill(); }, 150000); p.on('exit', () => { clearTimeout(t); ok(); }); });
+} else {
+  const b = await launch({ port: 9521, profile: path.join(tmpdir(), 'fpv-sound-gaps'), width: 1280, height: 720, secure: true });
+  const js = (x) => b.evaluate(x).catch(() => null), key = (type, k, vk) => b.send('Input.dispatchKeyEvent', { type, code: k, key: k, windowsVirtualKeyCode: vk }), press = async (k, vk) => { await key('keyDown', k, vk); await sleep(70); await key('keyUp', k, vk); }, until = async (x, s) => { const t = Date.now(); while (Date.now() - t < s * 1000 * PATIENCE) { if (await js(x)) return; await sleep(100); } throw new Error(`waited ${s * PATIENCE} s for ${x}`); }, listen = async (n, s) => { await js('ear.start()'); await sleep(s * 1000); console.log(await b.evaluate(`ear.told('${n}')`)); };
+  try {
+    await b.send('Page.addScriptToEvaluateOnNewDocument', { source: EAR() }); await b.send('Page.addScriptToEvaluateOnNewDocument', { source: PROBE }); await b.send('Page.navigate', { url: `${srv.url}?test` }); await until('window.fpv?.up', 60); await press('ShiftLeft', 16); await sleep(1000); await js(`fpv.start('${id}')`); await until(`fpv.war?.phase === 'pick'`, 60); await listen('choosing', 5);
+    await press(...CRAFT); await sleep(600); await press('Enter', 13); await until(`fpv.war.phase === 'fly'`, 10); await press('Enter', 13); await key('keyDown', 'KeyW', 87); await sleep(1500); await key('keyUp', 'KeyW', 87); if (craft !== 'reaper') await key('keyDown', 'ArrowUp', 38);
+    for (const n of parts) { if (craft === 'reaper') await press('Space', 32); await listen(n, 10); }
+  } catch (e) { console.log(String(e)); console.log(await js('logs.slice(-8).join("\\n")')); code = 1; }
+  await Promise.race([b.close(), sleep(2000)]);
+}
+srv.close(); process.exit(code);

@@ -1,10 +1,11 @@
-// The page the game runs in. The whole game, menus and sound included, is Godot's; this starts it, takes some load off the way it talks to WebGL, and records clips, which only a browser can do for it.
+// The page the game runs in. The whole game, menus included, is Godot's; this starts it, takes some load off the way it talks to WebGL, plays its sound, and records clips, which only a browser can do for it.
 import './straight';
 import './same-shaders';
 import './less-gl';
 import { settle } from './quick-gl';
 import { gently, hurry, ready, start } from './ahead';
 import { arrived, fetchFile } from './fetch';
+import { sound } from './sound';
 
 const $ = (id: string) => document.getElementById(id)!, canvas = $('game') as HTMLCanvasElement, wait = $('wait'), fill = $('bar').firstElementChild as HTMLElement;
 const fail = (t: string) => { wait.hidden = false; $('bar').hidden = true; $('note').textContent = t; };
@@ -23,7 +24,7 @@ function record(name: string) {
   }; r.start();
 }
 /** What the game asks of the page (godot/game/browser.gd) */
-Object.assign(window, { fpvShell: { shown: () => { wait.hidden = true; canvas.focus(); }, settled: settle, gently, hurry, ready, fetchFile, arrived, records: () => !!format, record, recorded: (ok: boolean) => { keep = ok; if (rec && rec.state !== 'inactive') rec.stop(); } } });
+Object.assign(window, { fpvShell: { shown: () => { wait.hidden = true; canvas.focus(); }, settled: settle, gently, hurry, ready, fetchFile, arrived, sound, records: () => !!format, record, recorded: (ok: boolean) => { keep = ok; if (rec && rec.state !== 'inactive') rec.stop(); } } });
 
 // The keys go to the game whenever the page is in front, whatever was clicked last
 addEventListener('focus', () => canvas.focus()); addEventListener('pointerdown', () => canvas.focus());

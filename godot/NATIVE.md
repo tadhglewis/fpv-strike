@@ -61,8 +61,11 @@ Making every map takes 13 minutes on an M3 and 24 on a small build machine, so f
 ## The page round the web version
 `tools/godot/page` holds what Godot cannot do itself in a browser: start the engine, fetch files quickly, save a clip, send WebGL no order twice, draw straight to the page rather than through two copies, and build shaders ahead: while a mission downloads, everything its map is drawn with is built and drawn with once out of sight (`ahead.ts`, `warm.ts`).
 
+## Sound in a browser
+The browser's own mixer plays it, beside the game, so a slow frame can't stop what is playing. `sound/` decides everything as on a desktop, and `sound/page.gd` tells the page once a frame what has changed. `tools/godot/page/sound.ts` has the same buses, filters and limiter as `sound/mixer.gd`: **change both together.** If the page has no sound to offer, Godot plays it after all. `node tools/godot/sound-gaps.mjs convoy` flies a mission and counts the silences.
+
 ## Tried and measured (M3)
-- **Threads are off.** With them, browsers only run the game on pages sent with two special headers, and Safari and Firefox not at all inside another site's frame. They saved about a second when loading the city and nothing in flight. Without them sound is mixed between frames, so its buffer is 100 ms (`output_latency.web`): at 50 it ran dry now and then.
+- **Threads are off.** With them, browsers only run the game on pages sent with two special headers, and Safari and Firefox not at all inside another site's frame. They saved about a second when loading the city and nothing in flight. Without them Godot mixes sound between frames, and any frame longer than its buffer of 100 ms (`output_latency.web`) left a hole in it. So in a browser Godot doesn't play the sound: see below.
 - **Godot's own lights and shadows** (`test/lights.tscn`), milliseconds a frame. In browsers, city: ours 17.8, Godot's 18.3 with one shadow and 20.9 with four; countryside: ours 17.4, Godot's 20.6 and 19.2. On the desktop renderer: ours 25, Godot's 31 to 199. Ours stays.
 - **Metal** draws the same picture but was slower than OpenGL (22 to 27 against 21 in the city) and took a third more graphics memory.
 - Drawing depth first made no difference. What limits the frame rate is the graphics card: `test/gpu.tscn` says what each part costs.
