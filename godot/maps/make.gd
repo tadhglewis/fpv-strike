@@ -95,6 +95,6 @@ func _pictures(v: Variant, to: Dictionary) -> void:
 			for x: Variant in v.values(): _pictures(x, to)
 func _save(r: Resource, path: String) -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
-	var e := ResourceSaver.save(r, path) # tools/godot/pack.mjs packs it, better than Godot would
+	var e := ResourceSaver.save(r, path, ResourceSaver.FLAG_COMPRESS)
 	if e: push_error("Could not save %s: %s" % [path, error_string(e)])
 	else: print("  %s %.1f MB" % [path.get_file(), FileAccess.get_size(path) / 1e6])
