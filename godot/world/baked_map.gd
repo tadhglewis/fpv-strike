@@ -59,6 +59,7 @@ func stage(n: String) -> void: print("load %s %d ms" % [n, Time.get_ticks_msec()
 var fight := false # there will be traffic
 var land := LandMap.new()
 var light: SkyLight
+var sky_photo: SkyPhoto
 ## A map made in Godot, with the models it is furnished with
 func _finished(dir: String) -> void:
 	land = Store.res(dir + "land.res"); var look: Dictionary = Store.res(dir + "look.res").all; d = Store.res("models/common.res").all.duplicate(); d.merge(look, true); d.merge(Store.res("models/%s.res" % look.woods).all); h = land.height; roads = land.roads
@@ -70,17 +71,17 @@ func open(map: String, sky_id: String) -> void:
 	var dir := map + "/"; id = map; sky_name = sky_id
 	_finished(dir)
 	var up := "sky/" + sky_id + ("-low" if quality == "low" and Store.has("sky/%s-low.res" % sky_id) else "")
-	light = Store.res(up + ".res")
+	light = Store.res(up + ".res"); sky_photo = Store.res("sky/%s.res" % light.pictures)
 	if quality == "high" and d.has("high"): d.merge(d.high, true)
 	HIGH = 460.0 if d.has("city") else 210.0
 	if fight: Driving.Streets.begin(self)
 	sun_dir = light.sun_dir; add_child(cast_root)
-	for k in d.materials: named[k] = mats.surface(d.materials[k])
+	dress()
 	stage("files"); _ground(dir); stage("ground"); _statics(); stage("buildings"); _trees(dir); stage("trees"); _props(); stage("props"); if not plain: _cover(dir); stage("grass"); _sky(); stage("sky")
 	_boxes(); stage("boxes")
 	env = Air.new(); env.map = self; var wd: Array[float] = [d.wind[0], d.wind[1], d.wind[2]]; env.wind = wd; env.gust = d.gust
 	shadow_cam = Camera3D.new(); shadow_cam.projection = Camera3D.PROJECTION_ORTHOGONAL; shadow_cam.size = SHADOW_R * 2.0; shadow_cam.near = 1.0; shadow_cam.far = HIGH * 2.0; shadow_cam.cull_mask = 2
-	for p in [["tEnv", ImageTexture.create_from_image(light.mirror)], ["sunDir", sun_dir], ["sunCol", light.sun_color * light.sun_power], ["fill", light.fill], ["skyBack", light.back], ["fogDensity", light.haze], ["fogColor", light.fog], ["uWind", Vector2(d.wind[0], d.wind[2]) * 0.35], ["uEye", Vector4()], ["shadowPx", Vector2.ONE / shadow_px]]: mats.share(p[0], p[1])
+	for p in [["tEnv", ImageTexture.create_from_image(sky_photo.mirror)], ["sunDir", sun_dir], ["sunCol", light.sun_color * light.sun_power], ["fill", light.fill], ["skyBack", light.back], ["fogDensity", light.haze], ["fogColor", light.fog], ["uWind", Vector2(d.wind[0], d.wind[2]) * 0.35], ["uEye", Vector4()], ["shadowPx", Vector2.ONE / shadow_px]]: mats.share(p[0], p[1])
 
 func show_mesh(m: Mesh, mt: Material, at: Transform3D, to: Node = self, casts := true, two := false, cut_from: Dictionary = {}) -> MeshInstance3D:
 	var i := MeshInstance3D.new(); i.mesh = m; i.material_override = mt; i.transform = at; i.layers = 1; to.add_child(i)
@@ -88,6 +89,10 @@ func show_mesh(m: Mesh, mt: Material, at: Transform3D, to: Node = self, casts :=
 		var c := MeshInstance3D.new(); c.mesh = m; c.layers = 2; c.material_override = mats.caster(two, mats.picture(cut_from.map) if cut_from.get("cut", 0.0) > 0.0 else null, cut_from.get("cut", 0.0)); i.add_child(c)
 	return i
 
+## Makes every shared material whose pictures are here. In the browser only those are downloaded that this map, or a war on it, can show.
+func dress() -> void:
+	for k in d.materials: if not named.has(k) and _here(d.materials[k]): named[k] = mats.surface(d.materials[k])
+func _here(m: Dictionary) -> bool: return ["map", "normal", "rmap", "mmap", "aomap"].all(func(x: String) -> bool: return m[x] == null or mats.tex.has(m[x].id) or Store.has("tex/%s.res" % m[x].id))
 ## A list of saved pieces, in the map's own materials or ones of their own
 func pieces(list: Array, to: Node) -> void:
 	for s in list:
@@ -414,7 +419,7 @@ func _cover_update(cam: Vector3, look: Vector3) -> void:
 
 # ---- sky
 func _sky() -> void:
-	var b := BoxMesh.new(); b.size = Vector3.ONE * 2; var m := mats.file("sky"); m.set_shader_parameter("tSky", ImageTexture.create_from_image(light.photo)); m.set_shader_parameter("skyFlip", 1.0)
+	var b := BoxMesh.new(); b.size = Vector3.ONE * 2; var m := mats.file("sky"); m.set_shader_parameter("tSky", ImageTexture.create_from_image(sky_photo.photo)); m.set_shader_parameter("skyFlip", 1.0)
 	sky = show_mesh(b, m, Transform3D(), self, false); sky.custom_aabb = AABB(Vector3.ONE * -1e4, Vector3.ONE * 2e4); sky.sorting_offset = -9000.0
 	if light.disc_dir:
 		var q := QuadMesh.new(); q.size = Vector2.ONE * 2160; var s := mats.file("sun"); s.set_shader_parameter("c", light.disc_color); disc = show_mesh(q, s, Transform3D(), self, false); s.render_priority = -10
