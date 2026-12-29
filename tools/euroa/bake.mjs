@@ -65,7 +65,7 @@ for (let k = 0; k < 5; k++) for (let i = 0; i < C * C; i++) cover[k][i] = Math.r
 jpg('ground.jpg', 2048, 2048, photo, 82);
 const wide = new Uint8Array(2048 * 2048 * 3); for (let j = 0; j < 2048; j++) for (let i = 0; i < 2048; i++) { const x = ((i + 0.5) / 1024 - 1) * REGION, z = ((j + 0.5) / 1024 - 1) * REGION, u = (x + E0 - sj.E) / 10 - 0.5, v = (z + sj.N - N0) / 10 - 0.5; for (let c = 0; c < 3; c++) wide[(j * 2048 + i) * 3 + c] = enc(cubic(s2, sj.w, sj.h, u, v, 3, c) / 1e4); } jpg('region.jpg', 2048, 2048, wide, 74);
 
-// --- Pack, in the format src/survey.ts reads
+// --- Pack, in the format README.md describes
 const hd = new Int16Array(N * N); for (let j = 0; j < N; j++) { let p = 0; for (let i = 0; i < N; i++) { const q = Math.round(h[j * N + i] * 25); hd[j * N + i] = q - p; p = q; } }
 const parts = [new Int32Array([1, kept.length, 0, 1]), hd, Int16Array.from(region, (v) => Math.round((v - BASE) * 10)), Int16Array.from(kept.flatMap(([x, z, t]) => [x * 20, z * 20, t * 100])), ...cover].map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength)), bin = gzipSync(Buffer.concat(parts), { level: 9 }); writeFileSync(OUT + '/survey.bin', bin); for (const f of ['ground.jpg', 'region.jpg']) writeFileSync(`${OUT}/${f}`, readFileSync(f)); console.log('survey.bin', bin.length);
 writeFileSync('check.json', JSON.stringify({ BASE })); writeFileSync('raw.bin', Buffer.from(raw.buffer));

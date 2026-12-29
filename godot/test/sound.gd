@@ -1,5 +1,5 @@
 extends SceneTree
-## Holds the desktop build's sound against what the original decided (tools/godot/golden-sound.ts): Godot --headless --path godot -s test/sound.gd
+## Holds the desktop build's sound against what the original decided (golden-sound.ts): Godot --headless --path godot -s test/sound.gd
 var bad := 0
 var said := 0
 var worst := 0.0

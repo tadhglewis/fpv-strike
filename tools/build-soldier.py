@@ -1,14 +1,14 @@
 """Builds the soldiers from nothing: clothes are sewn over a body and draped with a cloth simulation, kit is modelled here too.
    blender -b --factory-startup -P tools/build-soldier.py -- <cache folder> [stage ...]
-Output, in public/soldier: soldiers.glb (every part at three levels of detail, on the bones of Soldier.glb), shade.webp, normal.webp, the same two with gun- before the name for the weapons, camo.webp.
-Space: metres, feet at 0, facing +Y here, which is -Z in three.js. The arms hang half bent, since that is nearer to every pose than a T;
+Output, in art/soldier: soldiers.glb (every part at three levels of detail, on the bones of Soldier.glb), shade.webp, normal.webp, the same two with gun- before the name for the weapons, camo.webp.
+Space: metres, feet at 0, facing +Y here, which is -Z in the game. The arms hang half bent, since that is nearer to every pose than a T;
 soldier-kit.ts turns the skeleton the same way (ARM below) before it binds."""
 import bpy, bmesh, sys, os, math, time, copy
 import numpy as np, openvdb
 from mathutils import Vector, Matrix, Quaternion
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
-argv = sys.argv[sys.argv.index('--') + 1:]; CACHE = argv[0]; STAGES = argv[1:] or ['cloth', 'kit', 'bake']; HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.environ.get('SOLDIER_OUT') or os.path.join(HERE, '..', 'public', 'soldier')
+argv = sys.argv[sys.argv.index('--') + 1:]; CACHE = argv[0]; STAGES = argv[1:] or ['cloth', 'kit', 'bake']; HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.environ.get('SOLDIER_OUT') or os.path.join(HERE, '..', 'art', 'soldier')
 os.makedirs(CACHE, exist_ok=True); os.makedirs(OUT, exist_ok=True); A = np.array; V = Vector
 
 # ---------------------------------------------------------------- skeleton: joints of Soldier.glb, right side

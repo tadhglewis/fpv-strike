@@ -1,12 +1,12 @@
 """Models the houses of Kesten and draws their surface textures.
    blender -b --factory-startup -P tools/build-houses.py -- [family] [terrace] [tex]
-Output, in public/city: <house>-<0..2>.bin at three levels of detail (read by src/city-house.ts), surf.webp and bump.webp (one square per surface, stacked).
+Output, in art/city: <house>-<0..2>.bin at three levels of detail, surf.webp and bump.webp (one square per surface, stacked).
 Space: metres, z up, the street front looks to -Y (that is +Z in the game). Every vertex carries its tint, how much sky it sees, how dirty it is and which surface it is."""
 import bpy, sys, os, math, json, struct, zlib
 import numpy as np
 from mathutils import Vector as V
 from mathutils.bvhtree import BVHTree
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'public', 'city'); os.makedirs(OUT, exist_ok=True)
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'art', 'city'); os.makedirs(OUT, exist_ok=True)
 WANT = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []; WANT = WANT or ['family', 'terrace', 'kit', 'tex']
 R = np.random.default_rng(7); rnd = lambda a=0., b=1.: float(R.uniform(a, b))
 # Surfaces: number, and how many metres one square of texture covers
@@ -665,7 +665,7 @@ def textures():
     col(0, 1 + .02 * cloud(1, 20), .5 + .04 * cloud(2, 40)); H[0] = .00012 * cloud(8, 60)
     grit = cloud(50, 220, p=.2); H[1] = .0013 * grit + .0005 * cloud(6, 26); col(1, 1 + .035 * grit + .035 * cloud(1, 14), .93)
     col(2, 1 + .06 * cloud(20, 200, p=.3) + .07 * cloud(2, 14), .84 + .05 * cloud(2, 20)); H[2] = .0005 * cloud(20, 200, p=.3)
-    def photo(name, sz): im = bpy.data.images.load(os.path.join(HERE, '..', 'public', 'assets', 'tex', name)); im.scale(N, N); a = np.empty(N * N * 4, np.float32); im.pixels.foreach_get(a); return a.reshape(N, N, 4)[::-1]
+    def photo(name, sz): im = bpy.data.images.load(os.path.join(HERE, '..', 'art', 'assets', 'tex', name)); im.scale(N, N); a = np.empty(N * N * 4, np.float32); im.pixels.foreach_get(a); return a.reshape(N, N, 4)[::-1]
     b = photo('red_brick_03_diff.jpg', N)[..., :3]; lum = b.mean((0, 1)); surf[3] = np.dstack([np.clip(b / lum, 0, 2), np.full((N, N), .9)]); nb = photo('red_brick_03_nor.jpg', N)[..., :2] * 2 - 1
     ring = cloud(3, 200, 1, .06, .8); fibre = cloud(20, 240, 1, .04, .3); col(4, 1 + .09 * ring + .05 * fibre, .62 + .05 * ring); H[4] = .0003 * ring + .0002 * fibre
     col(5, 1 + .05 * cloud(1, 12) + .03 * cloud(20, 160, p=.3), .46 + .07 * cloud(1, 20)); H[5] = .0002 * cloud(2, 16)

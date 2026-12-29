@@ -1,7 +1,7 @@
 # Euroa survey
 
-These scripts turn open map data for a 2048 m square of farmland near Euroa, Victoria, into the files the `euroa` map loads:
-`public/euroa/survey.bin`, `ground.jpg`, `region.jpg` and `src/euroa-data.ts`.
+These scripts turn open map data for a 2048 m square of farmland near Euroa, Victoria, into the files the `euroa` map was made from:
+`survey.bin`, `ground.jpg` and `region.jpg` in `art/euroa`, and a list of roads and dams.
 You only need them to rebuild those files. The game does not run them.
 
 The map holds land, water, roads and trees only. It has no building data, and small bright spots that do not match the paddock around them are filled in the ground photo.
@@ -37,18 +37,18 @@ World metres are UTM 55S, origin 382960 E, 5927140 N. Heights are metres above s
 
 ```bash
 node $REPO/tools/euroa/fetch.mjs
-node $REPO/tools/euroa/bake.mjs $REPO/public/euroa
-node $REPO/tools/euroa/features.mjs $REPO/src/euroa-data.ts
+node $REPO/tools/euroa/bake.mjs $REPO/art/euroa
+node $REPO/tools/euroa/features.mjs euroa-data.ts
 ```
 
-The town map (`public/home`, `src/home-data.ts`) comes from the same scripts with another centre. Set `ORIGIN` to its UTM 55S easting and northing.
+The town map (`art/home`) comes from the same scripts with another centre. Set `ORIGIN` to its UTM 55S easting and northing.
 It also needs `address.json` and `parcel.json` from Vicmap, and buildings and streets from OpenStreetMap (ODbL) as `osm.json`. `town.mjs` treats the building nearest the centre as the house.
 
 ```bash
 export ORIGIN=easting,northing
 node $REPO/tools/euroa/fetch.mjs
-node $REPO/tools/euroa/bake.mjs $REPO/public/home
-node $REPO/tools/euroa/town.mjs $REPO/src/home-data.ts
+node $REPO/tools/euroa/bake.mjs $REPO/art/home
+node $REPO/tools/euroa/town.mjs home-data.ts
 ```
 
-`survey.bin` is gzipped: a four-number header, then heights, the wider region, trees and ground cover. `src/survey.ts` reads it.
+`survey.bin` is gzipped: a four-number header, then heights, the wider region, trees and ground cover. The finished maps are laid out from `godot/maps`.

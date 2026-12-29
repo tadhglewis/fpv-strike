@@ -140,35 +140,38 @@ A plugged-in gamepad works too. Desktop Chrome or Edge with a decent graphics ca
 
 ## Run it yourself
 
-Needs Node 22.12 or newer.
+The finished maps, models, pictures and sounds are too big for git, so **a fresh clone can't run the game yet**. The code, map layouts, missions and tests are all here.
+
+With those files in `godot/baked`, you need [Godot 4.7](https://godotengine.org) with its web export templates, and Node 22.12 or newer.
 
 ```bash
 npm install
-npm run assets   # about 200 MB of textures, models and skies
-npm run dev      # http://localhost:5199
+npm run build    # exports the web version
+npm run dev      # http://localhost:5210
 ```
 
 <details>
 <summary><b>For developers</b></summary>
 
-Built with [three.js](https://threejs.org), TypeScript and Vite. Missions, lessons and courses are plain data, so adding one means listing its units, goals and stages.
+Built with [Godot](https://godotengine.org) for the web, with a small TypeScript page around it. [`godot/NATIVE.md`](godot/NATIVE.md) explains how everything is made. Missions, lessons and courses are plain data, so adding one means listing its units, goals and stages.
 
 | Want to change | Look in |
 | --- | --- |
-| Campaign missions | [`src/missions-war.ts`](src/missions-war.ts), [`src/missions-kesten.ts`](src/missions-kesten.ts) |
-| Lessons, courses and gaps | [`src/missions-fly.ts`](src/missions-fly.ts) |
-| Flight physics | [`src/physics.ts`](src/physics.ts) |
-| Radio presets and calibration | [`src/input.ts`](src/input.ts) |
+| Missions, lessons, words | [`godot/data`](godot/data) |
+| Flight physics, courses and tricks | [`godot/sim`](godot/sim) |
+| Soldiers, vehicles and battles | [`godot/war`](godot/war) |
+| Radio presets and calibration | [`godot/game`](godot/game) |
+| The web page and its speed-ups | [`tools/godot/page`](tools/godot/page) |
 
-- `npm test` runs the tests.
-- `npm run deploy` publishes to Cloudflare Workers (see `wrangler.jsonc`).
-- [`tools/euroa`](tools/euroa/README.md) lists the survey data behind the Euroa maps and rebuilds their files.
+- `npm test` holds the rules against recorded flights and battles. It needs the finished maps too.
+- [`art`](art) has the source models and voice recordings, and `tools/build-*.py` makes the models in Blender.
+- [`tools/euroa`](tools/euroa/README.md) lists the survey data behind the Euroa maps.
 
 </details>
 
 ## Credits
 
-Textures, props and skies come from [Poly Haven](https://polyhaven.com) (CC0). The tank, APC, truck and field gun are adapted from models by yanix, Tim Samedov, Brout and Sergey Filin under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with [links and changes here](public/vehicles/CREDITS.md).
+Textures, props and skies come from [Poly Haven](https://polyhaven.com) (CC0). The tank, APC, truck and field gun are adapted from models by yanix, Tim Samedov, Brout and Sergey Filin under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with [links and changes here](art/vehicles/CREDITS.md).
 
 The Euroa maps use data © State of Victoria (Department of Transport and Planning) and © Commonwealth of Australia (Geoscience Australia) 2024, and canopy heights from Meta and the World Resources Institute, all [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They contain modified Copernicus Sentinel data 2025–2026. Town streets and outlines are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The data was changed for the game.
 

@@ -1,5 +1,5 @@
 extends SceneTree
-## Replays what tools/godot/golden-combat.ts recorded: the rules by themselves, ways round houses, and whole battles. Godot --headless --path godot -s test/combat.gd [-- part of a battle's name | cost]
+## Replays what golden-combat.ts recorded: the rules by themselves, ways round houses, and whole battles. Godot --headless --path godot -s test/combat.gd [-- part of a battle's name | cost]
 ## Bodies, vehicles and the game round it all are simple stand-ins, the same as on the other side.
 const DT := 1.0 / 30
 var bad := 0

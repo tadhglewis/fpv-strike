@@ -1,12 +1,12 @@
-"""Builds our own vehicle parts from scratch into public/vehicles: the weapons that ride on the scanned truck, the APC's gun and the wheeled troop carrier.
+"""Builds our own vehicle parts from scratch into art/vehicles: the weapons that ride on the scanned truck, the APC's gun and the wheeled troop carrier.
    blender -b --factory-startup -P tools/build-vehicles.py [-- flak rockets mg carrier]
-Units are metres in three.js axes: x right, y up, nose along -z, wheels on the ground at y 0. Nodes: bed (truck space), turret, gun inside it, muzzle, and `mark` for the white marks only our side carries.
+Units are metres in the game's axes: x right, y up, nose along -z, wheels on the ground at y 0. Nodes: bed (truck space), turret, gun inside it, muzzle, and `mark` for the white marks only our side carries.
 Two materials: `paint` takes the game's painted-metal photo through UVs in metres; `kit` picks a plain colour from a small palette, see PAL.
 Vertex colours carry what makes it look used: red is baked shade in corners, green is bare edges, blue is a slightly different tone for each plate."""
 import bpy, bmesh, sys, os, math, random
 from mathutils import Vector, Matrix, noise
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'vehicles'); PI = math.pi; TAU = 2 * PI
-PAL = ['gun', 'steel', 'bag', 'wood', 'canvas', 'rubber', 'soot', 'brass', 'white', 'glass', 'red', 'shell', 'copper', 'amber']  # same order as PALETTE in src/vehicle-guns.ts
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art', 'vehicles'); PI = math.pi; TAU = 2 * PI
+PAL = ['gun', 'steel', 'bag', 'wood', 'canvas', 'rubber', 'soot', 'brass', 'white', 'glass', 'red', 'shell', 'copper', 'amber']
 YUP = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1))); R = random.Random(4)
 turn = lambda n, a0=0.0: [a0 + i / n * TAU for i in range(n)]
 

@@ -4,4 +4,4 @@ dist/
 videos/
 .DS_Store
 .claude/settings.local.json
-public/assets/
+art/assets/

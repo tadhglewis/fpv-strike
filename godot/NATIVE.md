@@ -1,6 +1,6 @@
 # FPV Strike in Godot
 
-Godot 4.7, for browsers first (Compatibility renderer, WebGL 2, threads) and as a Mac app. Everything in here is made, stored and drawn by Godot. The browser game in `src/` is only kept to compare against.
+Godot 4.7, for browsers first (Compatibility renderer, WebGL 2, threads) and as a Mac app. Everything in here is made, stored and drawn by Godot. The first version of the game was written with three.js; it was removed after commit `da3e8e9`, where it can still be found.
 
 ## Where things are
 | Folder | What |
@@ -34,13 +34,14 @@ All with `python3 tools/godot/gd.py <seconds> --path godot ...`, which stops God
 **Nothing here can remake these, so keep a copy:** `baked/models`, `baked/war`, `baked/tex`, `baked/sound`, `assets`. They are the finished models, pictures and recordings themselves.
 
 ## Rules for changes
+- `npm test` holds the rules against recordings of the first version. If you change a rule on purpose, its check will fail and its recording has to be made again from this game. The scripts that made the old ones are in commit `3236492`, in `tools/compare`.
 - Text on screen and spoken words live in `data/`. A spoken line that changes needs a new recording.
 - No coloured tape or markers on soldiers; no real flags, names or brands. The flying side has no weapons and no words of war.
 - Points used in rules are `PackedFloat64Array`: `Vector3` has 32 bits and drifts. `Vector3` is fine for drawing.
 - Chance comes from `Rand`, so that a battle can be played again exactly. `sort_custom` is not stable: use the index as the last key.
 - Materials are `unshaded` and light themselves (`world/shaders`, `world/mats.gd`). No `discard` before a texture is read.
 - After baking anything, run `node tools/godot/pack.mjs`: it makes the files a quarter smaller to download, with the same contents. After changing materials, run `tools/godot/bake-shaders.mjs` for each map and then `pack`.
-- To see how long a new player waits, use `FRESH=1 node tools/compare/load.mjs godot 50 homes`. Without `FRESH` the Mac remembers finished shaders and the wait looks far shorter.
+- To see how long a new player waits, use `FRESH=1 node tools/godot/load.mjs 50 homes`. Without `FRESH` the Mac remembers finished shaders and the wait looks far shorter.
 - In a browser everything is drawn once, without a first round for depth only (`depth_prepass` in `project.godot`), and starts at 1.1 pixels per point, going up only when there is time to spare. The first round and 1.5 pixels cost Safari a good part of its speed.
 - No new arrays or objects in inner loops: scripts cost several times more in a browser.
 - After adding a class: `--headless --import`, or Godot does not know its name.

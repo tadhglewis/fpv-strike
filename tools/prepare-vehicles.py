@@ -1,12 +1,12 @@
-"""Turns the downloaded vehicle models into game-ready files in public/vehicles.
+"""Turns the downloaded vehicle models into game-ready files in art/vehicles.
    blender -b --factory-startup -P tools/prepare-vehicles.py -- <folder with t10m.glb mtlb.glb ural.glb zis2.glb> [name]
-Sources, all CC BY 4.0 (credits in public/vehicles/CREDITS.md), from huggingface.co/datasets/allenai/objaverse, glbs/:
+Sources, all CC BY 4.0 (credits in art/vehicles/CREDITS.md), from huggingface.co/datasets/allenai/objaverse, glbs/:
    t10m 000-046/9aeda33a945c42f0bdebe3d1ef91da06   mtlb 000-144/369d8a7eb1ed4daeaa52843ba7563beb
    ural 000-143/f953c51a5dbc4a15949f4dcc0905c4e8   zis2 000-008/61e3cb4b62ad48b186596b0cd88fc156
-Output: metres, wheels on the ground at 0, nose along -Z in three.js (+Y here). Nodes are named hull, turret, bed."""
+Output: metres, wheels on the ground at 0, nose along -Z in the game (+Y here). Nodes are named hull, turret, bed."""
 import bpy, bmesh, sys, os, math
 from mathutils import Vector, Matrix
-args = sys.argv[sys.argv.index('--') + 1:]; src = args[0]; only = args[1:]; out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'vehicles'); os.makedirs(out, exist_ok=True)
+args = sys.argv[sys.argv.index('--') + 1:]; src = args[0]; only = args[1:]; out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art', 'vehicles'); os.makedirs(out, exist_ok=True)
 T = Matrix.Translation; RZ = lambda d: Matrix.Rotation(math.radians(d), 4, 'Z')
 
 def load(name):

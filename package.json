@@ -4,22 +4,13 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "assets": "node tools/fetch-assets.mjs",
-    "dev": "vite --port 5199 --strictPort",
-    "build": "tsc && vite build",
-    "preview": "vite preview --port 5199",
-    "test": "node --import tsx --test test/*.test.ts",
+    "dev": "node tools/godot/serve.mjs 5210",
+    "build": "node tools/godot/build.mjs",
     "typecheck": "tsc",
-    "deploy": "npm run build && wrangler deploy"
-  },
-  "dependencies": {
-    "@dgreenheck/ez-tree": "^1.1.0",
-    "three": "^0.180.0"
+    "test": "sh tools/godot/test.sh"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",
-    "@types/three": "^0.180.0",
-    "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "vite": "^8.4.5",
     "wrangler": "4.177.0"

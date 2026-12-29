@@ -1,4 +1,4 @@
-"""Builds the 5-inch freestyle quad from nothing: public/fly/quad.glb
+"""Builds the 5-inch freestyle quad from nothing: art/fly/quad.glb
   blender -b --factory-startup -P tools/build-quad.py [-- preview.png]
 Metres, nose along -Z in the file (+Y here), the origin where the physics has the centre of mass. Materials carry the names the game's own
 materials go by (kit.ts) and are swapped for those on load. Nodes: body, front (what its own camera can see), bell_0..3 and prop_0..3 in the
@@ -6,7 +6,7 @@ order the physics counts rotors: front right, front left, back right, back left.
 import bpy, bmesh, math, os, sys
 from mathutils import Matrix, Vector
 
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'public', 'fly', 'quad.glb')
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'art', 'fly', 'quad.glb')
 DROP = .0125                                          # the physics lands on feet 45 mm under its origin, so the whole build hangs a little low
 TAU, A = math.tau, 0.225 / 2 / math.sqrt(2)          # A: motor offset along x and y
 ARM, LOW, TOP = -0.0245, -0.0290, 0.0040             # heights of the arms, bottom plate and top plate

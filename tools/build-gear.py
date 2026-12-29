@@ -1,4 +1,4 @@
-"""Builds the race course gear from nothing: public/fly/gear.glb
+"""Builds the race course gear from nothing: art/fly/gear.glb
   blender -b --factory-startup -P tools/build-gear.py [-- preview.png]
 Metres, Z up here (Y in the game), facing -Y here (+Z in the game, towards whoever is flying at it). Material names: heads, side, vinyl and sail are
 the prints gates.ts draws, the rest are the game's own materials. Nodes and the size they are made at, see gates.ts for how they are fitted:
@@ -6,7 +6,7 @@ panel (0.55 x 3.6, foot at 0), header (3.4 x 0.52, centred), foot, elbow, hoop (
 import bpy, bmesh, math, os, sys, random
 from mathutils import Matrix, Vector, Euler, noise
 
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'public', 'fly', 'gear.glb'); TAU = math.tau
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'art', 'fly', 'gear.glb'); TAU = math.tau
 COLOURS = {'heads': (.05, .3, .35), 'side': (.03, .22, .28), 'vinyl': (.8, .22, .03), 'sail': (.85, .2, .03), 'white': (.8, .8, .78), 'steel': (.45, .46, .47), 'dark': (.03, .03, .033), 'rubber': (.015, .015, .015)}
 bpy.ops.wm.read_factory_settings(use_empty=True); scene = bpy.context.scene; groups = {}; random.seed(4)
 

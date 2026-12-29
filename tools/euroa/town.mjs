@@ -1,4 +1,4 @@
-// Streets, building outlines and back fences round a house in town: ORIGIN=easting,northing node town.mjs src/home-data.ts
+// Streets, building outlines and back fences round a house in town: ORIGIN=easting,northing node town.mjs <out.ts>
 // The building nearest the origin is the house itself; its front faces the nearest street.
 import { readFileSync, writeFileSync } from 'node:fs'; import { world } from './proj.mjs';
 const J = (f) => JSON.parse(readFileSync(f, 'utf8')), r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100, R = 1060;

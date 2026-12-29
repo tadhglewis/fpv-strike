@@ -1,5 +1,5 @@
 extends SceneTree
-## Repeats what tools/godot/golden-replay.ts recorded with the original's own replay code: Godot --headless --path godot -s test/replay.gd
+## Repeats what golden-replay.ts recorded with the original's own replay code: Godot --headless --path godot -s test/replay.gd
 const SCENES := [[[-3, 0, 0.4, 8, 30], [3, 0, 0.4, 8, 30], [0, -8, 6, 8, 0.4]], [[4, 0, 0.5, 12, 40], [0, 4, 40, 12, 0.5]], [], [[9, 5, 6, 7, 5], [-12, 8, 8, 5, 9], [2, -14, 9, 10, 6], [-9, -9, 4, 14, 4], [16, -6, 0.5, 9, 0.5]]]
 var bad := 0
 var worst := {}

@@ -1,9 +1,9 @@
-// Downloads the CC0 Poly Haven assets (and the three.js example soldier) into public/assets.
+// Downloads what the model scripts in tools/ start from into art/assets: CC0 textures and models from Poly Haven, and the skeleton our soldiers are built on.
 // Re-runnable: files that already have the right size are skipped.
 import { mkdir, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-const OUT = join(dirname(fileURLToPath(import.meta.url)), '../public/assets');
+const OUT = join(dirname(fileURLToPath(import.meta.url)), '../art/assets');
 const TEX2K = ['leafy_grass', 'withered_grass', 'brown_mud_leaves_01', 'muddy_tracks'];
 const TEX1K = ['gravel_road', 'brown_mud_03', 'concrete_wall_008', 'worn_plaster_wall', 'red_brick_03', 'rusty_corrugated_iron',
   'rusty_metal_02', 'green_metal_rust', 'clay_roof_tiles_02', 'roof_07', 'concrete_floor_worn_001', 'asphalt_02'];

@@ -1,4 +1,4 @@
-// Roads and farm dams for the game: node features.mjs src/euroa-data.ts
+// Roads and farm dams for the game: node features.mjs <out.ts>
 import { readFileSync, writeFileSync } from 'node:fs'; import { world } from './proj.mjs';
 const R = 1060, feats = (f) => JSON.parse(readFileSync(f, 'utf8')).features, r1 = (v) => Math.round(v * 10) / 10, dist = (p, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(a[0] + dx * t - p[0], a[1] + dz * t - p[1]); };
 const thin = (p, e) => { if (p.length < 3) return p; let m = 0, k = 0; for (let i = 1; i < p.length - 1; i++) { const d = dist(p[i], p[0], p[p.length - 1]); if (d > m) { m = d; k = i; } } return m > e ? [...thin(p.slice(0, k + 1), e).slice(0, -1), ...thin(p.slice(k), e)] : [p[0], p[p.length - 1]]; };

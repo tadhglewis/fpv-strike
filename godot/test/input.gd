@@ -1,5 +1,5 @@
 extends SceneTree
-## Plays the made-up radios of tools/godot/golden-input.ts to Controls and Wizard, then what only happens on a desktop: Godot --headless --path . -s res://test/input.gd
+## Plays the made-up radios of golden-input.ts to Controls and Wizard, then what only happens on a desktop: Godot --headless --path . -s res://test/input.gd
 const KEYS := {"ArrowUp": KEY_UP, "ArrowDown": KEY_DOWN, "ArrowLeft": KEY_LEFT, "ArrowRight": KEY_RIGHT, "KeyW": KEY_W, "KeyA": KEY_A, "KeyS": KEY_S, "KeyD": KEY_D}
 const FILE := "user://radio-test.cfg" # never the player's own
 var bad := 0
