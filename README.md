@@ -138,7 +138,7 @@ A plugged-in gamepad works too. Desktop Chrome or Edge with a decent graphics ca
 
 ## Run it yourself
 
-Everything the game is made from is in this repository. You need Node 22.12 or newer and [Godot 4.8](https://godotengine.org/download). On Linux the build fetches Godot by itself.
+Everything the game is made from is in this repository. You need Node 22.12 or newer and [Godot 4.8](https://godotengine.org/download). On Linux it has to be on your path as `godot`, or in `GODOT`.
 
 ```bash
 npm install
@@ -161,7 +161,7 @@ Built with [Godot](https://godotengine.org) for the web, with a small TypeScript
 | Radio presets and calibration | [`godot/game`](godot/game) |
 | The web page and its speed-ups | [`tools/godot/page`](tools/godot/page) |
 
-- `npm test` holds the rules against recorded flights and battles, once the game is built. It expects Godot in `/Applications` or in `GODOT`.
+- `npm test` holds the rules against recorded flights and battles, once the game is built. It finds Godot the same way.
 - `npm run bake -- kesten` makes one map again after you change it.
 - [`art`](art) has the source models and voice recordings, and `tools/build-*.py` makes the models in Blender.
 - [`tools/euroa`](tools/euroa/README.md) lists the survey data behind the Euroa maps.
