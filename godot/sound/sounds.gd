@@ -301,7 +301,7 @@ func click() -> void: _plain("click", 0.3, "Ui", _rand(0.95, 1.06))
 func radio() -> void: _plain("squelch", 0.16, "Voice"); beep(1250, 0.05, 0.018)
 ## Rocket motor lighting, heard over the crew's headset
 func hellfire() -> void:
-	if war: get_tree().create_timer(0.1).timeout.connect(_plain.bind("hellfire", 0.42, "Link"))
+	if war: _plain("hellfire", 0.42, "Link")
 ## Seconds a line's recording lasts, or -1 if it has none. Fits RadioNet.seconds.
 static func seconds(l: Dictionary) -> float: var v := SoundBank.voice(SoundBank.clip_id(l.who, l.text)); return v.get_length() if v else -1.0
 ## The same for the instructor, by the words alone. Fits Coach.seconds.
