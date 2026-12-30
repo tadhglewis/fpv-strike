@@ -255,10 +255,18 @@ func _on_key(k: int) -> void:
 		KEY_R: flying.again()
 		KEY_T: flying.reset("start")
 
-static func steady(q: Drone, i: Object) -> void:
+## The dropper, before it moves. The keys are all or nothing, which is too much for its weight: they turn it and lean it sideways more gently.
+## Let go of the sticks in assist and it stops firmly and hangs still over the spot, which is what it is for.
+static func heavy(q: Drone, i: Object) -> void:
+	if i.source == "keyboard":
+		i.yaw *= Flying.HEAVY_YAW
+		if q.mode == "assist": i.roll *= Flying.HEAVY_ROLL
+	if q.mode == "assist" and not q.on_ground: steady(q, i, 0.2, 0.6)
+## Assist brakes once the sticks are let go: `firm` is how much stick for each m/s, `limit` the most it gives.
+static func steady(q: Drone, i: Object, firm := 0.085, limit := 0.45) -> void:
 	var R := q.matrix(); var n := sqrt(R[2] * R[2] + R[8] * R[8]); n = n if n > 0.0 else 1.0; var x := -R[2] / n; var z := -R[8] / n; var f := q.v[0] * x + q.v[2] * z; var s := q.v[2] * x - q.v[0] * z; var on := absf(i.pitch) >= 0.05
-	if not on: i.pitch = clampf(-f * 0.085, -0.45, 0.45)
-	if absf(i.roll) < 0.05: var most := 0.11 if on else 0.45; i.roll = clampf(-s * 0.085, -most, most)
+	if not on: i.pitch = clampf(-f * firm, -limit, limit)
+	if absf(i.roll) < 0.05: var most := 0.11 if on else limit; i.roll = clampf(-s * firm, -most, most)
 func drive() -> void:
 	for e: Dictionary in c.events:
 		match e.name:
