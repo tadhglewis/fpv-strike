@@ -22,6 +22,7 @@ func fly(keys: Dictionary, on: Dictionary, hold: float, payload: float, wind := 
 	d.armed = true
 	d.mode = "assist"
 	var c := Controls.new()
+	var h := Height.new()
 	var o := {"lean": 0.0, "slide": 0.0, "turn": 0.0, "far": 0.0}
 	var from := PackedFloat64Array()
 	for f in int((1.5 + hold + 4.0) * 60):
@@ -34,6 +35,7 @@ func fly(keys: Dictionary, on: Dictionary, hold: float, payload: float, wind := 
 		i.pitch = c.kb.pitch
 		i.yaw = c.kb.yaw
 		Flight.heavy(d, i, 1 / 60.0)
+		h.hold(d, i, 1 / 60.0)
 		d.rc_roll = i.roll
 		d.rc_pitch = i.pitch
 		d.rc_yaw = i.yaw
