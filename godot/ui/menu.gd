@@ -1,7 +1,7 @@
 class_name Menu
 extends CanvasLayer
 ## The menus: the title, the campaign map, the shelves of lessons and courses, and moving between them and a flight. The smaller sheets are in sheets.gd.
-const CRAFT := {"strike": ["7-inch strike", "Fast and one-way. Fly it into the target."], "dropper": ["Six-rotor dropper", "Big and steady. Carries six munitions. Lands on the pad to rearm."], "reaper": ["MQ-9 Reaper", "Circles high overhead with missiles, bombs and thermal."], "freestyle": ["5-inch freestyle", "Light, quick and tough."]}
+const CRAFT := {"strike": ["7-inch strike", "Fast and one-way. Fly it into the target."], "dropper": ["Six-rotor dropper", "Big and steady. Carries six munitions. Lands on the pad to rearm."], "reaper": ["MQ-9 Reaper", "Circles high overhead with missiles, bombs and thermal."], "warthog": ["Warthog", "Heavy attack jet, flown by hand. Line up early and strafe with the nose gun."], "freestyle": ["5-inch freestyle", "Light, quick and tough."]}
 const CREDITS := {"home": ["Map data © OpenStreetMap contributors and others", "© OpenStreetMap contributors (openstreetmap.org/copyright). Fences and heights: © State of Victoria (Department of Transport and Planning) and © Commonwealth of Australia (Geoscience Australia) 2024, CC BY 4.0. Contains modified Copernicus Sentinel data 2025–2026. Canopy height: Meta and World Resources Institute, CC BY 4.0. Data changed for the game."],
 	"euroa": ["Map data © State of Victoria and others", "Map: © State of Victoria (Department of Transport and Planning) and © Commonwealth of Australia (Geoscience Australia) 2024, CC BY 4.0. Contains modified Copernicus Sentinel data 2025–2026. Canopy height: Meta and World Resources Institute, CC BY 4.0. Data changed for the game."]}
 static var keys := false # the last thing touched was a key or a stick, so show where the focus is
@@ -128,8 +128,8 @@ func key(k: int) -> void:
 	if f.phase == "over" and not f.war:
 		if k == KEY_R: start(f.mission, f.w.sky_name)
 	elif f.war and f.war.g.phase == "pick":
-		var i := [KEY_1, KEY_2, KEY_3].find(k); var l: Array = sheets.able()
-		if i >= 0 and i < 3 and l.has(["strike", "dropper", "reaper"][i]): f.war.pick = ["strike", "dropper", "reaper"][i]; sheets.pick()
+		var i := [KEY_1, KEY_2, KEY_3, KEY_4].find(k); var l: Array = sheets.able()
+		if i >= 0 and l.has(Sheets.FLEET[i]): f.war.pick = Sheets.FLEET[i]; sheets.pick()
 		elif k == KEY_ENTER or k == KEY_KP_ENTER: f.war.launch(f.war.pick)
 	else: f._on_key(k)
 
@@ -358,7 +358,7 @@ func _shelf(g: Dictionary, into: HBoxContainer, v: Vector2) -> Control:
 func _fill_card() -> void:
 	Kit.clear(_card); Kit.clear(_end); var m := sel; var s := P.saved(m.id); var war := side == "war"; var tall := root_size().y >= 760; var place := Kit.words("", 15, Kit.DIM); var set_place := func() -> void: place.text = "%s, %s" % [d.maps[m.map].name, String(d.skies[sky])]
 	set_place.call(); var title := Kit.big(m.name, 44 if root_size().x >= 1700 else 36 if tall else 32); title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; Kit.add(_card, [title, place, Kit.words(m.brief)])
-	var kinds: Array = ["strike", "dropper", "reaper", "freestyle"].filter(func(t: String) -> bool: return m.drones.get(t, 0) > 0)
+	var kinds: Array = ["strike", "dropper", "reaper", "warthog", "freestyle"].filter(func(t: String) -> bool: return m.drones.get(t, 0) > 0)
 	if kinds and kinds != ["freestyle"]:
 		var fl := Kit.flow(20)
 		for t: String in kinds: fl.add_child(Kit.row(7, [Kit.icon(t, 26), Kit.big("∞" if Progress.practice(m) else str(int(m.drones[t])), 22), Kit.mid(Kit.plain(t.capitalize(), 15, Kit.DIM))]))

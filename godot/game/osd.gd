@@ -124,10 +124,28 @@ func pod(g: Battle, blink: bool) -> void:
 	for i in R.shots.size(): text("%s IMPACT %d" % ["HELLFIRE" if R.shots[i].kind == "agm" else "BOMB", ceili(R.time(R.shots[i]))], cx, H - m - L * (i + 1.2), "center", 20, RED if blink else Color.WHITE)
 	if g.flight_t < 14: text("ARROWS AIM   W/S ZOOM   SPACE HELLFIRE   B BOMB   M THERMAL   C VIEW", cx, H - m, "center", 14)
 	war_notes(g, 0.29 if g.director else 0.2); arrow(cx, m, atan2(R.aim[0] - R.p[0], R.aim[2] - R.p[2]) + PI / 2, 10 * k); text("N", cx, m + 24 * k, "center", 15)
+## The sight and dials of the attack aircraft. The ring is where a round fired now would land.
+func strafe(g: Battle, blink: bool) -> void:
+	var H := g.hog; var W := S.x; var B := S.y; var m := 34 * k; var L := 28 * k; var cx := W / 2; targets(g.marks()); var to := H.predict(); var far := Battle.dist3(H.p, to); var low := H.height()
+	var q := project(Vector3(to[0], to[1], to[2])); var n := H.nose() * 900 + Vector3(H.p[0], H.p[1], H.p[2]); var b := project(n)
+	if b: var c := Vector2(b[0], b[1]); line(c - Vector2(15 * k, 0), c - Vector2(5 * k, 0)); line(c + Vector2(5 * k, 0), c + Vector2(15 * k, 0)); line(c - Vector2(0, 5 * k), c - Vector2(0, 12 * k))
+	if q:
+		var c := Vector2(q[0], q[1]); var hue := (RED if H.firing else AMBER) if far < 900 else Color(1, 1, 1, 0.55)
+		for s in [[Color(0, 0, 0, 0.75), 4.6], [hue, 2.0]]: draw_arc(c, 20 * k, 0, TAU, 40, s[0], s[1], true); draw_arc(c, 2 * k, 0, TAU, 12, s[0], s[1], true)
+		if far < 900: text("%d M" % roundi(far), c.x, c.y + 34 * k, "center", 14, hue)
+	text("WARTHOG", m, m); war_tasks(g, blink); text(stage(g), W - m, m, "right"); text("%d PTS" % g.score, W - m, m + L, "right", 17)
+	text("%3d KM/H" % roundi(H.speed * 3.6), m, B / 2); text("%d M" % roundi(low), W - m, B / 2, "right")
+	if H.hull < 1: text("HULL %d%%" % maxi(0, roundi(H.hull * 100)), m, B - m - L, "left", 20, (RED if blink else Color.WHITE) if H.hull < 0.4 else AMBER)
+	text("THR %d%%" % roundi(H.throttle * 100), m, B - m, "left", 17); text("GUN %d" % roundi(H.rounds), W - m, B - m, "right", 24, RED if H.rounds < 200 else AMBER)
+	if H.sinking() >= 0 and blink: text("PULL UP", cx, B * 0.66, "center", 30, RED)
+	elif H.away: text("TURNING BACK TO THE FIGHT", cx, B * 0.66, "center", 19, AMBER)
+	if g.flight_t < 14: text("ARROWS BANK AND PITCH   W/S THROTTLE   A/D RUDDER   HOLD SPACE FOR THE GUN   C VIEW", cx, B - m, "center", 14)
+	war_notes(g, 0.29 if g.director else 0.2); arrow(cx, m, H.yaw - PI / 2, 10 * k); text("N", cx, m + 24 * k, "center", 15)
 func war(g: Battle) -> void:
 	if g.phase != "fly": return
 	var W := S.x; var H := S.y; var m := 34 * k; var L := 28 * k; var cx := W / 2; var cy := H / 2; var blink := fmod(f.clock, 0.8) < 0.5; var d := g.drone
 	if g.reaper: pod(g, blink); return
+	if g.hog: strafe(g, blink); return
 	if g.video < 0.12 and sin(f.clock * 31) > 0: return
 	targets(g.marks(), g.guide != null); var c := Vector2(cx, cy)
 	if g.cam_mode == "nose": line(c - Vector2(17 * k, 0), c - Vector2(6 * k, 0)); line(c + Vector2(6 * k, 0), c + Vector2(17 * k, 0)); line(c + Vector2(0, 6 * k), c + Vector2(0, 13 * k))

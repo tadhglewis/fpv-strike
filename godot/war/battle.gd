@@ -18,8 +18,9 @@ var unseen := false # nobody on the ground shoots at the player, for looking rou
 var drone: Drone
 var units: Array = []
 var squad: Array = []
-var stock := {"strike": 0, "dropper": 0, "reaper": 0, "freestyle": 0}
+var stock := {"strike": 0, "dropper": 0, "reaper": 0, "warthog": 0, "freestyle": 0}
 var reaper: Reaper = null
+var hog: Warthog = null # while one is flown, `drone` sits where it is, so that everybody on the ground sees and shoots at it
 var bombs: Array[Bomb] = []
 var bombs_left := 0
 var notes: Array = [] # {text, t, bad}
@@ -142,17 +143,18 @@ func _primaries() -> Dictionary:
 	for s in squad:
 		if s.squad.get("primary", false): n += 1; l += 0 if s.out else 1
 	return {"total": n, "left": l}
-func _spare() -> int: return stock.strike + stock.dropper + stock.reaper + stock.freestyle
+func _spare() -> int: return stock.strike + stock.dropper + stock.reaper + stock.warthog + stock.freestyle
 func _rearming() -> float: return rearm / 3
 
 func launch(kind: String) -> void:
 	if stock[kind] <= 0: return
-	type = kind; down = ""; struck = 0; _drop_shots(); reaper = null
+	type = kind; down = ""; struck = 0; _drop_shots(); reaper = null; hog = null
 	if kind == "reaper":
 		var x := 0.0; var z := 0.0; var n := 0
 		for m in marks():
 			if not m.get("friend", false): x += m.p[0]; z += m.p[2]; n += 1
 		reaper = Reaper.new(w, v3(x / n, 0, z / n) if n else v3(0, 0, 0)); drone.reset(Array(reaper.p)); drone.on_ground = false; link = 1; video = 1; jam = 0; flight_t = 0
+	elif kind == "warthog": _scramble()
 	else:
 		if kind == "freestyle": return
 		var h := w.home_at; drone.set_airframe(kind); drone.reset([h[0], h[1] + 0.045 + float(drone.air.get("feet", 0.045)), h[2]], w.heading); w.gather(h[0], h[2])
@@ -163,7 +165,7 @@ func launch(kind: String) -> void:
 	_go("fly")
 func try_arm(c: Object, on := true) -> void:
 	var d := drone
-	if phase != "fly" or reaper: return
+	if phase != "fly" or reaper or hog: return
 	if not on: d.armed = false; return
 	if d.armed or d.crashed: return
 	if not c.centering and c.throttle > 0.08: say("Throttle must be down to arm", true); return
@@ -172,7 +174,7 @@ func try_arm(c: Object, on := true) -> void:
 func fire(bomb := false) -> void:
 	if reaper and phase == "fly": _release("gbu" if bomb else "agm"); return
 	var d := drone
-	if phase != "fly" or d.crashed or bomb: return
+	if phase != "fly" or d.crashed or bomb or hog: return
 	if type == "strike":
 		if d.armed and flight_t > 1: _detonate({})
 		return
@@ -185,6 +187,9 @@ func _release(kind: String) -> void:
 	R.left[kind] -= 1; R.cool = 1.1; var s := Reaper.Shot.new(); s.kind = kind; s.mesh = VehicleModel.thing(w, kind); w.add_child(s.mesh); var v := R.v; s.p = v3(R.p[0], R.p[1] - 1.2, R.p[2]); s.v = v3(v[0], -2, v[2]); s.to = R.lock if R.lock != null and not R.lock.out else null; R.shots.append(s); say("Rifle" if kind == "agm" else "Bomb away"); snd.click()
 	if kind == "agm": snd.hellfire()
 func _drop_shots() -> void:
+	if hog:
+		for s in hog.shells: s.mesh.queue_free()
+		hog.shells = []
 	if reaper == null: return
 	for s in reaper.shots: s.mesh.queue_free()
 	reaper.shots = []
@@ -193,6 +198,64 @@ func leave(text := "Reaper is heading home") -> void:
 	if reaper == null or phase != "fly": return
 	if mission.get("free"): _drop_shots(); _end(true); return
 	review_at = reaper.aim.duplicate(); review_text = text; _drop_shots(); reaper = null; _go("review")
+## The attack aircraft comes in from the side of the pad, already flying, with the enemy ahead of it
+func _scramble() -> void:
+	var x := 0.0; var z := 0.0; var n := 0
+	for m in marks():
+		if not m.get("friend", false): x += m.p[0]; z += m.p[2]; n += 1
+	var to := v3(x / n, 0, z / n) if n else v3(0, 0, 0); var h := w.home_at; var dx := h[0] - to[0]; var dz := h[2] - to[2]; var l := sqrt(dx * dx + dz * dz)
+	if l < 1: dx = 0; dz = 1; l = 1
+	hog = Warthog.new(w, v3(clampf(to[0] + dx / l * 850, -950, 950), 0, clampf(to[2] + dz / l * 850, -950, 950)), to); hog.tally = kills
+	drone.reset(Array(hog.p)); drone.on_ground = false; drone.armed = true; cam_mode = "chase"; link = 1; video = 1; jam = 0; flight_t = 0; lost_t = 0; review_text = ""
+## The end of that flight, one way or another
+func recall(text := "Warthog is heading home") -> void:
+	if hog == null or phase != "fly": return
+	var p := hog.p; review_at = hog.last.duplicate() if hog.last != null and hog.hull > 0 else v3(p[0], w.ground(p[0], p[2]), p[2]); review_text = text; _drop_shots(); hog = null; drone.armed = false; _go("review")
+func _wreck(text: String) -> void: var p := hog.p.duplicate(); hog.hull = 0; say(text, true); blast(p, 9, 9); fx.burn(p[0], w.ground(p[0], p[2]) + 0.5, p[2], 2.5, 0.9, 40); recall(text)
+## Something found it. It takes a good deal more than a drone does.
+func hog_hit(k: float) -> void:
+	var was := hog.hull; hog.hull -= k; fx.spark(hog.p, 6); snd.impact(hog.p, "metal", 3); fx.shake = maxf(fx.shake, minf(0.5, k * 4))
+	if hog.hull <= 0: down = "Warthog shot down"
+	elif was > 0.4 and hog.hull <= 0.4: say("Badly hit. Break off, or it will not get home", true)
+func _fly_hog(dt: float, c: Object) -> void:
+	var H := hog; var d := drone; flight_t += dt; H.update(dt, c); d.p = H.p.duplicate(); d.v = H.v.duplicate(); var q := H.turned(); d.q = PackedFloat64Array([q.x, q.y, q.z, q.w])
+	while H.firing and H.wait <= 0:
+		if H.shells.is_empty() and H.rested > 1.5: H.tally = kills
+		var s := H.shoot(r.next() + r.next() - 1, r.next() + r.next() - 1); s.mesh = WarthogModel.shell(w); w.add_child(s.mesh); _place(s); fx.shake = maxf(fx.shake, 0.12)
+		if H.fired % 2: fx.add(s.p[0], s.p[1], s.p[2], d.v[0] * 0.8, d.v[1] * 0.8, d.v[2] * 0.8, 0.9, 0.3, 1.6, 0.45, 0.45, 0.45, 0.3, 0, 2)
+	for s: Warthog.Shell in H.shells.duplicate():
+		var steps := ceili(dt / 0.008); s.t += dt; var h: Hit = null
+		for i in steps:
+			var a := s.p.duplicate(); Warthog.step(s.p, s.v, dt / steps); h = _trace(a, s.p)
+			if h: break
+		if h: s.p = h.p; _place(s); _burst(s, h)
+		else: _place(s)
+		if h or s.t > 3: H.shells.erase(s); s.mesh.queue_free()
+	if H.rested > 0.6 and H.shells.is_empty() and kills > H.tally: say("%d hit on that pass" % (kills - H.tally)); H.tally = kills
+	if H.rounds < Warthog.LOAD and (mission.get("rearm") or mission.get("practice") or infinite):
+		if H.rested > 2: H.rounds = minf(Warthog.LOAD, H.rounds + 120 * dt)
+	elif H.rounds <= 0 and H.shells.is_empty():
+		H.dry += dt
+		if H.dry > 4: recall("Out of rounds. Warthog is heading home"); return
+	if H.hull < 0.4 and r.next() < dt * 30: fx.add(H.p[0], H.p[1] + 1, H.p[2], 0, 0.5, 0, 2.2, 0.6, 3, 0.05, 0.05, 0.05, 0.6)
+	w.gather(H.p[0], H.p[2]); var hit := w.collide(H.p[0], H.p[1], H.p[2], 2.0)
+	if H.hull <= 0: _wreck(down)
+	elif H.height() < 1.6: _wreck("Flew into the ground")
+	elif hit and hit.what != "wire": _wreck("Flew into a tree" if hit.what == "tree" else "Flew into an obstacle")
+static func _place(s: Warthog.Shell) -> void: s.mesh.position = at(s.p); s.mesh.quaternion = Quaternion(Vector3.FORWARD, at(s.v).normalized())
+## What one shell of the gun is worth against each kind of vehicle. A tank shrugs most of it off in front.
+const BITE := {"tank": 0.11, "apc": 0.2, "carrier": 0.24, "howitzer": 0.22, "heli": 0.34}
+## A round goes off where it lands. Every third one is big enough to knock a hole in a wall.
+func _burst(s: Warthog.Shell, h: Hit) -> void:
+	hog.last = h.p.duplicate()
+	if h.unit: _chip(h.unit, 0.05 if h.unit.def.kind == "tank" and combat.along(h.unit, drone.p) < -0.55 else BITE.get(h.unit.def.kind, 0.34), "by gunfire")
+	blast(h.p, 1.5 if s.heavy else 0.8, 4.2, h.unit, "you", true)
+## Damage that comes in many small bites: only says so when a third of the vehicle has gone
+func _chip(u: Unit, dmg: float, why: String) -> void:
+	if not u.alive: return
+	if u.hp <= dmg: damage(u, 2, why); return
+	combat.hurt(u, "you", drone.p); var was: float = u.hp; u.hp -= dmg
+	if floorf(was * 3) != floorf(u.hp * 3): review_text = "%s damaged %s" % [u.name, why]; say(review_text, true); fx.burn(u.pos[0], u.pos[1] + 1.8, u.pos[2], 0.5, 0, 25, u.group)
 ## Tracers climbing towards the aircraft and shells falling on the village. Neither does any harm.
 func _chaos(dt: float) -> void:
 	var R := reaper; var z: Variant = mission.get("shelling")
@@ -323,6 +386,7 @@ func _fell(s: Soldier, p: PackedFloat64Array, push: float, dead := true, by := "
 	else: score += 40; kills += 1
 ## Flak, or a heavy machine gun, found the drone, miss metres off
 func flak_hit(miss: float, gun := false) -> void:
+	if hog: hog_hit(0.05 if gun else 0.13); return
 	var d := drone; var i := int(r.next() * d.n); var hurt := struck > 0; struck += 1; fx.spark(d.p, 12); snd.impact(d.p, "metal", 3) # the first hit always leaves something to fly on with
 	if hurt and (miss < 0.2 or r.next() < 0.4): d.crashed = true; d.armed = false; down = "Shot down by a machine gun" if gun else "Shot down by flak"; say(down, true); return
 	d.eff[i] *= 0.6 + r.next() * 0.2; d.w[0] += (r.next() - 0.5) * 9; d.w[2] += (r.next() - 0.5) * 9; say("%s hit. Motor losing thrust" % ("Machine gun" if gun else "Flak"), true)
@@ -351,11 +415,15 @@ func _under(p: PackedFloat64Array, wide: float, within: Callable, by: String) ->
 	if k: say("%d under the rubble" % k)
 ## For replays: told where and how big, just before something of the player's goes off
 var on_blast := Callable()
-func blast(p: PackedFloat64Array, size: float, lethal: float, direct: Unit = null, by := "you") -> void:
+## light: a round from the nose gun, many of them a second, so with less smoke and fuss about each
+func blast(p: PackedFloat64Array, size: float, lethal: float, direct: Unit = null, by := "you", light := false) -> void:
 	if by == "you" and on_blast.is_valid(): on_blast.call(p, size)
-	var g := w.ground(p[0], p[2]); fx.explode(p, size, p[1] - g < 2.5); snd.explosion(p, size); combat.noise(p, 90 + size * 22)
+	var g := w.ground(p[0], p[2])
+	if light: fx.burst(p, p[1] - g < 1.2, direct != null); snd.explosion(p, size * 1.6, -0.55 * ear(p)) # heard nearer than it is, or a pass would be silent from the cockpit
+	else: fx.explode(p, size, p[1] - g < 2.5); snd.explosion(p, size)
+	combat.noise(p, 90 + size * 22)
 	if by == "you": combat.shake(p, lethal * 2.4, 0.7, by)
-	if p[1] - g < 2: w.add_scorch(p[0], p[2], 1.3 + sqrt(size) * 1.1)
+	if p[1] - g < 2 and (not light or size > 1): w.add_scorch(p[0], p[2], 1.3 + sqrt(size) * 1.1)
 	fx.shake = maxf(fx.shake, minf(1, size * 3 / (ear(p) + 4))); var p5 := v3(p[0], p[1] + 0.5, p[2]); var p3 := v3(p[0], p[1] + 0.3, p[2])
 	for s in squad.duplicate():
 		if not s.alive or time - s.born < 1.2: continue
@@ -369,9 +437,10 @@ func blast(p: PackedFloat64Array, size: float, lethal: float, direct: Unit = nul
 		var d := maxf(0, dist3(p, u.centre) - u.model.radius * 0.8); var k: String = u.def.kind; var heavy := lethal >= 30; var reach := lethal if heavy else lethal * 0.45; var soft := 1.2 if heavy else 0.12 if k == "tank" else 0.3 if k == "apc" else 0.45 if k == "carrier" else 1.0
 		if d < reach:
 			var h := soft * (1 - pow(d / reach, 4 if heavy else 1)) * minf(1.6, size / 2.2)
-			if h > 0.12: damage(u, h if by == "you" else h * 0.3, "by the blast", by, p)
+			if h > 0.12 and light: _chip(u, h * 0.7, "by gunfire")
+			elif h > 0.12: damage(u, h if by == "you" else h * 0.3, "by the blast", by, p)
 	var D := drone; var dd := dist3(p, D.p)
-	if phase == "fly" and reaper == null and by != "ours" and dd < lethal * 1.2:
+	if phase == "fly" and reaper == null and hog == null and by != "ours" and dd < lethal * 1.2:
 		var k := (1 - dd / (lethal * 1.2)) * 9
 		for i in 3: D.v[i] += (D.p[i] - p[i]) / (dd if dd > 0 else 1.0) * k
 		D.w[0] += (r.next() - 0.5) * k * 2; D.w[2] += (r.next() - 0.5) * k * 2
@@ -390,6 +459,7 @@ func shoot_at(s: Soldier) -> void:
 	var d := drone; var a: PackedFloat64Array = s.muzzle(); var D := dist3(a, d.p); var sp := d.speed(); var e := 0.012 + sp * 0.0016; var dir := v3((d.p[0] - a[0]) / D + (r.next() - 0.5) * e * 2, (d.p[1] - a[1]) / D + (r.next() - 0.5) * e * 2, (d.p[2] - a[2]) / D + (r.next() - 0.5) * e * 2); fx.flash(a, dir, 0.7); fx.tracer(a, dir, D * 1.6); snd.gunfire(a, "mg" if s.kit.type == "gunner" else "rifle")
 	if D < 60 and r.next() < 0.4: snd.near_miss(d.p, 1 + r.next() * 3)
 	if r.next() < 0.034 / (1 + (D / 32) ** 2) / (1 + (sp / 9) ** 2):
+		if hog: hog_hit(0.02); return
 		var i := int(r.next() * d.n); d.eff[i] *= 0.55 + r.next() * 0.3; fx.spark(d.p); say("Hit by small arms. Motor losing thrust", true); snd.click()
 		if r.next() < 0.2: d.crashed = true; d.armed = false; down = "Shot down by small arms"
 
@@ -402,6 +472,7 @@ func update(dt: float, c: Object, cam: Vector3) -> void:
 	else: snd.listen(d.p, "air" if phase == "fly" else "ground")
 	_chaos(dt)
 	if phase == "fly" and reaper: _fly_reaper(dt, c)
+	elif phase == "fly" and hog: _fly_hog(dt, c)
 	elif phase == "fly": _airborne(dt, c)
 	elif guide: guide.after(dt)
 	elif phase == "lost" and phase_t > 0.75: _go("review")
@@ -536,8 +607,8 @@ func _check_end(force := false) -> bool:
 		if not force and (after or units.any(func(u: Unit) -> bool: return u.falling)): return false
 		if D.state and not force and _watching(D.state == "win", D.why): return false
 		if D.state: _end(D.state == "win", D.why); return true
-		if phase != "fly" and spare <= 0 and bombs.is_empty():
-			if D.resupply(): return false
+		if phase != "fly" and spare - int(stock.warthog) <= 0 and bombs.is_empty():
+			if D.resupply() or stock.warthog > 0: return false
 			_end(D.safe, "" if D.safe else "You are out of drones."); return true
 		return false
 	var p := primaries
@@ -551,7 +622,7 @@ func _check_end(force := false) -> bool:
 	if phase != "fly" and spare <= 0 and bombs.is_empty(): _end(false); return true
 	return false
 func _end(win: bool, reason := "", more := {}) -> void:
-	var left := spare; var p := primaries; var won: Variant = director.won if director else mission.get("won"); result = {"win": win, "score": score + (left * 150 if win and not mission.get("practice") else 0), "time": clock, "used": used, "kills": kills, "text": (won if won != null else "Every objective is down.") if win else reason if reason else "%d of %d targets are still standing." % [p.left, p.total] if p.left else ""}
+	var left := spare - int(stock.warthog); var p := primaries; var won: Variant = director.won if director else mission.get("won"); result = {"win": win, "score": score + (left * 150 if win and not mission.get("practice") else 0), "time": clock, "used": used, "kills": kills, "text": (won if won != null else "Every objective is down.") if win else reason if reason else "%d of %d targets are still standing." % [p.left, p.total] if p.left else ""}
 	result.merge(more, true); drone.armed = false; _go("over")
 func dispose() -> void:
 	if lights: lights.queue_free()

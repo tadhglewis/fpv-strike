@@ -91,7 +91,7 @@ func _enter(n: int) -> void:
 	for x in s.get("go", []):
 		for u in units(x): u.held = false
 	if s.has("grant"):
-		for k in ["strike", "dropper", "reaper"]: g.stock[k] += int(s.grant.get(k, 0))
+		for k in ["strike", "dropper", "reaper", "warthog"]: g.stock[k] += int(s.grant.get(k, 0))
 	for x in s.get("move", []):
 		for u in units(x):
 			if not u.out: _relocate(u)

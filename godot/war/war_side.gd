@@ -16,6 +16,7 @@ func _init(game: Flight, m: Dictionary, guide := Callable()) -> void:
 	f = game; var w := f.w; snd = f.snd if f.snd else Quiet.new()
 	VehicleModel.load_all(w)
 	for t in ["strike", "dropper"]: var c := Craft.new(); w.add_child(c); c.build(w, t); c.visible = false; craft[t] = c
+	if m.drones.get("warthog", 0) > 0 or m.get("stages", []).any(func(s: Dictionary) -> bool: return s.get("grant", {}).get("warthog", 0) > 0): var c := WarthogModel.new(); w.add_child(c); c.build(w, "warthog"); c.visible = false; craft.warthog = c
 	plane = ReaperModel.make(w); plane.visible = false; w.add_child(plane)
 	rig = Node3D.new(); f.post.cam.add_child(rig); w.pieces(w.d.nose, rig); rig.visible = false
 	for n in rig.get_children():
@@ -41,6 +42,10 @@ func key(k: int) -> void:
 					KEY_M: g.reaper.thermal = not g.reaper.thermal
 					KEY_C: g.reaper.chase = not g.reaper.chase
 					KEY_R: g.leave()
+			elif g.hog:
+				match k:
+					KEY_C: turn_camera()
+					KEY_R: g.recall()
 			else:
 				match k:
 					KEY_ENTER, KEY_KP_ENTER:
@@ -51,10 +56,14 @@ func key(k: int) -> void:
 					KEY_R:
 						g.drone.crashed = true
 						if g.type != "strike": g.drone.armed = false
-func turn_camera() -> void: g.cam_mode = "belly" if g.cam_mode == "nose" else "nose"
+func turn_camera() -> void: g.cam_mode = ("chase" if g.cam_mode == "nose" else "nose") if g.hog else "belly" if g.cam_mode == "nose" else "nose"
 func launch(t: String) -> void:
 	if g.phase != "pick": return
-	f.mode_set = false; g.launch(t)
+	f.mode_set = false; _squeeze = false; g.launch(t)
+	if g.hog: _chase = _behind(g.hog)
+var _squeeze := false # the gun's button on a radio or gamepad
+var _chase := Quaternion.IDENTITY # the camera behind the attack aircraft swings round after it
+static func _behind(H: Warthog) -> Quaternion: return Quaternion.from_euler(Vector3(H.pitch * 0.9, H.yaw, H.bank * 0.35))
 
 func drive() -> void:
 	if g.phase != "fly": return
@@ -72,6 +81,13 @@ func drive() -> void:
 				"camera":
 					if e.on or not e.momentary: R.chase = not R.chase
 		return
+	if g.hog:
+		for e: Dictionary in c.events:
+			match e.name:
+				"fire": _squeeze = e.on
+				"camera":
+					if e.on or not e.momentary: turn_camera()
+		g.hog.trigger = (_squeeze or c._down(KEY_SPACE)) and g.flight_t > 0.5; return
 	if g.guide: f.mode = "assist"; g.guide.drive(c, c.arm_switch); return
 	for e: Dictionary in c.events:
 		match e.name:
@@ -111,6 +127,10 @@ func shoot(dt: float) -> Dictionary:
 		if R.chase:
 			plane.show_at(R.p, R.yaw, R.bank, R.aim, R.left, dt); var s := sin(R.yaw); var c := cos(R.yaw); cam.look_at_from_position(Vector3(R.p[0] + s * 17 + c * 7, R.p[1] + 4.5, R.p[2] + c * 17 - s * 7), Vector3(R.p[0] - s * 6, R.p[1] - 1, R.p[2] - c * 6)); fov = 58
 		else: cam.look_at_from_position(Vector3(R.p[0], R.p[1] - 1.5, R.p[2]), v(R.aim)); fov = R.fov; w.focus = {"at": R.aim, "m": maxf(1, 0.6 / tan(deg_to_rad(R.fov) / 2))}
+	elif g.hog and g.phase == "fly":
+		var H := g.hog; var m: WarthogModel = craft.warthog; var p := v(H.p); m.show_at(H, dt); o.lens = 0.0; near = 0.3; _chase = _chase.slerp(_behind(H), 1 - exp(-dt * 3.5))
+		if g.cam_mode == "nose": m.visible = false; cam.global_transform = Transform3D(Basis(H.turned()), p + H.turned() * Vector3(0, 0.9, -6.5)); fov = 66
+		else: var at := p + _chase * Vector3(0, 4.6, 20); at.y = maxf(at.y, w.ground(at.x, at.z) + 1.5); cam.global_transform = Transform3D(Basis(_chase) * Basis(Vector3.RIGHT, -0.05), at); fov = 60
 	elif up:
 		var d := g.drone; var p := v(d.p); var q := Quaternion(d.q[0], d.q[1], d.q[2], d.q[3]); fov = f.settings.fov; o.lens = 0.16; var hi := 0.0; var lo := 1e9; var eff := 1.0
 		for i in d.om.size(): hi = maxf(hi, d.om[i]); lo = minf(lo, d.om[i])
@@ -123,10 +143,12 @@ func shoot(dt: float) -> Dictionary:
 		if g.phase == "lost": o.dead = 1.0
 		elif d.crashed: o.dead = minf(1, g.phase_t)
 	else:
-		var h := w.home(); var t := h; var r := 1.75; var y := 0.72; var a := 0.5 + sin(clock * 0.1) * 0.35; var big := g.phase == "pick" and pick == "reaper"
-		if big: plane.show_at(PackedFloat64Array([h.x, h.y + ReaperModel.STAND, h.z - 4]), 0.5, 0, null, {"agm": 8, "gbu": 2}, 0)
+		var h := w.home(); var t := h; var r := 1.75; var y := 0.72; var a := 0.5 + sin(clock * 0.1) * 0.35; var hog := g.phase == "pick" and pick == "warthog"; var big := g.phase == "pick" and pick == "reaper"
+		if hog: var m: WarthogModel = craft.warthog; m.visible = true; m.park(true); m.transform = Transform3D(Basis(Vector3.UP, 0.5), h + Vector3(0, WarthogModel.STAND, -4))
+		elif big: plane.show_at(PackedFloat64Array([h.x, h.y + ReaperModel.STAND, h.z - 4]), 0.5, 0, null, {"agm": 8, "gbu": 2}, 0)
 		elif g.phase == "pick": _park(h)
 		if g.phase == "review": t = v(g.review_at); r = 24 + g.phase_t * 1.5; y = 10; a = g.review_at[0] + g.phase_t * 0.12
+		elif hog: t = h + Vector3(0, 2.2, -4); r = 17.5; y = 2.2; a = 2.9 + sin(clock * 0.1) * 0.35
 		elif big: t = h + Vector3(0, 1.6, -4); r = 13.5; y = 2.4; a = 2.7 + sin(clock * 0.1) * 0.35
 		var at := Vector3(t.x + sin(a) * r, 0, t.z + cos(a) * r); at.y = maxf(t.y + y, w.ground(at.x, at.z) + (0.5 if g.phase == "pick" else 2.0)); cam.look_at_from_position(at, t - Vector3(0, 0.34 if g.phase != "review" else 0.0, 0))
 	if f.replays.on: fov = f.replays.shoot(cam); near = 0.05; o.merge({"jello": 0.0, "lens": 0.0, "sig": 1.0, "dead": 0.0, "style": 2.0}, true); rig.visible = false; w.focus = null
