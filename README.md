@@ -8,7 +8,7 @@ A drone simulator and a full campaign, in your browser. Nothing to install.
 
 ![A strike drone chasing a tank down a country road at sunset, a back flip over a rusty shed, a dropper bombing a fuel truck in a convoy, a chase through city streets, a building being blown open and a tower block collapsing](docs/media/hero.avif)
 
-**7 lessons · 8 race courses · 29 missions · 3 drones and a Reaper**<br>
+**7 lessons · 8 race courses · 29 missions · 3 drones, a Reaper and a Warthog**<br>
 Fly with your own EdgeTX or ELRS radio, a gamepad or the keyboard
 
 </div>
@@ -90,7 +90,9 @@ Wrecking a house costs you points, not the mission, so keep flying.
 | ![The strike drone skimming a field with its warhead slung underneath](docs/media/drone-strike.avif) | ![The dropper hovering as it releases its bombs](docs/media/drone-dropper.avif) | ![The Reaper firing Hellfires high over farmland](docs/media/drone-reaper.avif) |
 | Fast and one-way. **You are the missile.** | Heavy and steady. Six bombs, then home to rearm. | Hellfires, guided bombs and a thermal camera. |
 
-The fourth is a freestyle quad, for lessons, racing and tricks.
+The **Warthog** is a heavy attack jet that you fly by hand in the open country round Borova. It leans slowly into its turns, so line up early, dive, and strafe with the explosive rounds of its nose gun.
+
+The last is a freestyle quad, for lessons, racing and tricks.
 
 ## Everything comes down
 
@@ -117,18 +119,18 @@ Buildings break where you hit them and fall when nothing holds them up. For pure
 <details>
 <summary><b>Keyboard</b></summary>
 
-| Key | FPV drones | Reaper |
-| --- | --- | --- |
-| W / S | Throttle | Zoom |
-| A / D | Yaw | Bank |
-| Arrow keys | Pitch and roll | Aim the camera |
-| Enter | Arm / disarm | |
-| Space | Detonate / drop | Fire a Hellfire |
-| B | | Drop a guided bomb |
-| M | Flight mode | Thermal view |
-| C | Change camera | See the aircraft |
-| R | Reset | Leave the Reaper |
-| V | Watch a replay, after you land or lose the drone | Watch a replay, after you leave |
+| Key | FPV drones | Reaper | Warthog |
+| --- | --- | --- | --- |
+| W / S | Throttle | Zoom | Throttle |
+| A / D | Yaw | Bank | Rudder |
+| Arrow keys | Pitch and roll | Aim the camera | Dive, climb and bank |
+| Enter | Arm / disarm | | |
+| Space | Detonate / drop | Fire a Hellfire | Hold to fire the gun |
+| B | | Drop a guided bomb | |
+| M | Flight mode | Thermal view | |
+| C | Change camera | See the aircraft | Outside or nose view |
+| R | Reset | Leave the Reaper | Send it home |
+| V | Watch a replay, after you land or lose the drone | Watch a replay, after you leave | Watch a replay, after you leave |
 
 The Reaper flies itself. Let go of the arrows near a target and the camera locks on.
 

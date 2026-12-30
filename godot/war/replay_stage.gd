@@ -10,9 +10,9 @@ const SHOTS := 3
 const CAST := 35
 const FLYING := CAST - SHOTS
 const STRIDE := 1024
-const TYPES := ["strike", "dropper", "freestyle"]
+const TYPES := ["strike", "dropper", "freestyle", "warthog"]
 const BUSY := ["", "wave", "work", "crawl"]
-enum K {explode = 1, dust, mud, rubble, trail, spark, tracer, flash, kick, gun, backblast, puff, cloud}
+enum K {explode = 1, dust, mud, rubble, trail, spark, tracer, flash, kick, gun, backblast, puff, cloud, burst}
 const NONE := Transform3D(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO)
 static func away(a: PackedFloat64Array, p: Vector3) -> float: var x := a[0] - p.x; var y := a[1] - p.y; var z := a[2] - p.z; return sqrt(x * x + y * y + z * z)
 static func at3(p: Variant) -> Vector3: return Vector3(p[0], p[1], p[2])
@@ -32,6 +32,7 @@ class Fx extends Effects:
 	func tracer(a: Variant, d: Variant, dist: float, ours := false, k := 1.0) -> void: _mark(K.tracer, ReplayStage.at3(a), ReplayStage.at3(d), Vector3(dist, k if ours else -k, 0)); super(a, d, dist, ours, k)
 	func flash(a: Variant, d: Variant, k: float) -> void: _mark(K.flash, ReplayStage.at3(a), ReplayStage.at3(d), Vector3(k, 0, 0)); super(a, d, k)
 	func kick(x: float, y: float, z: float, k: float) -> void: _mark(K.kick, Vector3(x, y, z), Vector3(k, 0, 0)); super(x, y, z, k)
+	func burst(p: Variant, on_ground := true, metal := false) -> void: _mark(K.burst, ReplayStage.at3(p), Vector3(1 if on_ground else 0, 1 if metal else 0, 0)); super(p, on_ground, metal)
 	func cloud(p: Variant, v: Variant, k: float) -> void: _mark(K.cloud, ReplayStage.at3(p), ReplayStage.at3(v), Vector3(k, 0, 0)); super(p, v, k)
 	func gun(a: Variant, d: Variant) -> void: _mark(K.gun, ReplayStage.at3(a), ReplayStage.at3(d)); _deep += 1; super(a, d); _deep -= 1
 	func backblast(a: Variant, yaw: float, k := 1.0) -> void: _mark(K.backblast, ReplayStage.at3(a), Vector3(yaw, k, 0)); super(a, yaw, k)
@@ -58,6 +59,7 @@ class Fx extends Effects:
 			K.backblast: backblast(p, d.x, d.y)
 			K.puff: puff(p, d.x)
 			K.cloud: cloud(p, d, e.x)
+			K.burst: burst(p, d.x > 0, d.y > 0)
 
 ## What a camera must keep out of: ground, buildings as they stood at the time, trees and vehicles
 class Walls extends Replay.Solid:
@@ -301,6 +303,8 @@ func _chunk(c: Destruction.Chunk, t: float) -> void:
 ## Everybody and everything on the war side
 func _cast(g: Battle, t: float, R: Reaper) -> void:
 	for b in g.bombs: if b.mesh: _lane(b.mesh, t, true)
+	if g.hog:
+		for s in g.hog.shells: _lane(s.mesh, t, true)
 	if R:
 		for s in R.shots: _lane(s.mesh, t, true)
 	for s: Object in g.combat.rounds:
@@ -363,7 +367,7 @@ func _struck(p: PackedFloat64Array, size: float) -> void:
 			var o: Flown = _who[SHOTS + i]
 			if o == null or not _mine[i] or t - _seen_at[i] > 0.12: continue
 			var q := o.real.position if is_instance_valid(o.real) else tape.P[SHOTS + i]; var d := away(p, q)
-			if d < r: r = d; by = SHOTS + i; how = "shot" if g.reaper else "drop"; far = away(p, _from[i])
+			if d < r: r = d; by = SHOTS + i; how = "shot" if g.reaper or g.hog else "drop"; far = away(p, _from[i])
 		if by > 0: _seen_at[by - SHOTS] = minf(_seen_at[by - SHOTS], t - 0.2)
 	var m := _near(p[0], p[1], p[2], 30)
 	if m and t - m.hit.t < 1.5: m.hit.size = maxf(m.hit.size, size); return

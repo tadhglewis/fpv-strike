@@ -64,6 +64,18 @@ func beep(f: float, len_: float) -> AudioStreamWAV:
 	var d := PackedFloat32Array(); d.resize(int((len_ + 0.03) * RATE)); var hz := f * 0.75; var hold := maxf(0.007, len_ - 0.02)
 	for i in d.size(): var t := float(i) / RATE; d[i] = asin(sin(TAU * hz * t)) * 2 / PI * (t / 0.006 if t < 0.006 else 1.0 if t < hold else maxf(0.0, 1.0 - (t - hold) / (len_ + 0.02 - hold)))
 	var s := pcm(d); beeps[key] = s; return s
+## The nose gun: 65 rounds a second run together into one tearing growl. It goes round after 26 of them.
+static func gun() -> AudioStreamWAV:
+	const EACH := 678; const LONG := EACH * 26; var d := PackedFloat32Array(); d.resize(LONG); var r := Rand.Rng.new(30); var low := 0.0; var peak := 0.01
+	for turn in 2: # the second time round, the end runs on into the beginning
+		var hard := 1.0
+		for i in LONG:
+			var k := i % EACH
+			if k == 0: hard = 0.75 + 0.25 * sin(i / EACH * 2.4)
+			var t := float(k) / RATE; low += ((r.next() * 2 - 1) * exp(-t * 130) * 1.6 * hard - low) * 0.32; d[i] = low + sin(TAU * 130 * t) * exp(-t * 60) * 0.5 * hard
+	for x in d: peak = maxf(peak, absf(x))
+	for i in LONG: d[i] /= peak
+	return pcm(d, true)
 ## One turn of a motor, from the strength of each multiple of its speed. TURN samples a turn; `peak` is what it was divided by to fit.
 const TURN := 512
 static func wave(ranks: Dictionary) -> Array:

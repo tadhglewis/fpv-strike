@@ -43,6 +43,8 @@ var view := "ground"
 var paused := false
 var leaves := 0.3
 var agl := 0.0
+var jet := 0.0 # how hard the engines of the attack aircraft work, 0 to 1
+var brrt := false # its gun is firing
 var _where := PackedFloat64Array([0, 0, 0])
 var _from := "ground"
 var _cam := Vector3.ZERO
@@ -134,6 +136,8 @@ func update(d: Object, noise := 0.0, remote := false) -> void:
 			v.pan = b.x; v.behind = b.y
 			if v.channel: v.channel.turn.to = b.x; v.channel.cutoff.to = v.top * (1 - 0.45 * b.y)
 	_level("static", "Link", clampf(noise, 0, 1) * 0.085 + (0.008 if station and d else 0.0), 0.03); _level("turboprop", "Link", (0.12 if view == "chase" else 0.022) if station and d and not paused else 0.0, 0.3); _backdrop(dt, d, station)
+	if jet > 0 and not bank.takes.has("brrt"): bank.takes["brrt"] = [SoundBank.gun()]
+	var on := jet if not paused else 0.0; _level("turbine", "Link", on * (0.2 if view == "chase" else 0.13), 0.4); _level("wind", "Link", on * 0.16, 0.4); _level("brrt", "Link", (0.55 if view == "chase" else 0.7) if brrt and not paused else 0.0, 0.025)
 func _level(key: String, on: String, v: float, k: float) -> void:
 	var b: Bed = beds.get(key)
 	if b == null:

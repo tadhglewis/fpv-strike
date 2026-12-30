@@ -40,6 +40,7 @@ func stop_voice(..._a: Array) -> void: pass
 # ---- effects
 func add(..._a: Array) -> void: pass
 func explode(..._a: Array) -> void: pass
+func burst(..._a: Array) -> void: pass
 func dust(..._a: Array) -> void: pass
 func mud(..._a: Array) -> void: pass
 func rubble(..._a: Array) -> void: pass

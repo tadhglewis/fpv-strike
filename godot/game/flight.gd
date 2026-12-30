@@ -98,9 +98,10 @@ func _sound_told(kind: String, what: Variant) -> void:
 ## What there is to hear this frame, once the camera has moved
 func _hear() -> void:
 	var d: Drone = war.g.drone if war else self.d; var up := (phase == "fly" or war != null and war.g.phase in ["fly", "lost"]) and d != null and not replays.on; var p := post.cam.global_position; var R: Object = war.g.reaper if war else null; var view_ := "ground"
-	if up: view_ = ("chase" if R.chase else "station") if R else "chase" if (war == null and view == "belly") else "onboard"
+	var H: Warthog = war.g.hog if war else null
+	if up: view_ = ("chase" if R.chase else "station") if R else ("chase" if war.g.cam_mode == "chase" else "onboard") if H else "chase" if (war == null and view == "belly") else "onboard"
 	if war == null and d: snd.listen(d.p, "air" if up else "ground")
-	snd.hear(post.cam.global_transform, view_, paused, p.y - w.height(p.x, p.z), 0.25 + 0.75 * foliage(p.x, p.y, p.z)); var on := up and not paused and (war == null or war.g.phase == "fly"); var lost := war != null and war.g.phase == "lost"; var v: float = war.g.video if war else video; snd.update(d if on else null, 1.0 - v if on else 1.0 if lost else 0.0, R != null)
+	snd.hear(post.cam.global_transform, view_, paused, p.y - w.height(p.x, p.z), 0.25 + 0.75 * foliage(p.x, p.y, p.z)); var on := up and not paused and (war == null or war.g.phase == "fly"); var lost := war != null and war.g.phase == "lost"; var v: float = war.g.video if war else video; snd.jet = 0.6 + 0.4 * H.throttle if on and H else 0.0; snd.brrt = on and H != null and H.firing; snd.update(d if on and not H else null, 1.0 - v if on else 1.0 if lost else 0.0, R != null)
 	if on and d.armed and (d.vbat / float(d.air.cells) < 3.4 or (war.g.link if war else link) < 0.4): snd.warn(Time.get_ticks_msec() / 1000.0, 0.7)
 func fit() -> void:
 	if post == null: return

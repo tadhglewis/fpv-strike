@@ -1,5 +1,6 @@
 class_name Sheets
 ## The smaller sheets of the menu: controls, radio setup, settings, look around, pause, choosing a drone, and how a flight went.
+const FLEET := ["strike", "dropper", "reaper", "warthog"] # in the order of their keys, 1 to 4
 var m: Menu
 var f: Flight
 var last := {} # the results as last shown
@@ -22,7 +23,8 @@ func controls(back: Callable) -> void:
 	var fly := _keys("Fly", [["R", "Back to the last gate or pad"], ["T", "Start over"], ["C", "View from behind"]], "Assist holds height. Angle levels itself. Acro does what your sticks do and nothing else, and it is the one for flips.")
 	var fight := _keys("War", [["Space", "Detonate, or drop"], ["C", "Nose or belly camera"], ["R", "Give up this drone"]], "Strike drones go off on contact. Tanks are weak on the roof, the engine deck and square in the side.")
 	var reaper := _keys("Reaper", [["Arrows", "Aim"], ["W S", "Zoom"], ["A D", "Bank"], ["Space", "Hellfire"], ["B", "Guided bomb"], ["M", "Thermal"], ["C", "Outside view"], ["R", "Send it home"]])
-	m.sheet("controls", [Kit.big("Controls", 34), Kit.words("With a radio, the sticks fly and your switches arm, release and change mode. The keyboard always works."), Kit.row(36, [Kit.grow(Kit.col(24, [every, fight])), reaper] if war else [every, fly]), Kit.row(10, [Kit.button("Back", back, "Go")])], 860)
+	var hog := _keys("Warthog", [["↑ ↓", "Dive and climb"], ["← →", "Bank"], ["A D", "Rudder"], ["W S", "Throttle"], ["Space", "Hold for the gun"], ["C", "Outside or nose"], ["R", "Send it home"]])
+	m.sheet("controls", [Kit.big("Controls", 34), Kit.words("With a radio, the sticks fly and your switches arm, release and change mode. The keyboard always works."), Kit.row(36, [Kit.grow(Kit.col(24, [every, fight])), Kit.grow(Kit.col(24, [reaper, hog]))] if war else [every, fly]), Kit.row(10, [Kit.button("Back", back, "Go")])], 860)
 func _radio_line() -> Control:
 	var p := f.c.pad(); var c := f.c.config(p)
 	if p.is_empty(): return Kit.words("No radio found. Connect it by USB or Bluetooth joystick, then move a stick or flip a switch. You can fly with the keyboard meanwhile.", 15, Kit.DIM)
@@ -94,8 +96,8 @@ func sights(back: Callable) -> void:
 	var name_ := Kit.words(m.d.skies[_tour_sky], 15, Kit.DIM); var g := Kit.grid(2, 10, 10); var first: Control = null
 	for s: Dictionary in m.d.sights: var t := Tap.make(Kit.flat(Kit.CLEAR, Kit.LINE, 1, Vector2(14, 12)), Kit.flat(Kit.CLEAR, Kit.TEXT, 1, Vector2(14, 12)), Kit.flat(Kit.CLEAR), Kit.col(4, [Kit.bold(s.name), Kit.words(s.text, 13, Kit.DIM)]), func(_k: bool) -> void: m.look(s, _tour_sky)); Kit.grow(t); g.add_child(t); first = first if first else t
 	m.sheet("sights", [Kit.big("Look around", 34), Kit.words("No mission, and nobody shoots. Fly anywhere.", 15, Kit.DIM), m.skies(func() -> String: return _tour_sky, func(k: String) -> void: _tour_sky = k; name_.text = m.d.skies[k]), name_, g, Kit.row(10, [Kit.button("Back", back)])], 720, 14, first)
-func fleet() -> Array: return ["strike", "dropper", "reaper"].filter(func(t: String) -> bool: return f.war.g.stock.get(t, 0) > 0 or f.mission.drones.get(t, 0) > 0)
-func able() -> Array: return ["strike", "dropper", "reaper"].filter(func(t: String) -> bool: return f.war.g.stock.get(t, 0) > 0)
+func fleet() -> Array: return FLEET.filter(func(t: String) -> bool: return f.war.g.stock.get(t, 0) > 0 or f.mission.drones.get(t, 0) > 0)
+func able() -> Array: return FLEET.filter(func(t: String) -> bool: return f.war.g.stock.get(t, 0) > 0)
 func _low(name_: String, kids: Array, width: float, first: Control = null) -> void:
 	var p := Kit.box(Kit.flat(Kit.PANEL, Kit.CLEAR, 0, Vector2(22, 20), 4), Kit.col(14, kids)); p.custom_minimum_size.x = minf(width, m.root_size().x - 24); p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, int(m.root_size().y * 0.05)); p.grow_horizontal = Control.GROW_DIRECTION_BOTH; p.grow_vertical = Control.GROW_DIRECTION_BEGIN; m.show_(name_, p, first)
 func pick() -> void:
@@ -116,7 +118,7 @@ func pick() -> void:
 		if on: first = b
 	var go := Kit.button("Launch", func() -> void: f.war.launch(f.war.pick), "Go"); Kit.grow(go); var kids := [Kit.row(24, [Kit.grow(Kit.col(8, [Kit.big(q.name, 34), goals])), said]), pair, Kit.row(10, [go, Kit.button("Leave", m.leave)])]
 	if not f.c.pad().is_empty() and not f.c.use_keyboard: kids.append(Kit.words("On the radio: roll to choose, hold pitch forward to launch.", 15, Kit.DIM))
-	_low("pick", kids, 940, first); var seen: int = D.version if D else 0; m.live = _pick_live.bind(seen)
+	_low("pick", kids, 1160 if kinds.size() > 3 else 940, first); var seen: int = D.version if D else 0; m.live = _pick_live.bind(seen)
 func _take(_k: bool, t: String) -> void:
 	if f.war.pick == t: f.war.launch(t)
 	else: f.war.pick = t; pick()
@@ -136,7 +138,7 @@ func review() -> void:
 # ---- how it went
 func _outcome(r: Dictionary) -> Dictionary:
 	if f.war == null: return {"win": r.win, "score": r.score, "time": r.time, "used": 0, "lost": 0, "left": 1}
-	var g := f.war.g; var dead := g.units.filter(func(u: Unit) -> bool: return Battle.friend(u.def) and WarSide.lost(u)).size() + g.squad.filter(func(s: Soldier) -> bool: return Battle.friend(s.squad) and not s.alive).size(); var o := {"win": r.win, "score": r.score, "time": r.time, "used": r.used, "lost": dead, "left": g.spare, "homes": g.director.homes.hit if g.director else 0}
+	var g := f.war.g; var dead := g.units.filter(func(u: Unit) -> bool: return Battle.friend(u.def) and WarSide.lost(u)).size() + g.squad.filter(func(s: Soldier) -> bool: return Battle.friend(s.squad) and not s.alive).size(); var o := {"win": r.win, "score": r.score, "time": r.time, "used": r.used, "lost": dead, "left": g.spare - int(g.stock.warthog), "homes": g.director.homes.hit if g.director else 0}
 	if f.mission.has("free"): o.merge({"early": g.director == null or g.director.state != "win", "burst": g.burst, "fell": g.felled})
 	return o
 func _count(r: Dictionary) -> void:

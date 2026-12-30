@@ -1304,7 +1304,7 @@ func _burst_puffs(dt: float) -> void:
 				if _r.next() < 0.3: g.fx.puff(q.at, 0.45)
 				if m < 9: g.snd.flak_burst(q.at)
 			elif m < 5: g.snd.near_miss(d.p, m)
-			if g.reaper or d.crashed or m > flak_reach(shell, _jink) or now - _flak_t < 0.25: continue
+			if g.reaper or d.crashed or m > flak_reach(shell, _jink) * (5.0 if g.get("hog") else 1.0) or now - _flak_t < 0.25: continue
 			_flak_t = now; g.flak_hit(m, not shell)
 		elif g.reaper:
 			if q.kind == "show": g.fx.puff(q.at, 3.4); g.snd.flak_burst(q.at, true)

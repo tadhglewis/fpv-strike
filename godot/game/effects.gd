@@ -69,6 +69,17 @@ func explode(p: Variant, size: float, on_ground := true) -> void:
 	for i in ceili(minf(16, 5 * S)):
 		var d := Debris.new(); d.m = w.show_mesh(chunk, chunk_mat, Transform3D(Basis().scaled(Vector3.ONE * (0.25 + r() * 0.6 * S)), Vector3(x, y + 0.4, z)), self); var v := (7 + r() * 13) * S; var a := r() * 6.28; d.v = Vector3(cos(a) * v * 0.7, v * (0.4 + r() * 0.7), sin(a) * v * 0.7); d.w = Vector3(h(), h(), h()) * 28; d.smoke = size > 2 and i % 2 == 0; s.debris.append(d)
 	var L: Array = s.lit[0] if s.lit[0][0] >= s.lit[1][0] else s.lit[1]; L[0] = 0.0; L[1] = 420 * pow(size, 0.55); L[2] = Vector3(x, y + 2 + 1.5 * S, z)
+## A small explosive round going off. They come many a second, so each is only a handful of pieces. metal: against a vehicle, which gives more sparks
+func burst(p: Variant, on_ground := true, metal := false) -> void:
+	var x: float = p[0]; var y: float = p[1] + 0.2; var z: float = p[2]; var few := s.live.size() > MAX - 900
+	add(x, y, z, 0, 0, 0, 0.08, 2.0, 3.4, 0, 0, 0, 0.9, 2.7)
+	for i in 4: add(x, y, z, h() * 9, r() * 6, h() * 9, 0.18 + r() * 0.2, 0.7, 2.5, 0.05, 0.045, 0.04, 0.95, 1.8, 5)
+	for i in (18 if metal else 9): var v := 9 + r() * 22; var a := r() * 6.28; var e := asin(r()); add(x, y, z, cos(a) * cos(e) * v, sin(e) * v, sin(a) * cos(e) * v, 0.25 + r() * 0.6, 0.045, 0.02, 0, 0, 0, 1, 3, 1.2, 9.8, 0.022, true)
+	if few: return
+	for i in 5: add(x + h(), y + 0.3, z + h(), h() * 5, 1 + r() * 3.5, h() * 5, 1.5 + r() * 2.0, 1.0, 3.8 + r() * 2.2, 0.13, 0.125, 0.12, 0.7, 0.1, 1.8, -0.4)
+	if on_ground:
+		for i in 7: add(x, y, z, h() * 6, 6 + r() * 9, h() * 6, 0.9 + r() * 0.8, 0.22, 0.9 + r() * 0.9, 0.14, 0.112, 0.082, 0.8, 0, 1.5, 9)
+	var L: Array = s.lit[0] if s.lit[0][0] >= s.lit[1][0] else s.lit[1]; L[0] = 0.0; L[1] = 260.0; L[2] = Vector3(x, y + 2, z)
 func dust(x: float, y: float, z: float, k: float, vx := 0.0, vz := 0.0) -> void: add(x + h() * 0.7, y + 0.1, z + h() * 0.7, vx + h() * 2, 0.4 + r() * 0.8, vz + h() * 2, 0.8 + r() * 1.4 * k, 0.35 * k, 2.1 * k, 0.40, 0.34, 0.25, 0.2, 0, 1.8)
 ## A clod of wet earth thrown up by spinning wheels
 func mud(x: float, y: float, z: float, vx: float, vy: float, vz: float) -> void: add(x + h() * 0.5, y + 0.1, z + h() * 0.5, vx + h() * 2, vy + h() * 1.5, vz + h() * 2, 0.6 + r() * 0.6, 0.1 + r() * 0.12, 0.22 + r() * 0.2, 0.075, 0.055, 0.036, 0.95, 0, 0.4, 9.8, 0, true)
