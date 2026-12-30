@@ -1,5 +1,5 @@
 extends SceneTree
-## The dropper in assist, flown from the keyboard: let go of any keys held together, and it is soon level, and soon stops.
+## The dropper in assist, flown from the keyboard: let go of any keys held together, and it leans back to stop, as a real one has to, is level when it stands still, and keeps its height.
 ##   Godot --headless --path godot -s test/steer.gd
 
 class Keys:
@@ -10,7 +10,7 @@ class Keys:
 	var source := "keyboard"
 
 
-## Holds the keys for a while, then lets go of all but `on`. Gives how long it leans, turns and slides after that, in seconds, and how far it goes, in metres.
+## Holds the keys for a while, then lets go of all but `on`. Gives how long it leans, turns and slides after that, in seconds, how far it goes and the most height it loses, in metres.
 func fly(keys: Dictionary, on: Dictionary, hold: float, payload: float, wind := false) -> Dictionary:
 	var e := SimEnv.new()
 	if wind:
@@ -23,9 +23,9 @@ func fly(keys: Dictionary, on: Dictionary, hold: float, payload: float, wind := 
 	d.mode = "assist"
 	var c := Controls.new()
 	var h := Height.new()
-	var o := {"lean": 0.0, "slide": 0.0, "turn": 0.0, "far": 0.0}
+	var o := {"lean": 0.0, "slide": 0.0, "turn": 0.0, "far": 0.0, "sank": 0.0, "speed": 0.0}
 	var from := PackedFloat64Array()
-	for f in int((1.5 + hold + 4.0) * 60):
+	for f in int((1.5 + hold + 8.0) * 60):
 		var t := f / 60.0 - 1.5
 		for k in ["roll", "pitch", "yaw"]:
 			var to: float = keys.get(k, 0.0) if t >= 0 and t < hold else on.get(k, 0.0)
@@ -34,7 +34,7 @@ func fly(keys: Dictionary, on: Dictionary, hold: float, payload: float, wind := 
 		i.roll = c.kb.roll
 		i.pitch = c.kb.pitch
 		i.yaw = c.kb.yaw
-		Flight.heavy(d, i, 1 / 60.0)
+		Flight.heavy(d, i)
 		h.hold(d, i, 1 / 60.0)
 		d.rc_roll = i.roll
 		d.rc_pitch = i.pitch
@@ -46,6 +46,7 @@ func fly(keys: Dictionary, on: Dictionary, hold: float, payload: float, wind := 
 			continue
 		if from.is_empty():
 			from = d.p.duplicate()
+			o.speed = Vector2(d.v[0], d.v[2]).length()
 		var m := d.matrix()
 		# still held forward, only the sideways lean counts
 		var lean := rad_to_deg(asin(absf(m[3])) if on.has("pitch") else acos(minf(1.0, m[4])))
@@ -55,6 +56,7 @@ func fly(keys: Dictionary, on: Dictionary, hold: float, payload: float, wind := 
 			o.slide = t - hold
 		if absf(rad_to_deg(d.w[1])) > 6.0:
 			o.turn = t - hold
+		o.sank = maxf(o.sank, from[1] - d.p[1])
 		o.far = maxf(o.far, Vector2(d.p[0] - from[0], d.p[2] - from[2]).length())
 	c.free()
 	return o
@@ -65,7 +67,7 @@ func _init() -> void:
 	var n := 0
 	for how: Array in [[1.0, false], [0.0, false], [1.0, true]]: # bombs, wind
 		for hold: float in [0.3, 1.0, 4.0]:
-			var worst := {"lean": 0.0, "slide": 0.0, "turn": 0.0, "far": 0.0}
+			var worst := {"lean": 0.0, "slide": 0.0, "turn": 0.0, "far": 0.0, "sank": 0.0}
 			for roll in [-1.0, 0.0, 1.0]:
 				for pitch in [-1.0, 0.0, 1.0]:
 					for yaw in [0.0, 1.0]: # the other way round is the same in a mirror
@@ -76,12 +78,17 @@ func _init() -> void:
 						for k in all.size():
 							var o: Dictionary = all[k]
 							n += 1
-							if o.lean > 1.0 or o.turn > 1.1 or (k == 0 and (o.slide > 3.5 or o.far > 45.0)):
+							var wrong: bool = o.turn > 1.1 or o.sank > 2.0
+							if k: # flying on: only what is left of the slide sideways
+								wrong = wrong or o.lean > (4.5 if how[1] else 3.5)
+							else: # level when it stands still, or as soon as it can tip back. A short press is over soon
+								wrong = wrong or o.slide > (6.5 if how[1] else 5.0) or o.far > (95.0 if how[1] else 70.0) or o.lean > maxf(o.slide + 0.5, 1.2) or (o.speed < 5.0 and o.lean > 2.2)
+							if wrong:
 								bad += 1
 								print("WRONG: %s held for %.1f s%s, bombs and wind %s: %s" % [keys, hold, ", flying on" if k else "", how, o])
 							for w in worst:
-								if k == 0 or w in ["lean", "turn"]:
+								if k == 0 or w in ["turn", "sank"]:
 									worst[w] = maxf(worst[w], o[w])
-			print("held for %.1f s, bombs %d%s: at worst level after %.2f s, stops turning after %.2f s, stands still after %.2f s and %.0f m" % [hold, how[0] * 6, ", windy" if how[1] else "", worst.lean, worst.turn, worst.slide, worst.far])
+			print("held for %.1f s, bombs %d%s: at worst level after %.2f s, stops turning after %.2f s, stands still after %.2f s and %.0f m, sinks %.1f m" % [hold, how[0] * 6, ", windy" if how[1] else "", worst.lean, worst.turn, worst.slide, worst.far, worst.sank])
 	print("%d flights: %s" % [n, "ALL MATCH" if bad == 0 else "%d FAILED" % bad])
 	quit(1 if bad else 0)

@@ -256,20 +256,26 @@ func _on_key(k: int) -> void:
 		KEY_T: flying.reset("start")
 
 ## The dropper, before it moves. The keys are all or nothing, which is too much for its weight: they turn it and lean it sideways more gently.
-## Let go of the sticks in assist and it comes level at once, and stays level while it stops over the spot. Braking by leaning the other way, as `steady` does for the light drones, takes this one seconds, and looks as if it is stuck on its side.
-static func heavy(q: Drone, i: Object, dt: float) -> void:
+## Let go of the sticks in assist and it leans back to stop, which is the only brake a drone has, less and less as it slows, so it is level when it stands still. See `_brake`.
+static func heavy(q: Drone, i: Object) -> void:
 	if i.source == "keyboard":
 		i.yaw *= Flying.HEAVY_YAW
 		if q.mode == "assist": i.roll *= Flying.HEAVY_ROLL
 	if q.mode != "assist" or q.on_ground or not q.armed: return
-	var ahead := absf(i.pitch) < 0.05; var aside := absf(i.roll) < 0.05
-	steady(q, i, 0.2, 0.06) # just enough lean to hold against the wind
 	var R := q.matrix(); var n := sqrt(R[2] * R[2] + R[8] * R[8])
 	if n < 0.1: return
-	var x := -R[2] / n; var z := -R[8] / n; var f := _brake(q.v[0] * x + q.v[2] * z, dt) if ahead else 0.0; var s := _brake(q.v[2] * x - q.v[0] * z, dt) if aside else 0.0
-	q.v[0] += f * x - s * z; q.v[2] += f * z + s * x
-## What brakes take off a speed in this time: firm, and gentle at the end
-static func _brake(v: float, dt: float) -> float: return -signf(v) * minf(absf(v) * 2.5, 14.0) * dt
+	var ahead := absf(i.pitch) < 0.05; var aside := absf(i.roll) < 0.05
+	var x := -R[2] / n; var z := -R[8] / n; var vx := q.v[0] + q.accel[0] * AHEAD; var vz := q.v[2] + q.accel[2] * AHEAD
+	var f := vx * x + vz * z if ahead else 0.0; var s := vz * x - vx * z if aside else 0.0; var v := sqrt(f * f + s * s)
+	if v < 1e-6: return
+	var lean: float = _brake(v, BRAKE_LEAN if ahead else SIDE_LEAN) / q.tune.angleLimit / v
+	if ahead: i.pitch = -f * lean
+	if aside: i.roll = -s * lean
+const BRAKE_LEAN := 30.0 # degrees, what heavy camera and cargo drones are held to
+const SIDE_LEAN := 15.0 # degrees against a slide while still flying on
+const AHEAD := 0.25 # s that it looks ahead, for the time it takes to tip back
+## How far to lean, in degrees, to stop from this speed. Real flight controllers do the same: a set lean from high speed, and from then on as much as still leaves time to come level.
+static func _brake(v: float, most: float) -> float: return minf(most, rad_to_deg(atan(minf(v * 3.5, sqrt(v) * 2.4) / Drone.G)))
 ## Assist brakes once the sticks are let go: `firm` is how much stick for each m/s, `limit` the most it gives.
 static func steady(q: Drone, i: Object, firm := 0.085, limit := 0.45) -> void:
 	var R := q.matrix(); var n := sqrt(R[2] * R[2] + R[8] * R[8]); n = n if n > 0.0 else 1.0; var x := -R[2] / n; var z := -R[8] / n; var f := q.v[0] * x + q.v[2] * z; var s := q.v[2] * x - q.v[0] * z; var on := absf(i.pitch) >= 0.05
