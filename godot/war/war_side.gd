@@ -56,7 +56,7 @@ func launch(t: String) -> void:
 	if g.phase != "pick": return
 	f.mode_set = false; g.launch(t)
 
-func drive() -> void:
+func drive(dt: float) -> void:
 	if g.phase != "fly": return
 	var c := f.c; var d := g.drone
 	if g.reaper:
@@ -88,7 +88,7 @@ func drive() -> void:
 	var want: String = g.mission.get("mode", "")
 	if not f.mode_set: f.mode = (want if want else "assist") if c.centering else "assist" if want == "assist" else "angle" if c.switches.get("mode", false) or want == "angle" else "acro"
 	d.mode = f.mode
-	if g.type == "dropper": Flight.heavy(d, c)
+	if g.type == "dropper": Flight.heavy(d, c, dt)
 
 func update(dt: float) -> void: g.infinite = f.settings.get("infinite", false); g.drone.tune = f.settings.tune; g.update(dt, f.c, f.post.cam.global_position)
 
