@@ -67,6 +67,8 @@ Making every map takes 13 minutes on an M3 and 24 on a small build machine, so f
 ## Sound in a browser
 The browser's own mixer plays it, beside the game, so a slow frame can't stop what is playing. `sound/` decides everything as on a desktop, and `sound/page.gd` tells the page once a frame what has changed. `tools/godot/page/sound.ts` has the same buses, filters and limiter as `sound/mixer.gd`: **change both together.** If the page has no sound to offer, Godot plays it after all. `node tools/godot/sound-gaps.mjs convoy` flies a mission and counts the silences.
 
+In Safari a moment that the audio thread misses makes everything after it later, by up to 150 ms on an M3, for as long as that AudioContext lives; it happened on every load. `sound.ts` watches the clock there and moves to a new context when it has fallen behind (`fpvShell.sound.how()`). `node tools/godot/sound-behind.mjs convoy 30` shows it on a Mac.
+
 ## Tried and measured (M3)
 - **Threads are off.** With them, browsers only run the game on pages sent with two special headers, and Safari and Firefox not at all inside another site's frame. They saved about a second when loading the city and nothing in flight. Without them Godot mixes sound between frames, and any frame longer than its buffer of 100 ms (`output_latency.web`) left a hole in it. So in a browser Godot doesn't play the sound: see below.
 - **Godot's own lights and shadows** (`test/lights.tscn`), milliseconds a frame. In browsers, city: ours 17.8, Godot's 18.3 with one shadow and 20.9 with four; countryside: ours 17.4, Godot's 20.6 and 19.2. On the desktop renderer: ours 25, Godot's 31 to 199. Ours stays.
