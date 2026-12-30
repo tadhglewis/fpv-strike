@@ -68,6 +68,8 @@ var vrs: float
 var impact: Dictionary
 var time: float
 var alt_hold: float
+## Climb that assist adds with the throttle in the middle, m/s, to get back to a height: see game/height.gd
+var climb := 0.0
 
 # Fixed per airframe, kept out of the dictionary because step() reads them 1,000 times a second
 var _prop_d: float
@@ -260,6 +262,7 @@ func reset(pos: Array, heading := 0.0) -> void:
 	impact = {}
 	time = 0.0
 	alt_hold = 0.0
+	climb = 0.0
 
 
 ## Row-major, body to world
@@ -348,7 +351,7 @@ func _controller(R3: float, R4: float, R5: float) -> void:
 	var thr := clampf(rc_s[3], 0.0, 1.0)
 	if mode == "assist": # stick = climb rate, FC holds hover thrust
 		var vs := (rc_s[3] - 0.5) * 2.0
-		var target := 0.0 if absf(vs) < 0.06 else vs * (9.0 if vs > 0.0 else 7.0)
+		var target := climb if absf(vs) < 0.06 else vs * (9.0 if vs > 0.0 else 7.0)
 		var e := target - v[1]
 		alt_hold = clampf(alt_hold + e * 0.12 * DT, -0.25, 0.25)
 		thr = clampf((hover_throttle + alt_hold + e * 0.09) / maxf(0.45, R4), 0.02, 0.95)

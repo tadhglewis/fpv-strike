@@ -54,8 +54,9 @@ func key(k: int) -> void:
 func turn_camera() -> void: g.cam_mode = "belly" if g.cam_mode == "nose" else "nose"
 func launch(t: String) -> void:
 	if g.phase != "pick": return
-	f.mode_set = false; g.launch(t)
+	f.mode_set = false; height = Height.new(); g.launch(t)
 
+var height := Height.new()
 func drive(dt: float) -> void:
 	if g.phase != "fly": return
 	var c := f.c; var d := g.drone
@@ -89,6 +90,7 @@ func drive(dt: float) -> void:
 	if not f.mode_set: f.mode = (want if want else "assist") if c.centering else "assist" if want == "assist" else "angle" if c.switches.get("mode", false) or want == "angle" else "acro"
 	d.mode = f.mode
 	if g.type == "dropper": Flight.heavy(d, c, dt)
+	height.hold(d, c, dt)
 
 func update(dt: float) -> void: g.infinite = f.settings.get("infinite", false); g.drone.tune = f.settings.tune; g.update(dt, f.c, f.post.cam.global_position)
 
