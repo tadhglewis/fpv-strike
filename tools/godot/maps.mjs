@@ -3,7 +3,7 @@
 // The workflow in .github/workflows/maps.yml adds new ones after a change on main. bake.mjs downloads those that fit, and makes the others.
 // node tools/godot/maps.mjs             what isn't on GitHub yet
 // node tools/godot/maps.mjs <folder>    puts those parts in a folder, ready to upload
-import { execFileSync } from 'node:child_process'; import { createHash } from 'node:crypto'; import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'; import path from 'node:path';
+import { execFileSync } from 'node:child_process'; import { createHash } from 'node:crypto'; import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '../..'), godot = path.join(root, 'godot'), baked = path.join(godot, 'baked'), from = process.env.MAPS_FROM ?? 'https://github.com/tadhglewis/fpv-strike/releases/download/maps';
 export const MAPS = ['lowlands', 'works', 'yard', 'fields', 'euroa', 'home', 'kesten', 'station', 'oldtown', 'downtown'], PARTS = ['sky', 'town', 'street', ...MAPS, 'courses'];
 /** Raise this when the same sources should give other files, such as after a change in pack.mjs */
@@ -37,7 +37,7 @@ export function filesOf(part) {
 const name = (part) => `${part}-${mark(part)}.tar`;
 /** Puts a finished part in godot/baked. False when GitHub hasn't got it, or can't be reached. */
 export async function download(part) {
-  const to = path.join(root, '.engine', name(part)); mkdirSync(path.dirname(to), { recursive: true });
+  const to = path.join(tmpdir(), name(part));
   for (let n = 1; ; n++) {
     try { // taken in whole: written to disk as it comes, a connection that closes early can stop Node itself, which nothing here could catch
       const r = await fetch(`${from}/${name(part)}`); if (r.status === 404) { await r.body?.cancel(); return false; } if (!r.ok) throw new Error(`GitHub answered ${r.status}`);

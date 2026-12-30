@@ -4,4 +4,3 @@ videos/
 .DS_Store
 .claude/settings.local.json
 art/assets/
-.engine/

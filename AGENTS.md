@@ -3,7 +3,7 @@
 A Godot 4.8 game that is exported for browsers. [godot/NATIVE.md](godot/NATIVE.md) says where things are, how to add a mission or a drone, and the rules for changes.
 
 ## Check a change quickly
-- `npm run build` takes about a minute. It uses the Godot in `.engine` and the finished maps in `godot/baked`, and makes again only what changed.
+- `npm run build` takes about a minute. It uses `godot`, or the one in `GODOT`, and the finished maps in `godot/baked`, and makes again only what changed.
 - `npm test` runs all 68 checks, several at a time, in two to four minutes. Run it once, at the end.
 - Before that, run only what your change touches: `sh tools/godot/test.sh golden course coach`.
 

@@ -27,6 +27,12 @@ jobs:
           if [ -s new.txt ]; then echo "new=yes" >> "$GITHUB_OUTPUT"; fi
       - if: steps.look.outputs.new
         run: |
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          echo "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  $RUNNER_TEMP/godot.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - if: steps.look.outputs.new
+        run: |
           node tools/godot/bake.mjs
           node tools/godot/maps.mjs new-maps
       - if: steps.look.outputs.new
