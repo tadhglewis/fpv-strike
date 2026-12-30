@@ -39,7 +39,7 @@ func fly(type: String, load: float, battery: float, throttle: float, windy: bool
 		i.pitch = c.kb.pitch
 		i.throttle = c.kb.throttle
 		if type == "dropper":
-			Flight.heavy(d, i, 1 / 60.0)
+			Flight.heavy(d, i)
 		h.hold(d, i, 1 / 60.0)
 		d.rc_roll = i.roll
 		d.rc_pitch = i.pitch

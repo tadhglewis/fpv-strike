@@ -89,7 +89,7 @@ func drive(dt: float) -> void:
 	var want: String = g.mission.get("mode", "")
 	if not f.mode_set: f.mode = (want if want else "assist") if c.centering else "assist" if want == "assist" else "angle" if c.switches.get("mode", false) or want == "angle" else "acro"
 	d.mode = f.mode
-	if g.type == "dropper": Flight.heavy(d, c, dt)
+	if g.type == "dropper": Flight.heavy(d, c)
 	height.hold(d, c, dt)
 
 func update(dt: float) -> void: g.infinite = f.settings.get("infinite", false); g.drone.tune = f.settings.tune; g.update(dt, f.c, f.post.cam.global_position)
