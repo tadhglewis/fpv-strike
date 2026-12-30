@@ -2,7 +2,7 @@
 # Holds the game's rules against the recordings in godot/test: sh tools/godot/test.sh [check ...], for example: golden "driving 1/4" "battle convoy-fine"
 cd "$(dirname "$0")/../.." || exit 1
 if [ $# = 0 ]; then
-  set -- golden course coach input progress replay sound world combat unit craft figure "driving 1/4" "driving 2/4" "driving 3/4" "driving 4/4" city
+  set -- golden course steer coach input progress replay sound world combat unit craft figure "driving 1/4" "driving 2/4" "driving 3/4" "driving 4/4" city
   for f in godot/test/golden-battle-*.json; do n=$(basename "$f" .json); set -- "$@" "battle ${n#golden-battle-}"; done
 fi
 # several at once, as many as there are processors, or JOBS=2

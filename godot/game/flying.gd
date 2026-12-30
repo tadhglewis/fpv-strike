@@ -1,6 +1,7 @@
 class_name Flying
 ## The flying side of the game: courses, lessons, free flight, and getting back in the air after a crash.
 const HEAVY_YAW := 0.7 # the loaded dropper turns more gently from the keyboard
+const HEAVY_ROLL := 0.5 # and leans sideways less, so it gathers no more speed than it can soon stop
 var g: Flight
 var m: Dictionary
 var w: BakedMap

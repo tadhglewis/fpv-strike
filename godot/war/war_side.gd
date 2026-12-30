@@ -88,9 +88,7 @@ func drive() -> void:
 	var want: String = g.mission.get("mode", "")
 	if not f.mode_set: f.mode = (want if want else "assist") if c.centering else "assist" if want == "assist" else "angle" if c.switches.get("mode", false) or want == "angle" else "acro"
 	d.mode = f.mode
-	if g.type == "dropper" and c.source == "keyboard": c.yaw *= Flying.HEAVY_YAW
-	# Let go of the sticks and the dropper hangs still over the spot, which is what it is for
-	if g.type == "dropper" and f.mode == "assist" and not d.on_ground: Flight.steady(d, c)
+	if g.type == "dropper": Flight.heavy(d, c)
 
 func update(dt: float) -> void: g.infinite = f.settings.get("infinite", false); g.drone.tune = f.settings.tune; g.update(dt, f.c, f.post.cam.global_position)
 
