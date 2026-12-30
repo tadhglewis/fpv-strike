@@ -32,27 +32,32 @@ function build(): Desk {
 /** Godot opens a mixer too, before it knows it has nothing to play. It would only take time from this one. */
 const Own = window.AudioContext, others: AudioContext[] = [];
 if (Own) window.AudioContext = class extends Own { constructor(o?: AudioContextOptions) { super(o); others.push(this); } };
+const apple = navigator.vendor.startsWith('Apple');
 function open(): boolean {
   if (c) return true;
   try { desk = build(); c = desk.c; } catch { return false; }
   for (const o of others) { o.suspend().catch(() => {}); o.resume = () => Promise.resolve(); }
-  for (const k of ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click']) addEventListener(k, wake, true); document.addEventListener('visibilitychange', seen); wake(); if (navigator.vendor.startsWith('Apple')) setInterval(watch, 10); return true;
+  for (const k of ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click']) addEventListener(k, wake, true); document.addEventListener('visibilitychange', seen); wake(); if (apple) setInterval(watch, 10); return true;
 }
 
-/** How far the audio clock has been behind its best of the last seconds, at worst: from then on that is how late everything is heard */
-let behind = 0, looks: [number, number][] = [], began = 0, next: Desk | null = null, nextAt = 0, wait = 5e3, moved = 0;
-const LATE = 40, CALM = 25;
+/** How late everything is heard by now: how far the audio clock is behind the best it ever was. `owed` is what it was behind before the sound last stood still. */
+let behind = 0, owed = 0, best = Infinity, looks: [number, number][] = [], began = 0, next: Desk | null = null, nextAt = 0, nextBest = Infinity, wait = 5e3, moved = 0;
+const LATE = 40, CALM = 25, AWFUL = 150;
+/** Looks at the clock, by a timer and once a frame, as Safari may slow down either */
 function watch() {
-  const now = performance.now(); if (!c || c.state !== 'running' || document.hidden) { looks = []; return; }
-  const lag = now - c.currentTime * 1000; looks.push([now, lag]); while (looks[0][0] < now - 1500) looks.shift(); let least = Infinity, most = -Infinity; for (const [, l] of looks) { if (l < least) least = l; if (l > most) most = l; }
-  behind = Math.max(behind, lag - least);
-  if (next) { if (next.c.state === 'running') { if (!nextAt) nextAt = now; if (now - nextAt > 200) move(); } return; }
-  // Only once the clock runs evenly again, or the new one would fall behind as well. Each time it waits longer, as a busy machine is better off a little late than with holes.
-  if (behind > LATE && most - least < CALM && looks[0][0] < now - 1400 && now - began > wait) { try { next = build(); nextAt = 0; next.c.resume().catch(() => {}); } catch { began = now; } }
+  const now = performance.now(); if (!c || c.state !== 'running' || document.hidden) { if (looks.length) { looks = []; owed = behind; best = Infinity; } return; }
+  const lag = now - c.currentTime * 1000, last = looks.length ? looks[looks.length - 1][0] : now; looks.push([now, lag]); while (looks.length > 1 && looks[1][0] < now - 1400) looks.shift();
+  best = Math.min(best + (now - last) * 1e-4, lag); // two clocks never run at quite the same speed
+  if (next && next.c.state === 'running') { const n = now - next.c.currentTime * 1000; if (!nextAt) nextAt = now; nextBest = Math.min(nextBest, n); if (now - nextAt > 200) { move(); return; } }
+  // The clock goes in steps, so only the least of the last moments counts
+  if (looks.length < 6 || looks[0][0] > now - 1400) return; let least = Infinity, most = -Infinity; for (const [, l] of looks) { if (l < least) least = l; if (l > most) most = l; }
+  behind = owed + least - best;
+  // Only once the clock runs evenly again, or the new one would fall behind as well. Each time it waits longer, as a busy machine is better off a little late than with holes, but not very late.
+  if (!next && behind > LATE && most - least < CALM && now - began > (behind > AWFUL ? 5e3 : wait)) { try { next = build(); nextAt = 0; nextBest = Infinity; wake(); } catch { began = now; } }
 }
 /** Goes on in the new context from where the old one is */
 function move() {
-  const was = desk, t = was.c.currentTime, late = behind / 1000; desk = next!; next = null; c = desk.c; looks = []; behind = 0; began = performance.now(); wait = Math.min(3e5, wait * 2); moved++; desk.buses.forEach((g, i) => { g.gain.value = gains[i]; }); desk.remote.frequency.value = tone[0]; desk.ears.frequency.value = tone[1]; desk.motors.frequency.value = tone[2]; desk.shelf.gain.value = tone[3];
+  const was = desk, t = was.c.currentTime, late = behind / 1000; desk = next!; next = null; c = desk.c; looks = []; behind = owed = 0; best = nextBest; began = performance.now(); wait = Math.min(3e4, wait * 2); moved++; desk.buses.forEach((g, i) => { g.gain.value = gains[i]; }); desk.remote.frequency.value = tone[0]; desk.ears.frequency.value = tone[1]; desk.motors.frequency.value = tone[2]; desk.shelf.gain.value = tone[3];
   strips.forEach((s, i) => { delete strips[i]; at(i, s.into); strip(i, s.hz, s.side, true); });
   for (const [id, p] of playing) {
     const n = number.get(id)!; if (!p.held) { p.from += (t - p.at) * p.rate; if (!raw[n].loop) p.from = Math.max(0, p.from - late * p.rate); } // what was still on its way out is played again, so that no word loses its middle
@@ -94,7 +99,7 @@ function strip(i: number, hz: number, side: number, now: boolean) {
 }
 /** What has changed since the last frame */
 function tell(what: string) {
-  if (!c) return; const t = performance.now(); tau = Math.min(0.02, Math.max(0.008, (t - told) / 2000)); told = t; // slow frames, longer steps
+  if (!c) return; if (apple) watch(); const t = performance.now(); tau = Math.min(0.02, Math.max(0.008, (t - told) / 2000)); told = t; // slow frames, longer steps
   for (const [kind, ...q] of JSON.parse(what) as Say[][]) {
     const [a, b, d, e] = q as number[];
     if (kind === 0) { const i = q[3] as number; if (i >= 0 && !strips[i]) { at(i, q[2] as number); const w = waiting.get(i); if (w) { waiting.delete(i); strip(i, w[0] as number, w[1] as number, true); } } play(q); }
