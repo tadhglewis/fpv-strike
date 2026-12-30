@@ -1,36 +1,68 @@
 // Plays the game's sound with the browser's own mixer, which runs beside the game: a frame that takes long can delay a sound, but not stop those that are playing.
 // Godot without threads mixes between two frames, and went silent whenever one took longer than its buffer. Which sounds there are, how loud and from where is all decided by the game (godot/sound), which sends what has changed once a frame (godot/sound/page.gd).
+// Safari is never late for a moment only: what its audio thread misses is played as silence, and everything after it stays that much later for as long as the AudioContext lives. It also begins with a large buffer, and keeps that delay after the buffer has shrunk. So there the sound moves to a new context once the old one has fallen behind.
 import { decode } from './qoa';
 
 /** A sound that has been started */
-interface Playing { s: AudioBufferSourceNode; g: GainNode; b: AudioBuffer; rate: number; /** Where in the sound it was, and when */ from: number; at: number; held: boolean }
-interface Strip { low: BiquadFilterNode; pan: StereoPannerNode | null; out: AudioNode; into: number }
+interface Playing { s: AudioBufferSourceNode; g: GainNode; b: AudioBuffer; rate: number; gain: number; bus: number; strip: number; /** Where in the sound it was, and when */ from: number; at: number; held: boolean }
+interface Strip { low: BiquadFilterNode; pan: StereoPannerNode | null; into: number; hz: number; side: number }
 type Say = number | boolean;
 
 /** In the order the game makes them (SoundMixer._init) */
 const OUT = 0, VOLUME = 1, VOICE = 2, UI = 3, DUCK = 4, LINK = 5, EARS = 6, WORLD = 7, SHOTS = 8, ENGINES = 9, BEDS = 10, OWN = 11, TONES = 12, WHOLE = 9;
-let c: AudioContext | null = null, buses: GainNode[] = [], remote: BiquadFilterNode, ears: BiquadFilterNode, motors: BiquadFilterNode, shelf: BiquadFilterNode, roof: AudioNode, tau = 0.012, told = 0;
+interface Desk { c: AudioContext; buses: GainNode[]; remote: BiquadFilterNode; ears: BiquadFilterNode; motors: BiquadFilterNode; shelf: BiquadFilterNode }
+let c: AudioContext | null = null, desk: Desk, tau = 0.012, told = 0;
+/** How things should be by now, for a new desk */
+const gains = new Array<number>(13).fill(1); let tone = [20000, 20000, 1500, 0];
 const sounds: AudioBuffer[] = [], raw: { data: string; rate: number; loop: boolean }[] = [], playing = new Map<number, Playing>(), strips: Strip[] = [];
 
-const low = (q: number, hz: number) => { const f = c!.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = q; f.frequency.automationRate = 'k-rate'; f.frequency.value = hz; return f; };
+const low = (c: AudioContext, q: number, hz: number) => { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = q; f.frequency.automationRate = 'k-rate'; f.frequency.value = hz; return f; };
 const go = (p: AudioParam, v: number, now = false) => { if (!Number.isFinite(v)) return; if (now) { p.cancelScheduledValues(0); p.setValueAtTime(v, c!.currentTime); } else p.setTargetAtTime(v, c!.currentTime, tau); };
 
 /** The desk: the same one as in godot/sound/mixer.gd */
-function open(): boolean {
-  if (c) return true;
-  try { c = new AudioContext({ latencyHint: 'balanced' }); } catch { return false; }
-  buses = Array.from({ length: 13 }, () => c!.createGain()); remote = low(0.3, 20000); ears = low(0.3, 20000); motors = low(0.4, 1500); shelf = c.createBiquadFilter(); shelf.type = 'lowshelf'; shelf.frequency.value = 330;
+function build(): Desk {
+  const c = new Own({ latencyHint: 'balanced' }), buses = gains.map((v) => { const g = c.createGain(); g.gain.value = v; return g; }), remote = low(c, 0.3, tone[0]), ears = low(c, 0.3, tone[1]), motors = low(c, 0.4, tone[2]), shelf = c.createBiquadFilter(); shelf.type = 'lowshelf'; shelf.frequency.value = 330; shelf.gain.value = tone[3];
   // The limiter lets the first milliseconds of a bang through; this rounds them off below full scale
   const lim = c.createDynamicsCompressor(), half = c.createGain(), r = c.createWaveShaper(), curve = new Float32Array(2049); lim.threshold.value = -9; lim.knee.value = 6; lim.ratio.value = 14; lim.attack.value = 0.002; lim.release.value = 0.16; half.gain.value = 0.5;
-  for (let i = 0; i < 2049; i++) { const x = (i / 1024 - 1) * 2, a = Math.abs(x); curve[i] = Math.sign(x) * (a < 0.7 ? a : 0.7 + 0.27 * Math.tanh((a - 0.7) / 0.27)); } r.curve = curve; roof = r;
+  for (let i = 0; i < 2049; i++) { const x = (i / 1024 - 1) * 2, a = Math.abs(x); curve[i] = Math.sign(x) * (a < 0.7 ? a : 0.7 + 0.27 * Math.tanh((a - 0.7) / 0.27)); } r.curve = curve;
   buses[OUT].connect(lim).connect(half).connect(r).connect(c.destination);
   const join = (a: number, b: number, ...by: AudioNode[]) => { let n: AudioNode = buses[a]; for (const f of by) n = n.connect(f); n.connect(buses[b]); };
-  join(VOLUME, OUT); join(VOICE, VOLUME); join(UI, VOLUME); join(DUCK, VOLUME); join(LINK, DUCK); join(EARS, DUCK, ears); join(WORLD, EARS, remote); join(SHOTS, WORLD); join(ENGINES, WORLD); join(BEDS, WORLD); join(OWN, EARS); join(TONES, OWN, motors, shelf);
-  for (const k of ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click']) addEventListener(k, wake, true); document.addEventListener('visibilitychange', seen); wake(); return true;
+  join(VOLUME, OUT); join(VOICE, VOLUME); join(UI, VOLUME); join(DUCK, VOLUME); join(LINK, DUCK); join(EARS, DUCK, ears); join(WORLD, EARS, remote); join(SHOTS, WORLD); join(ENGINES, WORLD); join(BEDS, WORLD); join(OWN, EARS); join(TONES, OWN, motors, shelf); return { c, buses, remote, ears, motors, shelf };
+}
+/** Godot opens a mixer too, before it knows it has nothing to play. It would only take time from this one. */
+const Own = window.AudioContext, others: AudioContext[] = [];
+if (Own) window.AudioContext = class extends Own { constructor(o?: AudioContextOptions) { super(o); others.push(this); } };
+function open(): boolean {
+  if (c) return true;
+  try { desk = build(); c = desk.c; } catch { return false; }
+  for (const o of others) { o.suspend().catch(() => {}); o.resume = () => Promise.resolve(); }
+  for (const k of ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click']) addEventListener(k, wake, true); document.addEventListener('visibilitychange', seen); wake(); if (navigator.vendor.startsWith('Apple')) setInterval(watch, 10); return true;
+}
+
+/** How far the audio clock has been behind its best of the last seconds, at worst: from then on that is how late everything is heard */
+let behind = 0, looks: [number, number][] = [], began = 0, next: Desk | null = null, nextAt = 0, wait = 5e3, moved = 0;
+const LATE = 40, CALM = 25;
+function watch() {
+  const now = performance.now(); if (!c || c.state !== 'running' || document.hidden) { looks = []; return; }
+  const lag = now - c.currentTime * 1000; looks.push([now, lag]); while (looks[0][0] < now - 1500) looks.shift(); let least = Infinity, most = -Infinity; for (const [, l] of looks) { if (l < least) least = l; if (l > most) most = l; }
+  behind = Math.max(behind, lag - least);
+  if (next) { if (next.c.state === 'running') { if (!nextAt) nextAt = now; if (now - nextAt > 200) move(); } return; }
+  // Only once the clock runs evenly again, or the new one would fall behind as well. Each time it waits longer, as a busy machine is better off a little late than with holes.
+  if (behind > LATE && most - least < CALM && looks[0][0] < now - 1400 && now - began > wait) { try { next = build(); nextAt = 0; next.c.resume().catch(() => {}); } catch { began = now; } }
+}
+/** Goes on in the new context from where the old one is */
+function move() {
+  const was = desk, t = was.c.currentTime, late = behind / 1000; desk = next!; next = null; c = desk.c; looks = []; behind = 0; began = performance.now(); wait = Math.min(3e5, wait * 2); moved++; desk.buses.forEach((g, i) => { g.gain.value = gains[i]; }); desk.remote.frequency.value = tone[0]; desk.ears.frequency.value = tone[1]; desk.motors.frequency.value = tone[2]; desk.shelf.gain.value = tone[3];
+  strips.forEach((s, i) => { delete strips[i]; at(i, s.into); strip(i, s.hz, s.side, true); });
+  for (const [id, p] of playing) {
+    const n = number.get(id)!; if (!p.held) { p.from += (t - p.at) * p.rate; if (!raw[n].loop) p.from = Math.max(0, p.from - late * p.rate); } // what was still on its way out is played again, so that no word loses its middle
+    p.g = c.createGain(); p.g.gain.value = p.gain; p.g.connect(p.strip < 0 ? desk.buses[p.bus] : at(p.strip, p.bus).low); if (!p.held) begin(p, n, id);
+  }
+  was.buses[OUT].gain.setTargetAtTime(0, t, 0.01); setTimeout(() => { was.c.close().catch(() => {}); }, 400);
 }
 /** Browsers keep quiet until something is pressed. Out of sight, the game stands still, so its sound does too. */
-const wake = () => { if (c && c.state !== 'running' && !document.hidden) c.resume().catch(() => {}); };
-const seen = () => { if (document.hidden) c?.suspend().catch(() => {}); else wake(); };
+const wake = () => { if (c && c.state !== 'running' && !document.hidden) c.resume().catch(() => {}); if (next && next.c.state !== 'running' && !document.hidden) next.c.resume().catch(() => {}); };
+const seen = () => { if (document.hidden) { c?.suspend().catch(() => {}); next?.c.suspend().catch(() => {}); } else wake(); };
 
 /** Sounds come packed and are unpacked when first played */
 function load(n: number, data: string, rate: number, loop: boolean) { raw[n] = { data, rate, loop }; }
@@ -47,33 +79,35 @@ function end(id: number) { const p = playing.get(id); if (!p) return; playing.de
 const number = new Map<number, number>();
 function play([id, n, bus, strip, gain, rate, from, held]: Say[]) {
   end(id as number); const b = get(n as number); if (!b || (c!.state !== 'running' && !raw[n as number].loop)) return; // while the browser keeps quiet they would all wait, and then go off at once
-  const g = c!.createGain(), into = (strip as number) < 0 ? buses[bus as number] : at(strip as number, bus as number).low, p: Playing = { s: c!.createBufferSource(), g, b, rate: rate as number, from: from as number, at: 0, held: false }; g.gain.value = gain as number; g.connect(into); playing.set(id as number, p); number.set(id as number, n as number);
+  const g = c!.createGain(), into = (strip as number) < 0 ? desk.buses[bus as number] : at(strip as number, bus as number).low, p: Playing = { s: c!.createBufferSource(), g, b, rate: rate as number, gain: gain as number, bus: bus as number, strip: strip as number, from: from as number, at: 0, held: false }; g.gain.value = gain as number; g.connect(into); playing.set(id as number, p); number.set(id as number, n as number);
   if (held) p.held = true; else begin(p, n as number, id as number);
 }
 function hold(id: number, on: boolean) {
   const p = playing.get(id); if (!p || p.held === on) return; p.held = on; if (!on) { begin(p, number.get(id)!, id); return; }
   p.from += (c!.currentTime - p.at) * p.rate; p.s.onended = null; p.s.stop(); p.s.disconnect();
 }
-const at = (i: number, bus: number) => { let s = strips[i]; if (!s) { const f = low(0.3, 19000); s = strips[i] = { low: f, pan: null, out: f, into: bus }; f.connect(buses[bus]); } return s; };
+const at = (i: number, bus: number) => { let s = strips[i]; if (!s) { const f = low(c!, 0.3, 19000); s = strips[i] = { low: f, pan: null, into: bus, hz: 19000, side: WHOLE }; f.connect(desk.buses[bus]); } return s; };
 const waiting = new Map<number, Say[]>();
 function strip(i: number, hz: number, side: number, now: boolean) {
-  const s = strips[i]; if (!s) { waiting.set(i, [hz, side]); return; } go(s.low.frequency, hz, now); if (side === WHOLE) return;
-  if (!s.pan) { s.pan = c!.createStereoPanner(); s.low.disconnect(); s.low.connect(s.pan).connect(buses[s.into]); now = true; } go(s.pan.pan, side, now);
+  const s = strips[i]; if (!s) { waiting.set(i, [hz, side]); return; } s.hz = hz; s.side = side; go(s.low.frequency, hz, now); if (side === WHOLE) return;
+  if (!s.pan) { s.pan = c!.createStereoPanner(); s.low.disconnect(); s.low.connect(s.pan).connect(desk.buses[s.into]); now = true; } go(s.pan.pan, side, now);
 }
 /** What has changed since the last frame */
 function tell(what: string) {
-  if (!c) return; const t = performance.now(); tau = Math.min(0.05, Math.max(0.008, (t - told) / 2000)); told = t; // slow frames, longer steps
+  if (!c) return; const t = performance.now(); tau = Math.min(0.02, Math.max(0.008, (t - told) / 2000)); told = t; // slow frames, longer steps
   for (const [kind, ...q] of JSON.parse(what) as Say[][]) {
     const [a, b, d, e] = q as number[];
     if (kind === 0) { const i = q[3] as number; if (i >= 0 && !strips[i]) { at(i, q[2] as number); const w = waiting.get(i); if (w) { waiting.delete(i); strip(i, w[0] as number, w[1] as number, true); } } play(q); }
     else if (kind === 1) end(a);
-    else if (kind === 2) { const p = playing.get(a); if (p) { go(p.g.gain, b); if (!p.held && d !== p.rate) { const n = c.currentTime; p.from += (n - p.at) * p.rate; p.at = n; go(p.s.playbackRate, d); } p.rate = d; } }
+    else if (kind === 2) { const p = playing.get(a); if (p) { p.gain = b; go(p.g.gain, b); if (!p.held && d !== p.rate) { const n = c.currentTime; p.from += (n - p.at) * p.rate; p.at = n; go(p.s.playbackRate, d); } p.rate = d; } }
     else if (kind === 3) hold(a, q[1] as boolean);
     else if (kind === 4) strip(a, b, d, q[3] as boolean);
-    else if (kind === 5) go(buses[a].gain, b);
-    else { go(remote.frequency, a); go(ears.frequency, b); go(motors.frequency, d); go(shelf.gain, e); }
+    else if (kind === 5) { gains[a] = b; go(desk.buses[a].gain, b); }
+    else { tone = [a, b, d, e]; go(desk.remote.frequency, a); go(desk.ears.frequency, b); go(desk.motors.frequency, d); go(desk.shelf.gain, e); }
   }
 }
 /** The game is over: everything goes quiet */
 function shut() { for (const id of [...playing.keys()]) end(id); }
-export const sound = { open, load, tell, shut };
+/** For the tests: how late it is by now, and how often it has moved to a new context */
+const how = () => ({ behind: Math.round(behind), moved, waiting: !!next });
+export const sound = { open, load, tell, shut, how };
