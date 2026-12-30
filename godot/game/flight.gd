@@ -256,17 +256,25 @@ func _on_key(k: int) -> void:
 		KEY_T: flying.reset("start")
 
 ## The dropper, before it moves. The keys are all or nothing, which is too much for its weight: they turn it and lean it sideways more gently.
-## Let go of the sticks in assist and it stops firmly and hangs still over the spot, which is what it is for.
-static func heavy(q: Drone, i: Object) -> void:
+## Let go of the sticks in assist and it comes level at once, and stays level while it stops over the spot. Braking by leaning the other way, as `steady` does for the light drones, takes this one seconds, and looks as if it is stuck on its side.
+static func heavy(q: Drone, i: Object, dt: float) -> void:
 	if i.source == "keyboard":
 		i.yaw *= Flying.HEAVY_YAW
 		if q.mode == "assist": i.roll *= Flying.HEAVY_ROLL
-	if q.mode == "assist" and not q.on_ground: steady(q, i, 0.2, 0.6)
+	if q.mode != "assist" or q.on_ground or not q.armed: return
+	var ahead := absf(i.pitch) < 0.05; var aside := absf(i.roll) < 0.05
+	steady(q, i, 0.2, 0.06) # just enough lean to hold against the wind
+	var R := q.matrix(); var n := sqrt(R[2] * R[2] + R[8] * R[8])
+	if n < 0.1: return
+	var x := -R[2] / n; var z := -R[8] / n; var f := _brake(q.v[0] * x + q.v[2] * z, dt) if ahead else 0.0; var s := _brake(q.v[2] * x - q.v[0] * z, dt) if aside else 0.0
+	q.v[0] += f * x - s * z; q.v[2] += f * z + s * x
+## What brakes take off a speed in this time: firm, and gentle at the end
+static func _brake(v: float, dt: float) -> float: return -signf(v) * minf(absf(v) * 2.5, 14.0) * dt
 ## Assist brakes once the sticks are let go: `firm` is how much stick for each m/s, `limit` the most it gives.
 static func steady(q: Drone, i: Object, firm := 0.085, limit := 0.45) -> void:
 	var R := q.matrix(); var n := sqrt(R[2] * R[2] + R[8] * R[8]); n = n if n > 0.0 else 1.0; var x := -R[2] / n; var z := -R[8] / n; var f := q.v[0] * x + q.v[2] * z; var s := q.v[2] * x - q.v[0] * z; var on := absf(i.pitch) >= 0.05
 	if not on: i.pitch = clampf(-f * firm, -limit, limit)
-	if absf(i.roll) < 0.05: var most := 0.11 if on else limit; i.roll = clampf(-s * firm, -most, most)
+	if absf(i.roll) < 0.05: var most := minf(0.11, limit) if on else limit; i.roll = clampf(-s * firm, -most, most)
 func drive() -> void:
 	for e: Dictionary in c.events:
 		match e.name:
@@ -358,7 +366,7 @@ func _process(raw: float) -> void:
 		clock += dt
 		if auto != "" and phase == "fly": c.centering = true; c.source = "keyboard"; call(auto)
 		if busy: return # that began another mission
-		if war: war.drive(); war.update(dt)
+		if war: war.drive(dt); war.update(dt)
 		else:
 			if phase == "fly": drive()
 			if phase != "": fly(dt)
