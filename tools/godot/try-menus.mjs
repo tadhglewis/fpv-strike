@@ -5,7 +5,7 @@ const js = (x) => b.evaluate(x).catch(() => null), press = async (k, vk) => { fo
 const click = async (x, y) => { for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) { await b.send('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: 1 }); await sleep(60); } await sleep(700); }, until = async (x, s) => { const t = Date.now(); while (Date.now() - t < s * 1000) { if (await js(x)) return; await sleep(100); } throw new Error(`waited ${s} s for ${x}`); };
 const see = async (n) => { console.log(n, await js('fpv.state.screen')); await snap(n); };
 try {
-  await b.send('Page.addScriptToEvaluateOnNewDocument', { source: PROBE + `if(!localStorage.getItem('last-mile.progress.v1'))localStorage.setItem('last-mile.progress.v1',JSON.stringify({v:1,side:'war',last:'convoy',missions:{prologue:{done:1,tries:1,score:900,time:80,medals:['done']}},gaps:{},tricks:{}}))` });
+  await b.send('Page.addScriptToEvaluateOnNewDocument', { source: PROBE + `if(!localStorage.getItem('dl-save'))localStorage.setItem('dl-save',JSON.stringify({turn:'',text:JSON.stringify({runs:{},progress:{v:1,side:'war',last:'convoy',missions:{prologue:{done:1,tries:1,score:900,time:80,medals:['done']}},gaps:{},tricks:{}}})}))` });
   await b.send('Page.navigate', { url: srv.url + '?test' }); await until('fpv.up', 60); await sleep(900); await see('1-home');
   for (const [n, x] of [['2-radio', 105], ['3-settings', 190], ['4-controls', 279], ['5-sights', 384]]) { await click(x, 664); await see(n); await js('fpv.ui.h.menu()'); await sleep(900); }
   await click(347, 500); await sleep(1500); await see('6-war'); await js('fpv.ui.h.menu()'); await sleep(900); await click(932, 500); await sleep(1200); await see('7-fly');
