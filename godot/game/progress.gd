@@ -1,6 +1,5 @@
 class_name Progress
-## What the player has done so far, kept in user://progress.json.
-static var PATH := ("user://test-" if OS.has_environment("FPV_TEST") else "user://") + "progress.json" # tests keep off the player's own
+## What the player has done so far. saves.gd keeps it.
 var side := ""
 var last := ""
 var missions := {} # id -> {done, tries, score, time (-1 for none), medals}
@@ -42,8 +41,9 @@ static func _words(x: Variant) -> Array:
 	return o
 static func _obj(x: Variant) -> Dictionary: return x if x is Dictionary else {}
 ## Reads whatever was stored, keeping the parts that make sense. Takes what the browser game saves too.
-static func parse(raw: String) -> Progress:
-	var p := Progress.new(); var j := JSON.new(); var d := _obj(j.data) if j.parse(raw) == OK else {}
+static func parse(raw: String) -> Progress: return of(Prefs.read(raw))
+static func of(d: Dictionary) -> Progress:
+	var p := Progress.new()
 	if d.get("v") != 1: return p
 	if d.get("side") is String and d.side in ["war", "fly"]: p.side = d.side
 	if d.get("last") is String: p.last = d.last
@@ -51,17 +51,12 @@ static func parse(raw: String) -> Progress:
 	for m: String in _obj(d.get("gaps")): p.gaps[m] = _words(d.gaps[m])
 	for m: String in _obj(d.get("tricks")): var q := _obj(d.tricks[m]); p.tricks[m] = {"run": int(_num(q.get("run"))), "combo": int(_num(q.get("combo")))}
 	return p
-func dump() -> String:
+func data() -> Dictionary:
 	var ms := {}
 	for id: String in missions: var q: Dictionary = missions[id].duplicate(); q.time = q.time if q.time >= 0 else null; ms[id] = q
-	return JSON.stringify({"v": 1, "side": side if side else null, "last": last if last else null, "missions": ms, "gaps": gaps, "tricks": tricks}, "", false, true)
-static func load_() -> Progress: return parse(FileAccess.get_file_as_string(PATH)) if FileAccess.file_exists(PATH) else Progress.new()
-static func exists() -> bool: return FileAccess.file_exists(PATH)
-## Written beside the old one first, so a power cut cannot lose both
-func save() -> void:
-	var f := FileAccess.open(PATH + ".new", FileAccess.WRITE)
-	if f == null: push_warning("Progress could not be saved"); return
-	f.store_string(dump()); f.close(); DirAccess.rename_absolute(PATH + ".new", PATH)
+	return {"v": 1, "side": side if side else null, "last": last if last else null, "missions": ms, "gaps": gaps, "tricks": tricks}
+## What this save is called where the player picks one of several
+func title() -> String: var t := total(all); return "%d %s, %d %s" % [t.done, "mission" if t.done == 1 else "missions", t.medals, "medal" if t.medals == 1 else "medals"]
 
 func saved(id: String) -> Dictionary: return missions.get(id, {"done": 0, "tries": 0, "score": 0, "time": -1.0, "medals": []})
 func done(id: String) -> bool: return saved(id).done > 0

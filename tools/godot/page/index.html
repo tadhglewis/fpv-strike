@@ -15,6 +15,8 @@ canvas { display: block; outline: none; touch-action: none; }
 <body>
 <canvas id="game" tabindex="0"></canvas>
 <div id="wait"><h1>FPV Strike</h1><div id="bar"><i></i></div><p id="note">Downloading</p></div><div id="clip" hidden>Saving clip. Esc cancels</div>
+<!-- Keeps the player's progress. The add-on in godot/addons only puts this in game.html, which we don't ship. -->
+<script src="https://devslistened.tadhglewis.com/sdk/v1/multiplayer.js"></script>
 <script type="module" src="./page.ts"></script>
 </body>
 </html>

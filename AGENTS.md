@@ -4,7 +4,7 @@ A Godot 4.8 game that is exported for browsers. [godot/NATIVE.md](godot/NATIVE.m
 
 ## Check a change quickly
 - `npm run build` takes about a minute. It uses `godot`, or the one in `GODOT`, and the finished maps in `godot/baked`, and makes again only what changed.
-- `npm test` runs all 68 checks, several at a time, in two to four minutes. Run it once, at the end.
+- `npm test` runs all 69 checks, several at a time, in two to four minutes. Run it once, at the end.
 - Before that, run only what your change touches: `sh tools/godot/test.sh golden course coach`.
 
 | Change | Checks |
@@ -13,6 +13,7 @@ A Godot 4.8 game that is exported for browsers. [godot/NATIVE.md](godot/NATIVE.m
 | Missions, soldiers, vehicles: `war/`, `data/war.json` | `progress` `combat` `unit` `replay` `figure`, `"driving 1/4"` to `"driving 4/4"`, and `"battle <name>"` for each `test/golden-battle-<name>.json` it touches |
 | What the maps hold: `world/` | `world` `city` |
 | Sounds: `sound/` | `sound` |
+| What is kept: `game/saves.gd`, `game/progress.gd` | `saves` `progress` |
 | Keys and sticks | `input` `steer` `height` |
 
 - `city`, `combat` (on Linux) and two of the battles are known to differ a little. The run says "known" for those and passes.

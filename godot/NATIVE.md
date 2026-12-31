@@ -6,6 +6,7 @@ Godot 4.8, for browsers first (Compatibility renderer, WebGL 2, no threads) and 
 | Folder | What |
 |---|---|
 | `game/` | Starting up, flights, sticks, display, settings, saved progress |
+| `addons/devslistened/` | Devs Listened's own add-on, unchanged. `game/saves.gd` keeps missions, medals, tricks and best runs through it, so they can follow a player to another device. Settings and radio setup stay on the device. Its script is in `tools/godot/page/index.html` |
 | `sim/` | The flight model, tricks, courses, lessons. 64-bit numbers, 1000 steps a second |
 | `war/` | Missions, soldiers, vehicles, the aircraft, replays |
 | `world/` | A finished map while it is played: ground, city, damage, light, shaders |
