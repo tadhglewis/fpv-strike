@@ -40,8 +40,7 @@ static func _words(x: Variant) -> Array:
 			if q is String and not o.has(q): o.append(q)
 	return o
 static func _obj(x: Variant) -> Dictionary: return x if x is Dictionary else {}
-## Reads whatever was stored, keeping the parts that make sense. Takes what the browser game saves too.
-static func parse(raw: String) -> Progress: return of(Prefs.read(raw))
+## Reads what data() gave, keeping the parts that make sense
 static func of(d: Dictionary) -> Progress:
 	var p := Progress.new()
 	if d.get("v") != 1: return p

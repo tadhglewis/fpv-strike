@@ -73,7 +73,7 @@ func _ready() -> void:
 	get_tree().root.content_scale_factor = DisplayServer.screen_get_scale(); var l := CanvasLayer.new(); add_child(l); var o := Osd.new(); o.f = self; l.add_child(o)
 	if get_script().resource_path.ends_with("fly.gd"): c.key.connect(_on_key); call_deferred("_next")
 	else:
-		var a := OS.get_cmdline_user_args(); c.native = not Store.web(); Saves.bring_over(); settings = Prefs.load_(); scale = minf(1.0, PLAIN / _full()) if Store.web() else 1.0; menu = Menu.new(self, await Saves.load_()); add_child(menu); menu.loading("FPV Strike"); Browser.shown()
+		var a := OS.get_cmdline_user_args(); c.native = not Store.web(); settings = Prefs.load_(); scale = minf(1.0, PLAIN / _full()) if Store.web() else 1.0; menu = Menu.new(self, await Saves.load_()); add_child(menu); menu.loading("FPV Strike"); Browser.shown()
 		_sound_on(); add_child(Desk.new(self))
 		if Probe.wanted(): add_child(Probe.new(self))
 		if a.size() and find(a[0]): menu.fresh = false; menu.start(find(a[0]), a[1] if a.size() > 1 and a[1] in data.skies else "")
