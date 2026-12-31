@@ -141,7 +141,7 @@ func _outcome(r: Dictionary) -> Dictionary:
 	return o
 func _count(r: Dictionary) -> void:
 	if _counted == f.flights: return
-	_counted = f.flights; report = m.P.record(f.mission, _outcome(r)); m.P.save()
+	_counted = f.flights; report = m.P.record(f.mission, _outcome(r)); m.save()
 static func _stat(v: String, name_: String, about := "", best := false) -> Control: return Kit.grow(Kit.col(3, [Kit.big(v, 38), Kit.plain(name_, 14, Kit.DIM), Kit.plain(about, 14, Kit.AMBER if best else Kit.DIM) if about else null]))
 func debrief() -> void:
 	var g := f.war.g; var r: Dictionary = g.result; _count(r); var to := func(s: String, id: String) -> void: m.fresh = false; f.stop(); m.open(s, f.find(id))

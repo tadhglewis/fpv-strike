@@ -8,7 +8,7 @@ static var keys := false # the last thing touched was a key or a stick, so show 
 var f: Flight
 var d: Dictionary = _data() # what people wrote in data/menu.json, and what maps/chart.gd worked out
 static func _data() -> Dictionary: var o: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/menu.json")); o.merge(JSON.parse_string(FileAccess.get_file_as_string("res://data/menu/chart.json"))); return o
-var P := Progress.load_()
+var P: Progress
 var root: Control # what is on screen
 var screen := ""
 var live := Callable() # called every frame by the screen that is up
@@ -16,7 +16,7 @@ var side := ""
 var sel := {}
 var sky := ""
 var sheets: Sheets
-var fresh := not Progress.exists() # a new player is offered the first flight instead of the menu
+var fresh: bool # a new player is offered the first flight instead of the menu
 var touring := false
 var wide := false
 var seen := {} # the region map as last looked at
@@ -29,9 +29,10 @@ var chip: Button # offers the last hit again
 var strip: HBoxContainer # the buttons while a replay runs
 var watching := -1
 
-func _init(game: Flight) -> void: f = game; layer = 10; Kit.icons = d.icons
+## kept: what saves.gd had
+func _init(game: Flight, kept: Dictionary) -> void: f = game; P = Progress.of(Progress._obj(kept.get("progress"))); f.bests = Progress._obj(kept.get("runs")); fresh = not kept.get("progress"); layer = 10; Kit.icons = d.icons
 func _ready() -> void:
-	process_mode = PROCESS_MODE_ALWAYS; Progress.groups = Director.book.groups + f.data.groups; Progress.all = Director.book.missions + f.data.missions; seen_front = P.level(); sheets = Sheets.new(self); f.bests = Prefs.runs(); sel = up_next(P.side if P.side else "war"); sky = sel.sky
+	process_mode = PROCESS_MODE_ALWAYS; Progress.groups = Director.book.groups + f.data.groups; Progress.all = Director.book.missions + f.data.missions; seen_front = P.level(); sheets = Sheets.new(self); sel = up_next(P.side if P.side else "war"); sky = sel.sky
 	chip = Kit.button("", func() -> void: watch(f.replays.best.all.find(f.replays.fresh))); chip.theme = Kit.theme; chip.add_theme_stylebox_override("normal", Kit.flat(Kit.PANEL, Kit.LINE, 1, Vector2(16, 9))); chip.focus_mode = Control.FOCUS_NONE; chip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 24); chip.grow_horizontal = Control.GROW_DIRECTION_BEGIN; chip.grow_vertical = Control.GROW_DIRECTION_BEGIN; chip.hide(); add_child(chip)
 	strip = Kit.row(10); strip.theme = Kit.theme; strip.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 28); strip.grow_horizontal = Control.GROW_DIRECTION_BOTH; strip.grow_vertical = Control.GROW_DIRECTION_BEGIN; strip.hide(); add_child(strip)
 	f.told.connect(_heard); f.c.key.connect(key)
@@ -68,6 +69,7 @@ func sheet(name_: String, kids: Array, width := 720.0, gap := 18.0, first: Contr
 	pad.minimum_size_changed.connect(fit); p.get_viewport().size_changed.connect(fit); p.tree_exiting.connect(func() -> void: if p.get_viewport().size_changed.is_connected(fit): p.get_viewport().size_changed.disconnect(fit)); fit.call(); fit.call_deferred()
 static func is_full(n: Node) -> bool: return n.get_window().mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
 static func full(n: Node, on: bool) -> void: n.get_window().mode = Window.MODE_FULLSCREEN if on else Window.MODE_WINDOWED
+func save() -> void: Saves.keep(P, f.bests)
 func menu() -> void:
 	if side: browse()
 	else: home()
@@ -76,10 +78,10 @@ func menu() -> void:
 func start(m: Dictionary, s := "") -> void:
 	if f.busy: return
 	sel = m; sky = s if s else m.sky; touring = false; f.paused = false; var q: Dictionary = P.tricks.get(m.map, {}); f.remembered = [P.gaps.get(m.map, []), q.get("run", 0)]; loading(m.name); f.start(m.id, sky)
-func fly() -> void: P.last = sel.id; P.save(); start(sel, sky)
+func fly() -> void: P.last = sel.id; save(); start(sel, sky)
 func look(s: Dictionary, k: String) -> void: touring = true; f.paused = false; loading(s.name); f.look_round(s.map, k, s.from)
 func leave() -> void:
-	if fresh or f.mission.get("id", "") == "prologue": P.save()
+	if fresh or f.mission.get("id", "") == "prologue": save()
 	fresh = false; touring = false; f.paused = false; f.stop(); menu()
 func resume() -> void:
 	f.paused = false; hide_()
@@ -100,10 +102,10 @@ func _heard(kind: String, what: Variant) -> void:
 			if not what.get("war", false): hide_()
 		"phase": _phase(what)
 		"gap":
-			if P.found_gap(what.map, what.name): P.save()
+			if P.found_gap(what.map, what.name): save()
 		"bank":
-			if P.freestyle(what.map, what.run, what.combo): P.save()
-		"best": Prefs.save_runs(f.bests)
+			if P.freestyle(what.map, what.run, what.combo): save()
+		"best": save()
 		"result": sheets.over.call_deferred({"win": true, "score": what.score + (0 if Progress.practice(f.mission) else 150), "time": what.time, "used": 0, "kills": 0, "text": what.text, "course": what.course})
 func _phase(p: String) -> void:
 	if f.war == null or f.paused: return
@@ -232,7 +234,7 @@ func _front_place(m: Paper) -> float:
 		if z > p.north: return p.x
 	return d.places[0].x
 func art(m: Dictionary) -> TextureRect: var r := TextureRect.new(); r.texture = Paper.sheet("tile-" + m.id); r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; return r
-func open(s: String, m := {}) -> void: side = s; P.side = s; P.save(); sel = m if m else up_next(s); sky = sel.sky; browse()
+func open(s: String, m := {}) -> void: side = s; P.side = s; save(); sel = m if m else up_next(s); sky = sel.sky; browse()
 
 # ---- one side of the game
 var _picks: Array = [] # [mission id, button]
