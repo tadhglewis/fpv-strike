@@ -1,5 +1,5 @@
 class_name Saves
-## Everything the player has won: missions, medals, tricks and best runs. The site keeps it, through the add-on in addons/devslistened.
+## Everything the player has won: missions, medals, tricks and best runs. The add-on in addons/devslistened keeps it: the site does in a browser, and a file in user:// in an app or the editor. Nothing else in the game knows about the site.
 ## Settings and radio setup suit one device, so they stay there (prefs.gd, controls.gd).
 static var testing := OS.has_environment("FPV_TEST") # tests keep off the player's own
 ## The add-on. Not by its name, because a check run with -s is read before Godot knows that.

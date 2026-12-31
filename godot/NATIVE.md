@@ -29,7 +29,7 @@ All with `python3 tools/godot/gd.py <seconds> --path godot ...`, which stops God
 | Download lists, after changing pictures or models | `--headless -s maps/make.gd -- lists` |
 | The paper maps in the menus | `--headless -s maps/chart.gd` |
 | The web version | `node tools/godot/build.mjs`, then `node tools/godot/serve.mjs` |
-| The Mac app | `node tools/godot/build-mac.mjs` |
+| The Mac app. It needs no connection, and keeps progress on the computer | `node tools/godot/build-mac.mjs` |
 | The list of shaders the page builds ahead, after changing materials | `node tools/godot/bake-shaders.mjs`, then `... pack` |
 
 `npm run build` does all of it from a fresh copy: it makes whatever is missing in `baked`, builds the page and fills `dist`. `npm run assets` is `bake` under its old name, for a build command that still calls it. After changing a layout, it makes that map again by itself, or use `npm run bake -- <map>`.
