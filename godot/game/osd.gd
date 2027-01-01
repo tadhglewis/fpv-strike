@@ -13,6 +13,17 @@ func text(s: String, x: float, y: float, a := "left", size := 21.0, col := Color
 	var z := roundi(size * k); var w := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, z).x; var at := Vector2(x - (w if a == "right" else w / 2 if a == "center" else 0.0), y + (font.get_ascent(z) - font.get_descent(z)) / 2)
 	draw_string_outline(font, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, z, roundi(4.2 * k), Color(0, 0, 0, 0.82)); draw_string(font, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, z, col)
 func line(a: Vector2, b: Vector2, col := Color.WHITE, wide := 2.0) -> void: draw_line(a, b, Color(0, 0, 0, 0.75), wide + 2.6, true); draw_line(a, b, col, wide, true)
+## Controls at the bottom of the screen, in more lines where one would run into the numbers in the corners. Gives the height of the lines above the first.
+func legend(list: Array, y: float) -> float:
+	var all := []
+	for part: String in f.c.legend(list):
+		var row := ""
+		for q: String in part.split("   "):
+			if row and wide(row + "   " + q, 14) > S.x - 540 * k: all.append(row); row = q
+			else: row += ("   " if row else "") + q
+		all.append(row)
+	for i in all.size(): text(all[i], S.x / 2, y - (all.size() - 1 - i) * 20 * k, "center", 14)
+	return (all.size() - 1) * 20 * k
 func arrow(x: float, y: float, a: float, r: float, col := Color.WHITE) -> void:
 	var p := PackedVector2Array()
 	for q in [Vector2(r, 0), Vector2(-r * .8, r * .85), Vector2(-r * .35, 0), Vector2(-r * .8, -r * .85)]: p.append(Vector2(x, y) + q.rotated(a))
@@ -80,6 +91,7 @@ func targets(list: Array, guided := false) -> void:
 		var at := Vector2(W / 2 + o[1] * W * 0.34, H / 2 + o[2] * H * 0.25)
 		if put.any(func(p: Vector2) -> bool: return p.distance_to(at) < 74 * k): continue
 		put.append(at); arrow(at.x, at.y, atan2(o[2], o[1]), 10 * k, o[3]); text("%s%dm" % [o[4] + " " if o[4] else "", roundi(o[0])], at.x - o[1] * 34 * k, at.y - o[2] * 24 * k, "center", 14, o[3])
+func disarmed() -> String: var n: String = f.c.name_of("arm"); return "DISARMED  %s %s" % ["FLIP" if n.ends_with("switch") else "PRESS", n.to_upper()]
 ## Goals, clock and radio of a staged mission
 func war_tasks(g: Battle, blink: bool) -> void:
 	var W := S.x; var L := 28 * k; var m := 34 * k; var y := m + L * 1.1; var row := L * 0.85; var D := g.director
@@ -121,8 +133,9 @@ func pod(g: Battle, blink: bool) -> void:
 	if R.jolt > 0.08: text("HIT BY FLAK  BANK AWAY", cx, H * 0.27, "center", 21, RED)
 	text("THERMAL" if R.thermal else "DAY TV", m, H - m - L * 2, "left", 17); text("ZOOM %.1fX" % (36 / R.fov), m, H - m - L, "left", 22); text("ALT %d M  RNG %d M" % [roundi(R.p[1] - f.w.ground(R.p[0], R.p[2])), roundi(R.range_)], m, H - m, "left", 17)
 	text("%s HELLFIRE  %d" % [Reaper.STORES.agm.name, R.left.agm], W - m, H - m - L, "right", 20, AMBER if R.left.agm else RED); text("%s BOMB  %d" % [Reaper.STORES.gbu.name, R.left.gbu], W - m, H - m, "right", 20, AMBER if R.left.gbu else RED)
-	for i in R.shots.size(): text("%s IMPACT %d" % ["HELLFIRE" if R.shots[i].kind == "agm" else "BOMB", ceili(R.time(R.shots[i]))], cx, H - m - L * (i + 1.2), "center", 20, RED if blink else Color.WHITE)
-	if g.flight_t < 14: text("ARROWS AIM   W/S ZOOM   SPACE HELLFIRE   B BOMB   M THERMAL   C VIEW", cx, H - m, "center", 14)
+	var up := 0.0
+	if g.flight_t < 14: up = legend({"keys": [["Arrows", "aim"], ["W/S", "zoom"]], "pad": [["Right stick", "aim"], ["Left stick", "zoom"]], "radio": [["Pitch and roll", "aim"], ["Throttle", "zoom"]]}[f.c.hands()] + [["fire", "Hellfire"], ["B" if f.c.source == "keyboard" or not f.c.has_switch("arm") else "arm", "bomb"], ["mode", "thermal"], ["camera", "view"]], H - m)
+	for i in R.shots.size(): text("%s IMPACT %d" % ["HELLFIRE" if R.shots[i].kind == "agm" else "BOMB", ceili(R.time(R.shots[i]))], cx, H - m - up - L * (i + 1.2), "center", 20, RED if blink else Color.WHITE)
 	war_notes(g, 0.29 if g.director else 0.2); arrow(cx, m, atan2(R.aim[0] - R.p[0], R.aim[2] - R.p[2]) + PI / 2, 10 * k); text("N", cx, m + 24 * k, "center", 15)
 func war(g: Battle) -> void:
 	if g.phase != "fly": return
@@ -149,7 +162,7 @@ func war(g: Battle) -> void:
 	if D > 12: arrow(cx, m, -(atan2(h[0] - d.p[0], h[2] - d.p[2]) - atan2(-R[2], -R[8])) - PI / 2, 11 * k); text("%dm" % roundi(D), cx, m + 24 * k, "center", 16)
 	var warn := []; var eff := 1.0
 	for e in d.eff: eff = minf(eff, e)
-	if not d.armed and not d.crashed and not g.guide: warn.append("DISARMED" if f.c.source == "radio" and f.c.has_switch("arm") else "DISARMED  PRESS ENTER")
+	if not d.armed and not d.crashed and not g.guide: warn.append(disarmed())
 	if low and d.armed: warn.append("LAND NOW")
 	if g.jam > 0.25: warn.append("JAMMING")
 	elif g.video < 0.45 and not d.crashed: warn.append("WEAK SIGNAL")
@@ -165,7 +178,7 @@ func tasks() -> void:
 	for i in goals.size():
 		if fold and l.done[i]: done += 1; continue
 		n += 1
-		if n <= 5: text(cut(("\u2713 " if l.done[i] else "\u203A ") + l.goal_text(i), S.x * 0.36, 15), m, y, "left", 15, GREEN if l.done[i] else Color.WHITE); y += row
+		if n <= 5: text(cut(("\u2713 " if l.done[i] else "\u203A ") + l.goal_text(i) + (" (%s)" % f.c.name_of("mode") if goals[i].get("skill") == "mode" and not l.done[i] else ""), S.x * 0.36, 15), m, y, "left", 15, GREEN if l.done[i] else Color.WHITE); y += row
 	if n > 5: text("  %d more" % (n - 5), m, y, "left", 15); y += row
 	if done: text("\u2713 %d done" % done, m, y, "left", 15, GREEN)
 	var said: String = f.flying.coach.line
@@ -173,7 +186,7 @@ func tasks() -> void:
 ## Clock and gates on a course, tricks and combos off it
 func sport(blink: bool) -> void:
 	var W := S.x; var H := S.y; var m := 34 * k; var L := 28 * k; var cx := W / 2; var F: Flying = f.flying; var c := F.run; var s := F.style
-	if F.input != "radio" and f.d.armed and F.flown < 10: text("R LAST GATE   T START OVER   C VIEW   M MODE" if c else "R BACK TO PAD   C VIEW   M MODE", cx, H - m - L * 1.4, "center", 14)
+	if f.d.armed and F.flown < 10: legend(([["R", "last gate"], ["T", "start over"]] if c else [["R", "back to pad"]]) + [["camera", "view"], ["mode", "mode"]].filter(func(q: Array) -> bool: return F.input != "radio" or not f.c.has_switch(q[0])), H - m - L * 1.4) # whoever set up a switch knows it
 	if c:
 		text(lap(c.t), W - m, m + 3 * k, "right", 30, AMBER if c.done else Color.WHITE); text("FINISH" if c.done else "GATE %d/%d" % [mini(c.of, c.gate), c.of], W - m, m + L * 1.2, "right", 19); var y := m + L * 2.1
 		if c.laps > 1: text("LAP %d/%d" % [c.lap, c.laps], W - m, y, "right", 17); y += L * 0.85
@@ -202,7 +215,7 @@ func hints(G: Guide) -> void:
 		var p: Dictionary = push[i]; var x := x0 + i * step; var held: bool = G._held(p); var edge := sun if held else Color(1, 1, 1, 0.55 + pulse * 0.45)
 		if G.input != "keys" and p.axis != "arm": # the stick, and the way to push it
 			var up: bool = p.axis in ["throttle", "pitch"]; var r := size_ * 0.62; var s: float = (1.0 if held else pulse) * r * 0.62 * p.dir; draw_circle(Vector2(x, y), r, dark * Color(1, 1, 1, fade), true, -1, true); draw_arc(Vector2(x, y), r, 0, TAU, 48, edge * Color(1, 1, 1, fade), 2 * k, true); draw_circle(Vector2(x + (0.0 if up else s), y - (s if up else 0.0)), r * 0.32, (sun if held else Color.WHITE) * Color(1, 1, 1, fade), true, -1, true); continue
-		var label: String = ("ENTER" if G.input == "keys" or not G.arm_switch else "START" if G.input == "pad" else "ARM SWITCH") if p.axis == "arm" else {"throttle": ["W", "S"], "yaw": ["D", "A"], "pitch": ["↑", "↓"], "roll": ["→", "←"]}[p.axis][0 if p.dir > 0 else 1]
+		var label: String = (f.c.name_of("arm").to_upper()) if p.axis == "arm" else {"throttle": ["W", "S"], "yaw": ["D", "A"], "pitch": ["↑", "↓"], "roll": ["→", "←"]}[p.axis][0 if p.dir > 0 else 1]
 		var px := roundi((18 if label.length() > 1 else 24) * k); var w := maxf(size_, label.length() * 13 * k + 22 * k); draw_style_box(Kit.flat((sun if held else dark) * Color(1, 1, 1, fade), edge * Color(1, 1, 1, fade), 2 * k, Vector2.ZERO, int(7 * k)), Rect2(x - w / 2, y - size_ / 2, w, size_))
 		draw_string(font, Vector2(x - w / 2, y + px * 0.36), label, HORIZONTAL_ALIGNMENT_CENTER, w, px, (Color("1b1608") if held else Color.WHITE) * Color(1, 1, 1, fade))
 	var names := []
@@ -232,7 +245,7 @@ func _draw() -> void:
 	var pd: PackedFloat64Array = f.flying.pad()[0]; var h := Vector3(pd[0], pd[1], pd[2]); var R := d.matrix(); var D := Vector2(h.x - d.p[0], h.z - d.p[2]).length(); var hd := atan2(-R[2], -R[8]); var rel := atan2(h.x - d.p[0], h.z - d.p[2]) - hd
 	if D > 12: arrow(cx, m, -rel - PI / 2, 11 * k); text("%dm" % roundi(D), cx, m + 24 * k, "center", 16)
 	var warn := []
-	if not d.armed and not d.crashed: warn.append("DISARMED" if f.c.source == "radio" and f.c.has_switch("arm") else "DISARMED  PRESS ENTER")
+	if not d.armed and not d.crashed: warn.append(disarmed())
 	if low and d.armed: warn.append("LAND NOW")
 	if f.video < 0.45 and not d.crashed: warn.append("WEAK SIGNAL")
 	if d.vrs > 0.45 and d.armed and not d.on_ground: warn.append("PROP WASH")

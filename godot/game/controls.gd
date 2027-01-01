@@ -165,6 +165,24 @@ func has_switch(n: String) -> bool:
 	if n == "arm" and not _reads: return arm_switch
 	return not use_keyboard and config().get("switches", {}).has(n)
 
+## What the player has in their hands: "keys", "pad" for a gamepad, or "radio"
+func hands() -> String: return "keys" if source == "keyboard" else "pad" if centering else "radio"
+const KEYS := {"arm": "Enter", "fire": "Space", "mode": "M", "camera": "C"}
+## The buttons of pad_default by what is printed on them: most gamepads, and Sony's
+const BUTTONS := {"arm": ["Start", "Options"], "fire": ["A", "Cross"], "mode": ["Y", "Triangle"], "camera": ["X", "Square"]}
+const SWITCH_NAMES := {"arm": "arm switch", "fire": "release switch", "mode": "mode switch", "camera": "camera switch"}
+## What to press or flip for one of the SWITCHES, as the player knows it. Without a switch for it, its key.
+func name_of(what: String) -> String:
+	if source == "keyboard" or not has_switch(what): return KEYS[what]
+	return BUTTONS[what][int(_like(id, "sony|playstation|dualshock|dualsense|054c"))] if centering else SWITCH_NAMES[what]
+## Controls for the screen, a text for each place they are, from [one of the SWITCHES, or a key, and what it does]. On a gamepad or a radio, whatever only the keyboard does goes last and says so.
+func legend(list: Array) -> Array:
+	var here := []; var keys := []
+	for q: Array in list:
+		var to := here if source == "keyboard" or q[0] in SWITCHES and has_switch(q[0]) or q[0].length() > 1 and not q[0] in SWITCHES else keys
+		to.append("%s %s" % [name_of(q[0]) if q[0] in SWITCHES else q[0], q[1]])
+	return ([] if here.is_empty() else ["   ".join(here).to_upper()]) + ([] if keys.is_empty() else ["ON THE KEYBOARD  " + "   ".join(keys).to_upper()])
+
 ## Called once per frame. Finds the sticks, and switches that changed since the last time.
 func read(dt: float) -> void:
 	_reads = true; events = []; switches = {}; id = ""; source = "keyboard"; centering = true; var p := pad()
