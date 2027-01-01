@@ -22,7 +22,7 @@ func controls(back: Callable) -> void:
 	var fly := _keys("Fly", [["R", "Back to the last gate or pad"], ["T", "Start over"], ["C", "View from behind"]], "Assist holds height. Angle levels itself. Acro does what your sticks do and nothing else, and it is the one for flips.")
 	var fight := _keys("War", [["Space", "Detonate, or drop"], ["C", "Nose or belly camera"], ["R", "Give up this drone"]], "Strike drones go off on contact. Tanks are weak on the roof, the engine deck and square in the side.")
 	var reaper := _keys("Reaper", [["Arrows", "Aim"], ["W S", "Zoom"], ["A D", "Bank"], ["Space", "Hellfire"], ["B", "Guided bomb"], ["M", "Thermal"], ["C", "Outside view"], ["R", "Send it home"]])
-	m.sheet("controls", [Kit.big("Controls", 34), Kit.words("With a radio, the sticks fly and your switches arm, release and change mode. The keyboard always works."), Kit.row(36, [Kit.grow(Kit.col(24, [every, fight])), reaper] if war else [every, fly]), Kit.row(10, [Kit.button("Back", back, "Go")])], 860)
+	m.sheet("controls", [Kit.big("Controls", 34), Kit.words(("With your gamepad, the left stick is throttle and yaw, and the right stick is pitch and roll. %s arms, %s releases, %s changes mode and %s changes the view. The keyboard always works." % ["arm", "fire", "mode", "camera"].map(f.c.name_of)) if f.c.hands() == "pad" else "With a radio, the sticks fly and your switches arm, release and change mode. The keyboard always works."), Kit.row(36, [Kit.grow(Kit.col(24, [every, fight])), reaper] if war else [every, fly]), Kit.row(10, [Kit.button("Back", back, "Go")])], 860)
 func _radio_line() -> Control:
 	var p := f.c.pad(); var c := f.c.config(p)
 	if p.is_empty(): return Kit.words("No radio found. Connect it by USB or Bluetooth joystick, then move a stick or flip a switch. You can fly with the keyboard meanwhile.", 15, Kit.DIM)
@@ -115,7 +115,7 @@ func pick() -> void:
 		if n <= 0: b.modulate.a = 0.4; b.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.focus_mode = Control.FOCUS_NONE
 		if on: first = b
 	var go := Kit.button("Launch", func() -> void: f.war.launch(f.war.pick), "Go"); Kit.grow(go); var kids := [Kit.row(24, [Kit.grow(Kit.col(8, [Kit.big(q.name, 34), goals])), said]), pair, Kit.row(10, [go, Kit.button("Leave", m.leave)])]
-	if not f.c.pad().is_empty() and not f.c.use_keyboard: kids.append(Kit.words("On the radio: roll to choose, hold pitch forward to launch.", 15, Kit.DIM))
+	if not f.c.pad().is_empty() and not f.c.use_keyboard: kids.append(Kit.words("Push the right stick left or right to choose, and hold it forward to launch." if f.c.hands() == "pad" else "On the radio: roll to choose, hold pitch forward to launch.", 15, Kit.DIM))
 	_low("pick", kids, 940, first); var seen: int = D.version if D else 0; m.live = _pick_live.bind(seen)
 func _take(_k: bool, t: String) -> void:
 	if f.war.pick == t: f.war.launch(t)

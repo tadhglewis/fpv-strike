@@ -295,7 +295,7 @@ func drive() -> void:
 	# Self-centring throttles need altitude hold; a real radio defaults to acro or its mode switch
 	var want: String = mission.get("mode", "")
 	if not mode_set: mode = (want if want else "assist") if c.centering else "assist" if want == "assist" else "angle" if c.switches.get("mode", false) or want == "angle" else "acro"
-	d.mode = mode; flying.input = "keys" if c.source == "keyboard" else "pad" if c.centering else "radio"
+	d.mode = mode; flying.input = c.hands()
 	if mode == "assist" and not d.on_ground:
 		steady(d, c)
 		if mission.group == "lessons": c.throttle = 0.5 + (c.throttle - 0.5) * 0.42
