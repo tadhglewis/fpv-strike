@@ -80,6 +80,11 @@ func desktop() -> void:
 	ok(ended == true and c.wizard == null, "done"); var m: Dictionary = c.config()
 	ok(m.sticks.throttle.axis == 2 and m.sticks.yaw.axis == 3 and m.sticks.pitch.axis == 1 and m.sticks.roll.axis == 0 and absf(m.sticks.throttle.mid - 0.005) < 1e-6 and m.switches.arm.index == 4 and m.switches.fire.index == 20 and not m.switches.fire.momentary, "what it learned: %s" % m)
 	ok(c.diagnose().begins_with(radio.id + ": 5 axes, 21 buttons. 0.01  0.01  -0.97  0.01  1.00"), "what it says: " + c.diagnose())
+	var bar := [["R", "back to pad"], ["camera", "view"], ["mode", "mode"]]
+	c.read(0.02); ok(c.hands() == "radio" and c.name_of("arm") == "arm switch" and c.name_of("mode") == "M" and c.legend([["arm", "motors"]] + bar) == ["ARM SWITCH MOTORS", "ON THE KEYBOARD  R BACK TO PAD   C VIEW   M MODE"], "what a radio's controls are called: %s" % [c.legend([["arm", "motors"]] + bar)])
+	for q: Array in [["Xbox", "Y", "Start", ["X VIEW   Y MODE", "ON THE KEYBOARD  R BACK TO PAD"]], ["Sony DualSense", "Triangle", "Options", ["SQUARE VIEW   TRIANGLE MODE", "ON THE KEYBOARD  R BACK TO PAD"]]]:
+		pads = [{"id": q[0], "standard": true, "axes": [0.0, 0.0, 0.0, 0.0], "buttons": []}]; c.read(0.02); ok(c.hands() == "pad" and c.name_of("mode") == q[1] and c.name_of("arm") == q[2] and c.legend(bar) == q[3], "what a gamepad's buttons are called: %s" % [c.legend(bar)])
+	pads = []; c.read(0.02); ok(c.hands() == "keys" and c.name_of("arm") == "Enter" and c.legend(bar) == ["R BACK TO PAD   C VIEW   M MODE"], "keys: %s" % [c.legend(bar)]); pads = [radio]; c.saved.erase("Xbox"); c.saved.erase("Sony DualSense")
 	c.read(0.02); ok(c.has_switch("arm") and c.arm_switch and not c.has_switch("mode"), "switches it has"); c.use_keyboard = true; ok(not c.has_switch("arm"), "ignoring the radio"); c.use_keyboard = false
 	var kept := fresh(); same(kept.saved, c.saved, "kept in the file"); kept.free()
 	var f := FileAccess.open(FILE, FileAccess.WRITE); f.store_string("[radio]\nsaved={\"x\": {\"calibrated\": true}, \"y\": 3}\n"); f.close(); kept = fresh(); ok(kept.saved.is_empty(), "a broken file"); kept.free()

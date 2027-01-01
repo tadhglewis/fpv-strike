@@ -13,7 +13,7 @@ static func fetch(host: Node, progress := Callable()) -> bool:
 	return takes_set != null or not Store.web()
 ## Then the voices, while the game is already running. A line said before they are here is only written
 static func fetch_voices(host: Node) -> void:
-	if voice_set == null: voice_set = await _get_set(host, VOICES, 10575000)
+	if voice_set == null: voice_set = await _get_set(host, VOICES, 10887000)
 static func _get_set(host: Node, path: String, size: int, progress := Callable()) -> SoundSet:
 	if Store.web():
 		var here := {}

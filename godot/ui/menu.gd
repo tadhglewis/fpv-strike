@@ -174,7 +174,7 @@ func _replays() -> void:
 	if f.war: idle = f.war.g.phase in ["pick", "review"]
 	elif f.phase == "fly" and f.d: idle = not f.d.armed and not f.d.crashed and f.d.on_ground and f.d.speed() < 0.3
 	var on: bool = R.fresh != null and f.settings.replays and not f.paused and not f.busy and idle
-	if on and not chip.visible: chip.text = "V   Watch that %s" % noun(R.fresh)
+	if on and not chip.visible: chip.text = ("V   Watch that %s" if f.c.source == "keyboard" else "Watch that %s: V on the keyboard") % noun(R.fresh)
 	chip.visible = on
 func watch(i: int) -> void:
 	var all := f.replays.best.all
@@ -370,7 +370,7 @@ func _fill_card() -> void:
 		for x: Dictionary in m.medals: var on: bool = s.medals.has(x.id); _card.add_child(Kit.row(11, [Kit.medal(x, on), Kit.mid(Kit.words(x.text, 15, Kit.TEXT if on else Kit.DIM))]))
 	var tr: Dictionary = P.tricks.get(m.map, {}); var best: String = "Your best %s" % Progress.lap(s.time) if s.done and m.get("par", 0) and not war else "Best %s in %s" % [Osd.comma(s.score), Progress.clock(s.time)] if s.done and war else "Best run %s, best combo %s" % [Osd.comma(tr.run), Osd.comma(tr.combo)] if Progress.practice(m) and tr.get("run", 0) else ""
 	if best: _card.add_child(Kit.words(best, 15, Kit.DIM))
-	if m.get("hint", "") and (tall or not best): _card.add_child(Kit.words(m.hint, 14, Kit.DIM))
+	if m.get("hint", "") and (tall or not best): _card.add_child(Kit.words(m.hint if m.hint is String else m.hint[["keys", "pad", "radio"].find(f.c.hands())], 14, Kit.DIM))
 	var up := P.next(side)
 	if up and up.id != m.id: _end.add_child(Tap.make(Kit.flat(Kit.CLEAR, Kit.LINE, 1, Vector2(16, 9)), Kit.flat(Kit.CLEAR, Kit.TEXT, 1, Vector2(16, 9)), Kit.flat(Kit.CLEAR), Kit.row(5, [Kit.plain("Continue:", 14, Kit.DIM), Kit.grow(Kit.bold(up.name, 14)), Kit.icon("next", 20)]), func(_k: bool) -> void: _go(up)))
 	_end.add_child(skies(func() -> String: return sky, func(k: String) -> void: sky = k; set_place.call())); var go := Kit.button("Fly", fly, "Go"); go.custom_minimum_size.y = 50 if tall else 46; go.add_theme_font_override("font", Kit.cond); go.add_theme_font_size_override("font_size", 26); _end.add_child(go)

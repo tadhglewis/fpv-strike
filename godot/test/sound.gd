@@ -74,7 +74,7 @@ func _initialize() -> void:
 
 ## Every baked sound opens, lasts as long as it says, and has something in it
 func _files(s: Sounds) -> void:
-	var was := bad; SoundBank._know(); var n := 0; near([SoundBank.takes_set.all.values().reduce(func(a: int, l: Array) -> int: return a + l.size(), 0), SoundBank.voice_set.all.size()], [234, 316], "how many sounds"); var all := {}; all.merge(SoundBank.takes_set.all); all.merge(SoundBank.voice_set.all)
+	var was := bad; SoundBank._know(); var n := 0; near([SoundBank.takes_set.all.values().reduce(func(a: int, l: Array) -> int: return a + l.size(), 0), SoundBank.voice_set.all.size()], [234, 317], "how many sounds"); var all := {}; all.merge(SoundBank.takes_set.all); all.merge(SoundBank.voice_set.all)
 	for key: String in all: for x: AudioStreamWAV in all[key]:
 		n += 1
 		var p := x.instantiate_playback(); p.start(0); var loud := 0.0; var left := int(minf(x.get_length(), 6.0) * AudioServer.get_mix_rate())

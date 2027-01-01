@@ -170,14 +170,19 @@ func skill(q: Dictionary, delta: float) -> float:
 	if not is_same(goal, q): goal = q; mem = {"t": 0.0, "n": 0}
 	if not q.has("skill") or g.phase != "fly": return 0.0
 	if d.crashed: ask = ["crashed", true]; return 0.0
+	# A mode switch that already stands where the step wants it counts, as there is nothing to flip
+	if q.skill == "mode" and g.c.switches.has("mode") and ("angle" if g.c.switches.mode else "acro") == q.get("tag", "angle"): g.mode = q.get("tag", "angle"); g.mode_set = true; d.mode = g.mode
 	var R := d.matrix(); var l := Course.hyp(R[2], R[8]); l = l if l > 0.0 else 1.0; var e := Coach.Eye.new()
 	e.p = d.p; e.v = d.v; e.agl = d.p[1] - w.height(d.p[0], d.p[2]); e.up = R[4]; e.nose = Course.v3(-R[2] / l, 0, -R[8] / l); e.mode = d.mode; e.armed = d.armed; e.grounded = d.on_ground; e.input = input; e.home = pad()[0]; e.run = run; e.tricks = tricks; e.ground = w.height
 	var a := Coach.skill(e, q, mem, delta)
-	if a.done < 1: ask = [a.say, a.now]
+	if a.done < 1: ask = [_by_key(a.say), a.now]
 	elif a.say != "":
 		var t := coach.praise(a.say, input)
 		if t != "": g.tell("line", {"text": t})
 	return a.done
+## On a radio without a switch for it, arming and the flight mode are on the keyboard
+func _by_key(say: String) -> String:
+	var sw: String = {"arm": "arm", "angle": "mode", "acro": "mode"}.get(say, ""); return say + "Key" if input == "radio" and sw and not g.c.has_switch(sw) else say
 func _mark(p: PackedFloat64Array, n: String, r: float) -> Dictionary: return {"p": Vector3(p[0], p[1], p[2]), "n": n, "r": r}
 func marks() -> Array:
 	var o := []

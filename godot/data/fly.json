@@ -34,7 +34,11 @@
    "name": "Hover and land",
    "sky": "day",
    "brief": "Up three metres, hold it there, and come back down on the pad.",
-   "hint": "Small moves. Let go and it stops by itself.",
+   "hint": [
+    "Small moves. Let go and it stops by itself.",
+    "Small moves. Let go and it stops by itself.",
+    "Small moves. Throttle in the middle holds your height."
+   ],
    "won": "Up, still, and down again. That's most of flying.",
    "mode": "assist",
    "stages": [
@@ -1959,6 +1963,11 @@
    "Press the arm button to start the motors.",
    "Pull the throttle all the way down, then flip the arm switch."
   ],
+  "armKey": [
+   "Press Enter to start the motors.",
+   "Press Enter to start the motors.",
+   "Pull the throttle all the way down, then press Enter."
+  ],
   "lift": [
    "Hold W to lift off.",
    "Push the throttle up to lift off."
@@ -2005,39 +2014,40 @@
   ],
   "slideForward": [
    "You're sliding forward. Tap the Down arrow.",
-   "You're sliding forward. Bring the stick back a touch."
+   "You're sliding forward. Ease the right stick back a touch."
   ],
   "slideBack": [
    "You're sliding backwards. Tap the Up arrow.",
-   "You're sliding backwards. Push the stick forward a touch."
+   "You're sliding backwards. Ease the right stick forward a touch."
   ],
   "slideRight": [
    "You're sliding to the right. Tap the Left arrow.",
-   "You're sliding to the right. A touch of left stick."
+   "You're sliding to the right. Ease the right stick to the left."
   ],
   "slideLeft": [
    "You're sliding to the left. Tap the Right arrow.",
-   "You're sliding to the left. A touch of right stick."
+   "You're sliding to the left. Ease the right stick to the right."
   ],
   "backForward": [
    "It's just ahead of you. Tap the Up arrow.",
-   "It's just ahead of you. A touch of forward stick."
+   "It's just ahead of you. Ease the right stick forward a touch."
   ],
   "backBack": [
    "It's just behind you. Tap the Down arrow.",
-   "It's just behind you. A touch of back stick."
+   "It's just behind you. Ease the right stick back a touch."
   ],
   "backRight": [
    "It's just to your right. Tap the Right arrow.",
-   "It's just to your right. A touch of right stick."
+   "It's just to your right. Ease the right stick to the right."
   ],
   "backLeft": [
    "It's just to your left. Tap the Left arrow.",
-   "It's just to your left. A touch of left stick."
+   "It's just to your left. Ease the right stick to the left."
   ],
   "steady": [
    "That's it. Hands off, and let it sit.",
-   "That's it. Tiny moves, and let it sit."
+   "That's it. Tiny moves, and let it sit.",
+   "That's it. Throttle in the middle, tiny moves, and let it sit."
   ],
   "turnRight": [
    "Turn right. Hold D.",
@@ -2049,11 +2059,11 @@
   ],
   "slow": [
    "Slow down. Tap the Down arrow.",
-   "Slow down. Ease the stick back."
+   "Slow down. Ease the right stick back."
   ],
   "onward": [
    "Straight ahead. Hold the Up arrow.",
-   "Straight ahead. Push the stick forward."
+   "Straight ahead. Push the right stick forward."
   ],
   "faceHome": [
    "Turn round until the marker for home is dead ahead.",
@@ -2080,6 +2090,8 @@
    "Press the mode button until you're in acro mode.",
    "Flip the mode switch to acro."
   ],
+  "angleKey": "Press M until you're in angle mode.",
+  "acroKey": "Press M until you're in acro mode.",
   "hover": "That's your hover throttle. Remember how it feels.",
   "round": "Keep it coming round.",
   "higher": [
@@ -2093,11 +2105,11 @@
   "level": "Level out, then try again.",
   "roll": [
    "Give it a burst of W, then hold the Right arrow until you're level again.",
-   "Punch the throttle, then hold full right stick until you're level again."
+   "Punch the throttle, then hold the right stick all the way over to the right until you're level again."
   ],
   "flip": [
    "Give it a burst of W, then hold the Down arrow all the way round.",
-   "Punch the throttle, then pull the stick right back, all the way round."
+   "Punch the throttle, then hold the right stick all the way back until you're level again."
   ],
   "gotIt": "That was it. Nicely done.",
   "there": "Good. That's the spot.",
@@ -2113,12 +2125,12 @@
   ],
   "tip": [
    "Now hold S and the Up arrow. Point it at the ground.",
-   "Now throttle down, and push the stick forward. Point it at the ground."
+   "Now throttle down, and push the right stick forward. Point it at the ground."
   ],
   "fall": "Let it fall.",
   "pull": [
    "Pull out now. Hold W and the Down arrow.",
-   "Pull out now. Throttle up, and stick back."
+   "Pull out now. Throttle up, and right stick back."
   ],
   "whatADrop": "What a drop.",
   "crashed": "No harm done. You go straight back up."
